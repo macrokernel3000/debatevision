@@ -115,9 +115,21 @@ async function run() {
           click("#timerToggle"); click("#timerReset");
           if (text("#timerDisplay") !== "00:00.0") problems.push("timer: did-not-reset");
         }
+        const guide = document.querySelector(".tabletop-guide");
+        if (innerWidth > 560) {
+          const summary = guide.querySelector("summary");
+          summary.click();
+          click('[data-mode="card-dictionary"]');
+          if (guide.open) problems.push("guide: collapse did not persist");
+          summary.click();
+          if (!guide.open || !text("#tabletopSteps").includes("打開牌庫")) problems.push("guide: reopen did not show selected activity");
+          click("#tabletopStart");
+          if (document.activeElement?.id !== "tabletopDictionary") problems.push("tabletop: activity link did not focus dictionary");
+        }
         click('[data-mode="card-dictionary"]');
         if (document.body.dataset.activeMode !== "card-dictionary") return problems;
         click('[data-mode="item-survival"]'); click("#drawButton");
+        await new Promise((resolve) => setTimeout(resolve, 550));
         const exportButton = document.querySelector("[data-history-export]");
         let exported = false;
         const originalClick = HTMLAnchorElement.prototype.click;
@@ -134,23 +146,29 @@ async function run() {
       await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/` });
       await waitFor(async () => evaluate("document.readyState === 'complete' && Boolean(window.DEBATE_MODES)") );
       for (const mode of modes) {
-        const result = await evaluate(`(() => {
+        const result = await evaluate(`(async () => {
           const mobile = innerWidth <= 560;
           const trigger = document.querySelector(mobile ? '[data-mobile-home-mode="${mode}"]' : '[data-mode="${mode}"]');
           if (!trigger) return { missing: true };
+          trigger.focus();
           trigger.click();
           if (${drawModes.has(mode)} && mobile) document.querySelector('[data-mobile-draw]')?.click();
           if (${drawModes.has(mode)} && !mobile) document.querySelector('#drawButton')?.click();
+          if (${drawModes.has(mode)}) await new Promise((resolve) => setTimeout(resolve, 550));
+          const steps = [...document.querySelectorAll("#tabletopSteps li")];
           return {
+            guideReady: mobile || (steps.length === 3 && steps.every((step) => !step.textContent.includes("desktop.guide."))),
+            linkReady: mobile || !!document.querySelector(document.querySelector("#tabletopStart").hash)?.getBoundingClientRect().width,
+            selectionReady: mobile || (trigger.getAttribute("aria-pressed") === "true" && document.activeElement === trigger),
             active: document.body.dataset.activeMode,
             overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             desktopLeak: mobile && [...document.querySelectorAll('[data-ui-surface="desktop"]')].some((el) => el.getBoundingClientRect().width > 0),
             mobileLeak: !mobile && [...document.querySelectorAll('[data-ui-surface="mobile"]')].some((el) => el.getBoundingClientRect().width > 0),
             broken: [...document.images].filter((img) => img.complete && img.naturalWidth === 0).length,
-            resultReady: !${drawModes.has(mode)} || (mobile ? Boolean(document.querySelector('#mobileResultActions')?.textContent.trim()) : Boolean(document.querySelector('#cardGrid')?.textContent.trim()))
+            resultReady: !${drawModes.has(mode)} || (mobile ? Boolean(document.querySelector('#mobileResultActions')?.textContent.trim()) : Boolean(document.querySelector('#cardGrid .battle-card')))
           };
         })()`);
-        for (const [key, bad] of [["missing", result.missing], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
+        for (const [key, bad] of [["missing", result.missing], ["guide", !result.guideReady], ["start link", !result.linkReady], ["selection", !result.selectionReady], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
           if (bad) issues.push(`${size.width}x${size.height} ${mode}: ${key}`);
         }
         if (size.width <= 560) await evaluate("document.querySelector('[data-mobile-nav=\"home\"]')?.click()");

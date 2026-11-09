@@ -128,7 +128,7 @@
     }
 
     function modeCardStyle(mode) {
-      const resolved = resolveUrl(imageForMode(mode));
+      const resolved = resolveUrl(mobileImageForMode(mode) || imageForMode(mode));
       if (!resolved) return "";
       const safeImage = resolved.replace(/"/g, "%22").replace(/\)/g, "%29");
       return ` style="--mode-card-image: url(&quot;${safeImage}&quot;)"`;

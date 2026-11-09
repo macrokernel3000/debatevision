@@ -16,6 +16,22 @@ AI_START_HERE.md
 
 ## 使用方式
 
+### Windows 本機預覽
+
+在此專案資料夾開啟 PowerShell，執行：
+
+```powershell
+python -m http.server 5178 --bind 127.0.0.1
+```
+
+出現 `Serving HTTP` 後，用桌面瀏覽器開啟 <http://127.0.0.1:5178/website/>。
+預覽期間讓 PowerShell 保持開啟；按 Ctrl+C 可停止。若瀏覽器顯示連線失敗，先確認該視窗是否仍在執行；
+若出現連接埠已使用，可用原本的預覽，或把指令和網址中的 5178 一起改成 5179。
+
+桌面「任務桌」的設計、測試與後續實體試玩計畫見 [桌面任務桌交接](docs/Desktop_Tabletop_2026-11-09.md)。
+
+### macOS 更新與預覽
+
 更新並開啟網站：
 
 ```text

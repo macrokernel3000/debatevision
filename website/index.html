@@ -49,6 +49,7 @@
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
     <link rel="stylesheet" href="./styles/components/mobile-survival-results.css?v=20260809-1" />
+    <link rel="stylesheet" href="./styles/components/tabletop.css?v=1" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
   </head>
   <body>
@@ -102,17 +103,36 @@
         <div class="mobile-home-grid" id="mobileHomeGrid"></div>
       </section>
 
-      <section class="stage-panel" data-ui-surface="desktop" aria-labelledby="app-title">
+      <section class="stage-panel tabletop" data-ui-surface="desktop" aria-labelledby="app-title">
         <div class="scene-preview" id="scenePreview">
-          <div class="scene-emblem" id="sceneEmblem">◆</div>
+          <div class="scene-emblem" id="sceneEmblem" aria-hidden="true">◆</div>
+          <span class="tabletop-coordinate" id="tabletopCoordinate" aria-hidden="true">01 / 08</span>
           <div class="scene-badge" id="sceneBadge">生存 × 冒險</div>
           <h2 id="sceneTitle">異境求生</h2>
           <p id="sceneDescription">抽出一個異境，再抽道具或職業，說明如何生存、合作或對抗。</p>
+          <a class="tabletop-start" id="tabletopStart" href="#tabletopSetup">
+            <span data-ui-text="desktop.tabletop.start">前往本局設定</span><span aria-hidden="true">↓</span>
+          </a>
         </div>
-        <div class="scene-track" id="modeGrid" aria-label="選擇活動"></div>
+        <div class="tabletop-atlas">
+          <div class="tabletop-atlas-heading">
+            <span class="tabletop-kicker">MISSION ATLAS</span>
+            <h2 data-ui-text="desktop.tabletop.atlas">挑一張活動牌</h2>
+          </div>
+          <div class="scene-track" id="modeGrid" role="group" aria-label="選擇活動"></div>
+        </div>
+        <details class="tabletop-guide" open>
+          <summary>
+            <span class="tabletop-guide-label">
+              <span class="tabletop-kicker">FIELD GUIDE / 01—03</span>
+              <strong data-ui-text="desktop.tabletop.guide">三張卡學會這一局</strong>
+            </span>
+          </summary>
+          <ol class="tabletop-steps" id="tabletopSteps" role="list"></ol>
+        </details>
       </section>
 
-      <section class="card-dictionary-panel" aria-label="卡片字典">
+      <section class="card-dictionary-panel" id="tabletopDictionary" tabindex="-1" aria-label="卡片字典">
         <div class="section-head">
           <p class="eyebrow">Card Dictionary</p>
           <h2 data-ui-text="mobile.dictionary.title">卡片字典</h2>
@@ -128,9 +148,9 @@
         <div class="dictionary-result" id="dictionaryResult"></div>
       </section>
 
-      <section class="debate-board-panel" id="debateBoardPanel" aria-label="辯論黑板" hidden></section>
+      <section class="debate-board-panel" id="debateBoardPanel" tabindex="-1" aria-label="辯論黑板" hidden></section>
 
-      <section class="control-band" aria-label="抽卡控制台">
+      <section class="control-band" id="tabletopSetup" tabindex="-1" aria-label="抽卡控制台">
         <div class="mobile-mode-banner" id="mobileModeBanner" data-ui-surface="mobile" aria-hidden="true">
           <div class="mobile-mode-banner-media" aria-hidden="true"></div>
           <div class="mobile-mode-emblem" id="mobileModeEmblem">◆</div>
@@ -179,7 +199,7 @@
         </div>
       </section>
 
-      <section class="play-area" aria-label="活動卡牌與提示">
+      <section class="play-area" id="tabletopPlay" tabindex="-1" aria-label="活動卡牌與提示">
         <div class="cards-zone">
           <div class="section-head">
             <p class="eyebrow" data-ui-text="section.drawn.eyebrow">Drawn Cards</p>
@@ -246,10 +266,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=e2fae7fff1"></script>
-    <script src="../data/generated/modes.js?v=e2fae7fff1"></script>
-    <script src="../data/generated/image-layouts.js?v=e2fae7fff1"></script>
-    <script src="../data/generated/ui-texts.js?v=e2fae7fff1"></script>
+    <script src="../data/generated/decks.js?v=11977f9231"></script>
+    <script src="../data/generated/modes.js?v=11977f9231"></script>
+    <script src="../data/generated/image-layouts.js?v=11977f9231"></script>
+    <script src="../data/generated/ui-texts.js?v=11977f9231"></script>
     <script src="./js/icons.js"></script>
     <script src="./js/mode-lifecycle.js"></script>
     <script src="./js/modes/item-environment.js?v=20260820-1"></script>
@@ -265,7 +285,7 @@
     <script src="./js/services/history-service.js?v=20260818-1"></script>
     <script src="./js/services/history-replay.js?v=20260825-1"></script>
     <script src="./js/services/timer-service.js?v=20260719-1"></script>
-    <script src="./js/services/image-service.js?v=20260721-1"></script>
+    <script src="./js/services/image-service.js?v=20261109-1"></script>
     <script src="./js/services/survival-result-service.js?v=20260721-1"></script>
     <script src="./js/components/mobile-variant-controls.js?v=20260818-1"></script>
     <script src="./js/mobile-render.js?v=20260826-1"></script>
@@ -283,7 +303,7 @@
     <script src="./js/components/mobile-modals.js?v=20260826-2"></script>
     <script src="./js/components/mobile-dashboard.js?v=20260818-1"></script>
     <script src="./js/components/mobile-mode-images.js?v=20260721-1"></script>
-    <script src="./js/components/mode-shell.js?v=20260804-1"></script>
+    <script src="./js/components/mode-shell.js?v=20261109-1"></script>
     <script src="./js/components/results.js?v=20260806-2"></script>
     <script src="./js/components/secret-place-view.js?v=20260720-1"></script>
     <script src="./js/components/secret-place.js?v=20260720-1"></script>

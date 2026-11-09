@@ -35,6 +35,42 @@
       sceneTitle
     } = elements;
     let menuOpen = false;
+    let guideModeId = "";
+    const guideSteps = document.querySelector("#tabletopSteps");
+    const startLink = document.querySelector("#tabletopStart");
+    const coordinate = document.querySelector("#tabletopCoordinate");
+
+    function renderGuide(mode) {
+      if (!guideSteps || guideModeId === mode.id) return;
+      guideModeId = mode.id;
+      const index = modes.indexOf(mode) + 1;
+      if (startLink) startLink.hash = ({
+        cardDictionary: "#tabletopDictionary",
+        debateBoard: "#debateBoardPanel",
+        secretPlace: "#tabletopPlay"
+      })[mode.cardMode] || "#tabletopSetup";
+      if (coordinate) coordinate.textContent = `${String(index).padStart(2, "0")} / ${String(modes.length).padStart(2, "0")}`;
+      const paths = [
+        "M3 16h26M7 12l5-7 5 7m0 0 3-4 5 8M8 21h16",
+        "M10 5h13v17H10zM7 8H5v17h13v-1m-5-10 3-3 3 3-3 3z",
+        "M4 6h24v14H13l-6 5v-5H4zm5 5h14m-14 4h9"
+      ];
+      guideSteps.replaceChildren(...paths.map((path, index) => {
+        const key = `desktop.guide.${mode.id}.${index + 1}`;
+        const card = document.createElement("li");
+        card.innerHTML = `<div class="tabletop-step-mark"><span>0${index + 1}</span><svg viewBox="0 0 32 30" aria-hidden="true"><path d="${path}"/></svg></div><strong></strong><p></p>`;
+        card.querySelector("strong").textContent = window.DEBATE_UI_TEXT.text(`${key}.title`);
+        card.querySelector("p").textContent = window.DEBATE_UI_TEXT.text(`${key}.body`);
+        return card;
+      }));
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        [sceneBadge, sceneTitle, sceneDescription].forEach((element, index) => {
+          element.getAnimations().forEach((animation) => animation.cancel());
+          element.animate([{ opacity: 0.25, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }],
+            { duration: 250, delay: index * 32, easing: "ease-out", fill: "backwards" });
+        });
+      }
+    }
 
     function cardMeta(mode) {
       return {
@@ -60,10 +96,10 @@
 
     function renderButtons() {
       const activeMode = getActiveMode();
-      modeGrid.innerHTML = modes.map((mode) => `
-        <button class="mode-card ${mode.id === activeMode.id ? "is-active" : ""}" data-mode="${mode.id}" data-tone="${mode.tone}" data-palette="${cardMeta(mode).palette}" type="button"${imageService.modeCardStyle(mode)}>
+      if (!modeGrid.children.length) modeGrid.innerHTML = modes.map((mode, index) => `
+        <button class="mode-card" data-mode="${mode.id}" data-tone="${mode.tone}" data-palette="${cardMeta(mode).palette}" type="button"${imageService.modeCardStyle(mode)}>
           <span class="mode-card-top">
-            <span class="mode-icon">${mode.icon}</span>
+            <span class="tabletop-mode-index" aria-hidden="true">0${index + 1}</span>
             <span class="mode-track">${cardMeta(mode).menuLabel}</span>
           </span>
           <span class="mode-card-body">
@@ -71,6 +107,11 @@
           </span>
         </button>
       `).join("");
+      for (const button of modeGrid.children) {
+        const selected = button.dataset.mode === activeMode.id;
+        button.classList.toggle("is-active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      }
       renderMenu();
     }
 
@@ -137,6 +178,7 @@
         sceneBadge.textContent = activeMode.track;
         sceneTitle.textContent = activeMode.title;
         sceneDescription.textContent = activeMode.description;
+        renderGuide(activeMode);
       }
 
       drawButton.textContent = activeMode.drawLabel;
