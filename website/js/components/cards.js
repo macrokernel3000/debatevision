@@ -44,11 +44,11 @@
             <button
               type="button"
               class="mobile-result-lock ${resultControl.locked ? "is-locked" : ""}"
-              ${resultControl.compact ? `data-generic-result-lock="${resultControl.key}"` : `data-mobile-result-lock="${resultControl.key}"`}
+              ${resultControl.fixed ? "disabled" : resultControl.compact ? `data-generic-result-lock="${resultControl.key}"` : `data-mobile-result-lock="${resultControl.key}"`}
               aria-pressed="${resultControl.locked ? "true" : "false"}"
-              aria-label="${resultControl.locked ? `取消鎖定${resultControl.title}` : `鎖定${resultControl.title}`}"
+              aria-label="${resultControl.fixed ? `${resultControl.title}由玩法固定` : resultControl.locked ? `取消鎖定${resultControl.title}` : `鎖定${resultControl.title}`}"
             >
-              <span aria-hidden="true">${resultControl.locked ? "🔒" : "🔓"}</span>
+              <span aria-hidden="true">${resultControl.fixed ? "固定" : resultControl.locked ? "🔒" : "🔓"}</span>
               <b>${resultControl.locked ? "已鎖定" : "鎖定"}</b>
             </button>
           </div>

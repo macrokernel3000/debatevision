@@ -30,7 +30,7 @@
         renderSurvival(state.environment, state.cards, state.locks);
       }
       if (state.kind === "battle") {
-        renderBattle(state.environment, state.groups, state.locks);
+        renderBattle(state.environment, state.groups, state.locks, state.notice);
       }
     }
 
@@ -110,6 +110,7 @@
       });
       if (!result.ok) {
         state.notice = result.message;
+        render();
         renderUi();
         return false;
       }

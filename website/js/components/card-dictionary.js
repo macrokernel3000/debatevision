@@ -10,8 +10,8 @@
       drawButton,
       normalizeCard,
       orderedDeckIds,
+      rememberDraw,
       resultContainer,
-      resultControlFor,
       tokenIconMarkup,
       uiText
     } = options;
@@ -177,7 +177,7 @@
           <span>${cards.map((card) => card.deckLabel).join(" × ")}</span>
         </div>
         <div class="dictionary-result-grid">
-          ${cards.map((card, index) => cardMarkup(card, "dictionary-drawn-card", { resultControl: resultControlFor?.(card, index) })).join("")}
+          ${cards.map((card) => cardMarkup(card, "dictionary-drawn-card")).join("")}
         </div>
       `;
     }
@@ -245,7 +245,11 @@
       render();
     });
 
-    drawButton?.addEventListener("click", () => renderResult(selectedCardList(), true));
+    drawButton?.addEventListener("click", () => {
+      const cards = selectedCardList();
+      renderResult(cards, true);
+      rememberDraw(cards);
+    });
     clearButton?.addEventListener("click", () => {
       selectedDecks.clear();
       selectedCards.clear();
@@ -254,7 +258,19 @@
       renderResult([]);
     });
 
-    return Object.freeze({ render, renderResult, selectedCards: selectedCardList });
+    function restore(cards) {
+      selectedCards.clear();
+      selectedDecks.clear();
+      for (const card of cards) {
+        selectedDecks.add(card.deckId);
+        selectedCards.add(cardKey(card.deckId, card.name));
+      }
+      activeDeck = cards[0]?.deckId || "";
+      render();
+      renderResult(cards, true);
+    }
+
+    return Object.freeze({ render, renderResult, restore, selectedCards: selectedCardList });
   }
 
   window.DebateVisionCardDictionary = Object.freeze({ create });

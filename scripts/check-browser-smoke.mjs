@@ -52,8 +52,13 @@ async function connect(wsUrl) {
   await new Promise((resolveOpen, reject) => { socket.onopen = resolveOpen; socket.onerror = reject; });
   let id = 0;
   const pending = new Map();
+  const exceptions = [];
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
+    if (message.method === "Runtime.exceptionThrown") {
+      const error = message.params.exceptionDetails;
+      exceptions.push(error.exception?.description || error.text);
+    }
     if (!message.id) return;
     const handler = pending.get(message.id);
     if (!handler) return;
@@ -61,6 +66,7 @@ async function connect(wsUrl) {
     message.error ? handler.reject(new Error(message.error.message)) : handler.resolve(message.result);
   };
   return {
+    exceptions,
     call(method, params = {}) {
       const callId = ++id;
       socket.send(JSON.stringify({ id: callId, method, params }));
@@ -141,6 +147,169 @@ async function run() {
       })()`);
       for (const problem of result || []) issues.push(`${size.width}x${size.height} ${problem}`);
     };
+    const roundCheck = async (size) => {
+      const problems = await evaluate(`(async () => {
+        const problems = [];
+        const mobile = innerWidth <= 560;
+        const q = (selector) => document.querySelector(selector);
+        const click = (selector) => q(selector)?.click();
+        const check = (ok, message) => { if (!ok) problems.push(message); };
+        const pause = () => new Promise((resolve) => setTimeout(resolve, 560));
+        const history = (id) => JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")[id] || [];
+        const keys = (selector) => [...document.querySelectorAll(selector)].map((card) => card.dataset.cardKey);
+        const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        const select = (id) => {
+          if (mobile) click('[data-mobile-nav="home"]');
+          click(mobile ? '[data-mobile-home-mode="' + id + '"]' : '[data-mode="' + id + '"]');
+        };
+        const draw = async () => {
+          const button = !mobile ? "#drawButton" : document.body.classList.contains("has-mobile-draw-result")
+            ? "[data-mobile-partial-redraw]" : "[data-mobile-draw]";
+          check(q(button)?.getBoundingClientRect().width > 0, "draw button not visible: " + document.body.dataset.activeMode);
+          click(button);
+          await pause();
+        };
+        const replay = (index = 0) => {
+          if (mobile) click('[data-mobile-nav="history"]');
+          const selector = '[data-history-index="' + index + '"]';
+          check(q(selector)?.getBoundingClientRect().width > 0, "history entry not visible: " + document.body.dataset.activeMode);
+          click(selector);
+        };
+        const resultKeys = () => keys("#cardGrid .battle-card");
+        const has = (selector) => Boolean(q(selector));
+        const expectRound = async ({id, variant, lock, result}) => {
+          select(id);
+          if (variant) click(variant);
+          await draw();
+          const original = resultKeys();
+          const previous = history(id)[0];
+          check(original.length && previous && has(result), id + ": first round");
+          const lockKey = q(lock)?.closest(".battle-card")?.dataset.cardKey;
+          const stage = q("#reel .reel-scene-copy strong")?.textContent;
+          check(q(lock)?.getBoundingClientRect().width > 0, id + ": lock button not visible");
+          click(lock);
+          check(q(lock)?.getAttribute("aria-pressed") === "true", id + ": lock indicator");
+          await draw();
+          check(history(id)[0]?.id !== previous?.id, id + ": redraw did not save");
+          check(lockKey ? resultKeys().includes(lockKey) : q("#reel .reel-scene-copy strong")?.textContent === stage, id + ": locked card changed");
+          replay(1);
+          check(has(result) && same(resultKeys(), original), id + ": replay layout or cards changed");
+          check(history(id)[1]?.id === previous?.id, id + ": replay wrote history");
+          click(lock);
+          check(q(lock)?.getAttribute("aria-pressed") === "true", id + ": replay lock missing");
+          await draw();
+          check(lockKey ? resultKeys().includes(lockKey) : q("#reel .reel-scene-copy strong")?.textContent === stage, id + ": replay lock not used");
+        };
+        await expectRound({id:"item-survival", lock:'[data-mobile-result-lock]:not([data-mobile-result-lock="environment"])',result:".combo-board"});
+        await expectRound({id:"reality-summon", lock:mobile ? '[data-generic-result-lock="stage"]' : "[data-reel-mission-lock]",result:".combo-board"});
+        await expectRound({id:"sales-command", lock:'[data-generic-result-lock="challenge"]',result:mobile ? ".combo-board" : '.sales-result-board[data-sales-variant="supply"]'});
+        await expectRound({id:"metaphor-compass", lock:'[data-generic-result-lock="suffix"]',result:".metaphor-sentence"});
+        check(document.querySelectorAll(".metaphor-cards .mobile-result-lock:disabled").length === 2, "metaphor: fixed cards look editable");
+        await expectRound({id:"importance-duel", lock:'[data-generic-result-lock="blue"]',result:".duel-board"});
+        select("item-survival");
+        click(mobile ? '[data-mobile-survival-variant="battle"]' : '[data-survival-variant="battle"]');
+        await draw();
+        const groupCards = () => [...document.querySelectorAll(".survival-group-card")].map((group) => [...group.querySelectorAll(".battle-card")].map((card) => card.dataset.cardKey));
+        const teams = groupCards();
+        const environment = q(".survival-battle-board .environment-card")?.dataset.cardKey;
+        const environmentLock = mobile ? '[data-mobile-result-lock="environment"]' : "[data-reel-stage-lock]";
+        click(environmentLock);
+        const reroll = q('[data-mobile-reroll-group="1"]');
+        check(reroll?.getBoundingClientRect().width > 0, "adventure: reroll button not visible");
+        reroll?.click();
+        const rerolled = groupCards();
+        check(teams.length > 1 && !same(teams[0], rerolled[0]) && same(teams.slice(1), rerolled.slice(1)), "adventure: reroll changed wrong teams");
+        check(q(".survival-battle-board .environment-card")?.dataset.cardKey === environment, "adventure: reroll changed environment");
+        select("item-survival");
+        replay(1);
+        check(same(teams, groupCards()), "adventure: teams did not replay");
+        click('[data-mobile-reroll-group="1"]');
+        check(!same(teams[0], groupCards()[0]) && same(teams.slice(1), groupCards().slice(1)), "adventure: replay reroll did not work");
+        select("where-am-i");
+        const answer = q("#secretAnswerIndex");
+        if (answer) { answer.value = "2"; answer.dispatchEvent(new Event("input", {bubbles:true})); }
+        check(!has(".secret-board.is-revealed"), "secret: revealed before requested");
+        click("[data-reveal-secret]");
+        const revealed = q(".secret-banner h2")?.textContent;
+        const secretId = history("where-am-i")[0]?.id;
+        click("[data-restart-secret]");
+        replay();
+        check(revealed && revealed === q(".secret-banner h2")?.textContent, "secret: answer did not replay");
+        check(secretId && secretId === history("where-am-i")[0]?.id, "secret: replay wrote a new record");
+        select("card-dictionary");
+        click('[data-dictionary-deck="items"]');
+        click("[data-dictionary-card-key]");
+        click("#drawDictionaryCards");
+        const chosen = keys("#dictionaryResult .battle-card");
+        const dictId = history("card-dictionary")[0]?.id;
+        click("#clearDictionaryDecks");
+        replay();
+        check(chosen.length === 1 && same(chosen, keys("#dictionaryResult .battle-card")), "dictionary: saved selection did not replay");
+        check(dictId && dictId === history("card-dictionary")[0]?.id && q("[data-dictionary-card-key]:checked"), "dictionary: replay did not restore selector");
+        select("debate-board");
+        const topic = q('[data-debate-field="topic"]');
+        if (topic) {
+          topic.value = "本校應設立每週一次的全校思辨活動";
+          topic.dispatchEvent(new Event("input", {bubbles:true}));
+        }
+        check(q(".debate-topic-copy")?.textContent === topic?.value && q(".debate-topic-copy")?.children.length === 2, "blackboard: topic layout");
+        if (!mobile) {
+          select("sales-command");
+          click('#fixedPools [data-sales-variant="story"]');
+          click("[data-sales-no-concept]");
+          await draw();
+          const story = resultKeys();
+          check(q(".sales-result-slot.is-challenge h3")?.textContent === "無概念", "sales story: missing no-concept card");
+          select("sales-command");
+          replay();
+          check(same(story, resultKeys()) && q("[data-sales-no-concept]")?.checked, "sales story: no-concept did not replay");
+          click('#fixedPools [data-sales-variant="target"]');
+          await draw();
+          const target = resultKeys();
+          select("sales-command");
+          replay();
+          check(same(target, resultKeys()) && has('.sales-result-board[data-sales-variant="target"]'), "sales target: did not replay");
+          select("metaphor-compass");
+          click('[data-metaphor-variant="abstract"]');
+          await draw();
+          const abstract = resultKeys();
+          select("metaphor-compass");
+          replay();
+          check(abstract.length === 3 && same(abstract, resultKeys()) && has('[data-metaphor-variant="abstract"].is-active'), "metaphor: abstract did not replay");
+          select("reality-summon");
+          const before = history("importance-duel")[0]?.id;
+          click("#drawButton");
+          select("importance-duel");
+          await pause();
+          check(before === history("importance-duel")[0]?.id && !has("#cardGrid .battle-card"), "switch: old draw affected new mode");
+          click('[data-importance-red="items"]');
+          click('[data-importance-blue="items"]');
+          await draw();
+          click('[data-generic-result-lock="blue"]');
+          const duel = resultKeys();
+          const oldDuel = history("importance-duel")[0]?.id;
+          window.DebateVisionMobileApi.selectedKeysForDeck("items").clear();
+          await draw();
+          check(has(".round-warning") && same(duel, resultKeys()), "empty pool: previous round was lost");
+          check(history("importance-duel")[0]?.id === oldDuel && q('[data-generic-result-lock="blue"]')?.getAttribute("aria-pressed") === "true", "empty pool: history or lock changed");
+          click("#quickResetActivePool");
+          click("#quickResetActivePool");
+          check(!has("#cardGrid .battle-card"), "reset: stale results stayed visible");
+          await draw();
+          check(q('[data-generic-result-lock="blue"]')?.getAttribute("aria-pressed") === "false", "reset: stale lock persisted");
+          click('[data-history-pin-index="0"]');
+          sessionStorage.setItem("smoke-pinned-duel", JSON.stringify(resultKeys()));
+          click("#drawButton");
+          q("#drawCount").dispatchEvent(new Event("input", {bubbles:true}));
+          const latest = history("importance-duel")[0]?.id;
+          await pause();
+          check(history("importance-duel")[0]?.id === latest, "setting change: pending draw was not canceled");
+        }
+        return problems;
+      })()`);
+      if (!problems) issues.push(`${size.width}x${size.height} round check did not finish`);
+      for (const problem of problems || []) issues.push(`${size.width}x${size.height} ${problem}`);
+    };
     for (const size of sizes) {
       await cdp.call("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: size.width <= 560 });
       await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/` });
@@ -174,6 +343,19 @@ async function run() {
         if (size.width <= 560) await evaluate("document.querySelector('[data-mobile-nav=\"home\"]')?.click()");
       }
       await featureCheck(size);
+      if (size.width !== 768) await roundCheck(size);
+      if (size.width === 1280) {
+        await cdp.call("Page.reload");
+        await waitFor(() => evaluate('document.readyState === "complete" && Boolean(document.querySelector("[data-mode]"))'));
+        const pinned = await evaluate(`(() => {
+          document.querySelector('[data-mode="importance-duel"]').click();
+          document.querySelector('[data-pinned-history-index="0"]')?.click();
+          const cards = [...document.querySelectorAll(".duel-board .battle-card")].map((card) => card.dataset.cardKey);
+          return cards.length === 2 && JSON.stringify(cards) === sessionStorage.getItem("smoke-pinned-duel")
+            && Boolean(document.querySelector('[data-pinned-history-index="0"].is-active'));
+        })()`);
+        if (!pinned) issues.push("1280x800 pinned replay after reload did not restore the round");
+      }
       await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/?edit=1` });
       await waitFor(async () => evaluate("document.readyState === 'complete' && Boolean(window.DEBATE_MODES)") );
       const editor = await evaluate(`(() => {
@@ -189,6 +371,7 @@ async function run() {
       })()`);
       for (const problem of editor || []) issues.push(`${size.width}x${size.height} ${problem}`);
     }
+    issues.push(...cdp.exceptions.map((error) => `JavaScript: ${error}`));
     if (issues.length) throw new Error(`瀏覽器 smoke 失敗：\n- ${issues.join("\n- ")}`);
     console.log(`瀏覽器 smoke 通過：${sizes.length} 個尺寸 × ${modes.length} 個活動。`);
   } finally {

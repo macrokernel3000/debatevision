@@ -207,7 +207,7 @@ function assertUnique(cards, label) {
 for (const [salesVariant, salesNoConcept, expectedLength] of [
   ["supply", false, 3],
   ["story", false, 3],
-  ["story", true, 2],
+  ["story", true, 3],
   ["target", false, 3]
 ]) {
   const { calls, ctx } = createContext({ salesVariant, salesNoConcept });
@@ -217,9 +217,20 @@ for (const [salesVariant, salesNoConcept, expectedLength] of [
   assertCall(calls, "markDrawn");
   if (salesVariant === "story" && salesNoConcept) {
     const stageCard = calls.find(([name]) => name === "renderSalesPair")[2];
+    assert.equal(result[0].name, "無概念", "無概念也必須保留在紀錄中");
     assert.equal(stageCard.deckId, "concepts");
     assert.ok(Array.isArray(stageCard.hooks) && stageCard.hooks.length > 0);
   }
+}
+
+{
+  const { ctx } = createContext({
+    salesVariant: "target",
+    salesAudienceDeck: "creatures",
+    selectedSalesAudienceCards: () => [],
+    lockedResultCard: (slot) => slot === "challenge" ? pools.creatures[0] : null
+  });
+  assert.equal(controllers.salesPitch.draw(ctx)[0].name, pools.creatures[0].name, "鎖定最後一張目標後仍可重抽商品");
 }
 
 for (const metaphorVariant of ["concrete", "abstract", "free"]) {

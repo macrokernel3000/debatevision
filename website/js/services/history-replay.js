@@ -44,6 +44,7 @@
 
     function groupFor(index, members) {
       return {
+        id: index,
         index,
         items: members.filter((card) => card.deckId === "items"),
         roles: members.filter((card) => card.deckId === "roles"),

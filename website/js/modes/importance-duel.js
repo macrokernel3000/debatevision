@@ -3,25 +3,15 @@
 
   controllers.importanceDuel = {
     draw(ctx) {
-      if (!ctx.isMobileView) {
-        const [redDeck, blueDeck] = ctx.importanceSideDeckIds();
-        const red = ctx.lockedResultCard?.("red", [redDeck]) || ctx.pickFromPool([...ctx.selectedCardsFrom(redDeck)], 1)[0];
-        const bluePool = ctx.selectedCardsFrom(blueDeck).filter((card) => !red || ctx.cardKey(card) !== ctx.cardKey(red));
-        const blue = ctx.lockedResultCard?.("blue", [blueDeck]) || ctx.pickFromPool([...bluePool], 1)[0];
-        if (!red || !blue) return ctx.renderPoolWarning();
-        const cards = [red, blue];
-        ctx.renderDuel(cards);
-        ctx.markDrawn(cards);
-        return cards;
-      }
-      const activeDeckIds = ctx.importanceActiveDeckIds();
-      const pool = activeDeckIds.flatMap((deckId) => ctx.selectedCardsFrom(deckId));
-      const cards = [
-        ctx.lockedResultCard?.("red") || ctx.pickFromPool(pool, 1)[0],
-        ctx.lockedResultCard?.("blue")
-      ];
-      if (!cards[1]) cards[1] = ctx.pickFromPool(pool.filter((card) => !cards[0] || ctx.cardKey(card) !== ctx.cardKey(cards[0])), 1)[0];
-      if (cards.length < 2) return ctx.renderPoolWarning();
+      const [redDeck, blueDeck] = ctx.isMobileView ? [] : ctx.importanceSideDeckIds();
+      const pool = (deck) => (deck ? ctx.selectedCardsFrom(deck) : ctx.importanceActiveDeckIds().flatMap(ctx.selectedCardsFrom));
+      const allowed = (deck) => deck ? [deck] : ctx.importanceActiveDeckIds();
+      const differentFrom = (card) => (candidate) => !card || ctx.cardKey(candidate) !== ctx.cardKey(card);
+      const lockedBlue = ctx.lockedResultCard?.("blue", allowed(blueDeck));
+      const red = ctx.lockedResultCard?.("red", allowed(redDeck)) || ctx.pickFromPool(pool(redDeck).filter(differentFrom(lockedBlue)), 1)[0];
+      const blue = lockedBlue || ctx.pickFromPool(pool(blueDeck).filter(differentFrom(red)), 1)[0];
+      if (!red || !blue || !differentFrom(red)(blue)) return ctx.renderPoolWarning();
+      const cards = [red, blue];
       ctx.renderDuel(cards);
       ctx.markDrawn(cards);
       return cards;

@@ -8,7 +8,7 @@
     ["specialists", "特職"]
   ];
 
-  function groupMarkup(group, cardMarkup, showControls, resultControlFor) {
+  function groupMarkup(group, cardMarkup) {
     const activeSections = groupSections.filter(([key]) => group[key].length);
     const members = activeSections.flatMap(([key]) => group[key]);
     const summary = activeSections.map(([key, label]) => `${label} ${group[key].length}`).join(" · ");
@@ -24,37 +24,36 @@
           </div>
           <div class="survival-group-actions">
             <span>${summary || "尚未配置隊伍卡"}</span>
-            ${showControls ? `
-              <button type="button" data-mobile-reroll-group="${group.id}" aria-label="重新抽取第 ${group.index} 組">
-                <b>更改編隊</b>
-                <small>重新抽取這一隊</small>
-              </button>
-            ` : ""}
+            <button type="button" data-mobile-reroll-group="${group.id}" aria-label="重新抽取第 ${group.index} 組">
+              <b>更改編隊</b>
+              <small>重新抽取這一隊</small>
+            </button>
           </div>
         </div>
         ${members.length ? `
           <div class="survival-mini-list">
-            ${members.map((card, index) => cardMarkup(card, "survival-member-card", showControls ? {} : { resultControl: resultControlFor?.(card, `group-${group.index}-${index}`, `第 ${group.index} 組`) })).join("")}
+            ${members.map((card) => cardMarkup(card, "survival-member-card")).join("")}
           </div>
         ` : `<div class="survival-group-empty">請先為這一組設定隊伍卡。</div>`}
       </section>
     `;
   }
 
-  function render({ environment, groups, cardMarkup, locks, resultControlFor, showControls = false }) {
+  function render({ environment, groups, cardMarkup, locks, notice }) {
     return `
       <div class="survival-battle-board">
+        ${notice ? `<p class="survival-battle-notice" data-ui-surface="desktop" role="status">${notice}</p>` : ""}
         <div class="mobile-stage-lane">
-          ${cardMarkup(environment, "environment-card mobile-stage-banner", showControls ? {
+          ${cardMarkup(environment, "environment-card mobile-stage-banner", {
             resultControl: {
               key: "environment",
               locked: locks?.environment || false,
               title: "異境"
             }
-          } : { resultControl: resultControlFor?.(environment, "environment", "異境") })}
+          })}
         </div>
         <div class="survival-group-grid">
-          ${groups.map((group) => groupMarkup(group, cardMarkup, showControls, resultControlFor)).join("")}
+          ${groups.map((group) => groupMarkup(group, cardMarkup)).join("")}
         </div>
       </div>
     `;

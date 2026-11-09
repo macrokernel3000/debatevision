@@ -69,7 +69,7 @@
 
       optionList.addEventListener("click", (event) => {
         const option = event.target.closest(".secret-place-option");
-        if (!option || option.disabled) return;
+        if (!option || option.disabled || state.revealed) return;
 
         if (!state.lastCard) {
           const status = container.querySelector("#secretAnswerStatus");
@@ -95,14 +95,14 @@
       container.querySelector("[data-restart-secret]")?.addEventListener("click", restart);
     }
 
-    function render(card, revealed = false) {
+    function render(card, revealed = false, save = true) {
       state.revealed = revealed;
       const availablePlaces = places();
       if (!revealed) card = cardFromIndex(state.answerIndex);
       state.lastCard = card || null;
 
       if (revealed && card) {
-        rememberAnswer(card);
+        if (save) rememberAnswer(card);
         container.innerHTML = view.revealed({ card, places: availablePlaces });
         bindOptions();
         return;
@@ -147,7 +147,7 @@
     }
 
     function refresh() {
-      if (getActiveMode().cardMode === "secretPlace") render(state.lastCard, state.revealed);
+      if (getActiveMode().cardMode === "secretPlace") render(state.lastCard, state.revealed, false);
     }
 
     return Object.freeze({

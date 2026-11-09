@@ -71,7 +71,9 @@
       container.querySelectorAll(".history-item.is-active").forEach((activeItem) => {
         activeItem.classList.remove("is-active");
       });
-      item.classList.add("is-active");
+      const pinned = item.dataset.pinnedHistoryIndex;
+      const attribute = pinned === undefined ? "data-history-index" : "data-pinned-history-index";
+      container.querySelector(`[${attribute}="${pinned ?? item.dataset.historyIndex}"]`)?.classList.add("is-active");
     }
 
     return Object.freeze({ activate, render });

@@ -7,6 +7,12 @@
       container.innerHTML = `<div class="empty-state">${message}</div>`;
     }
 
+    function warning(message) {
+      container.querySelector(".round-warning")?.remove();
+      if (!container.querySelector(".battle-card")) container.replaceChildren();
+      container.insertAdjacentHTML("afterbegin", `<div class="empty-state round-warning" role="alert">${message}</div>`);
+    }
+
     function cards(cardsToRender) {
       container.innerHTML = `<div class="combo-results">${cardsToRender.map((card, index) => cardMarkup(card, "", control(card, `card-${index}`, card.deckLabel))).join("")}</div>`;
     }
@@ -63,7 +69,10 @@
       `;
     }
 
-    function metaphor({ left, relation, right, guideTitle, guideBody }) {
+    function metaphor({ left, relation, right, guideTitle, guideBody, fixedPrefix, fixedRelation }) {
+      const slotOptions = (card, slot, title, fixed) => fixed
+        ? { resultControl: { locked: true, fixed: true, compact: true, title } }
+        : control(card, slot, title);
       container.innerHTML = `
         <div class="metaphor-board">
           <article class="metaphor-sentence">
@@ -76,8 +85,8 @@
             <p>${guideBody}</p>
           </div>
           <div class="metaphor-cards">
-            ${cardMarkup(left, "", control(left, "prefix", "前綴"))}
-            ${cardMarkup(relation, "relation-card", control(relation, "relation", "介係"))}
+            ${cardMarkup(left, "", slotOptions(left, "prefix", "前綴", fixedPrefix))}
+            ${cardMarkup(relation, "relation-card", slotOptions(relation, "relation", "介係", fixedRelation))}
             ${cardMarkup(right, "", control(right, "suffix", "後綴"))}
           </div>
         </div>
@@ -104,7 +113,7 @@
       `;
     }
 
-    return Object.freeze({ cards, combo, duel, empty, metaphor, salesPair, survival });
+    return Object.freeze({ cards, combo, duel, empty, metaphor, salesPair, survival, warning });
   }
 
   window.DebateVisionResults = Object.freeze({ create });

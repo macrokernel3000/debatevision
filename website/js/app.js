@@ -63,6 +63,8 @@ const survivalResultState = window.DEBATE_STATE.create({
 });
 const drawState = window.DEBATE_STATE.create({
   drawing: false,
+  spinInterval: 0,
+  spinTimeout: 0,
   stageCard: null
 });
 const summonState = window.DEBATE_STATE.create({
@@ -96,6 +98,7 @@ function drawWithLockedSlots(prefix, count, pool) {
 
 function genericResultControl(card, slot, title) {
   const bucket = genericLockBucket();
+  if (bucket.cards[slot] && cardKey(bucket.cards[slot]) !== cardKey(card)) bucket.locks.delete(slot);
   bucket.cards[slot] = card;
   return {
     key: slot,
@@ -454,7 +457,7 @@ function historyVariantLabel() {
   }
   if (activeMode.cardMode === "secretPlace") return decks[activeLibrary]?.label || "";
   if (activeMode.cardMode === "importanceDuel") {
-    return importanceActiveDeckIds().map((deckId) => variantLabel(deckId)).join(" + ");
+    return (isMobileAppView() ? importanceActiveDeckIds() : importanceSideDeckIds()).map(variantLabel).join(" + ");
   }
   const variantDecks = primaryVariantDeckIds();
   if (variantDecks.length) return variantLabel(activeLibrary);
@@ -532,7 +535,10 @@ function rememberDraw(cards, options = {}) {
     variant: historyVariantLabel(),
     roundNumber: historyService.nextRound(scope),
     time: new Date().toISOString(),
-    meta: historyReplay.entryMeta(activeMode, survivalState),
+    meta: historyReplay.entryMeta(activeMode, survivalState) || {
+      salesVariant: activeMode.cardMode === "salesPitch" ? salesState.variant : undefined,
+      metaphorVariant: activeMode.cardMode === "metaphorCompass" ? metaphorState.variant : undefined
+    },
     cards: cards.map((card) => ({
       name: card.name,
       deckId: card.deckId,
@@ -557,36 +563,61 @@ function cardsFromHistoryEntry(entry) {
 function restoreStoredHistoryEntry(entry, options = {}) {
   const cards = cardsFromHistoryEntry(entry);
   if (!cards.length) return false;
-
-  const stageDeckId = activeMode.secondaryDeck || activeSecondaryLibrary;
-  const stageCard = cards.find((card) => card.deckId === stageDeckId) || cards[0];
-  if (activeMode.cardMode === "summonMission") {
-    const replay = historyReplay.stageAndCards(cards, stageDeckId);
-    if (!replay.stage) {
-      resultsView.empty("這筆舊紀錄沒有保存現實任務，無法完整套回；請重新抽一場，新紀錄會保留任務。");
-      renderReelCard(null, "舊紀錄缺少任務");
-      return true;
-    }
-    const bucket = genericLockBucket();
-    bucket.cards.stage = replay.stage;
-    renderCombo(replay.stage, replay.cards, "本輪任務", { hideStageInDesktopResults: true });
-  } else if (activeMode.cardMode === "itemEnvironment") {
-    const replay = historyReplay.itemEnvironment(entry, cards, activeSecondaryLibrary);
-    if (replay?.kind === "battle") {
-      renderSurvivalBattle(replay.environment, replay.groups);
-    } else if (replay?.kind === "combo") {
-      renderCombo(replay.environment, replay.cards, "本輪異境", {
-        hideStageInDesktopResults: replay.hideStageInDesktopResults
-      });
+  stopDraw();
+  delete genericLockState.byMode[activeMode.id];
+  const [first, second, third] = cards;
+  const kind = activeMode.cardMode;
+  drawState.stageCard = first;
+  if (kind === "summonMission") {
+    const { stage, cards: roles } = historyReplay.stageAndCards(cards, activeMode.secondaryDeck);
+    if (!stage) {
+      resultsView.empty("這筆舊紀錄缺少任務，請重新抽一場。");
+      drawState.stageCard = null;
     } else {
-      resultsView.cards(replay?.cards || cards);
-      renderReelCard(stageCard);
+      genericLockBucket().cards.stage = stage;
+      drawCount.value = roles.length;
+      renderCombo(stage, roles, "本輪任務", { hideStageInDesktopResults: true });
     }
-  } else {
-    resultsView.cards(cards);
-    renderReelCard(stageCard);
-  }
-
+  } else if (kind === "itemEnvironment") {
+    const replay = historyReplay.itemEnvironment(entry, cards, activeSecondaryLibrary);
+    survivalState.variant = replay.kind === "battle" ? "battle" : "survival";
+    survivalState.noEnvironment = !replay.environment;
+    survivalState.lockEnvironment = false;
+    if (replay.kind === "battle") {
+      survivalState.groupCount = replay.groups.length;
+      for (const key of Object.keys(survivalState.counts)) survivalState.counts[key] = replay.groups[0]?.[key].length || 0;
+      survivalResults.startBattle(replay.environment, replay.groups);
+    } else {
+      drawCount.value = replay.cards.length;
+      survivalState.deckSelection = new Set(replay.cards.map((card) => card.deckId));
+      survivalResults.startSurvival(replay.environment || null, replay.cards);
+    }
+  } else if (kind === "importanceDuel" && second) {
+    importanceState.redDeck = first.deckId;
+    importanceState.blueDeck = second.deckId;
+    importanceState.selectedDecks = new Set(cards.map((card) => card.deckId));
+    renderDuel(cards);
+  } else if (kind === "metaphorCompass" && third) {
+    metaphorState.variant = entry.meta?.metaphorVariant || (entry.variant?.startsWith("抽象版") ? "abstract" : "concrete");
+    metaphorState.lifePrefixLocked = first.name === "人生";
+    metaphorState.prefixDeck = first.deckId;
+    metaphorState.suffixDeck = third.deckId;
+    renderMetaphorCompass([first, third], second);
+  } else if (kind === "salesPitch") {
+    salesState.variant = entry.meta?.salesVariant || (entry.variant?.startsWith("故事版") ? "story" : entry.variant?.startsWith("目標版") ? "target" : "supply");
+    salesState.noConcept = salesState.variant === "story" && (first.deckId === "items" || first.name === "無概念");
+    const products = first.deckId === "items" ? cards : cards.slice(1);
+    const challenge = salesState.noConcept ? modeControllers.salesPitch.noConceptCard : first;
+    if (salesState.variant === "target") salesState.audienceDeck = challenge.deckId;
+    drawCount.value = products.length;
+    renderSalesPair(products, challenge, { left: "我的產品", right: modeControllers.salesPitch.challengeLabels[salesState.variant] });
+  } else if (kind === "cardDictionary") {
+    dictionaryView.restore(cards);
+  } else if (kind === "secretPlace") {
+    activeLibrary = activePreview = first.deckId;
+    secretPlace.render(first, true, false);
+  } else resultsView.cards(cards);
+  renderAll();
   if (isMobileAppView() || options.mobileResult) {
     document.body.classList.add("has-mobile-draw-result");
     setMobileHistoryVisible(false);
@@ -957,13 +988,8 @@ const dictionaryView = window.DebateVisionCardDictionary.create({
   drawButton: drawDictionaryCards,
   normalizeCard,
   orderedDeckIds,
+  rememberDraw,
   resultContainer: dictionaryResult,
-  resultControlFor: (card, index) => ({
-    key: `dictionary-${index}`,
-    locked: genericLockBucket().locks.has(`dictionary-${index}`),
-    title: card.deckLabel || "卡牌",
-    compact: true
-  }),
   tokenIconMarkup,
   uiText
 });
@@ -998,10 +1024,7 @@ const survivalResults = window.DebateVisionSurvivalResultController.create({
   }),
   markDrawn,
   rememberDraw,
-  renderBattle: (environment, groups, locks) => renderSurvivalBattle(environment, groups, {
-    locks,
-    mobileControls: true
-  }),
+  renderBattle: renderSurvivalBattle,
   renderSurvival: (environment, cards, locks) => {
     drawState.stageCard = environment;
     renderReelCard(environment);
@@ -1053,7 +1076,7 @@ function renderEmptyState() {
 }
 
 function renderPoolWarning() {
-  resultsView.empty(uiText("warning.pool"));
+  resultsView.warning(uiText("warning.pool"));
   return [];
 }
 
@@ -1068,7 +1091,7 @@ function renderCombo(environment, cards, label, options = {}) {
   resultsView.combo(environment, cards, options);
 }
 
-function renderSurvivalBattle(environment, groups, options = {}) {
+function renderSurvivalBattle(environment, groups, locks, notice) {
   drawState.stageCard = environment;
   renderReelCard(environment);
   const environmentCard = {
@@ -1082,31 +1105,28 @@ function renderSurvivalBattle(environment, groups, options = {}) {
     environment: environmentCard,
     groups,
     cardMarkup,
-    resultControlFor: (card, slot, title) => ({
-      key: slot,
-      locked: genericLockBucket().locks.has(slot),
-      title,
-      compact: true
-    }),
-    locks: options.locks,
-    showControls: Boolean(options.mobileControls)
+    locks,
+    notice
   });
 }
 
 function renderDuel(cards) {
+  drawState.stageCard = cards[0];
   resultsView.duel(cards);
 }
 
 function renderMetaphorCompass(concepts, relation) {
   const [left, right] = concepts;
+  drawState.stageCard = left;
   metaphorState.currentCards = { prefix: left, relation, suffix: right };
   const guideTitle = metaphorState.variant === "concrete"
-    ? `請解釋：人生為什麼「${relation.name}${right.name}」？`
+    ? `請解釋：${left.name}為什麼「${relation.name}${right.name}」？`
     : `請解釋：為什麼「${left.name}${relation.name}${right.name}」可以成立？`;
   const guideBody = metaphorState.variant === "concrete"
     ? "可以先找相似點，再提出一個生活例子，最後補充這個比喻有哪些限制。"
     : "可以先重新定義兩個概念，再提出一個具體例子，最後回應可能的反例。";
-  resultsView.metaphor({ left, relation, right, guideTitle, guideBody });
+  const fixedRelation = metaphorState.variant === "concrete";
+  resultsView.metaphor({ left, relation, right, guideTitle, guideBody, fixedRelation, fixedPrefix: fixedRelation && metaphorState.lifePrefixLocked });
 }
 
 function renderSalesPair(items, challenge, labels) {
@@ -1135,7 +1155,6 @@ function createModeContext(count = activeMode.fixedCount || Math.max(1, Math.min
     get activeLibrary() { return activeLibrary; },
     get activeSecondaryLibrary() { return activeSecondaryLibrary; },
     decks,
-    get drawCountValue() { return Number(drawCount.value) || 1; },
     get currentStageCard() { return drawState.stageCard; },
     set currentStageCard(value) { drawState.stageCard = value; },
     get lastSecretCard() { return secretPlace.lastCard; },
@@ -1145,6 +1164,8 @@ function createModeContext(count = activeMode.fixedCount || Math.max(1, Math.min
     set secretRevealed(value) { secretPlace.revealed = value; },
     get salesVariant() { return salesState.variant; },
     get salesNoConcept() { return salesState.noConcept; },
+    get salesAudienceDeck() { return salesState.audienceDeck; },
+    get summonCategorySelection() { return summonState.categorySelection; },
     get survivalVariant() { return survivalState.variant; },
     get currentSurvivalCards() { return survivalResultState.cards; },
     get currentSurvivalEnvironment() { return survivalResultState.environment; },
@@ -1164,8 +1185,6 @@ function createModeContext(count = activeMode.fixedCount || Math.max(1, Math.min
     get metaphorLifePrefixLocked() { return metaphorState.lifePrefixLocked; },
     get metaphorPrefixDeck() { return metaphorState.prefixDeck; },
     get metaphorSuffixDeck() { return metaphorState.suffixDeck; },
-    get metaphorLocks() { return metaphorState.locks; },
-    get currentMetaphorCards() { return metaphorState.currentCards; },
     lockedResultCard,
     drawWithLockedSlots,
     cardGrid,
@@ -1226,22 +1245,18 @@ function shouldSkipReelAnimation() {
     && drawState.stageCard?.deckId === activeSecondaryLibrary;
 }
 
-function finishDraw(selected) {
-  if (!selected.length) {
-    renderReelCard(null, "抽選池不足");
-  } else {
-    rememberDraw(selected);
-    const first = selected[0];
-    if (activeMode.cardMode === "secretPlace") renderReelCard(drawState.stageCard);
-    else if (activeMode.cardMode === "salesPitch") renderReelCard(first);
-    else if (activeMode.cardMode === "metaphorCompass") renderReelCard(first);
-    else if (shouldSkipReelAnimation()) renderReelCard(drawState.stageCard);
-    else if (!activeSecondaryLibrary) renderReelCard(first);
-  }
+function stopDraw() {
+  window.clearInterval(drawState.spinInterval);
+  window.clearTimeout(drawState.spinTimeout);
   reel.classList.remove("is-spinning");
   drawState.drawing = false;
   drawButton.disabled = false;
-  if (selected.length && activeMode.cardMode !== "secretPlace" && activeMode.cardMode !== "cardDictionary" && isMobileAppView()) {
+}
+
+function finishDraw(selected) {
+  if (selected.length) rememberDraw(selected);
+  stopDraw();
+  if (activeMode.cardMode !== "secretPlace" && activeMode.cardMode !== "cardDictionary" && isMobileAppView()) {
     document.body.classList.add("has-mobile-draw-result");
     setMobileHistoryVisible(false);
   }
@@ -1254,7 +1269,7 @@ function spinDraw() {
   drawState.drawing = true;
   drawButton.disabled = true;
 
-  if (shouldSkipReelAnimation()) {
+  if (shouldSkipReelAnimation() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     finishDraw(drawResult());
     return;
   }
@@ -1263,7 +1278,7 @@ function spinDraw() {
 
   const reelPool = reelPoolForActiveMode();
 
-  const spinTimer = window.setInterval(() => {
+  drawState.spinInterval = window.setInterval(() => {
     if (activeMode.cardMode === "secretPlace") {
       renderReelCard(null, "秘密選號中");
       return;
@@ -1273,13 +1288,11 @@ function spinDraw() {
     renderReelCard(null, card.name);
   }, 60);
 
-  window.setTimeout(() => {
-    window.clearInterval(spinTimer);
-    finishDraw(drawResult());
-  }, 480);
+  drawState.spinTimeout = window.setTimeout(() => finishDraw(drawResult()), 480);
 }
-
 function setMode(modeId, options = {}) {
+  stopDraw();
+  delete genericLockState.byMode[activeMode.id];
   if (!options.preserveMobileHome) document.body.classList.remove("has-mobile-home");
   document.body.classList.remove("has-mobile-draw-result");
   setMobileHistoryVisible(false);
@@ -1329,6 +1342,7 @@ function setMode(modeId, options = {}) {
 
 function showMobileHome() {
   if (!isMobileAppView()) return;
+  stopDraw();
   document.body.classList.remove("has-mobile-draw-result");
   document.body.classList.add("has-mobile-home");
   setMobileHistoryVisible(false);
@@ -1342,6 +1356,7 @@ function showMobileHome() {
 }
 
 function renderAll() {
+  if (drawState.drawing) stopDraw();
   const mobileView = isMobileAppView();
   if (mobileView) {
     modeShell.renderMenu();
@@ -1389,6 +1404,7 @@ document.addEventListener("keydown", (event) => {
 
 drawButton.addEventListener("click", spinDraw);
 drawCount.addEventListener("input", () => {
+  if (drawState.drawing) stopDraw();
   if (activeMode.cardMode !== "itemEnvironment" || survivalState.variant !== "battle") return;
   survivalState.groupCount = Math.max(1, Math.min(8, Number(drawCount.value) || 1));
 });
@@ -1498,7 +1514,7 @@ function handleHistoryItemOpen(item, options = {}) {
   if (!restored) return;
   historyView.activate(item);
   if (!options.skipScroll) {
-    playArea?.scrollIntoView({ behavior: "smooth", block: "start" });
+    (activeMode.cardMode === "cardDictionary" ? dictionaryResult : playArea)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
 
@@ -1536,12 +1552,13 @@ document.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
     const bucket = genericLockBucket();
-    if (bucket.locks.has("challenge")) bucket.locks.delete("challenge");
-    else bucket.locks.add("challenge");
-    if (drawState.stageCard) bucket.cards.challenge = drawState.stageCard;
+    if (bucket.locks.has("stage")) bucket.locks.delete("stage");
+    else bucket.locks.add("stage");
+    if (drawState.stageCard) bucket.cards.stage = drawState.stageCard;
     renderReelCard(drawState.stageCard);
-    const resultLock = cardGrid.querySelector('[data-generic-result-lock="challenge"]');
-    const locked = bucket.locks.has("challenge");
+    reel.querySelector("[data-reel-mission-lock]")?.focus({ preventScroll: true });
+    const resultLock = cardGrid.querySelector('[data-generic-result-lock="stage"]');
+    const locked = bucket.locks.has("stage");
     resultLock?.classList.toggle("is-locked", locked);
     resultLock?.setAttribute("aria-pressed", String(locked));
     resultLock?.setAttribute("aria-label", `${locked ? "取消鎖定" : "鎖定"}任務`);
@@ -1559,6 +1576,8 @@ document.addEventListener("click", (event) => {
     survivalResults.toggleLock("environment");
     return;
   }
+  const reroll = event.target.closest("[data-mobile-reroll-group]");
+  if (reroll && !isMobileAppView()) return survivalResults.rerollGroup(reroll.dataset.mobileRerollGroup);
   const survivalLockButton = event.target.closest("[data-mobile-result-lock]");
   if (survivalLockButton && !isMobileAppView()) {
     event.preventDefault();
@@ -1580,10 +1599,11 @@ document.addEventListener("click", (event) => {
   lockButton.querySelector("span").textContent = locks.has(slot) ? "🔒" : "🔓";
   lockButton.querySelector("b").textContent = locks.has(slot) ? "已鎖定" : "鎖定";
   lockButton.closest(".battle-card")?.classList.toggle("is-mobile-result-locked", locks.has(slot));
+  if (slot === "stage" && activeMode.cardMode === "summonMission") renderReelCard();
 });
 
 window.DebateVisionDeckControlEvents.bind({
-  clearStageCard: () => { drawState.stageCard = null; },
+  clearStageCard: () => { stopDraw(); survivalResults.clear(); drawState.stageCard = null; },
   ensureSalesAudienceDeck,
   getActiveMode: () => activeMode,
   renderAll,
@@ -1720,6 +1740,10 @@ function setResetConfirmState(active) {
 }
 
 function resetActiveModeCards() {
+  stopDraw();
+  delete genericLockState.byMode[activeMode.id];
+  drawState.stageCard = null;
+  renderEmptyState();
   resetModeSelections();
   survivalResults.clear();
   resetSecretPlaceState();

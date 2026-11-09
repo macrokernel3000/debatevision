@@ -1076,12 +1076,7 @@
     margin-bottom: 10px;
   }
 
-  body[data-active-mode="metaphor-compass"].has-mobile-draw-result .metaphor-board {
-    gap: 0;
-  }
-
-  body[data-active-mode="metaphor-compass"].has-mobile-draw-result .metaphor-guide,
-  body[data-active-mode="metaphor-compass"].has-mobile-draw-result .metaphor-cards {
+  body[data-active-mode="metaphor-compass"].has-mobile-draw-result .metaphor-guide {
     display: none;
   }
 

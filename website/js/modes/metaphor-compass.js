@@ -8,7 +8,8 @@
       const lockedPrefix = fixedPrefix || ctx.lockedResultCard?.("prefix", [ctx.metaphorPrefixDeck]);
       const lockedRelation = fixedRelation || ctx.lockedResultCard?.("relation", [ctx.activeSecondaryLibrary]);
       const lockedSuffix = ctx.lockedResultCard?.("suffix", [ctx.metaphorSuffixDeck]);
-      const prefix = lockedPrefix || ctx.pickFromAvailable(ctx.metaphorPrefixDeck, 1)[0];
+      const prefixExcludedKeys = new Set(lockedSuffix?.deckId === ctx.metaphorPrefixDeck ? [ctx.cardKey(lockedSuffix)] : []);
+      const prefix = lockedPrefix || ctx.pickFromAvailable(ctx.metaphorPrefixDeck, 1, prefixExcludedKeys)[0];
       const suffixExcludedKeys = new Set(prefix?.deckId === ctx.metaphorSuffixDeck ? [ctx.cardKey(prefix)] : []);
       const suffix = lockedSuffix || ctx.pickFromAvailable(ctx.metaphorSuffixDeck, 1, suffixExcludedKeys)[0];
       const newRelation = lockedRelation ? [] : ctx.pickFrom(ctx.activeSecondaryLibrary, 1);
