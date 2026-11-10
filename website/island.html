@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>奇想島｜辯論世界</title>
   <link rel="stylesheet" href="./styles/components/brand.css?v=20260810-2">
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=adventure">
+  <link rel="stylesheet" href="./styles/components/history.css?v=island">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=history">
   <script defer src="../data/generated/decks.js"></script>
-  <script defer src="../data/maps/wonder-island.js?v=adventure"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=adventure"></script>
+  <script defer src="../data/maps/wonder-island.js?v=history"></script>
+  <script defer src="./js/services/history-service.js?v=20261110-release"></script>
+  <script defer src="./js/components/history.js?v=island"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=history"></script>
 </head>
 <body>
   <main class="island">
@@ -65,8 +68,8 @@
     </section>
     <details class="island-history">
       <summary>冒險紀錄</summary>
-      <p id="island-history-empty">完成一次抽卡後，這裡就會留下紀錄。</p>
-      <ol id="island-history-list"></ol>
+      <div class="draw-history" id="island-history-list"></div>
+      <p id="island-history-status" role="status" hidden></p>
     </details>
   </main>
 </body>

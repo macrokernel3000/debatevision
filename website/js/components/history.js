@@ -1,5 +1,5 @@
 (() => {
-  function create({ container, historyService, cardLabel }) {
+  function create({ container, historyService, cardLabel, replay = true }) {
     function roundTitle(roundNumber) {
       return `第${roundNumber}場`;
     }
@@ -15,7 +15,7 @@
       const entryMarkup = (entry, index, { pinned = false } = {}) => {
         const roundNumber = Number(entry.roundNumber) || entries.length - index;
         return `
-          <article class="history-item${pinned ? " is-pinned" : ""}" ${pinned ? `data-pinned-history-index="${index}"` : `data-history-index="${index}"`} role="button" tabindex="0" aria-label="查看${roundTitle(roundNumber)}紀錄">
+          <article class="history-item${pinned ? " is-pinned" : ""}" ${replay ? `${pinned ? `data-pinned-history-index="${index}"` : `data-history-index="${index}"`} role="button" tabindex="0" aria-label="查看${roundTitle(roundNumber)}紀錄"` : ""}>
             <div class="history-item-head">
               <strong>${roundTitle(roundNumber)}</strong>
               <div class="history-item-meta">

@@ -20,17 +20,43 @@
   const allTools = Object.values(categories).flat();
   const toolCards = new Map(window.DEBATE_DECKS.items.cards.map((card) => [card.name, card]));
   const worlds = new Map(window.DEBATE_DECKS.worlds.cards.map((card) => [card.name, card]));
-  const historyKey = "debatevision.island.history.v1";
+  const historyScope = "wonder-island";
+  const historyService = window.DEBATE_HISTORY_SERVICE.create({
+    storageKey: "debatevision.island.history.v2"
+  });
+  const historyContainer = byId("island-history-list");
+  const historyStatus = byId("island-history-status");
+  const historyView = window.DebateVisionHistory.create({
+    container: historyContainer,
+    historyService,
+    cardLabel: ({ name }) => name,
+    replay: false
+  });
   const destinationName = new URLSearchParams(location.search).get("destination");
-  let adventureHistory = [];
+
+  function rememberAdventure(destination, tools, id) {
+    historyService.remember(historyScope, {
+      id,
+      roundNumber: historyService.nextRound(historyScope),
+      cards: [{ name: destination }, ...tools.map((name) => ({ name }))]
+    });
+  }
+
   try {
-    const stored = JSON.parse(localStorage.getItem(historyKey));
+    const legacyKey = "debatevision.island.history.v1";
+    const stored = JSON.parse(localStorage.getItem(legacyKey));
     if (Array.isArray(stored)) {
-      adventureHistory = stored.filter((entry) =>
-        typeof entry?.destination === "string" && Array.isArray(entry.tools));
+      const existing = new Set(historyService.entries(historyScope).map(({ id }) => id));
+      for (const [index, entry] of [...stored.slice(0, 20).entries()].reverse()) {
+        const id = `legacy-${index}`;
+        if (existing.has(id) || !locations.some(({ name }) => name === entry?.destination) ||
+            !Array.isArray(entry.tools)) continue;
+        rememberAdventure(entry.destination, entry.tools.filter((name) => toolCards.has(name)), id);
+      }
+      if (!historyService.storageUnavailable) localStorage.removeItem(legacyKey);
     }
   } catch {
-    // Keep the current page playable when storage is unavailable.
+    // Keep playing when the old history cannot be read.
   }
   let spinning = false;
   let selected = [];
@@ -97,18 +123,23 @@
     location.assign(url);
   }
 
-  function renderHistory() {
-    byId("island-history-empty").hidden = adventureHistory.length > 0;
-    byId("island-history-list").replaceChildren(...adventureHistory.map(({ destination, tools }) => {
-      const row = document.createElement("li");
-      const title = document.createElement("strong");
-      title.textContent = destination;
-      const cards = document.createElement("span");
-      cards.textContent = tools.join("、");
-      row.append(title, cards);
-      return row;
-    }));
-  }
+  historyContainer.addEventListener("click", (event) => {
+    const recent = event.target.closest("[data-history-pin-index]");
+    const pinned = event.target.closest("[data-pinned-unpin-index]");
+    if (!recent && !pinned) return;
+    const result = recent
+      ? historyService.togglePin(historyScope, recent.dataset.historyPinIndex)
+      : historyService.unpin(historyScope, pinned.dataset.pinnedUnpinIndex);
+    historyStatus.hidden = !result.full;
+    historyStatus.textContent = result.full ? "釘選已滿，請先取消一筆釘選。" : "";
+    if (!result.changed) return;
+    historyView.render(historyScope);
+    if (recent) {
+      historyContainer.querySelector(`[data-history-pin-index="${recent.dataset.historyPinIndex}"]`)?.focus();
+    } else {
+      historyContainer.querySelector("[data-pinned-unpin-index], [data-history-pin-index]")?.focus();
+    }
+  });
 
   function showMission({ name, card, mission, tile, art: [artX, artY] = [] }) {
     const world = mission || worlds.get(card);
@@ -157,16 +188,11 @@
     }
     selected = kept;
     renderBackpack(`抽到 ${selected.join("、")}。`);
-    adventureHistory = [{ destination: destinationName, tools: selected }, ...adventureHistory].slice(0, 20);
-    try {
-      localStorage.setItem(historyKey, JSON.stringify(adventureHistory));
-    } catch {
-      // The visible history still works for this visit.
-    }
-    renderHistory();
+    rememberAdventure(destinationName, selected);
+    historyView.render(historyScope);
   }
 
-  renderHistory();
+  historyView.render(historyScope);
   const missionLocation = locations.find(({ name }) => name === destinationName);
   if (missionLocation) {
     showMission(missionLocation);
