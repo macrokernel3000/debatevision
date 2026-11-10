@@ -201,13 +201,16 @@
       portrait.style.backgroundSize = residentArt.size;
       portrait.style.backgroundPosition = resident.portrait;
       const label = document.createElement("strong");
-      const role = window.DEBATE_ISLAND_ROLES[resident.roleId];
-      label.textContent = role.title;
+      const role = window.DEBATE_DECKS[resident.deck || "roles"].cards
+        .find(({ name }) => name === resident.card);
+      label.textContent = role.name;
       const identity = document.createElement("p");
       identity.className = "island-resident-identity";
-      identity.textContent = role.kind + " ・ " + resident.name;
+      const kind = resident.deck === "summons" ? role.rarity
+        : role.tags.includes("情境身分") ? "身分" : "職業";
+      identity.textContent = kind + " ・ " + resident.name;
       const trait = document.createElement("p");
-      trait.textContent = role.trait;
+      trait.textContent = role.lore;
       const note = document.createElement("p");
       note.textContent = resident.note;
       card.append(portrait, label, identity, trait, note);
