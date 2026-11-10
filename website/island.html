@@ -11,7 +11,7 @@
   <script defer src="../data/maps/wonder-island.js?v=replay"></script>
   <script defer src="./js/services/history-service.js?v=20261110-release"></script>
   <script defer src="./js/components/history.js?v=island"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=tool-pool"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=backpack"></script>
 </head>
 <body>
   <main class="island">
@@ -54,6 +54,16 @@
         <section class="island-backpack" aria-labelledby="backpack-title">
           <h3 id="backpack-title">探險背包</h3>
           <div class="island-controls">
+            <label>抽取數量
+              <select id="island-tool-count">
+                <option value="1">1 件</option>
+                <option value="2">2 件</option>
+                <option value="3" selected>3 件</option>
+                <option value="4">4 件</option>
+                <option value="5">5 件</option>
+                <option value="6">6 件</option>
+              </select>
+            </label>
             <button class="island-primary" id="draw-items" type="button">重抽道具</button>
           </div>
           <p class="island-hint" id="island-status" role="status"></p>

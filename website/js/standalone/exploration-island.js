@@ -14,6 +14,7 @@
   const missionPage = byId("island-mission");
   const itemList = byId("island-items");
   const results = byId("island-results");
+  const count = byId("island-tool-count");
   const draw = byId("draw-items");
   const status = byId("island-status");
   const toolCards = new Map(window.DEBATE_DECKS.items.cards.map((card) => [card.name, card]));
@@ -33,9 +34,10 @@
   const destinationName = params.get("destination");
   const replayId = params.get("replay");
 
-  function rememberAdventure(destination, tools, id) {
+  function rememberAdventure(destination, tools, id, drawCount) {
     historyService.remember(historyScope, {
       id,
+      drawCount,
       roundNumber: historyService.nextRound(historyScope),
       cards: [{ name: destination }, ...tools.map((name) => ({ name }))]
     });
@@ -70,16 +72,18 @@
   }
 
   function renderBackpack(message) {
+    const drawCount = Number(count.value);
+    for (const option of count.options) option.disabled = Number(option.value) < locked.size;
     itemList.replaceChildren(...allTools.map((name) => {
       const control = button(name, () => {
         if (locked.has(name)) return;
         if (selected.includes(name)) selected = selected.filter((item) => item !== name);
-        else if (selected.length < 3) selected.push(name);
+        else if (selected.length < drawCount) selected.push(name);
         renderBackpack();
         [...itemList.children].find((item) => item.textContent === name)?.focus();
       });
       control.setAttribute("aria-pressed", selected.includes(name));
-      control.setAttribute("aria-disabled", locked.has(name) || (selected.length === 3 && !selected.includes(name)));
+      control.setAttribute("aria-disabled", locked.has(name) || (selected.length >= drawCount && !selected.includes(name)));
       return control;
     }));
 
@@ -107,15 +111,21 @@
       tile.append(lock);
       return tile;
     }));
-    status.textContent = message || `已選 ${selected.length}／3 件。鎖定的道具會留在背包。`;
-    draw.disabled = locked.size === 3;
+    status.textContent = message || `已選 ${selected.length}／${drawCount} 件。鎖定的道具會留在背包。`;
+    draw.disabled = locked.size >= drawCount;
   }
 
-  function visit(index) {
+  function visit(index, keepBackpack = false) {
     if (spinning) return;
     const url = new URL(location.href);
     url.searchParams.set("destination", locations[index].name);
     url.searchParams.delete("replay");
+    url.searchParams.delete("backpack");
+    if (keepBackpack) {
+      url.searchParams.set("backpack", JSON.stringify({
+        count: Number(count.value), tools: selected, locks: [...locked]
+      }));
+    }
     location.assign(url);
   }
 
@@ -155,6 +165,7 @@
     if (!entry?.cards?.length) return;
     const url = new URL(location.href);
     url.searchParams.set("destination", entry.cards[0].name);
+    url.searchParams.delete("backpack");
     url.searchParams.set("replay", entry.id);
     location.assign(url);
   }
@@ -180,7 +191,7 @@
     byId("reroll-region").addEventListener("click", () => {
       const options = locations.map((region, index) => ({ region, index }))
         .filter(({ region }) => region.name !== name);
-      visit(options[Math.floor(Math.random() * options.length)].index);
+      visit(options[Math.floor(Math.random() * options.length)].index, true);
     });
     missionPage.hidden = false;
     const replay = replayId && [
@@ -188,7 +199,11 @@
     ].find((entry) => entry.id === replayId && entry.cards[0]?.name === name);
     if (replay) {
       selected = replay.cards.slice(1).map(({ name }) => name).filter((name) => toolCards.has(name));
+      count.value = replay.drawCount || Math.max(1, Math.min(6, selected.length || 3));
       renderBackpack(`已叫回第 ${replay.roundNumber} 場的道具。`);
+    } else if (restoreBackpack()) {
+      renderBackpack("已帶著原有道具抵達新區域。");
+      recordBackpack();
     } else {
       drawTools();
     }
@@ -199,20 +214,39 @@
   regions.style.setProperty("--map-art", `url("${mapImage.src}")`);
   const svgNamespace = "http://www.w3.org/2000/svg";
 
+  function restoreBackpack() {
+    try {
+      const saved = JSON.parse(params.get("backpack"));
+      if (!Number.isInteger(saved?.count) || saved.count < 1 || saved.count > 6 ||
+          !Array.isArray(saved.tools) || !Array.isArray(saved.locks)) return false;
+      count.value = saved.count;
+      selected = [...new Set(saved.tools)].filter((name) => allTools.includes(name)).slice(0, saved.count);
+      locked = new Set(saved.locks.filter((name) => selected.includes(name)));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   draw.addEventListener("click", drawTools);
+  count.addEventListener("change", drawTools);
 
   function drawTools() {
     const kept = selected.filter((name) => locked.has(name));
     const alternatives = allTools.filter((name) => !selected.includes(name));
     const fallback = allTools.filter((name) => selected.includes(name) && !locked.has(name));
     for (const group of [alternatives, fallback]) {
-      while (kept.length < 3 && group.length) {
+      while (kept.length < Number(count.value) && group.length) {
         kept.push(...group.splice(Math.floor(Math.random() * group.length), 1));
       }
     }
     selected = kept;
     renderBackpack(`抽到 ${selected.join("、")}。`);
-    rememberAdventure(destinationName, selected);
+    recordBackpack();
+  }
+
+  function recordBackpack() {
+    rememberAdventure(destinationName, selected, undefined, Number(count.value));
     historyView.render(historyScope);
   }
 
