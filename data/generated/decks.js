@@ -125,7 +125,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "救一間學校",
-        "lore": "讓一間混亂或快倒閉的學校重新運作，必須處理學生、老師、家長與資源。",
+        "lore": "讓一間混亂或快倒閉的學校重新運作，必須處理學生、校方、家長與資源。",
         "imageId": "missions_07",
         "icon": "🏫",
         "iconAsset": "",
@@ -139,7 +139,7 @@ window.DEBATE_DECKS = {
         ],
         "challenges": [
           "起步階段：找出學校最急迫的問題",
-          "修復階段：協調學生、老師、家長與資源",
+          "修復階段：協調學生、校方、家長與資源",
           "長期階段：建立能自行運作且持續改善的制度"
         ]
       },
@@ -5591,7 +5591,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_future_city.svg?v=0a3c9d2ba1",
         "tokenIcon": "🌆",
         "image": "../assets/icons/worlds/worlds_FutureCity.webp?v=f1cba295b4",
-        "rarity": "B",
+        "rarity": "C",
         "tags": [
           "城市",
           "科幻",
@@ -5711,7 +5711,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_lab.svg?v=653354e0ff",
         "tokenIcon": "🧪",
         "image": "../assets/icons/worlds/worlds_laboratory.webp?v=19026200fd",
-        "rarity": "B",
+        "rarity": "C",
         "tags": [
           "科學",
           "危機",
@@ -5802,6 +5802,239 @@ window.DEBATE_DECKS = {
           "第2關：說說手上的道具怎麼用",
           "第3關：和隊友一起帶小夥伴找到星星"
         ]
+      },
+      {
+        "name": "棉花糖花園",
+        "lore": "粉紅花園要開門了，卻少了一塊招牌。你會做一塊什麼樣的招牌？",
+        "imageId": "🌸",
+        "icon": "🌸",
+        "iconAsset": "",
+        "tokenIcon": "🌸",
+        "image": "",
+        "rarity": "A",
+        "tags": [
+          "花園",
+          "創作"
+        ],
+        "challenges": [
+          "第1關：選一個招牌形狀",
+          "第2關：用手上的道具做招牌",
+          "第3關：把招牌掛在最容易看到的地方"
+        ]
+      },
+      {
+        "name": "彩虹車站",
+        "lore": "彩虹列車快到了，三個包裹要去不同的月台。你會怎麼分？",
+        "imageId": "🚂",
+        "icon": "🚂",
+        "iconAsset": "",
+        "tokenIcon": "🚂",
+        "image": "",
+        "rarity": "A",
+        "tags": [
+          "交通",
+          "分類"
+        ],
+        "challenges": [
+          "第1關：替包裹做記號",
+          "第2關：想辦法把包裹送到月台",
+          "第3關：檢查有沒有送錯"
+        ]
+      },
+      {
+        "name": "蘑菇小鎮",
+        "lore": "一場雨把蘑菇小鎮的路淹成了水窪。你會怎麼幫郵差過去？",
+        "imageId": "🍄",
+        "icon": "🍄",
+        "iconAsset": "",
+        "tokenIcon": "🍄",
+        "image": "",
+        "rarity": "A",
+        "tags": [
+          "雨天",
+          "合作"
+        ],
+        "challenges": [
+          "第1關：找一條水最淺的路",
+          "第2關：用手上的道具想個過法",
+          "第3關：做個記號讓下一個人也會走"
+        ]
+      },
+      {
+        "name": "泡泡海灣",
+        "lore": "海風把準備好的彩旗吹散了。你會怎麼把它們找回來？",
+        "imageId": "🫧",
+        "icon": "🫧",
+        "iconAsset": "",
+        "tokenIcon": "🫧",
+        "image": "",
+        "rarity": "A",
+        "tags": [
+          "海灣",
+          "尋找"
+        ],
+        "challenges": [
+          "第1關：找找風往哪裡吹",
+          "第2關：用手上的道具撿回彩旗",
+          "第3關：想個辦法讓彩旗不再飛走"
+        ]
+      },
+      {
+        "name": "企鵝冰店",
+        "lore": "企鵝要送冰棒去野餐，但路上有大太陽。你會怎麼幫忙？",
+        "imageId": "🐧",
+        "icon": "🐧",
+        "iconAsset": "",
+        "tokenIcon": "🐧",
+        "image": "",
+        "rarity": "A",
+        "tags": [
+          "冰雪",
+          "合作"
+        ],
+        "challenges": [
+          "第1關：找出有陰影的路",
+          "第2關：用手上的道具替冰棒遮陽",
+          "第3關：把冰棒分給野餐的夥伴"
+        ]
+      },
+      {
+        "name": "月亮郵局",
+        "lore": "有一封信忘了寫地址，只畫了一顆星。你會怎麼找到收信的地方？",
+        "imageId": "🌙",
+        "icon": "🌙",
+        "iconAsset": "",
+        "tokenIcon": "🌙",
+        "image": "",
+        "rarity": "A",
+        "tags": [
+          "月亮",
+          "推理"
+        ],
+        "challenges": [
+          "第1關：看看信封上的圖案",
+          "第2關：找找哪裡也有一樣的星星",
+          "第3關：想個方法確認有沒有送對"
+        ]
+      },
+      {
+        "name": "音樂森林",
+        "lore": "森林要辦演奏會，有一種聲音還沒找到。你想帶來什麼聲音？",
+        "imageId": "🎵",
+        "icon": "🎵",
+        "iconAsset": "",
+        "tokenIcon": "🎵",
+        "image": "",
+        "rarity": "A",
+        "tags": [
+          "森林",
+          "音樂"
+        ],
+        "challenges": [
+          "第1關：選一種喜歡的聲音",
+          "第2關：用手上的道具做出聲音",
+          "第3關：和夥伴排一段節奏"
+        ]
+      },
+      {
+        "name": "停電之城",
+        "lore": "整座城市停電，備用電力只夠支援少數設施。你會怎麼安排供電順序？",
+        "imageId": "🔌",
+        "icon": "🔌",
+        "iconAsset": "",
+        "tokenIcon": "🔌",
+        "image": "",
+        "rarity": "C",
+        "tags": [
+          "城市",
+          "資源",
+          "取捨"
+        ],
+        "challenges": [
+          "第1關：盤點各設施的急迫需求",
+          "第2關：訂出分配規則並回應反對意見",
+          "第3關：安排復電後的檢討與備援"
+        ]
+      },
+      {
+        "name": "遷村海岸",
+        "lore": "海水逐年逼近聚落，有人想留在原地，有人希望搬走。你會如何提出方案？",
+        "imageId": "🌊",
+        "icon": "🌊",
+        "iconAsset": "",
+        "tokenIcon": "🌊",
+        "image": "",
+        "rarity": "C",
+        "tags": [
+          "環境",
+          "遷移",
+          "協商"
+        ],
+        "challenges": [
+          "第1關：確認受影響住戶與可用土地",
+          "第2關：比較原地防護與分階段搬遷的代價",
+          "第3關：設計補助與申訴方式"
+        ]
+      },
+      {
+        "name": "邊界水庫",
+        "lore": "兩個聚落共用一座水庫，旱季的水量不足。怎麼分才合理？",
+        "imageId": "💧",
+        "icon": "💧",
+        "iconAsset": "",
+        "tokenIcon": "💧",
+        "image": "",
+        "rarity": "C",
+        "tags": [
+          "水源",
+          "分配",
+          "協商"
+        ],
+        "challenges": [
+          "第1關：估算飲水與生產的最低需求",
+          "第2關：談出配水與節水規則",
+          "第3關：訂出何時重新調整分配"
+        ]
+      },
+      {
+        "name": "孤島檔案館",
+        "lore": "暴風雨將淹沒一座檔案館，能帶走的資料有限。你會優先保存什麼？",
+        "imageId": "🗃️",
+        "icon": "🗃️",
+        "iconAsset": "",
+        "tokenIcon": "🗃️",
+        "image": "",
+        "rarity": "C",
+        "tags": [
+          "記憶",
+          "文化",
+          "取捨"
+        ],
+        "challenges": [
+          "第1關：找出無法補回的資料",
+          "第2關：比較公開價值與當事人的隱私",
+          "第3關：安排撤離後的保存與查閱方式"
+        ]
+      },
+      {
+        "name": "浮空港口",
+        "lore": "長期停航讓島上的居民物資不足，港口只能逐步開放。哪些航班應該先恢復？",
+        "imageId": "⚓",
+        "icon": "⚓",
+        "iconAsset": "",
+        "tokenIcon": "⚓",
+        "image": "",
+        "rarity": "C",
+        "tags": [
+          "交通",
+          "供應",
+          "取捨"
+        ],
+        "challenges": [
+          "第1關：盤點各航班能滿足的需求",
+          "第2關：訂出優先順序並說明理由",
+          "第3關：安排應變方案與定期檢討"
+        ]
       }
     ]
   },
@@ -5858,8 +6091,8 @@ window.DEBATE_DECKS = {
         "challenges": []
       },
       {
-        "name": "老師",
-        "lore": "能組織學習、分配任務、穩定孩子與團隊秩序。",
+        "name": "學習策劃員",
+        "lore": "能把學習目標拆成小步驟、安排分工並帶動團隊合作。",
         "imageId": "roles_老師",
         "icon": "",
         "iconAsset": "../assets/icons/roles/roles_老師.webp?v=412c69eefb",
