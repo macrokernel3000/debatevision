@@ -16,7 +16,9 @@ AI_START_HERE.md
 
 ## 使用方式
 
-「奇想島探險」可從活動首頁進入，也可直接預覽 `website/island.html`。島圖使用獨立的 WebP，十二個地標的位置定義在 `website/js/standalone/exploration-island.js`，任務文字沿用異境卡牌組。探險背包每次進入地點時會重新開始。
+「奇想島探險」可從活動首頁進入，也可直接預覽 `website/island.html`。地點集中在 `data/maps/wonder-island.js`。`pin` 是地名位置，`boundary` 是地界與點擊範圍，座標都從地圖左上角以百分比計算。
+
+新增地點時，可用 `card` 連到現有異境卡，或用 `mission` 設定地圖專屬任務。底圖上已有的地景用 `art` 指定任務頁的取景中心。獨立地景則像海邊市集一樣，用 `tile.image` 指定插畫，再用 `tile.bounds` 填入左、上、寬、高四個百分比。探險背包每次進入地點時會重新開始。
 
 ### Windows 本機預覽
 
