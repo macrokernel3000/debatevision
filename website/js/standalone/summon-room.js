@@ -3,7 +3,7 @@
   const api = window.DebateVisionMobileApi;
   if (!room || !api || api.activeMode.id !== "reality-summon") return;
 
-  const strip = room.querySelector(".summon-mission-strip");
+  const book = room.querySelector(".summon-mission-book");
   const altar = room.querySelector(".summon-altar");
   const count = room.querySelector(".summon-count select");
   const settings = room.querySelector(".summon-settings");
@@ -13,6 +13,7 @@
   const position = room.querySelector(".summon-position");
   const draw = room.querySelector("[data-summon-draw]");
   const accept = room.querySelector("[data-summon-accept]");
+  const acceptLabel = accept.querySelector(".summon-accept-label");
   const random = room.querySelector("[data-summon-random]");
   const arrows = [...room.querySelectorAll("[data-summon-step]")];
   const types = [...room.querySelectorAll("[data-summon-type]")];
@@ -22,9 +23,10 @@
   let mission;
   let index = 0;
   let summoning = false;
-  let frame;
+  let pageTurn;
+  let swipe;
 
-  function slide(card, ordinal) {
+  function spread(card, ordinal) {
     const article = document.createElement("article");
     article.className = "summon-mission-card";
     article.dataset.mission = card.name;
@@ -37,7 +39,6 @@
     if (imageUrl) {
       const image = new Image();
       image.alt = "";
-      image.loading = ordinal === 0 ? "eager" : "lazy";
       image.decoding = "async";
       image.addEventListener("error", () => image.remove(), { once: true });
       image.src = imageUrl;
@@ -53,33 +54,95 @@
 
   function updateControls() {
     const card = missions[index];
+    const busy = summoning || Boolean(pageTurn);
+    const accepted = Boolean(mission && card?.name === mission.name);
+    book.setAttribute("aria-busy", String(Boolean(pageTurn)));
+    position.setAttribute("aria-live", pageTurn ? "off" : "polite");
     position.textContent = card ? `${String(index + 1).padStart(2, "0")} / ${missions.length}` : "沒有可選任務";
-    arrows[0].disabled = summoning || index === 0;
-    arrows[1].disabled = summoning || index >= missions.length - 1;
-    random.disabled = summoning || !card;
-    accept.disabled = summoning || !card;
+    arrows[0].disabled = busy || index === 0;
+    arrows[1].disabled = busy || index >= missions.length - 1;
+    random.disabled = busy || !card;
+    accept.disabled = busy || !card;
+    acceptLabel.textContent = accepted ? "前往祭壇" : "接受任務";
     contract.textContent = mission?.name || "尚未接受任務";
     challenges.hidden = !mission?.challenges?.length;
-    settings.disabled = summoning;
-    draw.disabled = summoning || !mission;
+    settings.disabled = busy;
+    draw.disabled = busy || !mission;
     count.value = api.drawCount.value;
     for (const button of types) button.setAttribute("aria-pressed", String(api.summonCategorySelection.has(button.dataset.summonType)));
-    for (const item of strip.children) item.classList.toggle("is-accepted", item.dataset.mission === mission?.name);
+    book.firstElementChild?.classList.toggle("is-accepted", accepted);
   }
 
   function show(indexToShow) {
     index = Math.max(0, Math.min(indexToShow, missions.length - 1));
-    const card = strip.children[index];
-    if (card) strip.scrollLeft = card.offsetLeft;
+    const card = missions[index];
+    if (card) book.replaceChildren(spread(card, index));
+    else book.replaceChildren();
     updateControls();
+  }
+
+  function cancelTurn() {
+    pageTurn?.abort();
+    pageTurn = undefined;
+  }
+
+  async function flipTo(next, direction, duration, signal) {
+    if (next === index || signal.aborted) return;
+    const previous = book.firstElementChild;
+    show(next);
+    if (motion.matches || !previous || !book.animate) return;
+
+    const turningSide = direction > 0 ? 1 : 0;
+    const heldSide = 1 - turningSide;
+    const hold = previous.children[heldSide].cloneNode(true);
+    hold.classList.add("summon-page-hold", heldSide ? "is-right" : "is-left");
+    hold.setAttribute("aria-hidden", "true");
+    const leaf = document.createElement("div");
+    leaf.className = `summon-page-leaf ${turningSide ? "is-right" : "is-left"}`;
+    leaf.setAttribute("aria-hidden", "true");
+    leaf.append(previous.children[turningSide].cloneNode(true), book.firstElementChild.children[heldSide].cloneNode(true));
+    book.append(hold, leaf);
+    const turn = leaf.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${-180 * direction}deg)` }], { duration, easing: "cubic-bezier(.35,.12,.36,1)", fill: "both" });
+    const uncover = hold.animate([{ opacity: 1 }, { opacity: 1, offset: .49 }, { opacity: 0, offset: .5 }, { opacity: 0 }], { duration, fill: "both" });
+    const cancel = () => { turn.cancel(); uncover.cancel(); };
+    signal.addEventListener("abort", cancel, { once: true });
+    await Promise.allSettled([turn.finished, uncover.finished]);
+    signal.removeEventListener("abort", cancel);
+    leaf.remove();
+    hold.remove();
+  }
+
+  async function turnTo(next, direction, pick = false) {
+    if (pageTurn || summoning || !missions[next]) return;
+    const controller = new AbortController();
+    pageTurn = controller;
+    const { signal } = controller;
+    updateControls();
+    try {
+      if (pick && !motion.matches && missions.length > 2) {
+        for (const duration of [100, 104, 113, 132, 164]) {
+          const following = (index + 1) % missions.length;
+          await flipTo(following === next ? (following + 1) % missions.length : following, 1, duration, signal);
+          if (signal.aborted) return;
+        }
+      }
+      await flipTo(next, direction, pick ? 230 : 320, signal);
+      if (pick && !signal.aborted) {
+        restore(missions[next]);
+        status.textContent = `已隨機接受「${mission.name}」。`;
+      }
+    } finally {
+      if (pageTurn === controller) pageTurn = undefined;
+      updateControls();
+    }
   }
 
   function sync() {
     const next = api.summonMissions;
     if (next.map((card) => card.name).join("\n") !== missions.map((card) => card.name).join("\n")) {
+      cancelTurn();
       const previous = missions[index]?.name;
       missions = next;
-      strip.replaceChildren(...missions.map(slide));
       if (mission && !missions.some((card) => card.name === mission.name)) {
         mission = undefined;
         status.textContent = "這張任務已從抽選池移除，請選另一張。";
@@ -95,6 +158,7 @@
   }
 
   function restore(card) {
+    cancelTurn();
     mission = card;
     challenges.querySelector("ol").replaceChildren(...(card.challenges || []).map((challenge) => {
       const item = document.createElement("li");
@@ -102,37 +166,35 @@
       return item;
     }));
     const matched = missions.findIndex((option) => option.name === card.name);
-    if (matched >= 0) show(matched);
+    if (matched >= 0 && matched !== index) show(matched);
     status.textContent = `已選任務「${card.name}」。可在祭壇設定陣容。`;
     updateControls();
   }
 
-  strip.addEventListener("scroll", () => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = undefined;
-      if (!strip.firstElementChild) return;
-      const first = strip.firstElementChild;
-      const gap = strip.children[1]?.offsetLeft - first.offsetLeft;
-      index = gap > 0 ? Math.min(missions.length - 1, Math.max(0, Math.round(strip.scrollLeft / gap))) : 0;
-      updateControls();
-    });
-  }, { passive: true });
-
-  strip.addEventListener("keydown", (event) => {
+  const step = (direction) => turnTo(index + direction, direction);
+  book.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    if (!summoning) show(index + (event.key === "ArrowRight" ? 1 : -1));
+    step(event.key === "ArrowRight" ? 1 : -1);
   });
-  strip.addEventListener("click", (event) => {
-    const card = event.target.closest(".summon-mission-card");
-    if (card && !summoning) show(missions.findIndex((missionCard) => missionCard.name === card.dataset.mission));
+  book.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    book.setPointerCapture(event.pointerId);
   });
-  for (const arrow of arrows) arrow.addEventListener("click", () => show(index + Number(arrow.dataset.summonStep)));
+  book.addEventListener("pointerup", (event) => {
+    if (swipe?.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = undefined;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1);
+  });
+  book.addEventListener("lostpointercapture", () => { swipe = undefined; });
+  for (const arrow of arrows) arrow.addEventListener("click", () => step(Number(arrow.dataset.summonStep)));
   random.addEventListener("click", () => {
-    const choices = missions.filter((card) => missions.length === 1 || card.name !== missions[index]?.name);
-    restore(choices[Math.floor(Math.random() * choices.length)]);
-    status.textContent = `已隨機接受「${mission.name}」。`;
+    if (missions.length === 1) { restore(missions[0]); return; }
+    const pick = Math.floor(Math.random() * (missions.length - 1));
+    turnTo(pick < index ? pick : pick + 1, 1, true);
   });
   accept.addEventListener("click", () => {
     if (!missions[index]) return;

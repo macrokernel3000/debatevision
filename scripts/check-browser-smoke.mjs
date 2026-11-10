@@ -111,9 +111,9 @@ async function run() {
       const mobile = size.width <= 560;
       if (mobile) {
         const point = await evaluate(`(() => {
-          const strip = document.querySelector(".summon-mission-strip");
-          strip.scrollIntoView({ block: "center", behavior: "instant" });
-          const rect = strip.getBoundingClientRect();
+          const book = document.querySelector(".summon-mission-book");
+          book.scrollIntoView({ block: "center", behavior: "instant" });
+          const rect = book.getBoundingClientRect();
           return { x: Math.round(rect.right - 25), y: Math.round(rect.top + 64) };
         })()`);
         await cdp.call("Emulation.setTouchEmulationEnabled", { enabled: true });
@@ -122,10 +122,11 @@ async function run() {
         await cdp.call("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: point.x - 250, y: point.y }] });
         await cdp.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
         await cdp.call("Emulation.setTouchEmulationEnabled", { enabled: false });
-        try { await waitFor(() => evaluate('!document.querySelector(".summon-position").textContent.startsWith("01")')); }
-        catch { return "touch swipe did not move the mission carousel"; }
+        try { await waitFor(() => evaluate('!document.querySelector(".summon-position").textContent.startsWith("01") && document.querySelector(".summon-mission-book").getAttribute("aria-busy") === "false"')); }
+        catch { return "touch swipe did not turn the mission book"; }
       } else {
         await evaluate('document.querySelector(\'[data-summon-step="1"]\').click()');
+        await waitFor(() => evaluate('document.querySelector(".summon-mission-book").getAttribute("aria-busy") === "false"'));
       }
       return evaluate(`(async () => {
         const q = (selector) => document.querySelector(selector);
@@ -133,9 +134,14 @@ async function run() {
         const cards = () => [...document.querySelectorAll("#cardGrid .combo-results .battle-card")];
         const pause = () => new Promise((resolve) => setTimeout(resolve, 740));
         const position = q(".summon-position");
-        if (!position || position.textContent.startsWith("01")) return "mission carousel did not advance";
-        const index = Number(position.textContent.split(" / ")[0]) - 1;
-        const mission = q(".summon-mission-strip").children[index].dataset.mission;
+        if (!position || position.textContent.startsWith("01")) return "mission book did not advance";
+        const book = q(".summon-mission-book");
+        const mission = book.firstElementChild.dataset.mission;
+        q('[data-summon-step="-1"]').click();
+        await pause();
+        if (!position.textContent.startsWith("01")) return "backward page turn did not return to the first mission";
+        q('[data-summon-step="1"]').click();
+        await pause();
         q("[data-summon-accept]").click();
         if (chosen() !== mission) return "wrong mission accepted";
         const challenges = q(".summon-challenges");
@@ -159,8 +165,19 @@ async function run() {
         await pause();
         if (chosen() !== mission || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "summon did not retain mission and lock";
         const previous = chosen();
-        q("[data-summon-random]").click();
-        if (previous === chosen()) return "random mission did not change selection";
+        let leaves = 0;
+        const observer = new MutationObserver((changes) => {
+          for (const change of changes) leaves += [...change.addedNodes].filter((node) => node.classList?.contains("summon-page-leaf")).length;
+        });
+        observer.observe(book, { childList: true });
+        const random = q("[data-summon-random]");
+        random.click();
+        if (previous !== chosen() || !q("[data-summon-accept]").disabled || !random.disabled) return "random mission accepted before the turn finished";
+        random.click();
+        for (let i = 0; i < 20 && book.getAttribute("aria-busy") === "true"; i++) await new Promise((resolve) => setTimeout(resolve, 100));
+        observer.disconnect();
+        if (previous === chosen() || chosen() !== book.firstElementChild.dataset.mission || leaves !== 6 || q(".summon-page-leaf")) return "random mission did not finish on the selected page";
+        if (q(".summon-accept-label").textContent !== "前往祭壇") return "selected mission did not offer the altar action";
         q("[data-history-index='0']").click();
         if (chosen() !== previous || cards()[0]?.dataset.cardKey !== first) return "saved round did not restore mission and cards";
         q('[data-summon-type="超能"]').click();
@@ -643,6 +660,17 @@ async function run() {
         if (mode === "reality-summon") {
           const summonProblem = await checkSummonRoom(size);
           if (summonProblem) issues.push(`${size.width}x${size.height} ${summonProblem}`);
+          if (size.width <= 560 && !summonProblem) {
+            await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+            const quiet = await evaluate(`(async () => {
+              const before = document.querySelector(".summon-contract strong").textContent;
+              document.querySelector("[data-summon-random]").click();
+              await new Promise((resolve) => setTimeout(resolve, 50));
+              return before !== document.querySelector(".summon-contract strong").textContent && !document.querySelector(".summon-page-leaf");
+            })()`);
+            await cdp.call("Emulation.setEmulatedMedia", { features: [] });
+            if (!quiet) issues.push(`${size.width}x${size.height} reduced-motion mission selection did not complete without a flip`);
+          }
         }
         const operation = await evaluate(`(async () => {
           const visible = (selector) => {

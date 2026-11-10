@@ -153,18 +153,18 @@ function modePage(mode, seo, allPages) {
 function summonRoom() {
   return `<div class="summon-room" id="summon-room" hidden>
     <section class="summon-missions" aria-labelledby="summon-missions-title" tabindex="-1">
-      <div class="summon-heading"><span>01 / 任務檔案</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右滑看任務，或讓祭壇替你挑一張。</p></div>
+      <div class="summon-heading"><span>01 / 現實任務書</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右翻頁看任務，也可以讓書替你挑一頁。</p></div>
       <div class="summon-deck-frame">
-        <div class="summon-mission-strip" tabindex="0" role="region" aria-label="現實任務卡，可左右滑動"></div>
+        <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
       </div>
       <div class="summon-deck-controls">
         <div class="summon-pagination">
-          <button type="button" data-summon-step="-1" aria-label="上一張任務">←</button>
+          <button type="button" data-summon-step="-1" aria-label="向左翻到前一頁">←</button>
           <span class="summon-position" aria-live="polite"></span>
-          <button type="button" data-summon-step="1" aria-label="下一張任務">→</button>
+          <button type="button" data-summon-step="1" aria-label="向右翻到下一頁">→</button>
         </div>
         <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
-        <button class="summon-primary" type="button" data-summon-accept>接受任務 <span aria-hidden="true">↓</span></button>
+        <button class="summon-primary" type="button" data-summon-accept><span class="summon-accept-label">接受任務</span> <span aria-hidden="true">↓</span></button>
       </div>
     </section>
     <section class="summon-altar" aria-labelledby="summon-altar-title" tabindex="-1">
@@ -233,9 +233,9 @@ function playPage(template, mode, seo) {
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=1" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=book" />\n  </head>');
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-room.js?v=1"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-room.js?v=book"></script>\n  </body>');
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }
