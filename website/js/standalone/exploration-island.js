@@ -18,7 +18,6 @@
   const draw = byId("draw-items");
   const status = byId("island-status");
   const toolCards = new Map(window.DEBATE_DECKS.items.cards.map((card) => [card.name, card]));
-  const worlds = new Map(window.DEBATE_DECKS.worlds.cards.map((card) => [card.name, card]));
   const historyScope = "wonder-island";
   const historyService = window.DEBATE_HISTORY_SERVICE.create({
     storageKey: "debatevision.island.history.v2"
@@ -170,19 +169,17 @@
     location.assign(url);
   }
 
-  function showMission({ name, card, mission, tile, art: [artX, artY] = [] }) {
-    const world = mission || worlds.get(card);
+  function showMission({ name, missions, tile, art: [artX, artY] = [] }) {
     const art = missionPage.querySelector(".mission-landmark");
     art.classList.toggle("has-tile", Boolean(tile));
     art.querySelector("img").src = tile ? tile.image : mapImage.src;
     art.style.setProperty("--art-x", (artX ?? 50) + "%");
     art.style.setProperty("--art-y", (artY ?? 50) + "%");
     byId("mission-title").textContent = name;
-    byId("mission-story").textContent = world.lore;
-    byId("mission-steps").replaceChildren(...world.challenges.map((step) => {
-      const li = document.createElement("li");
-      li.textContent = step.replace(/^第\d+關：/, "");
-      return li;
+    byId("mission-list").replaceChildren(...missions.map((task) => {
+      const item = document.createElement("li");
+      item.textContent = task;
+      return item;
     }));
     const back = byId("island-back");
     back.href = "./island.html";

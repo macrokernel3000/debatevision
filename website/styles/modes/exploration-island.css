@@ -184,7 +184,8 @@ a { color: inherit; }
   .mission-body { grid-template-columns: 1fr; }
 }
 .mission-body h2, .mission-body h3, .mission-body h4 { margin: .25rem 0; }
-.mission-body ol { padding-inline-start: 1.6rem; line-height: 1.7; }
+.mission-brief ul { padding-inline-start: 1.3rem; line-height: 1.7; }
+.mission-brief li + li { margin-top: .55rem; }
 .island-hint { margin: .25rem 0; font-size: .85rem; }
 .island-backpack { padding: clamp(10px, 2vw, 18px); border-radius: 16px; background: #e8eedb; }
 .island-controls { margin: .65rem 0; justify-content: start; }
