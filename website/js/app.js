@@ -759,6 +759,7 @@ function renderLibraryTools() {
 }
 
 function renderTokenCloud() {
+  if (!libraryBand.open) return;
   ensureDeckSelection(activePreview);
   const deck = decks[activePreview];
   const cards = deck.cards.map((card) => normalizeCard(card, activePreview));
@@ -1493,6 +1494,7 @@ window.DebateVisionMobileApi = {
   toggleSurvivalResultLock: survivalResults.toggleLock
 };
 
+libraryBand.addEventListener("toggle", renderTokenCloud);
 libraryTools.addEventListener("click", (event) => {
   const chip = event.target.closest("[data-preview]");
   if (!chip) return;

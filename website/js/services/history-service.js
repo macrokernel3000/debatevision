@@ -4,6 +4,7 @@
     limit = 20,
     pinnedLimit = 15
   } = {}) {
+    const writeFailures = new Set();
     const data = read();
     const pinnedStorageKey = `${storageKey}-pinned`;
     const pinned = readPinned();
@@ -17,8 +18,17 @@
       }
     }
 
+    function persist(key, value) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+        writeFailures.delete(key);
+      } catch {
+        writeFailures.add(key);
+      }
+    }
+
     function save() {
-      window.localStorage.setItem(storageKey, JSON.stringify(data));
+      persist(storageKey, data);
     }
 
     function readPinned() {
@@ -31,7 +41,7 @@
     }
 
     function savePinned() {
-      window.localStorage.setItem(pinnedStorageKey, JSON.stringify(pinned));
+      persist(pinnedStorageKey, pinned);
     }
 
     function entryKey(entry) {
@@ -136,7 +146,8 @@
       unpin,
       exportScope,
       clearScope,
-      pinnedLimit
+      pinnedLimit,
+      get storageUnavailable() { return writeFailures.size > 0; }
     });
   }
 

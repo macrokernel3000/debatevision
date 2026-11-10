@@ -340,18 +340,21 @@ async function run() {
         if (!await evaluate('document.querySelector("[data-mode=debate-board]").getAttribute("aria-pressed") === "true"')) issues.push(`${size.width}: back did not restore selection`);
         await cdp.call("Page.navigate", {url: base + "?mode=item-survival"});
         await waitFor(() => evaluate("location.search === '?mode=item-survival' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
-        const pool = await evaluate(`(() => {
+        const pool = await evaluate(`(async () => {
           const pool = document.querySelector(".library-band");
           const summary = pool.querySelector("summary");
           const closed = !pool.open;
+          const deferred = !pool.querySelector("#tokenCloud input");
+          const openedEvent = new Promise(resolve => pool.addEventListener("toggle", resolve, {once:true}));
           summary.click();
+          await openedEvent;
           const body = pool.querySelector(".tabletop-pool-body");
           const tools = pool.querySelector("#libraryTools");
           const opened = pool.open && pool.querySelector("#tokenCloud").offsetHeight > 0
             && body.contains(tools)
             && tools.getBoundingClientRect().top - summary.getBoundingClientRect().bottom >= 12;
           summary.click();
-          return closed && opened && !pool.open;
+          return deferred && closed && opened && !pool.open;
         })()`);
         if (!pool) issues.push(`${size.width}: pool toggle`);
       }
