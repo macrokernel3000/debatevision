@@ -201,10 +201,16 @@
       portrait.style.backgroundSize = residentArt.size;
       portrait.style.backgroundPosition = resident.portrait;
       const label = document.createElement("strong");
-      label.textContent = resident.name + "・" + resident.role;
+      const role = window.DEBATE_ISLAND_ROLES[resident.roleId];
+      label.textContent = role.title;
+      const identity = document.createElement("p");
+      identity.className = "island-resident-identity";
+      identity.textContent = role.kind + " ・ " + resident.name;
+      const trait = document.createElement("p");
+      trait.textContent = role.trait;
       const note = document.createElement("p");
       note.textContent = resident.note;
-      card.append(portrait, label, note);
+      card.append(portrait, label, identity, trait, note);
       return card;
     }));
     byId("mission-list").replaceChildren(...missions.map((task) => {

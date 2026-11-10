@@ -5,8 +5,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     residentsTitle: "來訪者",
     residentArt: { file: "island-residents-1.webp", size: "400% 300%" },
     residents: [
-      { name: "阿岬", role: "採貝人", note: "跟著退潮出現的沙洲來訪。", portrait: "0% 0%" },
-      { name: "小舟", role: "渡船手", note: "在礁石外等候來訪者。", portrait: "33.333% 0%" }
+      { name: "阿岬", roleId: "gatherer", note: "跟著退潮出現的沙洲來訪。", portrait: "0% 0%" },
+      { name: "小舟", roleId: "ferry-operator", note: "在礁石外等候來訪者。", portrait: "33.333% 0%" }
     ],
     missions: [
       "礁石外的船看得見你，卻聽不見你。選一件道具，示範兩種遠處看得出差別的信號，分別表示「來接我」和「別靠近礁石」。",
@@ -18,8 +18,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "守橋人阿盾每天早上放下吊橋，晚上收起來。城堡的石走廊很長，轉個彎還聽得到大廳的聲音。這幾天宴會總管艾拉正在為晚宴布置長桌。",
     residentArt: { file: "island-residents-1.webp", size: "400% 300%" },
     residents: [
-      { name: "阿盾", role: "守橋人", note: "早上放下吊橋，晚上再收起來。", portrait: "66.667% 0%" },
-      { name: "艾拉", role: "宴會總管", note: "正在準備城堡長桌上的晚宴。", portrait: "100% 0%" }
+      { name: "阿盾", roleId: "security", note: "早上放下吊橋，晚上再收起來。", portrait: "66.667% 0%" },
+      { name: "艾拉", roleId: "event-planner", note: "正在準備城堡長桌上的晚宴。", portrait: "100% 0%" }
     ],
     missions: [
       "吊橋每次只能過一組人。用一件道具當模型，示範怎樣讓提著大蛋糕的人和空手的人都能過橋，蛋糕又不必讓所有人等太久。",
@@ -31,8 +31,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "船長洛波會在午前宣布今天在哪個港口靠岸。有些旅客整趟都待在船上，甲板服務員阿帆則得在船晃動時照常端出點心。",
     residentArt: { file: "island-residents-1.webp", size: "400% 300%" },
     residents: [
-      { name: "洛波", role: "船長", note: "午前宣布今天停靠的港口。", portrait: "0% 50%" },
-      { name: "阿帆", role: "甲板服務員", note: "船晃時也得把點心端穩。", portrait: "33.333% 50%" }
+      { name: "洛波", roleId: "captain", note: "午前宣布今天停靠的港口。", portrait: "0% 50%" },
+      { name: "阿帆", roleId: "server", note: "船晃時也得把點心端穩。", portrait: "33.333% 50%" }
     ],
     missions: [
       "船一搖，甲板上的東西就會滑動。用手上的道具做一個模型，比較兩種固定方法，並模擬船向左右傾斜。",
@@ -44,8 +44,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "這裡的房子分散在幾座浮島上，居民平時走窄橋或搭升降台往來。風車師阿翎照看升降台旁的風車，觀景台的米朵常得等雲散開才能看到山下。",
     residentArt: { file: "island-residents-1.webp", size: "400% 300%" },
     residents: [
-      { name: "阿翎", role: "風車師", note: "照看帶動升降台的風車。", portrait: "66.667% 50%" },
-      { name: "米朵", role: "觀景台值班員", note: "常等雲散開才看得到山下。", portrait: "100% 50%" }
+      { name: "阿翎", roleId: "mechanic", note: "照看帶動升降台的風車。", portrait: "66.667% 50%" },
+      { name: "米朵", roleId: "observer", note: "常等雲散開才看得到山下。", portrait: "100% 50%" }
     ],
     missions: [
       "浮島之間的橋一遇到大風就晃。用背包道具做模型，示範怎麼搬過一個比橋還寬的包裹。",
@@ -57,8 +57,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "遊戲世界的關卡每天換一種規則。關主阿像養了一個會重播玩家上一個動作的分身，常來闖關的阿格則喜歡試試道具還能變成什麼能力。",
     residentArt: { file: "island-residents-1.webp", size: "400% 300%" },
     residents: [
-      { name: "阿像", role: "關主", note: "養了一個會重播上一個動作的分身。", portrait: "0% 100%" },
-      { name: "阿格", role: "闖關玩家", note: "喜歡試試道具能變成什麼能力。", portrait: "33.333% 100%" }
+      { name: "阿像", roleId: "game-designer", note: "養了一個會重播上一個動作的分身。", portrait: "0% 100%" },
+      { name: "阿格", roleId: "player", note: "喜歡試試道具能變成什麼能力。", portrait: "33.333% 100%" }
     ],
     missions: [
       "把一件背包道具變成超能力。給它一項限制，示範玩家在什麼時候會想用它，什麼時候會改用別的辦法。",
@@ -70,8 +70,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "棉花糖花的花瓣蓬鬆，手指一碰就容易塌。園丁糖芽發現有些花會朝影子彎，展場的桃枝則在準備一年一度的花展。",
     residentArt: { file: "island-residents-1.webp", size: "400% 300%" },
     residents: [
-      { name: "糖芽", role: "園丁", note: "發現有些棉花糖花會朝影子彎。", portrait: "66.667% 100%" },
-      { name: "桃枝", role: "花展布置員", note: "正在為一碰就塌的花準備展台。", portrait: "100% 100%" }
+      { name: "糖芽", roleId: "gardener", note: "發現有些棉花糖花會朝影子彎。", portrait: "66.667% 100%" },
+      { name: "桃枝", roleId: "exhibitor", note: "正在為一碰就塌的花準備展台。", portrait: "100% 100%" }
     ],
     missions: [
       "棉花糖花會跟著影子的方向彎。用道具設計一個試驗，分辨它是在追光，還是在躲熱。",
@@ -83,8 +83,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "彩虹列車每過一站就換一種顏色。站務員阿虹每天要報列車的去向，司機小軌則得在單軌中途的讓車點和另一班車碰面。",
     residentArt: { file: "island-residents-2.webp", size: "400% 300%" },
     residents: [
-      { name: "阿虹", role: "站務員", note: "替旅客報出會換色的列車去向。", portrait: "0% 0%" },
-      { name: "小軌", role: "列車司機", note: "每天在單軌的讓車點和另一班車碰面。", portrait: "33.333% 0%" }
+      { name: "阿虹", roleId: "station-staff", note: "替旅客報出會換色的列車去向。", portrait: "0% 0%" },
+      { name: "小軌", roleId: "driver", note: "每天在單軌的讓車點和另一班車碰面。", portrait: "33.333% 0%" }
     ],
     missions: [
       "彩虹列車每過一站就換色。用道具設計一個記得住的辨認方法，讓只看過列車上一種顏色的旅客也能搭對。",
@@ -96,10 +96,10 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "蘑菇小鎮的房子是活的，每晚會往上長一截，門也跟著升高。木匠栗帽每天巡一遍屋子，郵差紅點要把信送到各戶。麵包師麥傘天亮就出爐，園丁紫芽則照顧一排偶爾會唱歌的蘑菇。",
     residentArt: { file: "mushroom-residents.webp", size: "200% 200%" },
     residents: [
-      { name: "栗帽", role: "木匠", note: "巡看哪戶的門今天又升高了。", portrait: "0% 0%" },
-      { name: "紅點", role: "郵差", note: "每天送信，最熟悉各戶的門口。", portrait: "100% 0%" },
-      { name: "麥傘", role: "麵包師", note: "天剛亮就要把熱麵包端到店門口。", portrait: "0% 100%" },
-      { name: "紫芽", role: "園丁", note: "照顧會唱歌的蘑菇，還在觀察它們什麼時候唱。", portrait: "100% 100%" }
+      { name: "栗帽", roleId: "elder-mushroom", note: "巡看哪戶的門今天又升高了。", portrait: "0% 0%" },
+      { name: "紅點", roleId: "courier", note: "每天送信，最熟悉各戶的門口。", portrait: "100% 0%" },
+      { name: "麥傘", roleId: "baker", note: "天剛亮就要把熱麵包端到店門口。", portrait: "0% 100%" },
+      { name: "紫芽", roleId: "gardener", note: "照顧會唱歌的蘑菇，還在觀察它們什麼時候唱。", portrait: "100% 100%" }
     ],
     missions: [
       "選一件背包道具賣給蘑菇小鎮的居民。示範它能幫上的忙，再回答對方問的「我家已經有別的東西可以用，為什麼還要買？」",
@@ -111,8 +111,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "海灣的泡泡會跟著海風飄，有些飄進礁石的影子就破了。泡泡師阿沫每天早上試吹，裁判小澄正在準備一年一度的泡泡比賽。",
     residentArt: { file: "island-residents-2.webp", size: "400% 300%" },
     residents: [
-      { name: "阿沫", role: "泡泡師", note: "每天早上都試吹幾顆泡泡。", portrait: "66.667% 0%" },
-      { name: "小澄", role: "泡泡比賽裁判", note: "想找出讓各種吹法都能比的規則。", portrait: "100% 0%" }
+      { name: "阿沫", roleId: "performer", note: "每天早上都試吹幾顆泡泡。", portrait: "66.667% 0%" },
+      { name: "小澄", roleId: "judge", note: "想找出讓各種吹法都能比的規則。", portrait: "100% 0%" }
     ],
     missions: [
       "泡泡比賽有人吹得大，有人吹得久。設計一種計分規則，拿道具示範兩位選手各會得幾分，再說你會獎勵哪一種本事。",
@@ -124,8 +124,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "雪島的企鵝店長冰朵用鰭拿冰品，來買冰的旅客多半戴著厚手套。渡船員小雪每天接送旅客，一上船就比島上暖和。",
     residentArt: { file: "island-residents-2.webp", size: "400% 300%" },
     residents: [
-      { name: "冰朵", role: "企鵝店長", note: "習慣用鰭拿冰品。", portrait: "0% 50%" },
-      { name: "小雪", role: "渡船員", note: "每天接送戴厚手套的旅客。", portrait: "33.333% 50%" }
+      { name: "冰朵", roleId: "shopkeeper", note: "習慣用鰭拿冰品。", portrait: "0% 50%" },
+      { name: "小雪", roleId: "ferry-operator", note: "每天接送戴厚手套的旅客。", portrait: "33.333% 50%" }
     ],
     missions: [
       "向快要離開雪島的旅客賣一份冰品。選一件道具當包裝、展示工具或服務的一部分，回應客人怕帶走就融化的疑慮。",
@@ -137,8 +137,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "月亮郵局要等月亮升起才發出第一趟郵車。郵務員月禾常收到只畫圖案的信，信差小星也見過兩家店掛著一模一樣的星星招牌。",
     residentArt: { file: "island-residents-2.webp", size: "400% 300%" },
     residents: [
-      { name: "月禾", role: "郵務員", note: "常收到只畫圖案的信。", portrait: "66.667% 50%" },
-      { name: "小星", role: "信差", note: "見過兩家店掛著一樣的星星招牌。", portrait: "100% 50%" }
+      { name: "月禾", roleId: "postal-clerk", note: "常收到只畫圖案的信。", portrait: "66.667% 50%" },
+      { name: "小星", roleId: "courier", note: "見過兩家店掛著一樣的星星招牌。", portrait: "100% 50%" }
     ],
     missions: [
       "一封信畫著星星，兩家店卻都用星星當招牌。選一件背包道具當查證工具或信物，說明怎麼確認收件人又不拆信。",
@@ -150,8 +150,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "音樂森林有兩處露天舞台，隔著樹也聽得見彼此的鼓聲。鼓手阿拍正準備合奏，坐在後排的聽眾小葉常看得見樂手，卻聽不清旋律。",
     residentArt: { file: "island-residents-2.webp", size: "400% 300%" },
     residents: [
-      { name: "阿拍", role: "鼓手", note: "正在林間舞台練習合奏。", portrait: "0% 100%" },
-      { name: "小葉", role: "聽眾", note: "在後排看得到樂手，卻聽不清旋律。", portrait: "33.333% 100%" }
+      { name: "阿拍", roleId: "musician", note: "正在林間舞台練習合奏。", portrait: "0% 100%" },
+      { name: "小葉", roleId: "audience", note: "在後排看得到樂手，卻聽不清旋律。", portrait: "33.333% 100%" }
     ],
     missions: [
       "用一件背包道具當樂器或共鳴箱，示範它能做出哪兩種聲音，並替這兩種聲音安排不同的出場時機。",
@@ -167,8 +167,8 @@ window.DEBATE_ISLAND_LOCATIONS = [
     story: "海邊市集在退潮時收貨，這時逛攤的人也最多。水果攤主阿梨每天到碼頭接貨，隔壁的竹籃攤主阿編則喜歡讓客人當場試用。",
     residentArt: { file: "island-residents-2.webp", size: "400% 300%" },
     residents: [
-      { name: "阿梨", role: "水果攤主", note: "每天退潮時到碼頭接貨。", portrait: "66.667% 100%" },
-      { name: "阿編", role: "竹籃攤主", note: "喜歡讓客人當場試用竹籃。", portrait: "100% 100%" }
+      { name: "阿梨", roleId: "vendor", note: "每天退潮時到碼頭接貨。", portrait: "66.667% 100%" },
+      { name: "阿編", roleId: "merchant", note: "喜歡讓客人當場試用竹籃。", portrait: "100% 100%" }
     ],
     missions: [
       "市集有兩攤都說自己的籃子能裝最多水果。用一件道具當測試材料、量具或模型，設計一場顧客看得懂的比較。",

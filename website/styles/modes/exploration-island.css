@@ -339,3 +339,5 @@ a { color: inherit; }
   aspect-ratio: 1;
   background: #e8eedb no-repeat;
 }
+
+#island-resident-list .island-resident-identity { color: #526a60; font-size: .86rem; }
