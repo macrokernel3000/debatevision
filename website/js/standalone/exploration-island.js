@@ -29,10 +29,11 @@
   const historyView = window.DebateVisionHistory.create({
     container: historyContainer,
     historyService,
-    cardLabel: ({ name }) => name,
-    replay: false
+    cardLabel: ({ name }) => name
   });
-  const destinationName = new URLSearchParams(location.search).get("destination");
+  const params = new URLSearchParams(location.search);
+  const destinationName = params.get("destination");
+  const replayId = params.get("replay");
 
   function rememberAdventure(destination, tools, id) {
     historyService.remember(historyScope, {
@@ -120,13 +121,17 @@
     if (spinning) return;
     const url = new URL(location.href);
     url.searchParams.set("destination", locations[index].name);
+    url.searchParams.delete("replay");
     location.assign(url);
   }
 
   historyContainer.addEventListener("click", (event) => {
     const recent = event.target.closest("[data-history-pin-index]");
     const pinned = event.target.closest("[data-pinned-unpin-index]");
-    if (!recent && !pinned) return;
+    if (!recent && !pinned) {
+      if (!event.target.closest("button")) replayHistoryItem(event.target.closest(".history-item"));
+      return;
+    }
     const result = recent
       ? historyService.togglePin(historyScope, recent.dataset.historyPinIndex)
       : historyService.unpin(historyScope, pinned.dataset.pinnedUnpinIndex);
@@ -140,6 +145,25 @@
       historyContainer.querySelector("[data-pinned-unpin-index], [data-history-pin-index]")?.focus();
     }
   });
+
+  historyContainer.addEventListener("keydown", (event) => {
+    if (!event.target.matches(".history-item") || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    replayHistoryItem(event.target);
+  });
+
+  function replayHistoryItem(item) {
+    if (!item || spinning) return;
+    const index = item.dataset.pinnedHistoryIndex;
+    const entry = index === undefined
+      ? historyService.entry(historyScope, item.dataset.historyIndex)
+      : historyService.pinnedEntry(historyScope, index);
+    if (!entry?.cards?.length) return;
+    const url = new URL(location.href);
+    url.searchParams.set("destination", entry.cards[0].name);
+    url.searchParams.set("replay", entry.id);
+    location.assign(url);
+  }
 
   function showMission({ name, card, mission, tile, art: [artX, artY] = [] }) {
     const world = mission || worlds.get(card);
@@ -165,7 +189,15 @@
       visit(options[Math.floor(Math.random() * options.length)].index);
     });
     missionPage.hidden = false;
-    drawTools();
+    const replay = replayId && [
+      ...historyService.entries(historyScope), ...historyService.pinnedEntries(historyScope)
+    ].find((entry) => entry.id === replayId && entry.cards[0]?.name === name);
+    if (replay) {
+      selected = replay.cards.slice(1).map(({ name }) => name).filter((name) => toolCards.has(name));
+      renderBackpack(`已叫回第 ${replay.roundNumber} 場的道具。`);
+    } else {
+      drawTools();
+    }
   }
 
   const regions = byId("island-regions");

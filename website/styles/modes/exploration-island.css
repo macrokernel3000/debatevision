@@ -262,33 +262,33 @@ a { color: inherit; }
 .island-header { background: #163634; color: #fff0c9; border: 1px solid #668276; border-radius: 13px; padding: 12px 15px; }
 .island-header strong { font-size: 1.05rem; }
 .island-history {
-  --line: #c7ab7566;
+  --line: #cbb88b;
   --ink: #163634;
   --muted: #526a60;
   margin-top: 18px;
   padding: clamp(12px, 2vw, 20px);
   border: 1px solid #c7ab75;
   border-radius: 14px;
-  background: repeating-linear-gradient(135deg, #173237 0 5px, #183438 5px 6px);
-  color: #f8e7c1;
+  background: #fff8e8;
+  color: var(--ink);
 }
 .island-history summary { cursor: pointer; font-weight: 850; }
 .island-history .draw-history { display: grid; align-items: start; margin-top: 14px; }
 .island-history .history-toolbar { flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; }
-.island-history .history-toolbar-hint { color: #c3d5c9; }
-.island-history .history-column { background: #0e2428a8; border-radius: 10px; padding: 8px; }
-.island-history .history-recent-column { --log-art: url("../../../assets/ui/tabletop/memory-log.svg"); }
-.island-history .history-pinned-column { --log-art: url("../../../assets/ui/tabletop/pinned-log.svg"); }
+.island-history .history-toolbar-hint { color: var(--muted); }
+.island-history .history-column { background: #e8eedb; border-radius: 10px; padding: 8px; }
 .island-history .history-column-head {
   justify-content: flex-start;
   min-height: 72px;
   padding: 12px;
   border-radius: 9px;
-  background: linear-gradient(90deg, #10282cf5, #10282c00 75%), var(--log-art) right center / auto 100% no-repeat, #173237;
+  background: #d9e6d3;
 }
-.island-history .history-column-head span { color: #f7dc9e; background: #10282c; padding: 3px 7px; border-radius: 4px; }
-.island-history .history-item { display: grid; gap: 8px; padding: 12px; border: 1px solid #c2aa76; border-radius: 8px; background: #f5ead0; color: var(--ink); }
+.island-history .history-column-head span { color: #244d43; background: #f3f6eb; padding: 3px 7px; border-radius: 4px; }
+.island-history .history-item { display: grid; gap: 8px; padding: 12px; border: 1px solid #c2aa76; border-radius: 8px; background: #fff8e8; color: var(--ink); cursor: pointer; }
 .island-history .history-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .island-history .history-card-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .island-history .history-card-list span { border: 1px solid #c5ae7b; border-radius: 999px; padding: 4px 10px; background: #fffaed; font-size: .88rem; font-weight: 800; }
-.island-history .history-empty { padding: 12px; border: 1px dashed var(--line); border-radius: 8px; background: #19363a; }
+.island-history .history-empty { padding: 12px; border: 1px dashed var(--line); border-radius: 8px; background: #f3f6eb; }
+.island-history .history-item:is(:hover, :focus-visible) { border-color: #50756b; background: #fffdf4; }
+.island-history .history-toolbar button { background: #f3f6eb; }
