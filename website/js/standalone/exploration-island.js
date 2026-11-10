@@ -126,6 +126,11 @@
     }));
     status.textContent = message || `已選 ${selected.length}／${drawCount} 件。鎖定的道具會留在背包。`;
     draw.disabled = locked.size >= drawCount;
+    history.replaceState({ islandBackpack: backpackSnapshot() }, "");
+  }
+
+  function backpackSnapshot() {
+    return { count: Number(count.value), tools: selected, locks: [...locked] };
   }
 
   function visit(index, keepBackpack = false) {
@@ -135,9 +140,7 @@
     url.searchParams.delete("replay");
     url.searchParams.delete("backpack");
     if (keepBackpack) {
-      url.searchParams.set("backpack", JSON.stringify({
-        count: Number(count.value), tools: selected, locks: [...locked]
-      }));
+      url.searchParams.set("backpack", JSON.stringify(backpackSnapshot()));
     }
     location.assign(url);
   }
@@ -234,11 +237,13 @@
     const replay = replayId && [
       ...historyService.entries(historyScope), ...historyService.pinnedEntries(historyScope)
     ].find((entry) => entry.id === replayId && entry.cards[0]?.name === name);
-    if (replay) {
+    if (restoreBackpack(history.state?.islandBackpack)) {
+      renderBackpack("已恢復這一頁的探險背包。");
+    } else if (replay) {
       selected = replay.cards.slice(1).map(({ name }) => name).filter((name) => toolCards.has(name));
       count.value = replay.drawCount || Math.max(1, Math.min(6, selected.length || 3));
       renderBackpack(`已叫回第 ${replay.roundNumber} 場的道具。`);
-    } else if (restoreBackpack()) {
+    } else if (restoreBackpack(readTravelBackpack())) {
       renderBackpack("已帶著原有道具抵達新區域。");
       recordBackpack();
     } else {
@@ -251,18 +256,21 @@
   regions.style.setProperty("--map-art", `url("${mapImage.src}")`);
   const svgNamespace = "http://www.w3.org/2000/svg";
 
-  function restoreBackpack() {
+  function readTravelBackpack() {
     try {
-      const saved = JSON.parse(params.get("backpack"));
-      if (!Number.isInteger(saved?.count) || saved.count < 1 || saved.count > 6 ||
-          !Array.isArray(saved.tools) || !Array.isArray(saved.locks)) return false;
-      count.value = saved.count;
-      selected = [...new Set(saved.tools)].filter((name) => allTools.includes(name)).slice(0, saved.count);
-      locked = new Set(saved.locks.filter((name) => selected.includes(name)));
-      return true;
+      return JSON.parse(params.get("backpack"));
     } catch {
-      return false;
+      return null;
     }
+  }
+
+  function restoreBackpack(saved) {
+    if (!Number.isInteger(saved?.count) || saved.count < 1 || saved.count > 6 ||
+        !Array.isArray(saved.tools) || !Array.isArray(saved.locks)) return false;
+    count.value = saved.count;
+    selected = [...new Set(saved.tools)].filter((name) => allTools.includes(name)).slice(0, saved.count);
+    locked = new Set(saved.locks.filter((name) => selected.includes(name)));
+    return true;
   }
 
   draw.addEventListener("click", drawTools);
