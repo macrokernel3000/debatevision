@@ -40,6 +40,8 @@
     const startLink = document.querySelector("#tabletopStart");
     const coordinate = document.querySelector("#tabletopCoordinate");
 
+    const gameHeader = document.querySelector(".tabletop-game-header");
+    const gameTrack = document.querySelector("#activityRoomTrack");
     const gameTitle = document.querySelector("#tabletopGameTitle");
     const gameLinks = document.querySelector("#tabletopGameLinks");
     const backLink = document.querySelector("#tabletopBack");
@@ -63,6 +65,8 @@
       if (startLink) startLink.href = activityUrl(mode, true);
       if (backLink) backLink.href = activityUrl(mode, false);
       if (gameTitle) gameTitle.textContent = mode.title;
+      if (gameTrack) gameTrack.textContent = mode.track;
+      if (inGame && gameHeader) gameHeader.style.setProperty("--activity-room-art", imageService.cssUrl(imageService.imageForMode(mode)));
       if (gameLinks) gameLinks.replaceChildren(...modes.map((item) => {
         const link = document.createElement("a");
         link.href = activityUrl(item, true);

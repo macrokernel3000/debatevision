@@ -355,6 +355,10 @@ async function run() {
         if (size.width > 560) {
           await cdp.call("Page.navigate", {url: base + "?mode=" + mode});
           await waitFor(() => evaluate(`location.search === '?mode=${mode}' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)`));
+          if (["reality-summon", "importance-duel"].includes(mode) &&
+              !await evaluate('document.querySelector("#drawButton").getBoundingClientRect().bottom <= innerHeight')) {
+            issues.push(`${size.width}: ${mode} draw button falls below the first screen`);
+          }
         }
         const result = await evaluate(`(async () => {
           const mobile = innerWidth <= 560;
@@ -365,7 +369,12 @@ async function run() {
           if (${drawModes.has(mode)} && !mobile) document.querySelector('#drawButton')?.click();
           if (${drawModes.has(mode)}) await new Promise((resolve) => setTimeout(resolve, 550));
           const steps = [...document.querySelectorAll("#tabletopSteps li")];
+          const taskCopy = document.querySelector(".reel.has-scene-image .reel-scene-copy");
+          const copyStyle = taskCopy && getComputedStyle(taskCopy);
+          const taskReadable = mobile || document.body.dataset.activeMode !== "reality-summon" || !taskCopy ||
+            taskCopy.clientWidth - parseFloat(copyStyle.paddingLeft) - parseFloat(copyStyle.paddingRight) >= 140;
           return {
+            taskReadable,
             guideReady: mobile || (steps.length === 3 && steps.every((step) => !step.textContent.includes("desktop.guide."))),
             selectionReady: mobile || (trigger.getAttribute("aria-pressed") === "true"
               && document.querySelector("#tabletopGameLinks [aria-current=page]")?.href === location.href
@@ -378,7 +387,7 @@ async function run() {
             resultReady: !${drawModes.has(mode)} || (mobile ? Boolean(document.querySelector('#mobileResultActions')?.textContent.trim()) : Boolean(document.querySelector('#cardGrid .battle-card')))
           };
         })()`);
-        for (const [key, bad] of [["missing", result.missing], ["guide", !result.guideReady], ["selection", !result.selectionReady], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
+        for (const [key, bad] of [["missing", result.missing], ["guide", !result.guideReady], ["task text width", !result.taskReadable], ["selection", !result.selectionReady], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
           if (bad) issues.push(`${size.width}x${size.height} ${mode}: ${key}`);
         }
         if (size.width <= 560) await evaluate("document.querySelector('[data-mobile-nav=\"home\"]')?.click()");
