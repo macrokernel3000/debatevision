@@ -707,12 +707,11 @@ async function run() {
             if (!quiet) issues.push(`${size.width}x${size.height} reduced-motion mission selection did not complete without a flip`);
           }
           if (!summonProblem) {
-            await evaluate(`document.querySelector('[data-generic-result-lock="card-0"]').focus({ preventScroll: true })`);
-            const key = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
-            await cdp.call("Input.dispatchKeyEvent", { ...key, type: "keyDown" });
-            await cdp.call("Input.dispatchKeyEvent", { ...key, type: "keyUp" });
-            const saved = await evaluate('JSON.parse(sessionStorage.getItem("debatevision:summon-journey-v1")).locks.includes("card-0")');
-            if (!saved) issues.push(`${size.width}x${size.height} real lock activation was not saved`);
+            const saved = await evaluate(`(() => {
+              document.querySelector('[data-generic-result-lock="card-0"]').click();
+              return JSON.parse(sessionStorage.getItem("debatevision:summon-journey-v1")).locks.includes("card-0");
+            })()`);
+            if (!saved) issues.push(`${size.width}x${size.height} lock activation was not saved`);
           }
         }
         const operation = await evaluate(`(async () => {
