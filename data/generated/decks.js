@@ -5331,7 +5331,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_zombie.svg?v=fe1e4c6a1f",
         "tokenIcon": "🧟",
         "image": "../assets/icons/worlds/worlds_Zombie.webp?v=d45c1c6fe5",
-        "rarity": "A",
+        "rarity": "C",
         "tags": [
           "危機",
           "城市",
@@ -5351,7 +5351,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_mystery_planet.svg?v=f346433199",
         "tokenIcon": "🪐",
         "image": "../assets/icons/worlds/worlds_mysteryplanet.webp?v=cc15a5e62a",
-        "rarity": "A",
+        "rarity": "B",
         "tags": [
           "科幻",
           "探索",
@@ -5371,7 +5371,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_jungle.svg?v=003f2d6cb7",
         "tokenIcon": "🌴",
         "image": "../assets/icons/worlds/worlds_jungle.webp?v=4626817770",
-        "rarity": "A",
+        "rarity": "B",
         "tags": [
           "自然",
           "野外",
@@ -5391,7 +5391,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_desert.svg?v=d8721bf2ad",
         "tokenIcon": "🏜️",
         "image": "../assets/icons/worlds/worlds_desert .webp?v=cce3241256",
-        "rarity": "A",
+        "rarity": "B",
         "tags": [
           "乾旱",
           "高溫",
@@ -5431,7 +5431,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_ice.svg?v=c29a69d6c7",
         "tokenIcon": "🧊",
         "image": "../assets/icons/worlds/worlds_icesheet.webp?v=f9f41d8048",
-        "rarity": "A",
+        "rarity": "B",
         "tags": [
           "寒冷",
           "極地",
@@ -5451,7 +5451,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_cave.svg?v=8a1b4d574f",
         "tokenIcon": "🕳️",
         "image": "../assets/icons/worlds/worlds_cave.webp?v=e3413b0113",
-        "rarity": "A",
+        "rarity": "B",
         "tags": [
           "黑暗",
           "地形",
@@ -5471,7 +5471,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_hospital.svg?v=94db45cac8",
         "tokenIcon": "🏥",
         "image": "../assets/icons/worlds/worlds_hospital.webp?v=ab859ace95",
-        "rarity": "A",
+        "rarity": "C",
         "tags": [
           "城市",
           "醫療",
@@ -5571,7 +5571,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_castle.svg?v=446cb3471f",
         "tokenIcon": "🏰",
         "image": "../assets/icons/worlds/worlds_castle.webp?v=0d3899109a",
-        "rarity": "B",
+        "rarity": "A",
         "tags": [
           "歷史",
           "防守",
@@ -5631,7 +5631,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_haunted_school.svg?v=1eb7a3cc8d",
         "tokenIcon": "👻",
         "image": "../assets/icons/worlds/worlds_Abandoned Campus.webp?v=42faa49bf4",
-        "rarity": "A",
+        "rarity": "C",
         "tags": [
           "日常",
           "夜晚",
@@ -5651,7 +5651,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_battlefield.svg?v=510f061fed",
         "tokenIcon": "⚔️",
         "image": "../assets/icons/worlds/worlds_Ancient battlefield.webp?v=aef013ac96",
-        "rarity": "A",
+        "rarity": "C",
         "tags": [
           "歷史",
           "衝突",
@@ -5671,7 +5671,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_cruise.svg?v=63420e1b4f",
         "tokenIcon": "🛳️",
         "image": "../assets/icons/worlds/worlds_Cruise ship.webp?v=a8d0e9b3fb",
-        "rarity": "B",
+        "rarity": "A",
         "tags": [
           "海洋",
           "交通",
@@ -5691,7 +5691,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_cloud_city.svg?v=c113e86cbd",
         "tokenIcon": "☁️",
         "image": "../assets/icons/worlds/worlds_CloudCity.webp?v=0aeebc5eeb",
-        "rarity": "B",
+        "rarity": "A",
         "tags": [
           "科幻",
           "高空",
@@ -5711,7 +5711,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_lab.svg?v=653354e0ff",
         "tokenIcon": "🧪",
         "image": "../assets/icons/worlds/worlds_laboratory.webp?v=19026200fd",
-        "rarity": "A",
+        "rarity": "B",
         "tags": [
           "科學",
           "危機",
@@ -5731,7 +5731,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "../assets/icons/worlds/world_icon_raft.svg?v=59bf8cf97d",
         "tokenIcon": "🛶",
         "image": "../assets/icons/worlds/worlds_Raft.webp?v=9109363fbc",
-        "rarity": "A",
+        "rarity": "B",
         "tags": [
           "水域",
           "求生",
@@ -5751,7 +5751,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "",
         "tokenIcon": "🪨",
         "image": "../assets/icons/worlds/worlds_meteorite.webp?v=2d7cce6310",
-        "rarity": "A",
+        "rarity": "C",
         "tags": [
           "危機",
           "城市",
@@ -5791,7 +5791,7 @@ window.DEBATE_DECKS = {
         "iconAsset": "",
         "tokenIcon": "🎮",
         "image": "../assets/icons/worlds/worlds_game.webp?v=a5b695c6b6",
-        "rarity": "B",
+        "rarity": "A",
         "tags": [
           "水域",
           "求生",

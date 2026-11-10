@@ -39,6 +39,8 @@
     }
 
     function rarityDisplayName(rarity) {
+      const schoolLevel = { A: "小學低年級", B: "小學高年級", C: "中學以上" }[rarity];
+      if (schoolLevel) return schoolLevel;
       if (rarity === "概念") return "概念卡";
       if (rarity === "需求") return "需求卡";
       if (rarity === "人生") return "人生卡";

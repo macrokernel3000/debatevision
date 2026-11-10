@@ -19,6 +19,10 @@ window.DEBATE_MODES = [
     "primaryLabel": "求生卡",
     "secondaryLabel": "異境卡",
     "defaultRarities": {
+      "worlds": [
+        "A",
+        "B"
+      ],
       "items": [
         "A",
         "B",

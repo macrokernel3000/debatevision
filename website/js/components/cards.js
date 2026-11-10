@@ -35,7 +35,9 @@
       const imageMarkup = image
         ? `<img src="${image}" alt="${card.name} 卡圖" ${options.imageService.managedAttributes(image, options.imageService.fallbackForCard(card))} ${imageEditAttributes} />`
         : `<span>${options.iconFor(card)}</span>`;
-      const typeText = card.deckId === "items" ? card.deckLabel : `${card.deckLabel} · ${card.rarity || "C"}`;
+      const rarity = card.rarity || "C";
+      const level = /^[ABC]$/.test(rarity) ? options.rarityDisplayName(rarity) : rarity;
+      const typeText = card.deckId === "items" ? card.deckLabel : `${card.deckLabel} · ${level}`;
       const resultControl = cardOptions.resultControl;
       const resultControlMarkup = resultControl
         ? `

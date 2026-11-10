@@ -816,6 +816,7 @@ const {
 } = imageEditor;
 
 const cardView = window.DebateVisionCards.create({
+  rarityDisplayName,
   cardKey,
   editTargetForCard,
   getSelectedEditTarget: getSelectedTarget,
