@@ -5405,12 +5405,12 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "無人島",
-        "lore": "四面環海，資源有限，必須同時處理求生、訊號與長期等待。",
+        "lore": "你和朋友來到一座小島。附近有椰子樹和溪水，怎麼讓經過的船看見你們？",
         "imageId": "worlds_uninhabited island",
         "icon": "",
         "iconAsset": "../assets/icons/worlds/world_icon_island.svg?v=0f4e257ecd",
         "tokenIcon": "🏝️",
-        "image": "../assets/icons/worlds/worlds_uninhabited island.webp?v=0f72a7cc74",
+        "image": "../assets/icons/worlds/worlds_uninhabited island.webp?v=230aaa2909",
         "rarity": "A",
         "tags": [
           "海島",
@@ -5418,9 +5418,9 @@ window.DEBATE_DECKS = {
           "長期"
         ],
         "challenges": [
-          "上島第一天：建立淡水與避雨處",
-          "第十天：製作工具並發出穩定求救訊號",
-          "第三十天：修復船筏或等到可靠救援"
+          "第1關：找一個舒服的休息處",
+          "第2關：用手上的道具做求救旗",
+          "第3關：想一個能讓遠方船隻看見的方法"
         ]
       },
       {
@@ -5565,12 +5565,12 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "中世紀城堡",
-        "lore": "厚牆、密道與階級秩序並存，防守容易但資訊流動慢。",
+        "lore": "城堡正要辦派對，但裝飾還沒掛好。你能用手上的道具幫什麼忙？",
         "imageId": "worlds_castle",
         "icon": "",
         "iconAsset": "../assets/icons/worlds/world_icon_castle.svg?v=446cb3471f",
         "tokenIcon": "🏰",
-        "image": "../assets/icons/worlds/worlds_castle.webp?v=0d3899109a",
+        "image": "../assets/icons/worlds/worlds_castle.webp?v=2a29ad0410",
         "rarity": "A",
         "tags": [
           "歷史",
@@ -5578,9 +5578,9 @@ window.DEBATE_DECKS = {
           "封閉"
         ],
         "challenges": [
-          "進城第一天：取得食物、火源與安全房間",
-          "第十天：理解階級規則並取得通行權",
-          "第三十天：建立聯盟、守住城堡或尋找出路"
+          "第1關：挑一處掛彩旗",
+          "第2關：想一個讓大家找得到入口的方法",
+          "第3關：分工把派對準備好"
         ]
       },
       {
@@ -5665,12 +5665,12 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "豪華郵輪",
-        "lore": "空間巨大且漂浮海上，資源、階層與撤離問題交錯。",
+        "lore": "你搭上大船去旅行。朋友想找觀景台，你能怎麼幫忙？",
         "imageId": "worlds_Cruise ship",
         "icon": "",
         "iconAsset": "../assets/icons/worlds/world_icon_cruise.svg?v=63420e1b4f",
         "tokenIcon": "🛳️",
-        "image": "../assets/icons/worlds/worlds_Cruise ship.webp?v=a8d0e9b3fb",
+        "image": "../assets/icons/worlds/worlds_Cruise ship.webp?v=905559379d",
         "rarity": "A",
         "tags": [
           "海洋",
@@ -5678,19 +5678,19 @@ window.DEBATE_DECKS = {
           "室內"
         ],
         "challenges": [
-          "登船第一天：確認艙位、食物與救生設備",
-          "第十天：處理階層衝突並掌握航線",
-          "第三十天：修復船隻、靠岸或組織撤離"
+          "第1關：找找船上的指示牌",
+          "第2關：用手上的道具做路標",
+          "第3關：設計一條大家都走得懂的路線"
         ]
       },
       {
         "name": "雲端城市",
-        "lore": "稀薄的空氣與神秘科技，氣候的影響被嚴重放大。",
+        "lore": "小城飄在雲上。你要把一封信送到對面的雲朵，怎麼過去？",
         "imageId": "worlds_CloudCity",
         "icon": "",
         "iconAsset": "../assets/icons/worlds/world_icon_cloud_city.svg?v=c113e86cbd",
         "tokenIcon": "☁️",
-        "image": "../assets/icons/worlds/worlds_CloudCity.webp?v=0aeebc5eeb",
+        "image": "../assets/icons/worlds/worlds_CloudCity.webp?v=678303fb01",
         "rarity": "A",
         "tags": [
           "科幻",
@@ -5698,9 +5698,9 @@ window.DEBATE_DECKS = {
           "城市"
         ],
         "challenges": [
-          "升空第一天：適應稀薄空氣並找到能源來源",
-          "第十天：建立氣候預警與交通規則",
-          "第三十天：讓城市維持供氧並連回地面"
+          "第1關：看看哪一座橋最方便",
+          "第2關：用手上的道具想一個送信方法",
+          "第3關：和朋友一起把信安全送到"
         ]
       },
       {
@@ -5785,12 +5785,12 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "遊戲世界",
-        "lore": "劍與魔法降臨，無數任務與魔王等著玩家挑戰。",
+        "lore": "歡迎來到魔法遊戲！小夥伴正在找一顆發光星星，你能怎麼幫忙？",
         "imageId": "worlds_game",
         "icon": "world_icon_game",
         "iconAsset": "",
         "tokenIcon": "🎮",
-        "image": "../assets/icons/worlds/worlds_game.webp?v=a5b695c6b6",
+        "image": "../assets/icons/worlds/worlds_game.webp?v=88735bce01",
         "rarity": "A",
         "tags": [
           "水域",
@@ -5798,9 +5798,9 @@ window.DEBATE_DECKS = {
           "限制"
         ],
         "challenges": [
-          "登入第一天：理解世界規則並取得初始裝備",
-          "第十天：組隊完成任務並擊敗區域首領",
-          "第三十天：選擇打倒魔王、改寫規則或回到現實"
+          "第1關：找找星星留下的線索",
+          "第2關：說說手上的道具怎麼用",
+          "第3關：和隊友一起帶小夥伴找到星星"
         ]
       }
     ]
