@@ -143,32 +143,15 @@ a { color: inherit; }
 .island-regions button:hover, .island-regions button:focus-visible { background: #ffe1a2; }
 
 #island-mission {
-  position: fixed;
-  max-height: 92dvh;
-  width: min(690px, calc(100% - 24px));
-  max-width: none;
-  padding: 0;
-  border: 2px solid #ad8751;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid #ad8751;
   border-radius: 22px;
   background: #fff8e8;
-  color: inherit;
-}
-#island-mission::backdrop { background: #102f2ed9; }
-.island-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #a2855b;
-  border-radius: 50%;
-  background: #fff8e8;
-  color: inherit;
-  font-size: 1.65rem;
+  box-shadow: 0 8px 26px #59401d24;
 }
 .mission-landmark {
-  height: clamp(105px, 24vw, 165px);
+  height: clamp(124px, 22vw, 240px);
   position: relative;
   overflow: hidden;
 }
@@ -187,11 +170,22 @@ a { color: inherit; }
   object-fit: contain;
   transform: none;
 }
-.mission-body { padding: clamp(14px, 3vw, 28px); }
+.mission-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(14px, 3vw, 32px);
+  padding: clamp(14px, 3vw, 28px);
+}
+.mission-brief h2 { font-size: clamp(1.7rem, 4vw, 2.7rem); }
+.island-pool { margin-top: 12px; }
+.island-pool summary { cursor: pointer; font-weight: 750; }
+.island-pool[open] .island-items { margin-top: 10px; }
+@media (max-width: 720px) {
+  .mission-body { grid-template-columns: 1fr; }
+}
 .mission-body h2, .mission-body h3, .mission-body h4 { margin: .25rem 0; }
 .mission-body ol { padding-inline-start: 1.6rem; line-height: 1.7; }
-.island-kicker, .island-hint { margin: .25rem 0; font-size: .85rem; }
-.island-kicker { color: #735026; font-weight: 800; }
+.island-hint { margin: .25rem 0; font-size: .85rem; }
 .island-backpack { padding: clamp(10px, 2vw, 18px); border-radius: 16px; background: #e8eedb; }
 .island-controls { margin: .65rem 0; justify-content: start; }
 .island-controls select, .island-items button, .island-results button {
@@ -220,16 +214,15 @@ a { color: inherit; }
   .island-regions button { display: grid; place-items: center; padding: 0; min-height: 44px; min-width: 44px; border: 0; background: transparent; box-shadow: none; }
   .island-regions button span { display: none; }
   .island-regions button::before {
-    content: attr(data-number);
+    content: "";
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 14px;
+    height: 14px;
     border: 1px solid #895d30;
     border-radius: 50%;
     background: #fff4d7;
     box-shadow: 0 2px 0 #684a27, 0 4px 12px #3338;
-    font-variant-numeric: tabular-nums;
   }
   .island-regions button:is(:hover, :focus-visible)::before { background: #ffe1a2; }
   .island-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 14px; }
@@ -246,7 +239,7 @@ a { color: inherit; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #island-mission[open] { animation: island-arrive 180ms ease-out both; }
+  #island-mission:not([hidden]) { animation: island-arrive 180ms ease-out both; }
   @keyframes island-arrive {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }

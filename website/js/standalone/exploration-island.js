@@ -3,12 +3,15 @@
 
   const locations = window.DEBATE_ISLAND_LOCATIONS;
   const categories = {
-    "固定與搬運": ["繩索", "膠帶", "背包", "垃圾袋"],
-    "標記與照明": ["粉筆", "防水筆", "筆記本", "手電筒"],
-    "遮擋與保護": ["雨傘", "鋁箔紙", "睡袋", "水壺"]
+    "固定與製作": ["繩索", "膠帶", "布條", "針線包", "保鮮膜", "鋁箔紙"],
+    "標記與記錄": ["粉筆", "防水筆", "筆記本", "地圖", "手錶", "指南旗"],
+    "照明與傳訊": ["手電筒", "哨子", "鏡子", "收音機", "擴音器", "反光背心"],
+    "搬運與收納": ["背包", "垃圾袋", "防水袋", "折疊水桶", "水壺", "網子"],
+    "遮擋與保護": ["雨傘", "雨衣", "雨鞋", "睡袋", "保溫毯", "手套"],
+    "觀察與生活": ["百科全書", "折疊桌", "折疊椅", "鋼杯", "小風扇", "磁鐵"]
   };
   const byId = (id) => document.getElementById(id);
-  const dialog = byId("island-mission");
+  const missionPage = byId("island-mission");
   const filter = byId("item-filter");
   const itemList = byId("island-items");
   const results = byId("island-results");
@@ -17,7 +20,6 @@
   const allTools = Object.values(categories).flat();
   const toolCards = new Map(window.DEBATE_DECKS.items.cards.map((card) => [card.name, card]));
   const worlds = new Map(window.DEBATE_DECKS.worlds.cards.map((card) => [card.name, card]));
-  let current = -1;
   let spinning = false;
   let selected = [];
   let locked = new Set();
@@ -78,15 +80,18 @@
 
   function visit(index) {
     if (spinning) return;
-    current = index;
-    const { name, card, mission, tile, art: [artX, artY] = [] } = locations[index];
+    const url = new URL(location.href);
+    url.searchParams.set("destination", locations[index].name);
+    location.assign(url);
+  }
+
+  function showMission({ name, card, mission, tile, art: [artX, artY] = [] }) {
     const world = mission || worlds.get(card);
-    const art = dialog.querySelector(".mission-landmark");
+    const art = missionPage.querySelector(".mission-landmark");
     art.classList.toggle("has-tile", Boolean(tile));
     art.querySelector("img").src = tile ? tile.image : mapImage.src;
     art.style.setProperty("--art-x", (artX ?? 50) + "%");
     art.style.setProperty("--art-y", (artY ?? 50) + "%");
-    byId("mission-number").textContent = `奇想島 ／ 第 ${String(index + 1).padStart(2, "0")} 站`;
     byId("mission-title").textContent = name;
     byId("mission-story").textContent = world.lore;
     byId("mission-steps").replaceChildren(...world.challenges.map((step) => {
@@ -94,12 +99,12 @@
       li.textContent = step.replace(/^第\d+關：/, "");
       return li;
     }));
-    selected = [];
-    locked = new Set();
-    filter.selectedIndex = 0;
-    renderBackpack();
-    dialog.showModal();
-    dialog.scrollTop = 0;
+    const back = byId("island-back");
+    back.href = "./island.html";
+    back.textContent = "← 返回奇想島";
+    document.title = name + "｜奇想島";
+    missionPage.hidden = false;
+    drawTools();
   }
 
   const regions = byId("island-regions");
@@ -107,15 +112,38 @@
   regions.style.setProperty("--map-art", `url("${mapImage.src}")`);
   const svgNamespace = "http://www.w3.org/2000/svg";
 
+  for (const name of ["所有道具", ...Object.keys(categories)]) filter.add(new Option(name));
+  filter.addEventListener("change", () => renderBackpack());
+  draw.addEventListener("click", drawTools);
+
+  function drawTools() {
+    const kept = selected.filter((name) => locked.has(name));
+    const alternatives = pool().filter((name) => !selected.includes(name));
+    const fallback = pool().filter((name) => selected.includes(name) && !locked.has(name));
+    for (const group of [alternatives, fallback]) {
+      while (kept.length < 3 && group.length) {
+        kept.push(...group.splice(Math.floor(Math.random() * group.length), 1));
+      }
+    }
+    selected = kept;
+    renderBackpack(`抽到 ${selected.join("、")}。`);
+  }
+
+  const destinationName = new URLSearchParams(location.search).get("destination");
+  const missionLocation = locations.find(({ name }) => name === destinationName);
+  if (missionLocation) {
+    showMission(missionLocation);
+    return;
+  }
+
+  byId("island-map").hidden = false;
   for (const [index, { name, pin: [pinX, pinY], boundary, tile }] of locations.entries()) {
     const control = button(name, () => visit(index));
-    const number = String(index + 1).padStart(2, "0");
-    control.dataset.number = number;
     control.setAttribute("aria-label", name);
     const label = document.createElement("span");
     label.textContent = name;
     control.replaceChildren(label);
-    byId("island-directory").append(button(`${number}　${name}`, () => visit(index)));
+    byId("island-directory").append(button(name, () => visit(index)));
     control.style.setProperty("--x", pinX + "%");
     control.style.setProperty("--y", pinY + "%");
     const region = document.createElement("div");
@@ -159,25 +187,10 @@
     region.append(terrain, area, control);
     regions.append(region);
   }
-  for (const name of ["所有道具", ...Object.keys(categories)]) filter.add(new Option(name));
-  filter.addEventListener("change", () => renderBackpack());
-  draw.addEventListener("click", () => {
-    const kept = selected.filter((name) => locked.has(name));
-    const alternatives = pool().filter((name) => !selected.includes(name));
-    const fallback = pool().filter((name) => selected.includes(name) && !locked.has(name));
-    for (const group of [alternatives, fallback]) {
-      while (kept.length < 3 && group.length) {
-        kept.push(...group.splice(Math.floor(Math.random() * group.length), 1));
-      }
-    }
-    selected = kept;
-    renderBackpack(`抽到 ${selected.join("、")}。`);
-  });
   const departure = byId("random-region");
   departure.addEventListener("click", () => {
     if (spinning) return;
-    const options = locations.map((_, index) => index).filter((index) => index !== current);
-    const destination = options[Math.floor(Math.random() * options.length)];
+    const destination = Math.floor(Math.random() * locations.length);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       visit(destination);
       return;

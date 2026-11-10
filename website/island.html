@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>奇想島｜辯語視界</title>
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=tabletop">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=mission">
   <script defer src="../data/generated/decks.js"></script>
-  <script defer src="../data/maps/wonder-island.js?v=tabletop"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=tabletop"></script>
+  <script defer src="../data/maps/wonder-island.js?v=mission"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=mission"></script>
 </head>
 <body>
   <main class="island">
     <header class="island-header">
-      <a href="./?mode=item-survival">← 返回異境求生</a>
+      <a id="island-back" href="./?mode=item-survival">← 返回異境求生</a>
       <span>辯語視界 ／ 小學低年級</span>
     </header>
-    <section aria-labelledby="island-title">
+    <section id="island-map" aria-labelledby="island-title" hidden>
       <div class="island-intro">
-        <div><h1 id="island-title">奇想島</h1><p>從湖畔城鎮到海上的離島，挑一處出發。</p></div>
+        <h1 id="island-title">奇想島</h1>
       </div>
       <div class="island-board">
         <img src="../assets/icons/worlds/exploration-island.webp?v=tabletop" width="1536" height="1024" alt="">
@@ -26,26 +26,29 @@
       </div>
       <div class="island-directory" id="island-directory" role="group" aria-label="探險地點清單"></div>
     </section>
-    <dialog id="island-mission" aria-labelledby="mission-title">
-      <form method="dialog"><button class="island-close" aria-label="返回地圖">×</button></form>
+    <section id="island-mission" aria-labelledby="mission-title" hidden>
       <div class="mission-landmark" aria-hidden="true"><img src="../assets/icons/worlds/exploration-island.webp?v=tabletop" alt=""></div>
       <div class="mission-body">
-        <p class="island-kicker" id="mission-number"></p>
-        <h2 id="mission-title"></h2>
-        <p id="mission-story"></p>
-        <ol id="mission-steps"></ol>
+        <div class="mission-brief">
+          <h2 id="mission-title"></h2>
+          <p id="mission-story"></p>
+          <ol id="mission-steps"></ol>
+        </div>
         <section class="island-backpack" aria-labelledby="backpack-title">
           <h3 id="backpack-title">探險背包</h3>
           <div class="island-controls">
             <label>道具分類 <select id="item-filter"></select></label>
-            <button class="island-primary" id="draw-items" type="button">隨機抽道具</button>
+            <button class="island-primary" id="draw-items" type="button">重抽道具</button>
           </div>
-          <div class="island-items" id="island-items" role="group" aria-label="背包道具"></div>
           <p class="island-hint" id="island-status" role="status"></p>
           <div class="island-results" id="island-results" role="group" aria-label="已選道具"></div>
+          <details class="island-pool">
+            <summary>查看道具池</summary>
+            <div class="island-items" id="island-items" role="group" aria-label="背包道具"></div>
+          </details>
         </section>
       </div>
-    </dialog>
+    </section>
   </main>
 </body>
 </html>
