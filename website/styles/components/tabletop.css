@@ -407,8 +407,6 @@
 
   .tabletop .scene-preview p { max-width: 42ch; text-shadow: 0 1px 4px #091719; }
 
-  .desktop-game .library-band { padding: 0 0 14px; }
-  .desktop-game .library-band:not([open]) { padding-bottom: 0; }
   .tabletop-pool-summary,
   .desktop-game .history-column-head {
     min-height: 88px;
@@ -427,7 +425,6 @@
   .tabletop-pool-summary strong::after { content: " ＋"; }
   .library-band[open] .tabletop-pool-summary strong::after { content: " −"; }
   .tabletop-pool-summary .eyebrow { color: #bfe2d8; }
-  .desktop-game .library-band > :not(summary) { margin-inline: 14px; }
   .desktop-game .history-recent-column { --tabletop-board-art: url("../../../assets/ui/tabletop/memory-log.svg"); }
   .desktop-game .history-pinned-column { --tabletop-board-art: url("../../../assets/ui/tabletop/pinned-log.svg"); }
   .desktop-game .history-column-head { justify-content: flex-start; }

@@ -49,8 +49,8 @@
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
     <link rel="stylesheet" href="./styles/components/mobile-survival-results.css?v=20260809-1" />
-    <link rel="stylesheet" href="./styles/components/tabletop.css?v=3" />
-    <link rel="stylesheet" href="./styles/components/activity-room.css?v=6" />
+    <link rel="stylesheet" href="./styles/components/tabletop.css?v=4" />
+    <link rel="stylesheet" href="./styles/components/activity-room.css?v=7" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
   </head>
   <body>
@@ -239,13 +239,15 @@
           <span class="eyebrow" data-ui-text="section.library.eyebrow">Lexicon</span>
           <strong data-ui-text="section.library.title">本局抽選池</strong>
         </summary>
-        <div class="library-tools" id="libraryTools"></div>
-        <div class="pool-actions">
-          <button id="selectAllCards" type="button" data-ui-text="button.pool.selectAll">全選目前牌組</button>
-          <button id="clearCards" type="button" data-ui-text="button.pool.clear">取消目前牌組</button>
-          <button id="resetActivePool" type="button" data-ui-text="button.pool.reset">重置本玩法</button>
+        <div class="tabletop-pool-body">
+          <div class="library-tools" id="libraryTools"></div>
+          <div class="pool-actions">
+            <button id="selectAllCards" type="button" data-ui-text="button.pool.selectAll">全選目前牌組</button>
+            <button id="clearCards" type="button" data-ui-text="button.pool.clear">取消目前牌組</button>
+            <button id="resetActivePool" type="button" data-ui-text="button.pool.reset">重置本玩法</button>
+          </div>
+          <div class="token-cloud" id="tokenCloud"></div>
         </div>
-        <div class="token-cloud" id="tokenCloud"></div>
       </details>
       </div>
 

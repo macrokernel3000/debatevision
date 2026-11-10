@@ -345,7 +345,11 @@ async function run() {
           const summary = pool.querySelector("summary");
           const closed = !pool.open;
           summary.click();
-          const opened = pool.open && pool.querySelector("#tokenCloud").offsetHeight > 0;
+          const body = pool.querySelector(".tabletop-pool-body");
+          const tools = pool.querySelector("#libraryTools");
+          const opened = pool.open && pool.querySelector("#tokenCloud").offsetHeight > 0
+            && body.contains(tools)
+            && tools.getBoundingClientRect().top - summary.getBoundingClientRect().bottom >= 12;
           summary.click();
           return closed && opened && !pool.open;
         })()`);

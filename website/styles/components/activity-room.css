@@ -176,8 +176,9 @@
 }
 
 @media (min-width: 561px) {
-  .desktop-game .cards-zone {
-    border-color: #536956;
+  .desktop-game :is(.cards-zone, .history-panel, .library-band) {
+    border: 1px solid #536956;
+    border-radius: 13px;
     background:
       radial-gradient(ellipse at 50% 5%, #24494a, transparent 75%),
       repeating-linear-gradient(135deg, #ffffff06 0 1px, transparent 1px 6px),
@@ -192,5 +193,97 @@
     border-color: #d5b98166;
     background: #10282c9c;
     color: #f5e8cc;
+  }
+}
+
+@media (min-width: 561px) {
+  .desktop-game .history-panel {
+    margin: 0;
+    padding: clamp(12px, 1.5vw, 20px);
+  }
+
+  .desktop-game .history-panel .section-head h2 { color: #f8e7c1; }
+  .desktop-game .history-panel .section-head .eyebrow,
+  .desktop-game .history-toolbar-hint { color: #c3d5c9; }
+
+  .desktop-game .draw-history { align-items: stretch; gap: 12px; }
+  .desktop-game .history-toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .desktop-game .history-column {
+    padding: 8px;
+    border-color: #c7ab7566;
+    border-radius: 10px;
+    background: #0e2428a8;
+  }
+
+  .desktop-game .history-column-head { min-height: 72px; }
+  .desktop-game .history-list { padding: 2px; scrollbar-gutter: auto; }
+  .desktop-game .history-item {
+    border-color: #c2aa76;
+    background: #f5ead0;
+  }
+  .desktop-game .history-card-list span { border-color: #c5ae7b; background: #fffaed; }
+  .desktop-game .history-item:is(:hover, .is-active) {
+    border-color: #f7ce79;
+    box-shadow: inset 0 0 0 2px #ad792b;
+  }
+  .desktop-game .history-empty {
+    padding: 10px;
+    color: #f2e3be;
+    border-color: #d5b98166;
+    background: #19363a;
+  }
+
+  .desktop-game .library-band { display: block; margin: 0; padding: 0; }
+  .desktop-game .library-band[hidden] { display: none; }
+  .desktop-game .tabletop-pool-summary {
+    min-height: 76px;
+    background-color: #163438;
+  }
+  .desktop-game .library-band[open] .tabletop-pool-summary {
+    border-radius: 12px 12px 0 0;
+    border-bottom: 1px solid #bda26c80;
+  }
+
+  .desktop-game .library-band[open] .tabletop-pool-body {
+    display: grid;
+    gap: 12px;
+    padding: 16px clamp(12px, 2vw, 22px) 20px;
+  }
+  .desktop-game .tabletop-pool-body :is(.library-tools, .pool-actions) { margin: 0; }
+
+  .desktop-game :is(.history-toolbar button, .filter-chip, .pool-actions button, .token-rarity-actions button) {
+    color: #f6e8c8;
+    border-color: #bca27280;
+    background: #1b393d;
+  }
+  .desktop-game :is(.history-toolbar button, .filter-chip, .pool-actions button, .token-rarity-actions button):hover {
+    background: #305157;
+  }
+  .desktop-game .filter-chip.is-active,
+  .desktop-game .pool-actions button.is-confirming {
+    border-color: #edca87;
+    background: #edca87;
+    color: #192e2e;
+  }
+
+  .desktop-game .token-rarity-section {
+    border-color: #c7ab7566;
+    background: #11292d;
+  }
+  .desktop-game .token-rarity-head h3 { color: #f7e6bd; }
+  .desktop-game .token-rarity-head h3 span { color: #bbd3ca; }
+  .desktop-game .token { border-color: #c6ab79; background: #f5ead0; color: #283837; }
+  .desktop-game .token.is-disabled { opacity: 1; background: #29474a; border-color: #58726b; color: #ccdbce; }
+
+  .desktop-game :is(.tabletop-pool-summary, .history-item, button, .token):focus-visible,
+  .desktop-game .token:has(input:focus-visible) {
+    outline: 2px solid #f2cd84;
+    outline-offset: 2px;
   }
 }
