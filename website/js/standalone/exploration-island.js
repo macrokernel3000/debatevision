@@ -1,10 +1,20 @@
 (() => {
   "use strict";
 
+  // Each landmark has an illustration center and a separate map label position.
   const locations = [
-    "無人島", "中世紀城堡", "豪華郵輪", "雲端城市",
-    "遊戲世界", "棉花糖花園", "彩虹車站", "蘑菇小鎮",
-    "泡泡海灣", "企鵝冰店", "月亮郵局", "音樂森林"
+    { name: "無人島", art: [84, 77], pin: [84, 87] },
+    { name: "中世紀城堡", art: [30, 18], pin: [33, 25] },
+    { name: "豪華郵輪", art: [69, 52], pin: [69, 60] },
+    { name: "雲端城市", art: [85, 16], pin: [85, 29] },
+    { name: "遊戲世界", art: [48, 66], pin: [48, 65] },
+    { name: "棉花糖花園", art: [19, 33], pin: [17, 39] },
+    { name: "彩虹車站", art: [48, 43], pin: [49, 42] },
+    { name: "蘑菇小鎮", art: [14, 53], pin: [14, 62] },
+    { name: "泡泡海灣", art: [49, 85], pin: [48, 88] },
+    { name: "企鵝冰店", art: [86, 47], pin: [87, 55] },
+    { name: "月亮郵局", art: [57, 26], pin: [65, 33] },
+    { name: "音樂森林", art: [26, 70], pin: [30, 77] }
   ];
   const categories = {
     "固定與搬運": ["繩索", "膠帶", "背包", "垃圾袋"],
@@ -81,11 +91,11 @@
 
   function visit(index) {
     current = index;
-    const name = locations[index];
+    const { name, art: [artX, artY] } = locations[index];
     const world = worlds.get(name);
     const art = dialog.querySelector(".mission-landmark");
-    art.style.setProperty("--art-x", [15, 37, 62, 85][index % 4] + "%");
-    art.style.setProperty("--art-y", [17, 43, 72][Math.floor(index / 4)] + "%");
+    art.style.setProperty("--art-x", artX + "%");
+    art.style.setProperty("--art-y", artY + "%");
     byId("mission-number").textContent = `奇想島 ／ 第 ${String(index + 1).padStart(2, "0")} 站`;
     byId("mission-title").textContent = name;
     byId("mission-story").textContent = world.lore;
@@ -102,7 +112,7 @@
     dialog.scrollTop = 0;
   }
 
-  for (const [index, name] of locations.entries()) {
+  for (const [index, { name, pin: [pinX, pinY] }] of locations.entries()) {
     const control = button(name, () => visit(index));
     const number = String(index + 1).padStart(2, "0");
     control.dataset.number = number;
@@ -111,8 +121,8 @@
     label.textContent = name;
     control.replaceChildren(label);
     byId("island-directory").append(button(`${number}　${name}`, () => visit(index)));
-    control.style.setProperty("--x", [15, 37, 62, 85][index % 4] + "%");
-    control.style.setProperty("--y", [27, 56, 88][Math.floor(index / 4)] + "%");
+    control.style.setProperty("--x", pinX + "%");
+    control.style.setProperty("--y", pinY + "%");
     byId("island-regions").append(control);
   }
   for (const name of ["所有道具", ...Object.keys(categories)]) filter.add(new Option(name));
