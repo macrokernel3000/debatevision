@@ -325,3 +325,117 @@
   .reel.is-spinning .reel-scene-copy,
   .reel.is-spinning .reel-scene-mark { animation: none; }
 }
+
+/* The desktop lobby and each activity have their own address and layout. */
+@media (min-width: 561px) {
+  body[data-desktop-view="choose"] .desktop-game,
+  body[data-desktop-view="game"] .tabletop.stage-panel { display: none; }
+
+  .desktop-game { display: grid; gap: 12px; min-width: 0; }
+  .desktop-game .floating-timer {
+    position: static;
+    justify-self: end;
+    z-index: auto;
+  }
+
+  .desktop-game > [hidden] { display: none; }
+
+  .tabletop-game-header {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1px solid #45615f;
+    border-radius: 13px;
+    background: #132d30;
+    color: #f8e9c9;
+  }
+
+  .tabletop-game-header h2 { margin: 0; color: inherit; font-size: clamp(1rem, 2.2vw, 1.6rem); }
+  .tabletop-back, .tabletop-game-menu summary { color: #ffe0a0; font-weight: 800; }
+  .tabletop-back { justify-self: start; }
+  .tabletop-game-menu { justify-self: end; }
+  .tabletop-game-menu summary { cursor: pointer; list-style: none; padding: 8px; }
+  .tabletop-game-menu nav {
+    position: absolute;
+    right: 10px;
+    top: calc(100% + 5px);
+    display: grid;
+    width: min(260px, 100%);
+    max-height: 66vh;
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid #bfa16d;
+    border-radius: 10px;
+    background: #11292c;
+    box-shadow: 0 12px 28px #09171855;
+  }
+
+  .tabletop-game-menu nav a { padding: 8px 12px; color: #f8e9c9; border-radius: 4px; text-decoration: none; }
+  .tabletop-game-menu nav a:is(:hover, :focus-visible, [aria-current]) { background: #305157; }
+
+  .desktop-game .tabletop-guide {
+    color: #f7e8ca;
+    background: #183438;
+  }
+
+  .tabletop .scene-preview {
+    min-height: 290px;
+    background: #10272a;
+  }
+
+  .tabletop .scene-preview-image {
+    inset: 0 0 0 auto;
+    width: 78%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right center;
+    transform: none;
+  }
+
+  body:has(#imageEditorPanel) .tabletop .scene-preview-image {
+    transform: translate(var(--image-x, 0), var(--image-y, 0)) rotate(var(--image-rotate, 0)) scale(var(--image-scale, 1));
+  }
+
+  .tabletop .scene-preview.has-mode-image::before {
+    background: linear-gradient(90deg, #10272a 3%, #10272ad9 25%, #10272a00 66%),
+      linear-gradient(0deg, #0c2022f5 0%, #0c202240 39%, transparent 60%);
+  }
+
+  .tabletop .scene-preview p { max-width: 42ch; text-shadow: 0 1px 4px #091719; }
+
+  .desktop-game .library-band { padding: 0 0 14px; }
+  .desktop-game .library-band:not([open]) { padding-bottom: 0; }
+  .tabletop-pool-summary,
+  .desktop-game .history-column-head {
+    min-height: 88px;
+    padding: 14px 20px;
+    border-radius: 9px;
+    color: #faeccd;
+    background: linear-gradient(90deg, #10282cf5, #10282c00 75%), var(--tabletop-board-art) right center / auto 100% no-repeat, #173237;
+  }
+
+  .tabletop-pool-summary {
+    --tabletop-board-art: url("../../../assets/ui/tabletop/draw-pool.svg");
+    display: grid;
+    align-content: center;
+    cursor: pointer;
+  }
+  .tabletop-pool-summary strong::after { content: " ＋"; }
+  .library-band[open] .tabletop-pool-summary strong::after { content: " −"; }
+  .tabletop-pool-summary .eyebrow { color: #bfe2d8; }
+  .desktop-game .library-band > :not(summary) { margin-inline: 14px; }
+  .desktop-game .history-recent-column { --tabletop-board-art: url("../../../assets/ui/tabletop/memory-log.svg"); }
+  .desktop-game .history-pinned-column { --tabletop-board-art: url("../../../assets/ui/tabletop/pinned-log.svg"); }
+  .desktop-game .history-column-head { justify-content: flex-start; }
+  .desktop-game .history-column-head h3 { color: inherit; }
+  .desktop-game .history-column-head span { color: #f7dc9e; background: #10282ce6; padding: 3px 7px; border-radius: 4px; }
+}
+
+@media (min-width: 740px) {
+  .tabletop.stage-panel { grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); }
+  .tabletop .scene-preview { min-height: 360px; }
+}

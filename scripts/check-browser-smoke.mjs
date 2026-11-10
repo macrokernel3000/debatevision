@@ -115,22 +115,23 @@ async function run() {
         const timer = document.querySelector("#timerToggle");
         if (!timer) problems.push("timer: missing");
         else {
+          if (timer.closest(".floating-timer").classList.contains("is-collapsed")) click("#timerLauncher");
           click("#timerToggle");
           await new Promise((resolve) => setTimeout(resolve, 150));
           if (text("#timerStatus") !== "計時中") problems.push("timer: did-not-start");
           click("#timerToggle"); click("#timerReset");
           if (text("#timerDisplay") !== "00:00.0") problems.push("timer: did-not-reset");
+          click("#timerCollapse");
         }
         const guide = document.querySelector(".tabletop-guide");
         if (innerWidth > 560) {
           const summary = guide.querySelector("summary");
-          summary.click();
+          if (guide.open) summary.click();
           click('[data-mode="card-dictionary"]');
           if (guide.open) problems.push("guide: collapse did not persist");
           summary.click();
           if (!guide.open || !text("#tabletopSteps").includes("打開牌庫")) problems.push("guide: reopen did not show selected activity");
-          click("#tabletopStart");
-          if (document.activeElement?.id !== "tabletopDictionary") problems.push("tabletop: activity link did not focus dictionary");
+
         }
         click('[data-mode="card-dictionary"]');
         if (document.body.dataset.activeMode !== "card-dictionary") return problems;
@@ -312,23 +313,63 @@ async function run() {
     };
     for (const size of sizes) {
       await cdp.call("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: size.width <= 560 });
-      await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/` });
-      await waitFor(async () => evaluate("document.readyState === 'complete' && Boolean(window.DEBATE_MODES)") );
+      const base = `http://127.0.0.1:${port}/website/`;
+      await cdp.call("Page.navigate", { url: base });
+      await waitFor(() => evaluate("document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
+      if (size.width > 560) {
+        const route = async (selector, search) => {
+          await evaluate(`document.querySelector('${selector}').click()`);
+          await waitFor(() => evaluate(`location.search === '${search}' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)`));
+        };
+        const lobby = await evaluate(`(() => {
+          const atlas = document.querySelector(".tabletop-atlas").getBoundingClientRect();
+          const hero = document.querySelector("#scenePreview").getBoundingClientRect();
+          return atlas.left < hero.left && document.querySelector(".desktop-game").offsetWidth === 0
+            && getComputedStyle(document.querySelector(".scene-preview-image")).objectFit === "contain";
+        })()`);
+        if (!lobby) issues.push(`${size.width}: lobby layout or visibility`);
+        await evaluate("document.querySelector('[data-mode=card-dictionary]').click()");
+        await route("#tabletopStart", "?mode=card-dictionary");
+        const opened = await evaluate(`document.querySelector("#tabletopDictionary").offsetWidth > 0
+          && document.querySelector(".tabletop.stage-panel").offsetWidth === 0`);
+        if (!opened) issues.push(`${size.width}: dictionary route did not open`);
+        await evaluate('document.querySelector(".tabletop-game-menu summary").click()');
+        await route('#tabletopGameLinks a[href$="?mode=debate-board"]', "?mode=debate-board");
+        if (!await evaluate('document.querySelector("#debateBoardPanel").offsetWidth > 0')) issues.push(`${size.width}: blackboard menu route`);
+        await route("#tabletopBack", "?pick=debate-board");
+        if (!await evaluate('document.querySelector("[data-mode=debate-board]").getAttribute("aria-pressed") === "true"')) issues.push(`${size.width}: back did not restore selection`);
+        await cdp.call("Page.navigate", {url: base + "?mode=item-survival"});
+        await waitFor(() => evaluate("location.search === '?mode=item-survival' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
+        const pool = await evaluate(`(() => {
+          const pool = document.querySelector(".library-band");
+          const summary = pool.querySelector("summary");
+          const closed = !pool.open;
+          summary.click();
+          const opened = pool.open && pool.querySelector("#tokenCloud").offsetHeight > 0;
+          summary.click();
+          return closed && opened && !pool.open;
+        })()`);
+        if (!pool) issues.push(`${size.width}: pool toggle`);
+      }
       for (const mode of modes) {
+        if (size.width > 560) {
+          await cdp.call("Page.navigate", {url: base + "?mode=" + mode});
+          await waitFor(() => evaluate(`location.search === '?mode=${mode}' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)`));
+        }
         const result = await evaluate(`(async () => {
           const mobile = innerWidth <= 560;
           const trigger = document.querySelector(mobile ? '[data-mobile-home-mode="${mode}"]' : '[data-mode="${mode}"]');
           if (!trigger) return { missing: true };
-          trigger.focus();
-          trigger.click();
+          if (mobile) trigger.click();
           if (${drawModes.has(mode)} && mobile) document.querySelector('[data-mobile-draw]')?.click();
           if (${drawModes.has(mode)} && !mobile) document.querySelector('#drawButton')?.click();
           if (${drawModes.has(mode)}) await new Promise((resolve) => setTimeout(resolve, 550));
           const steps = [...document.querySelectorAll("#tabletopSteps li")];
           return {
             guideReady: mobile || (steps.length === 3 && steps.every((step) => !step.textContent.includes("desktop.guide."))),
-            linkReady: mobile || !!document.querySelector(document.querySelector("#tabletopStart").hash)?.getBoundingClientRect().width,
-            selectionReady: mobile || (trigger.getAttribute("aria-pressed") === "true" && document.activeElement === trigger),
+            selectionReady: mobile || (trigger.getAttribute("aria-pressed") === "true"
+              && document.querySelector("#tabletopGameLinks [aria-current=page]")?.href === location.href
+              && document.querySelector(".desktop-game").offsetWidth > 0),
             active: document.body.dataset.activeMode,
             overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             desktopLeak: mobile && [...document.querySelectorAll('[data-ui-surface="desktop"]')].some((el) => el.getBoundingClientRect().width > 0),
@@ -337,7 +378,7 @@ async function run() {
             resultReady: !${drawModes.has(mode)} || (mobile ? Boolean(document.querySelector('#mobileResultActions')?.textContent.trim()) : Boolean(document.querySelector('#cardGrid .battle-card')))
           };
         })()`);
-        for (const [key, bad] of [["missing", result.missing], ["guide", !result.guideReady], ["start link", !result.linkReady], ["selection", !result.selectionReady], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
+        for (const [key, bad] of [["missing", result.missing], ["guide", !result.guideReady], ["selection", !result.selectionReady], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
           if (bad) issues.push(`${size.width}x${size.height} ${mode}: ${key}`);
         }
         if (size.width <= 560) await evaluate("document.querySelector('[data-mobile-nav=\"home\"]')?.click()");

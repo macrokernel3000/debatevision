@@ -117,7 +117,7 @@ const {
   exportableLayouts
 } = imageService;
 
-let activeMode = modes.find((mode) => mode.id === REQUESTED_MODE_ID) || modes[0];
+let activeMode = modes.find((mode) => mode.id === (REQUESTED_MODE_ID || URL_PARAMS.get("pick"))) || modes[0];
 let activeLibrary = activeMode.primaryDeck;
 let activeSecondaryLibrary = activeMode.secondaryDeck || "";
 let activePreview = activeMode.secondaryDeck || activeMode.primaryDeck;

@@ -31,8 +31,8 @@ secret.wrong,不是這個,推理解密錯誤答案
 secret.status.set,答案已設定。投影時可保持隱藏。,推理解密已設定提示
 secret.status.prompt,請輸入 1-{total} 的秘密編號。,推理解密尚未輸入提示
 secret.status.needAnswer,請先輸入秘密編號，再開始公布。,推理解密點選前提示
-desktop.tabletop.atlas,挑一張活動牌,桌面活動選擇標題
-desktop.tabletop.guide,三張卡學會這一局,桌面玩法教學標題
+desktop.tabletop.atlas,選擇活動,桌面活動選擇標題
+desktop.tabletop.guide,玩法指引,桌面玩法教學標題
 desktop.guide.item-survival.1.title,選擇任務,桌面教學卡標題
 desktop.guide.item-survival.1.body,求生版練習活下來；冒險版先設定隊數及每隊資源。,桌面教學卡說明
 desktop.guide.item-survival.2.title,抽出遭遇,桌面教學卡標題

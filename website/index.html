@@ -49,7 +49,7 @@
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
     <link rel="stylesheet" href="./styles/components/mobile-survival-results.css?v=20260809-1" />
-    <link rel="stylesheet" href="./styles/components/tabletop.css?v=1" />
+    <link rel="stylesheet" href="./styles/components/tabletop.css?v=3" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
   </head>
   <body>
@@ -104,16 +104,6 @@
       </section>
 
       <section class="stage-panel tabletop" data-ui-surface="desktop" aria-labelledby="app-title">
-        <div class="scene-preview" id="scenePreview">
-          <div class="scene-emblem" id="sceneEmblem" aria-hidden="true">◆</div>
-          <span class="tabletop-coordinate" id="tabletopCoordinate" aria-hidden="true">01 / 08</span>
-          <div class="scene-badge" id="sceneBadge">生存 × 冒險</div>
-          <h2 id="sceneTitle">異境求生</h2>
-          <p id="sceneDescription">抽出一個異境，再抽道具或職業，說明如何生存、合作或對抗。</p>
-          <a class="tabletop-start" id="tabletopStart" href="#tabletopSetup">
-            <span data-ui-text="desktop.tabletop.start">前往本局設定</span><span aria-hidden="true">↓</span>
-          </a>
-        </div>
         <div class="tabletop-atlas">
           <div class="tabletop-atlas-heading">
             <span class="tabletop-kicker">MISSION ATLAS</span>
@@ -121,17 +111,36 @@
           </div>
           <div class="scene-track" id="modeGrid" role="group" aria-label="選擇活動"></div>
         </div>
-        <details class="tabletop-guide" open>
+        <div class="scene-preview" id="scenePreview">
+          <div class="scene-emblem" id="sceneEmblem" aria-hidden="true">◆</div>
+          <span class="tabletop-coordinate" id="tabletopCoordinate" aria-hidden="true">01 / 08</span>
+          <div class="scene-badge" id="sceneBadge">生存 × 冒險</div>
+          <h2 id="sceneTitle">異境求生</h2>
+          <p id="sceneDescription">抽出一個異境，再抽道具或職業，說明如何生存、合作或對抗。</p>
+          <a class="tabletop-start" id="tabletopStart" href="?mode=item-survival">
+            <span data-ui-text="desktop.tabletop.start">前往本局操作</span><span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="desktop-game">
+        <header class="tabletop-game-header" data-ui-surface="desktop">
+          <a class="tabletop-back" id="tabletopBack" href="./">← 選擇活動</a>
+          <h2 id="tabletopGameTitle">異境求生</h2>
+          <details class="tabletop-game-menu">
+            <summary aria-label="切換活動">☰ <span>切換活動</span></summary>
+            <nav id="tabletopGameLinks" aria-label="切換活動"></nav>
+          </details>
+        </header>
+        <details class="tabletop-guide" data-ui-surface="desktop">
           <summary>
             <span class="tabletop-guide-label">
               <span class="tabletop-kicker">FIELD GUIDE / 01—03</span>
-              <strong data-ui-text="desktop.tabletop.guide">三張卡學會這一局</strong>
+              <strong data-ui-text="desktop.tabletop.guide">玩法指引</strong>
             </span>
           </summary>
           <ol class="tabletop-steps" id="tabletopSteps" role="list"></ol>
         </details>
-      </section>
-
       <section class="card-dictionary-panel" id="tabletopDictionary" tabindex="-1" aria-label="卡片字典">
         <div class="section-head">
           <p class="eyebrow">Card Dictionary</p>
@@ -218,11 +227,11 @@
         <div class="draw-history" id="drawHistory"></div>
       </section>
 
-      <section class="library-band" aria-label="詞庫預覽">
-        <div class="section-head">
-          <p class="eyebrow" data-ui-text="section.library.eyebrow">Lexicon</p>
-          <h2 data-ui-text="section.library.title">本局抽選池</h2>
-        </div>
+      <details class="library-band" aria-label="本局抽選池">
+        <summary class="tabletop-pool-summary">
+          <span class="eyebrow" data-ui-text="section.library.eyebrow">Lexicon</span>
+          <strong data-ui-text="section.library.title">本局抽選池</strong>
+        </summary>
         <div class="library-tools" id="libraryTools"></div>
         <div class="pool-actions">
           <button id="selectAllCards" type="button" data-ui-text="button.pool.selectAll">全選目前牌組</button>
@@ -230,7 +239,8 @@
           <button id="resetActivePool" type="button" data-ui-text="button.pool.reset">重置本玩法</button>
         </div>
         <div class="token-cloud" id="tokenCloud"></div>
-      </section>
+      </details>
+      </div>
 
       <div class="mobile-card-modal" id="mobileCardModal" data-ui-surface="mobile" hidden>
         <div class="mobile-card-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mobileCardModalTitle">
@@ -266,10 +276,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=11977f9231"></script>
-    <script src="../data/generated/modes.js?v=11977f9231"></script>
-    <script src="../data/generated/image-layouts.js?v=11977f9231"></script>
-    <script src="../data/generated/ui-texts.js?v=11977f9231"></script>
+    <script src="../data/generated/decks.js?v=18f979ab1d"></script>
+    <script src="../data/generated/modes.js?v=18f979ab1d"></script>
+    <script src="../data/generated/image-layouts.js?v=18f979ab1d"></script>
+    <script src="../data/generated/ui-texts.js?v=18f979ab1d"></script>
     <script src="./js/icons.js"></script>
     <script src="./js/mode-lifecycle.js"></script>
     <script src="./js/modes/item-environment.js?v=20260820-1"></script>
@@ -284,12 +294,12 @@
     <script src="./js/core/decks.js?v=20260720-1"></script>
     <script src="./js/services/history-service.js?v=20260818-1"></script>
     <script src="./js/services/history-replay.js?v=20261109-2"></script>
-    <script src="./js/services/timer-service.js?v=20260719-1"></script>
+    <script src="./js/services/timer-service.js?v=20261110-2"></script>
     <script src="./js/services/image-service.js?v=20261109-1"></script>
     <script src="./js/services/survival-result-service.js?v=20260721-1"></script>
     <script src="./js/components/mobile-variant-controls.js?v=20260818-1"></script>
     <script src="./js/mobile-render.js?v=20260826-1"></script>
-    <script src="./js/components/class-timer.js?v=20260806-1"></script>
+    <script src="./js/components/class-timer.js?v=20261110-2"></script>
     <script src="./js/components/deck-option-cards.js?v=20260719-1"></script>
     <script src="./js/components/deck-covers.js?v=20260818-1"></script>
     <script src="./js/components/deck-control-events.js?v=20260826-1"></script>
@@ -303,7 +313,7 @@
     <script src="./js/components/mobile-modals.js?v=20260826-2"></script>
     <script src="./js/components/mobile-dashboard.js?v=20260818-1"></script>
     <script src="./js/components/mobile-mode-images.js?v=20260721-1"></script>
-    <script src="./js/components/mode-shell.js?v=20261109-1"></script>
+    <script src="./js/components/mode-shell.js?v=20261110-1"></script>
     <script src="./js/components/results.js?v=20261109-3"></script>
     <script src="./js/components/secret-place-view.js?v=20260720-1"></script>
     <script src="./js/components/secret-place.js?v=20261109-2"></script>
@@ -311,7 +321,7 @@
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=20260810-5"></script>
     <script src="./js/standalone/debate-board.js?v=20260810-5"></script>
-    <script src="./js/app.js?v=20261109-3"></script>
+    <script src="./js/app.js?v=20261110-1"></script>
     <script src="./js/mobile-app.js?v=20260809-1"></script>
   </body>
 </html>

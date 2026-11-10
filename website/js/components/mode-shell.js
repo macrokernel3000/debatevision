@@ -40,15 +40,36 @@
     const startLink = document.querySelector("#tabletopStart");
     const coordinate = document.querySelector("#tabletopCoordinate");
 
+    const gameTitle = document.querySelector("#tabletopGameTitle");
+    const gameLinks = document.querySelector("#tabletopGameLinks");
+    const backLink = document.querySelector("#tabletopBack");
+    const url = new URL(location.href);
+    const inGame = modes.some((mode) => mode.id === url.searchParams.get("mode"));
+    document.body.dataset.desktopView = inGame ? "game" : "choose";
+
+    function activityUrl(mode, play) {
+      const target = new URL(url);
+      target.searchParams.delete("mode");
+      target.searchParams.delete("pick");
+      target.searchParams.set(play ? "mode" : "pick", mode.id);
+      target.hash = "";
+      return target.href;
+    }
+
     function renderGuide(mode) {
       if (!guideSteps || guideModeId === mode.id) return;
       guideModeId = mode.id;
       const index = modes.indexOf(mode) + 1;
-      if (startLink) startLink.hash = ({
-        cardDictionary: "#tabletopDictionary",
-        debateBoard: "#debateBoardPanel",
-        secretPlace: "#tabletopPlay"
-      })[mode.cardMode] || "#tabletopSetup";
+      if (startLink) startLink.href = activityUrl(mode, true);
+      if (backLink) backLink.href = activityUrl(mode, false);
+      if (gameTitle) gameTitle.textContent = mode.title;
+      if (gameLinks) gameLinks.replaceChildren(...modes.map((item) => {
+        const link = document.createElement("a");
+        link.href = activityUrl(item, true);
+        link.textContent = item.title;
+        if (item.id === mode.id) link.setAttribute("aria-current", "page");
+        return link;
+      }));
       if (coordinate) coordinate.textContent = `${String(index).padStart(2, "0")} / ${String(modes.length).padStart(2, "0")}`;
       const paths = [
         "M3 16h26M7 12l5-7 5 7m0 0 3-4 5 8M8 21h16",

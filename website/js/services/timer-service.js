@@ -14,7 +14,7 @@
           running: false,
           startedAt: 0,
           ...stored,
-          collapsed: Boolean(stored.collapsed || stored.hidden || mobileDefault)
+          collapsed: Boolean((stored.collapsed ?? stored.hidden ?? true) || mobileDefault)
         };
       } catch {
         return { elapsed: 0, running: false, startedAt: 0, collapsed: true };

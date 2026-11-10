@@ -86,7 +86,8 @@
   function init() {
     if (document.querySelector("#floatingTimer")) return;
     const state = timerService.snapshot();
-    document.body.insertAdjacentHTML("beforeend", `
+    const game = document.querySelector(".desktop-game .tabletop-guide");
+    (game || document.body).insertAdjacentHTML(game ? "beforebegin" : "beforeend", `
       <aside class="floating-timer ${state.collapsed ? "is-collapsed" : ""}" id="floatingTimer" aria-label="課堂計時器">
         <button class="timer-launcher" id="timerLauncher" type="button" aria-label="打開計時器">⏱ <span id="timerLauncherText">00:00.0</span></button>
         <div class="timer-panel" id="timerPanel">
