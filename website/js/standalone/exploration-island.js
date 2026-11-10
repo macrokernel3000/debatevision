@@ -183,7 +183,7 @@
     location.assign(url);
   }
 
-  function showMission({ name, story, residents = [], missions, tile, art: [artX, artY] = [] }) {
+  function showMission({ name, story, residentsTitle = "認識住民", residentArt, residents = [], missions, tile, art: [artX, artY] = [] }) {
     const art = missionPage.querySelector(".mission-landmark");
     art.classList.toggle("has-tile", Boolean(tile));
     art.querySelector("img").src = tile ? tile.image : mapImage.src;
@@ -192,10 +192,13 @@
     byId("mission-title").textContent = name;
     byId("island-place-story").textContent = story;
     byId("island-residents").hidden = !residents.length;
+    byId("island-residents-title").textContent = residentsTitle;
     byId("island-resident-list").replaceChildren(...residents.map((resident) => {
       const card = document.createElement("li");
       const portrait = document.createElement("div");
       portrait.className = "island-resident-portrait";
+      portrait.style.backgroundImage = `url("../assets/icons/worlds/${residentArt.file}")`;
+      portrait.style.backgroundSize = residentArt.size;
       portrait.style.backgroundPosition = resident.portrait;
       const label = document.createElement("strong");
       label.textContent = resident.name + "・" + resident.role;

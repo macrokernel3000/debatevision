@@ -337,6 +337,5 @@ a { color: inherit; }
 #island-resident-list strong, #island-resident-list p { display: block; margin: 6px 8px; }
 .island-resident-portrait {
   aspect-ratio: 1;
-  background: #e8eedb url("../../../assets/icons/worlds/mushroom-residents.webp") no-repeat;
-  background-size: 200% 200%;
+  background: #e8eedb no-repeat;
 }
