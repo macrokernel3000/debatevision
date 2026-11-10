@@ -600,7 +600,7 @@ window.DEBATE_DECKS = {
         "icon": "🌳",
         "iconAsset": "",
         "tokenIcon": "🌳",
-        "image": "../assets/cards/召喚卡/樹人.webp?v=c72deba082",
+        "image": "../assets/cards/召喚卡/樹人.webp?v=9e6e986a27",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -616,7 +616,7 @@ window.DEBATE_DECKS = {
         "icon": "👼",
         "iconAsset": "",
         "tokenIcon": "👼",
-        "image": "../assets/cards/召喚卡/天使.webp?v=d1578c4831",
+        "image": "../assets/cards/召喚卡/天使.webp?v=786dabe198",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -632,7 +632,7 @@ window.DEBATE_DECKS = {
         "icon": "🌿",
         "iconAsset": "",
         "tokenIcon": "🌿",
-        "image": "../assets/cards/召喚卡/樹妖.webp?v=c309c3fad4",
+        "image": "../assets/cards/召喚卡/樹妖.webp?v=d22d267db4",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -664,7 +664,7 @@ window.DEBATE_DECKS = {
         "icon": "🧜‍♀️",
         "iconAsset": "",
         "tokenIcon": "🧜‍♀️",
-        "image": "../assets/cards/召喚卡/海妖.webp?v=cfe5004463",
+        "image": "../assets/cards/召喚卡/海妖.webp?v=3473cb1c42",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -680,7 +680,7 @@ window.DEBATE_DECKS = {
         "icon": "🧚‍♀️",
         "iconAsset": "",
         "tokenIcon": "🧚‍♀️",
-        "image": "../assets/cards/召喚卡/仙子.webp?v=dfe43a1544",
+        "image": "../assets/cards/召喚卡/仙子.webp?v=6c72c1f711",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -4996,11 +4996,11 @@ window.DEBATE_DECKS = {
       {
         "name": "貓貓",
         "lore": "安靜、靈活、擅長鑽入狹小空間，可惜牠不一定願意聽你的。",
-        "imageId": "",
+        "imageId": "貓貓",
         "icon": "",
         "iconAsset": "",
         "tokenIcon": "🐱",
-        "image": "",
+        "image": "../assets/cards/生物卡/貓貓.webp?v=4148c771c4",
         "rarity": "A",
         "tags": [],
         "challenges": []
@@ -5850,7 +5850,7 @@ window.DEBATE_DECKS = {
         "lore": "能管理食物與士氣，快速處理有限資源，提供可持續補給。",
         "imageId": "roles_廚師",
         "icon": "",
-        "iconAsset": "../assets/icons/roles/roles_廚師.webp?v=5ebcabe830",
+        "iconAsset": "../assets/icons/roles/roles_廚師.webp?v=eb4e98b439",
         "tokenIcon": "👨‍🍳",
         "image": "",
         "rarity": "A",
