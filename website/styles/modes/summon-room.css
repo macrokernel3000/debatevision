@@ -189,7 +189,7 @@ body[data-summon-ready] .round-result, body[data-summon-ready] .combo-board { di
 body[data-summon-ready] .mobile-stage-lane { display: block; margin: 0 0 12px; }
 body[data-summon-ready] .mobile-stage-lane .battle-card { position: relative; min-height: clamp(134px, 24vw, 260px); padding: 0; overflow: hidden; border: 1px solid var(--summon-line); border-radius: 9px; background: #1b1724; }
 body[data-summon-ready] .mobile-stage-lane .card-art { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
-body[data-summon-ready] .mobile-stage-lane .card-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center 42%; transform: none; }
+body[data-summon-ready] .mobile-stage-lane .card-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center top; transform: none; }
 body[data-summon-ready] .mobile-stage-lane .card-art::after { position: absolute; inset: 0; content: ""; background: linear-gradient(0deg, #140f1cda, transparent 64%); pointer-events: none; }
 body[data-summon-ready] .mobile-stage-lane .card-title { position: absolute; z-index: 1; inset: auto 12px 10px; display: block; padding: 0; border: 0; background: transparent; }
 body[data-summon-ready] .mobile-stage-lane .card-title h3 { color: #fff3d9; }
