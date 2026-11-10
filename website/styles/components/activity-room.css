@@ -174,3 +174,23 @@
     background: linear-gradient(90deg, #10282ce8 12%, #10282cb3 47%, #10282c33);
   }
 }
+
+@media (min-width: 561px) {
+  .desktop-game .cards-zone {
+    border-color: #536956;
+    background:
+      radial-gradient(ellipse at 50% 5%, #24494a, transparent 75%),
+      repeating-linear-gradient(135deg, #ffffff06 0 1px, transparent 1px 6px),
+      #10282c;
+    box-shadow: inset 0 0 0 4px #e8cc8c14;
+  }
+
+  .desktop-game .cards-zone .section-head h2 { color: #f8e7c1; }
+  .desktop-game .cards-zone .section-head .eyebrow { color: #c3d5c9; }
+
+  .desktop-game .cards-zone .empty-state {
+    border-color: #d5b98166;
+    background: #10282c9c;
+    color: #f5e8cc;
+  }
+}
