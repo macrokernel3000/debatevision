@@ -11,7 +11,7 @@
   <script defer src="../data/maps/wonder-island.js?v=replay"></script>
   <script defer src="./js/services/history-service.js?v=20261110-release"></script>
   <script defer src="./js/components/history.js?v=island"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=replay"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=tool-pool"></script>
 </head>
 <body>
   <main class="island">
@@ -54,7 +54,6 @@
         <section class="island-backpack" aria-labelledby="backpack-title">
           <h3 id="backpack-title">探險背包</h3>
           <div class="island-controls">
-            <label>道具分類 <select id="item-filter"></select></label>
             <button class="island-primary" id="draw-items" type="button">重抽道具</button>
           </div>
           <p class="island-hint" id="island-status" role="status"></p>
@@ -66,7 +65,7 @@
         </section>
       </div>
     </section>
-    <details class="island-history">
+    <details class="island-history" open>
       <summary>冒險紀錄</summary>
       <div class="draw-history" id="island-history-list"></div>
       <p id="island-history-status" role="status" hidden></p>

@@ -2,22 +2,20 @@
   "use strict";
 
   const locations = window.DEBATE_ISLAND_LOCATIONS;
-  const categories = {
-    "固定與製作": ["繩索", "膠帶", "布條", "針線包", "保鮮膜", "鋁箔紙"],
-    "標記與記錄": ["粉筆", "防水筆", "筆記本", "地圖", "手錶", "指南旗"],
-    "照明與傳訊": ["手電筒", "哨子", "鏡子", "收音機", "擴音器", "反光背心"],
-    "搬運與收納": ["背包", "垃圾袋", "防水袋", "折疊水桶", "水壺", "網子"],
-    "遮擋與保護": ["雨傘", "雨衣", "雨鞋", "睡袋", "保溫毯", "手套"],
-    "觀察與生活": ["百科全書", "折疊桌", "折疊椅", "鋼杯", "小風扇", "磁鐵"]
-  };
+  const allTools = [
+    "繩索", "膠帶", "布條", "針線包", "保鮮膜", "鋁箔紙",
+    "粉筆", "防水筆", "筆記本", "地圖", "手錶", "指南旗",
+    "手電筒", "哨子", "鏡子", "收音機", "擴音器", "反光背心",
+    "背包", "垃圾袋", "防水袋", "折疊水桶", "水壺", "網子",
+    "雨傘", "雨衣", "雨鞋", "睡袋", "保溫毯", "手套",
+    "百科全書", "折疊桌", "折疊椅", "鋼杯", "小風扇", "磁鐵",
+  ];
   const byId = (id) => document.getElementById(id);
   const missionPage = byId("island-mission");
-  const filter = byId("item-filter");
   const itemList = byId("island-items");
   const results = byId("island-results");
   const draw = byId("draw-items");
   const status = byId("island-status");
-  const allTools = Object.values(categories).flat();
   const toolCards = new Map(window.DEBATE_DECKS.items.cards.map((card) => [card.name, card]));
   const worlds = new Map(window.DEBATE_DECKS.worlds.cards.map((card) => [card.name, card]));
   const historyScope = "wonder-island";
@@ -71,12 +69,8 @@
     return element;
   }
 
-  function pool() {
-    return categories[filter.value] || allTools;
-  }
-
   function renderBackpack(message) {
-    itemList.replaceChildren(...pool().map((name) => {
+    itemList.replaceChildren(...allTools.map((name) => {
       const control = button(name, () => {
         if (locked.has(name)) return;
         if (selected.includes(name)) selected = selected.filter((item) => item !== name);
@@ -205,14 +199,12 @@
   regions.style.setProperty("--map-art", `url("${mapImage.src}")`);
   const svgNamespace = "http://www.w3.org/2000/svg";
 
-  for (const name of ["所有道具", ...Object.keys(categories)]) filter.add(new Option(name));
-  filter.addEventListener("change", () => renderBackpack());
   draw.addEventListener("click", drawTools);
 
   function drawTools() {
     const kept = selected.filter((name) => locked.has(name));
-    const alternatives = pool().filter((name) => !selected.includes(name));
-    const fallback = pool().filter((name) => selected.includes(name) && !locked.has(name));
+    const alternatives = allTools.filter((name) => !selected.includes(name));
+    const fallback = allTools.filter((name) => selected.includes(name) && !locked.has(name));
     for (const group of [alternatives, fallback]) {
       while (kept.length < 3 && group.length) {
         kept.push(...group.splice(Math.floor(Math.random() * group.length), 1));
