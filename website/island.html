@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>奇想島｜辯語視界</title>
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=relief">
   <script defer src="../data/generated/decks.js"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=atlas"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=relief"></script>
 </head>
 <body>
   <main class="island">
@@ -17,17 +17,17 @@
     <section aria-labelledby="island-title">
       <div class="island-intro">
         <div><h1 id="island-title">奇想島</h1><p>從湖畔城鎮到海上的離島，挑一處出發。</p></div>
-        <button class="island-primary" id="random-region" type="button">✦ 隨機探險</button>
       </div>
       <div class="island-board">
-        <img src="../assets/icons/worlds/exploration-island.webp?v=atlas" width="1536" height="1024" alt="">
+        <img src="../assets/icons/worlds/exploration-island.webp?v=relief" width="1536" height="1024" alt="">
         <div class="island-regions" id="island-regions" role="group" aria-label="選擇探險地點"></div>
+        <button class="island-primary island-departure" id="random-region" type="button">✦ 隨機出發</button>
       </div>
       <div class="island-directory" id="island-directory" role="group" aria-label="探險地點清單"></div>
     </section>
     <dialog id="island-mission" aria-labelledby="mission-title">
       <form method="dialog"><button class="island-close" aria-label="返回地圖">×</button></form>
-      <div class="mission-landmark" aria-hidden="true"><img src="../assets/icons/worlds/exploration-island.webp?v=atlas" alt=""></div>
+      <div class="mission-landmark" aria-hidden="true"><img src="../assets/icons/worlds/exploration-island.webp?v=relief" alt=""></div>
       <div class="mission-body">
         <p class="island-kicker" id="mission-number"></p>
         <h2 id="mission-title"></h2>

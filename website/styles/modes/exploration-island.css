@@ -46,8 +46,77 @@ a { color: inherit; }
   box-shadow: 0 8px 26px #59401d35;
 }
 .island-board > img { display: block; width: 100%; height: auto; }
+.island-region-area {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  clip-path: var(--region-shape);
+}
+.island-region-terrain,
+.island-region-terrain::before,
+.island-region-outline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.island-region-terrain::before {
+  content: "";
+  clip-path: var(--region-shape);
+  background: var(--map-art) center / 100% 100% no-repeat;
+  opacity: 0;
+}
+.island-region-outline {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff6cf;
+  stroke-width: 1.1px;
+  stroke-dasharray: 2 4;
+  stroke-linejoin: round;
+  opacity: .58;
+  filter: drop-shadow(0 1px 1px #183932);
+}
+.island-region.is-pointed .island-region-terrain,
+.island-region:has(button:focus-visible) .island-region-terrain {
+  transform: translateY(clamp(-6px, -.55vw, -3px));
+  filter: drop-shadow(0 5px 5px #102820a8);
+}
+.island-region.is-pointed .island-region-terrain::before,
+.island-region:has(button:focus-visible) .island-region-terrain::before {
+  opacity: 1;
+  filter: brightness(1.12) saturate(1.08);
+}
+.island-region.is-pointed .island-region-outline,
+.island-region:has(button:focus-visible) .island-region-outline {
+  opacity: 1;
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+.island-departure {
+  position: absolute;
+  z-index: 2;
+  top: 53%;
+  left: 34%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  background: #164e50;
+  border: 1px solid #f6d58d;
+  box-shadow: 0 0 0 3px #174546b0, 0 5px 14px #113e51a0;
+  font-size: clamp(.72rem, 1.7vw, 1.02rem);
+  padding-inline: clamp(.52rem, 1.8vw, 1.1rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .island-region-terrain { transition: transform 180ms ease-out; }
+  .island-region-terrain::before, .island-region-outline { transition: opacity 180ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .island-region.is-pointed .island-region-terrain,
+.island-region:has(button:focus-visible) .island-region-terrain { transform: none; }
+}
 .island-regions button {
   position: absolute;
+  z-index: 1;
   top: var(--y);
   left: var(--x);
   transform: translate(-50%, -50%);
