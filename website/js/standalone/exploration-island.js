@@ -18,6 +18,7 @@
   const toolCards = new Map(window.DEBATE_DECKS.items.cards.map((card) => [card.name, card]));
   const worlds = new Map(window.DEBATE_DECKS.worlds.cards.map((card) => [card.name, card]));
   let current = -1;
+  let spinning = false;
   let selected = [];
   let locked = new Set();
 
@@ -76,6 +77,7 @@
   }
 
   function visit(index) {
+    if (spinning) return;
     current = index;
     const { name, card, mission, tile, art: [artX, artY] = [] } = locations[index];
     const world = mission || worlds.get(card);
@@ -171,8 +173,39 @@
     selected = kept;
     renderBackpack(`抽到 ${selected.join("、")}。`);
   });
-  byId("random-region").addEventListener("click", () => {
+  const departure = byId("random-region");
+  departure.addEventListener("click", () => {
+    if (spinning) return;
     const options = locations.map((_, index) => index).filter((index) => index !== current);
-    visit(options[Math.floor(Math.random() * options.length)]);
+    const destination = options[Math.floor(Math.random() * options.length)];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      visit(destination);
+      return;
+    }
+
+    spinning = true;
+    departure.setAttribute("aria-disabled", "true");
+    const tiles = [...regions.children];
+    const steps = tiles.length + 4;
+    let highlighted;
+    for (let step = 0; step <= steps; step++) {
+      // A longer interval between each stop makes the wheel slow down.
+      const progress = step / steps;
+      const delay = 1300 * (progress * .4 + progress * progress * .6);
+      setTimeout(() => {
+        highlighted?.classList.remove("is-spinning");
+        const index = (destination + step - 4 + tiles.length) % tiles.length;
+        highlighted = tiles[index];
+        highlighted.classList.add("is-spinning");
+        departure.textContent = locations[index].name;
+      }, delay);
+    }
+    setTimeout(() => {
+      highlighted.classList.remove("is-spinning");
+      departure.textContent = "✦ 隨機出發";
+      departure.removeAttribute("aria-disabled");
+      spinning = false;
+      visit(destination);
+    }, 1500);
   });
 })();
