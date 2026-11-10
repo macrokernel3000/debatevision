@@ -179,8 +179,7 @@
   document.querySelector("#mobileHomeGrid")?.addEventListener("click", (event) => {
     const activity = event.target.closest("[data-mobile-home-mode]");
     if (!activity) return;
-    api.setMode(activity.dataset.mobileHomeMode);
-    window.scrollTo({ top: 0 });
+    api.openActivity(activity.dataset.mobileHomeMode);
   });
 
   dashboard?.addEventListener("change", (event) => {
@@ -277,6 +276,10 @@
     if (!button) return;
     const target = button.dataset.mobileNav;
     if (target === "home") {
+      if (document.body.dataset.playMode) {
+        location.assign(new URL("./", document.baseURI));
+        return;
+      }
       leaveMobileResult();
       api.showMobileHome();
     }

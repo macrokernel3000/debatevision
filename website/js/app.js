@@ -15,7 +15,7 @@ if (!decks.needs && decks.concepts) {
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const EDIT_MODE = URL_PARAMS.get("edit") === "1";
-const REQUESTED_MODE_ID = URL_PARAMS.get("mode") || "";
+const REQUESTED_MODE_ID = document.body.dataset.playMode || URL_PARAMS.get("mode") || "";
 const historyService = window.DEBATE_HISTORY_SERVICE.create();
 const imageService = window.DEBATE_IMAGE_SERVICE.create({
   baseLayouts: window.DEBATE_IMAGE_LAYOUTS || {},
@@ -1397,7 +1397,8 @@ activityMenu?.addEventListener("click", (event) => {
   }
   const button = event.target.closest("[data-menu-mode]");
   if (!button) return;
-  setMode(button.dataset.menuMode);
+  if (document.body.dataset.playMode || !REQUESTED_MODE_ID) modeShell.openActivity(button.dataset.menuMode);
+  else setMode(button.dataset.menuMode);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -1486,6 +1487,7 @@ window.DebateVisionMobileApi = {
   setActivityMenu,
   setMode,
   showMobileHome,
+  openActivity: modeShell.openActivity,
   setMobileHistoryVisible,
   setSurvivalCountValue,
   showMobileSetup,

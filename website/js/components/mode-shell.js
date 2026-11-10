@@ -46,15 +46,16 @@
     const gameLinks = document.querySelector("#tabletopGameLinks");
     const backLink = document.querySelector("#tabletopBack");
     const url = new URL(location.href);
-    const inGame = modes.some((mode) => mode.id === url.searchParams.get("mode"));
+    const inGame = modes.some((mode) => mode.id === (document.body.dataset.playMode || url.searchParams.get("mode")));
     document.body.dataset.desktopView = inGame ? "game" : "choose";
 
     function activityUrl(mode, play) {
-      const target = new URL(url);
+      const legacyEditor = url.searchParams.get("edit") === "1";
+      const target = new URL(play && !legacyEditor ? `play/${mode.id}/` : "./", document.baseURI);
+      target.search = url.search;
       target.searchParams.delete("mode");
       target.searchParams.delete("pick");
-      target.searchParams.set(play ? "mode" : "pick", mode.id);
-      target.hash = "";
+      if (!play || legacyEditor) target.searchParams.set(play ? "mode" : "pick", mode.id);
       return target.href;
     }
 
@@ -222,6 +223,7 @@
     }
 
     return Object.freeze({
+      openActivity: (id) => location.assign(activityUrl(modes.find((mode) => mode.id === id), true)),
       isMenuOpen,
       renderActivity,
       renderButtons,

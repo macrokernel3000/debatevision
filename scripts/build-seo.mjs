@@ -10,6 +10,8 @@ const rootIndexPath = path.join(root, "index.html");
 const sitemapPath = path.join(root, "sitemap.xml");
 const websiteSitemapPath = path.join(root, "website/sitemap.xml");
 const activitiesDir = path.join(root, "website/activities");
+const playDir = path.join(root, "website/play");
+const roomIntros = JSON.parse(fs.readFileSync(path.join(root, "data/content/activity-room-intros.json"), "utf8"));
 const checkOnly = process.argv.includes("--check");
 const siteRoot = "https://debatevision.kerneldebate.com";
 const appUrl = `${siteRoot}/website/`;
@@ -129,12 +131,12 @@ function modePage(mode, seo, allPages) {
   <body>
     <nav class="seo-shell seo-nav" aria-label="主要導覽">
       <a class="seo-brand" href="../../">辯論世界 DebateVision</a>
-      <div class="seo-nav-links"><a href="../../">所有活動</a><a href="../../?mode=${mode.id}">開啟工具</a></div>
+      <div class="seo-nav-links"><a href="../../">所有活動</a><a href="../../play/${mode.id}/">開啟工具</a></div>
     </nav>
     <main class="seo-shell">
       <header class="seo-hero" style="--hero-image:url('${escapeHtml(activityImage(image))}')">
         <div><p class="seo-kicker">${escapeHtml(seo.primaryKeyword)} · ${escapeHtml(mode.track)}</p><h1>${escapeHtml(seo.h1)}</h1><p class="seo-lead">${escapeHtml(seo.intro)}</p>
-          <div class="seo-actions"><a class="seo-button" href="../../?mode=${mode.id}">開始「${escapeHtml(mode.title)}」</a><a class="seo-button secondary" href="#玩法">查看玩法</a></div>
+          <div class="seo-actions"><a class="seo-button" href="../../play/${mode.id}/">開始「${escapeHtml(mode.title)}」</a><a class="seo-button secondary" href="#玩法">查看玩法</a></div>
         </div>
       </header>
       <div class="seo-content" id="玩法">
@@ -146,6 +148,44 @@ function modePage(mode, seo, allPages) {
     <footer class="seo-footer"><div class="seo-shell">辯論世界 DebateVision｜給所有人使用的思辨活動工具</div></footer>
   </body>
 </html>\n`;
+}
+
+function playPage(template, mode, seo) {
+  const id = escapeHtml(mode.id);
+  const title = escapeHtml(mode.title);
+  const { intro, question } = roomIntros[mode.id];
+  const canonical = `${appUrl}activities/${seo.slug}/`;
+  const target = { secretPlace: "tabletopPlay", debateBoard: "debateBoardPanel", cardDictionary: "tabletopDictionary" }[mode.cardMode] || "tabletopSetup";
+  const steps = mode.flow.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
+  const room = `<section class="play-room" id="play-room" aria-labelledby="play-room-title">
+        <div class="play-room-copy">
+          <a class="play-room-back" href="./?pick=${id}">← 選擇活動</a>
+          <p class="play-room-kicker">${escapeHtml(mode.track)}</p>
+          <h1 id="play-room-title">${title}</h1>
+          <p class="play-room-intro">${escapeHtml(intro)}</p>
+          <p class="play-room-question"><strong>開場提問</strong><span>${escapeHtml(question)}</span></p>
+          <div class="play-room-actions"><a class="play-room-start" href="./play/${id}/#${target}">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=${id}">舊版操作</a></div>
+        </div>
+        <div class="play-room-art">
+          <picture>
+            <source media="(max-width: 560px)" srcset="../assets/backgrounds/modes/mobile/${id}-banner.webp" />
+            <img src="${escapeHtml(mode.image)}" alt="" width="1600" height="900" fetchpriority="high" />
+          </picture>
+        </div>
+        <div class="play-room-guide"><details><summary>玩法指引</summary><ol>${steps}</ol></details></div>
+      </section>`;
+  let html = updateHomepage(template, { ...seo, image: mode.image });
+  html = html.replace(/(<meta charset="utf-8" \/>)/, '$1\n    <base href="../../" />');
+  html = html.replace('content="index, follow"', 'content="noindex, follow"');
+  html = html.replace(`rel="canonical" href="${appUrl}"`, `rel="canonical" href="${canonical}"`);
+  html = html.replace(`property="og:url" content="${appUrl}"`, `property="og:url" content="${appUrl}play/${id}/"`);
+  html = html.replace(/\s*<meta property="og:image:alt"[^>]*\/>/, "");
+  html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+  html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />\n  </head>');
+  html = html.replace('<h1 id="app-title">辯論世界</h1>', '<p id="app-title" class="play-room-brand-name">辯論世界</p>');
+  html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
+  html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
+  return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }
 
 function sitemap(homepage, pages) {
@@ -192,14 +232,24 @@ function compareOrWrite(filePath, content, stale) {
 const rows = parseCsv(fs.readFileSync(configPath, "utf8"));
 const modes = readModes();
 const { homepage, pages, issues } = validate(rows, modes);
+for (const mode of modes) {
+  if (!roomIntros[mode.id]?.intro || !roomIntros[mode.id]?.question || !mode.image || !mode.flow?.length) {
+    issues.push(`${mode.id} 缺少遊戲頁介紹、開場提問、主圖或玩法指引`);
+  }
+}
 if (issues.length) { console.error(`SEO 設定檢查失敗：\n- ${issues.join("\n- ")}`); process.exit(1); }
 const stale = [];
 const pageMap = new Map(pages.map((page) => [page.id, page]));
-for (const mode of modes) compareOrWrite(path.join(activitiesDir, pageMap.get(mode.id).slug, "index.html"), modePage(mode, pageMap.get(mode.id), pages), stale);
-compareOrWrite(websiteIndexPath, updateHomepage(fs.readFileSync(websiteIndexPath, "utf8"), homepage), stale);
+const template = updateHomepage(fs.readFileSync(websiteIndexPath, "utf8"), homepage);
+for (const mode of modes) {
+  const page = pageMap.get(mode.id);
+  compareOrWrite(path.join(activitiesDir, page.slug, "index.html"), modePage(mode, page, pages), stale);
+  compareOrWrite(path.join(playDir, mode.id, "index.html"), playPage(template, mode, page), stale);
+}
+compareOrWrite(websiteIndexPath, template, stale);
 compareOrWrite(rootIndexPath, updateHomepage(fs.readFileSync(rootIndexPath, "utf8"), homepage, false), stale);
 const sitemapContent = sitemap(homepage, pages);
 compareOrWrite(sitemapPath, sitemapContent, stale);
 compareOrWrite(websiteSitemapPath, sitemapContent, stale);
 if (stale.length) { console.error(`SEO 產物尚未更新：${stale.join("、")}。請執行 node scripts/build-seo.mjs`); process.exit(1); }
-console.log(checkOnly ? `SEO 設定與 ${pages.length} 個活動頁一致。` : `已更新首頁 SEO、sitemap 與 ${pages.length} 個獨立活動頁。`);
+console.log(checkOnly ? `SEO、${pages.length} 個活動介紹與專屬遊戲頁一致。` : `已更新 SEO、sitemap、${pages.length} 個活動介紹與專屬遊戲頁。`);

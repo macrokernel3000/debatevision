@@ -8,7 +8,7 @@
   const activityLinks = byId("island-activity-links");
   for (const mode of window.DEBATE_MODES) {
     const link = document.createElement("a");
-    link.href = `./?mode=${encodeURIComponent(mode.id)}`;
+    link.href = `./play/${encodeURIComponent(mode.id)}/`;
     link.textContent = mode.title;
     activityLinks.append(link);
   }

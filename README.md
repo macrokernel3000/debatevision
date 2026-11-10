@@ -34,6 +34,14 @@ python -m http.server 5178 --bind 127.0.0.1
 
 桌面「任務桌」的設計、測試與後續實體試玩計畫見 [桌面任務桌交接](docs/Desktop_Tabletop_2026-11-09.md)。
 
+### 專屬遊戲頁
+
+從活動首頁選擇活動後，會進入 `website/play/<活動代號>/`。各頁有自己的主視覺、開場提問和可收合的玩法指引，並共用原本的卡池與活動紀錄。同一瀏覽器可以在新、舊介面回放同一筆紀錄。
+
+介紹和開場提問集中在 `data/content/activity-room-intros.json`。更改這份資料或 `website/index.html` 的共用版面後，執行 `node scripts/build-seo.mjs` 重建遊戲頁，再用 `node scripts/check-browser-smoke.mjs` 驗證跳頁與主要操作。
+
+單一活動可點「舊版操作」。需要比較整站舊版時，在工作目錄沒有未提交變更的情況下，用 `git switch --detach before-activity-rooms` 開啟基準版本，再用 `git switch codex/activity-rooms` 回到新版。
+
 ### macOS 更新與預覽
 
 更新並開啟網站：

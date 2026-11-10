@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <base href="../../" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>推理解密｜邏輯思考與提問遊戲｜辯論世界</title>
+    <meta name="description" content="設定秘密詞條，只能透過有效提問累積線索、排除選項，練習邏輯推理與問題設計。" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="application-name" content="辯論世界 DebateVision" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="canonical" href="https://debatevision.kerneldebate.com/website/activities/where-am-i/" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="推理解密｜邏輯思考與提問遊戲｜辯論世界" />
+    <meta property="og:description" content="設定秘密詞條，只能透過有效提問累積線索、排除選項，練習邏輯推理與問題設計。" />
+    <meta property="og:url" content="https://debatevision.kerneldebate.com/website/play/where-am-i/" />
+    <meta property="og:image" content="https://debatevision.kerneldebate.com/assets/backgrounds/modes/where-am-i.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../assets/ui/logo/debatevision-logo.png" />
+    <link rel="apple-touch-icon" href="../assets/ui/logo/debatevision-logo.png" />
+    <link rel="stylesheet" href="./styles/tokens.css?v=20260719-1" />
+    <link rel="stylesheet" href="./styles/components/draw-machine.css?v=20260721-5" />
+    <link rel="stylesheet" href="./styles/main.css?v=20260806-1" />
+    <link rel="stylesheet" href="./styles/components/brand.css?v=activity-menu" />
+    <link rel="stylesheet" href="./styles/components/class-timer.css?v=20260804-2" />
+    <link rel="stylesheet" href="./styles/components/history.css?v=20260818-1" />
+    <link rel="stylesheet" href="./styles/components/dictionary-presets.css?v=20260818-1" />
+    <link rel="stylesheet" href="./styles/components/result-locks.css?v=20261109-3" />
+    <link rel="stylesheet" href="./styles/components/desktop-result-grid.css?v=20260806-1" />
+    <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=20260826-3" />
+    <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=20260724-5" />
+    <link rel="stylesheet" href="./styles/components/secret-place.css?v=20260724-1" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=20260810-13" />
+    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=20260810-5" />
+    <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
+    <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
+    <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
+    <link rel="stylesheet" href="./styles/components/mobile-survival-results.css?v=20260809-1" />
+    <link rel="stylesheet" href="./styles/components/tabletop.css?v=activity-menu" />
+    <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
+    <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
+    <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />
+  </head>
+  <body data-play-mode="where-am-i">
+    <main class="app-shell">
+      <header class="top-bar">
+        <div class="brand-lockup">
+          <img class="brand-logo" src="../assets/ui/logo/debatevision-logo.png" alt="" width="72" height="72" />
+          <div class="brand-copy">
+            <div class="brand-identity">
+              <p id="app-title" class="play-room-brand-name">辯論世界</p>
+              <p class="eyebrow">DebateVision</p>
+            </div>
+            <div class="brand-meta">
+              <strong class="brand-purpose">辯論思維卡牌訓練網</strong>
+              <p class="tagline"><span>思想始於思考</span> Every Thought Begins with a Question.</p>
+            </div>
+          </div>
+        </div>
+        <details class="brand-activity-menu">
+          <summary aria-label="切換活動">☰ <span>切換活動</span></summary>
+          <nav id="tabletopGameLinks" aria-label="切換活動"></nav>
+        </details>
+        <nav class="mobile-bottom-nav" data-ui-surface="mobile" aria-label="手機版主選單">
+          <button type="button" data-mobile-nav="home" aria-label="首頁" title="首頁">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5z" />
+            </svg>
+            <span class="sr-only">首頁</span>
+          </button>
+          <button type="button" data-mobile-nav="menu" aria-label="活動列表" title="活動列表">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span class="sr-only">活動列表</span>
+          </button>
+          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" title="抽卡紀錄">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7v5l3.5 2" />
+            </svg>
+            <span class="sr-only">抽卡紀錄</span>
+          </button>
+        </nav>
+        <button class="activity-menu-toggle" id="activityMenuToggle" data-ui-surface="mobile" type="button" aria-expanded="false" aria-controls="activityMenu">
+          <span aria-hidden="true">☰</span>
+          <span class="sr-only">開啟活動列表</span>
+        </button>
+      </header>
+
+      <section class="play-room" id="play-room" aria-labelledby="play-room-title">
+        <div class="play-room-copy">
+          <a class="play-room-back" href="./?pick=where-am-i">← 選擇活動</a>
+          <p class="play-room-kicker">秘密詞條</p>
+          <h1 id="play-room-title">推理解密</h1>
+          <p class="play-room-intro">一人秘密選定答案，其他人輪流問能用「是」「不是」等簡短方式回答的問題。根據得到的線索排除候選，再提出猜測。</p>
+          <p class="play-room-question"><strong>開場提問</strong><span>第一個問題要問什麼，才能在得到答案後立刻排除一批候選？</span></p>
+          <div class="play-room-actions"><a class="play-room-start" href="./play/where-am-i/#tabletopPlay">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=where-am-i">舊版操作</a></div>
+        </div>
+        <div class="play-room-art">
+          <picture>
+            <source media="(max-width: 560px)" srcset="../assets/backgrounds/modes/mobile/where-am-i-banner.webp" />
+            <img src="../assets/backgrounds/modes/where-am-i.webp?v=3c2ec315d0" alt="" width="1600" height="900" fetchpriority="high" />
+          </picture>
+        </div>
+        <div class="play-room-guide"><details><summary>玩法指引</summary><ol><li>選定本局詞庫與候選範圍</li><li>輸入秘密編號，必要時勾選顯示編號確認</li><li>參與者輪流問問題</li><li>揭秘者只給有限回答</li><li>累積線索後開放猜測</li><li>點選候選詞條公布結果</li></ol></details></div>
+      </section>
+
+      <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
+        <div class="activity-menu-panel" role="menu" aria-label="活動列表"></div>
+      </div>
+
+      <section class="mobile-home-screen" id="mobileHomeScreen" data-ui-surface="mobile" aria-label="手機版活動首頁">
+        <div class="mobile-home-grid" id="mobileHomeGrid"></div>
+        <a class="island-entry" href="./island.html">✦ 奇想島探險</a>
+      </section>
+
+      <section class="stage-panel tabletop" data-ui-surface="desktop" aria-labelledby="app-title">
+        <div class="tabletop-atlas">
+          <div class="tabletop-atlas-heading">
+            <span class="tabletop-kicker">MISSION ATLAS</span>
+            <h2 data-ui-text="desktop.tabletop.atlas">挑一張活動牌</h2>
+          </div>
+          <div class="scene-track" id="modeGrid" role="group" aria-label="選擇活動"></div>
+          <a class="island-entry" href="./island.html">✦ 奇想島探險</a>
+        </div>
+        <div class="scene-preview" id="scenePreview">
+          <div class="scene-emblem" id="sceneEmblem" aria-hidden="true">◆</div>
+          <span class="tabletop-coordinate" id="tabletopCoordinate" aria-hidden="true">01 / 08</span>
+          <div class="scene-badge" id="sceneBadge">生存 × 冒險</div>
+          <h2 id="sceneTitle">異境冒險</h2>
+          <p id="sceneDescription">抽出一個異境，再抽道具或職業，說明如何生存、合作或對抗。</p>
+          <a class="tabletop-start" id="tabletopStart" href="./play/item-survival/">
+            <span data-ui-text="desktop.tabletop.start">前往本局操作</span><span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="desktop-game">
+        <header class="tabletop-game-header" data-ui-surface="desktop">
+          <a class="tabletop-back" id="tabletopBack" href="./">← 選擇活動</a>
+          <div class="activity-room-title">
+            <p id="activityRoomTrack" class="tabletop-kicker">生存 × 冒險</p>
+            <h2 id="tabletopGameTitle">異境冒險</h2>
+          </div>
+        </header>
+        <div class="activity-room-tools">
+        <details class="tabletop-guide" data-ui-surface="desktop">
+          <summary>
+            <span class="tabletop-guide-label">
+              <span class="tabletop-kicker">FIELD GUIDE / 01—03</span>
+              <strong data-ui-text="desktop.tabletop.guide">玩法指引</strong>
+            </span>
+          </summary>
+          <ol class="tabletop-steps" id="tabletopSteps" role="list"></ol>
+        </details>
+        </div>
+      <section class="card-dictionary-panel" id="tabletopDictionary" tabindex="-1" aria-label="卡片字典">
+        <div class="section-head">
+          <p class="eyebrow">Card Dictionary</p>
+          <h2 data-ui-text="mobile.dictionary.title">卡片字典</h2>
+        </div>
+        <p class="dictionary-intro" data-ui-text="mobile.dictionary.intro">
+          先勾選想使用的卡片類型，再從各卡池中直接挑選本場要用的卡，方便臨時設計自己的活動。
+        </p>
+        <div class="dictionary-strip" id="cardDictionary"></div>
+        <div class="dictionary-actions">
+          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
+          <button id="clearDictionaryDecks" type="button" data-ui-text="mobile.dictionary.clear">清空本場</button>
+        </div>
+        <div class="dictionary-result" id="dictionaryResult"></div>
+      </section>
+
+      <section class="debate-board-panel" id="debateBoardPanel" tabindex="-1" aria-label="辯論黑板" hidden></section>
+
+      <section class="control-band" id="tabletopSetup" tabindex="-1" aria-label="抽卡控制台">
+        <div class="mobile-mode-banner" id="mobileModeBanner" data-ui-surface="mobile" aria-hidden="true">
+          <div class="mobile-mode-banner-media" aria-hidden="true"></div>
+          <div class="mobile-mode-emblem" id="mobileModeEmblem">◆</div>
+          <div class="mobile-mode-copy">
+            <p id="mobileModeTrack">生存 × 冒險</p>
+            <h2 id="mobileModeTitle">異境冒險</h2>
+            <span id="mobileModeRule">抽出一個異境，再抽道具或職業，說明如何生存、合作或對抗。</span>
+          </div>
+        </div>
+
+        <nav class="adventure-choices" aria-label="異境冒險玩法">
+          <a class="adventure-choice adventure-choice-island" href="./island.html">
+            <strong>奇想島</strong><span>探索地圖，抽道具完成任務</span>
+          </a>
+          <a class="adventure-choice adventure-choice-survival" href="./play/where-am-i/#adventure-survival">
+            <strong>求生版</strong><span>在異境中運用道具與職業</span>
+          </a>
+        </nav>
+        <span id="adventure-survival" class="adventure-survival-anchor"></span>
+        <div class="mobile-survival-dashboard" id="mobileSurvivalDashboard" data-ui-surface="mobile" aria-label="手機版活動設定"></div>
+
+        <div class="selector-row">
+          <h3 class="activity-room-settings" data-ui-surface="desktop">本局設定</h3>
+          <label class="field" id="primaryDeckField">
+            <span id="primaryDeckLabel">主要詞庫</span>
+            <select id="deckSelect"></select>
+          </label>
+
+          <label class="field" id="secondaryDeckField">
+            <span id="secondaryDeckLabel">環境詞庫</span>
+            <select id="secondaryDeckSelect"></select>
+          </label>
+
+          <label class="field">
+            <span data-ui-text="label.drawCount">抽取數量</span>
+            <input id="drawCount" type="number" min="1" max="6" value="1" />
+          </label>
+
+          <p class="control-note" id="controlNote">詞庫來自 CSV；改完後雙擊網站更新即可同步。</p>
+          <div class="fixed-pools" id="fixedPools"></div>
+        </div>
+
+        <div class="machine" aria-live="polite">
+          <div class="machine-actions" aria-label="抽卡操作">
+            <button class="primary-action" id="drawButton" type="button">抽出求生組合</button>
+            <button class="reset-action" id="quickResetActivePool" type="button">重置卡片</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="play-area" id="tabletopPlay" tabindex="-1" aria-label="活動卡牌與提示">
+        <div class="cards-zone">
+          <div class="section-head">
+            <p class="eyebrow" data-ui-text="section.drawn.eyebrow">Drawn Cards</p>
+            <h2 data-ui-text="section.drawn.title">本輪卡牌</h2>
+          </div>
+          <div class="mobile-result-actions" id="mobileResultActions" data-ui-surface="mobile"></div>
+          <div class="round-result">
+            <div class="reel" id="reel" aria-live="polite"></div>
+            <div class="card-grid" id="cardGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-panel" aria-label="抽卡記憶">
+        <div class="section-head">
+          <p class="eyebrow" data-ui-text="mobile.history.eyebrow">Memory Log</p>
+          <h2>活動紀錄</h2>
+        </div>
+        <div class="draw-history" id="drawHistory"></div>
+      </section>
+
+      <details class="library-band" aria-label="本局抽選池">
+        <summary class="tabletop-pool-summary">
+          <span class="eyebrow" data-ui-text="section.library.eyebrow">Lexicon</span>
+          <strong data-ui-text="section.library.title">本局抽選池</strong>
+        </summary>
+        <div class="tabletop-pool-body">
+          <div class="library-tools" id="libraryTools"></div>
+          <div class="pool-actions">
+            <button id="selectAllCards" type="button" data-ui-text="button.pool.selectAll">全選目前牌組</button>
+            <button id="clearCards" type="button" data-ui-text="button.pool.clear">取消目前牌組</button>
+            <button id="resetActivePool" type="button" data-ui-text="button.pool.reset">重置本玩法</button>
+          </div>
+          <div class="token-cloud" id="tokenCloud"></div>
+        </div>
+      </details>
+      </div>
+
+      <div class="mobile-card-modal" id="mobileCardModal" data-ui-surface="mobile" hidden>
+        <div class="mobile-card-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mobileCardModalTitle">
+          <div class="mobile-card-modal-head">
+            <div>
+              <p class="eyebrow">Deck Editor</p>
+              <h2 id="mobileCardModalTitle">編輯卡池</h2>
+            </div>
+            <button type="button" data-mobile-card-modal-close data-ui-text="mobile.common.close">關閉</button>
+          </div>
+          <div class="mobile-card-modal-actions">
+            <button type="button" data-mobile-deck-action="select" data-ui-text="mobile.common.selectAll">全選</button>
+            <button type="button" data-mobile-deck-action="clear" data-ui-text="mobile.common.clear">取消</button>
+            <button type="button" data-mobile-deck-action="reset" data-ui-text="mobile.common.reset">返回預設</button>
+          </div>
+        <div class="mobile-card-modal-list" id="mobileCardModalList"></div>
+      </div>
+    </div>
+
+    <div class="mobile-art-modal" id="mobileArtModal" data-ui-surface="mobile" hidden>
+      <div class="mobile-art-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mobileArtModalTitle">
+        <button type="button" data-mobile-art-close>關閉</button>
+        <h2 id="mobileArtModalTitle">卡牌圖片</h2>
+        <div class="mobile-art-preview" id="mobileArtPreview"></div>
+      </div>
+    </div>
+
+    <div class="desktop-card-detail" id="desktopCardDetail" hidden>
+      <div class="desktop-card-detail-panel" role="dialog" aria-modal="true" aria-label="卡片詳細內容">
+        <button class="desktop-card-detail-close" type="button" data-desktop-card-detail-close>關閉</button>
+        <div class="desktop-card-detail-content" id="desktopCardDetailContent"></div>
+      </div>
+    </div>
+    </main>
+
+    <script src="../data/generated/decks.js?v=180b2fbd1a"></script>
+    <script src="../data/generated/modes.js?v=180b2fbd1a"></script>
+    <script src="../data/generated/image-layouts.js?v=180b2fbd1a"></script>
+    <script src="../data/generated/ui-texts.js?v=180b2fbd1a"></script>
+    <script src="./js/icons.js"></script>
+    <script src="./js/mode-lifecycle.js"></script>
+    <script src="./js/modes/item-environment.js?v=20260820-1"></script>
+    <script src="./js/modes/importance-duel.js?v=20261109-2"></script>
+    <script src="./js/modes/sales-command.js?v=20261109-2"></script>
+    <script src="./js/modes/metaphor-compass.js?v=20261109-2"></script>
+    <script src="./js/modes/secret-place.js"></script>
+    <script src="./js/modes/reality-summon.js?v=20260825-1"></script>
+    <script src="./js/core/state.js?v=20260719-1"></script>
+    <script src="./js/core/ui-text.js?v=20260719-1"></script>
+    <script src="./js/core/card-hooks.js?v=20260720-1"></script>
+    <script src="./js/core/decks.js?v=20261110-age"></script>
+    <script src="./js/services/history-service.js?v=20261110-release"></script>
+    <script src="./js/services/history-replay.js?v=play-rooms"></script>
+    <script src="./js/services/timer-service.js?v=20261110-2"></script>
+    <script src="./js/services/image-service.js?v=20261109-1"></script>
+    <script src="./js/services/survival-result-service.js?v=20260721-1"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=20260818-1"></script>
+    <script src="./js/mobile-render.js?v=20260826-1"></script>
+    <script src="./js/components/class-timer.js?v=20261110-2"></script>
+    <script src="./js/components/deck-option-cards.js?v=20260719-1"></script>
+    <script src="./js/components/deck-covers.js?v=20260818-1"></script>
+    <script src="./js/components/deck-control-events.js?v=20260826-1"></script>
+    <script src="./js/components/deck-controls.js?v=20260826-2"></script>
+    <script src="./js/components/history.js?v=20261110-release"></script>
+    <script src="./js/components/image-editor.js?v=20260720-1"></script>
+    <script src="./js/components/cards.js?v=20261110-age"></script>
+    <script src="./js/components/desktop-card-detail.js?v=20260826-3"></script>
+    <script src="./js/components/card-dictionary.js?v=20261109-2"></script>
+    <script src="./js/components/reel-view.js?v=20261110-stage"></script>
+    <script src="./js/components/mobile-modals.js?v=20260826-2"></script>
+    <script src="./js/components/mobile-dashboard.js?v=20260818-1"></script>
+    <script src="./js/components/mobile-mode-images.js?v=20260721-1"></script>
+    <script src="./js/components/mode-shell.js?v=play-rooms"></script>
+    <script src="./js/components/results.js?v=20261109-3"></script>
+    <script src="./js/components/secret-place-view.js?v=20260720-1"></script>
+    <script src="./js/components/secret-place.js?v=20261109-2"></script>
+    <script src="./js/components/survival-battle-view.js?v=20261109-2"></script>
+    <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
+    <script src="./js/standalone/debate-dual-stopwatch.js?v=20260810-5"></script>
+    <script src="./js/standalone/debate-board.js?v=20260810-5"></script>
+    <script src="./js/app.js?v=play-rooms"></script>
+    <script src="./js/mobile-app.js?v=play-rooms"></script>
+  </body>
+</html>

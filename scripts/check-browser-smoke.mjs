@@ -160,8 +160,8 @@ async function run() {
         const keys = (selector) => [...document.querySelectorAll(selector)].map((card) => card.dataset.cardKey);
         const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         const select = (id) => {
-          if (mobile) click('[data-mobile-nav="home"]');
-          click(mobile ? '[data-mobile-home-mode="' + id + '"]' : '[data-mode="' + id + '"]');
+          if (mobile) window.DebateVisionMobileApi.setMode(id);
+          else click('[data-mode="' + id + '"]');
         };
         const draw = async () => {
           const button = !mobile ? "#drawButton" : document.body.classList.contains("has-mobile-draw-result")
@@ -316,6 +316,21 @@ async function run() {
       const base = `http://127.0.0.1:${port}/website/`;
       await cdp.call("Page.navigate", { url: base });
       await waitFor(() => evaluate("document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
+      if (size.width <= 560) {
+        await evaluate(`document.querySelector('[data-mobile-home-mode="reality-summon"]').click(); true`);
+        await waitFor(() => evaluate('location.pathname === "/website/play/reality-summon/" && document.readyState === "complete"'));
+        const tileOpened = await evaluate('document.body.dataset.activeMode === "reality-summon"');
+        if (!tileOpened) issues.push(`${size.width}: mobile home tile did not open selected activity`);
+        await evaluate(`document.querySelector('[data-mobile-nav="menu"]').click(); true`);
+        const menuVisible = await evaluate('!document.querySelector("#activityMenu").hidden');
+        if (!menuVisible) issues.push(`${size.width}: mobile activity menu did not open`);
+        await evaluate(`document.querySelector('[data-menu-mode="debate-board"]').click(); true`);
+        await waitFor(() => evaluate('location.pathname === "/website/play/debate-board/" && document.readyState === "complete"'));
+        if (!await evaluate('document.body.dataset.activeMode === "debate-board"')) issues.push(`${size.width}: mobile menu did not switch activity`);
+        await evaluate(`document.querySelector('[data-mobile-nav="home"]').click(); true`);
+        await waitFor(() => evaluate('location.pathname === "/website/" && document.readyState === "complete"'));
+        if (!await evaluate('document.body.classList.contains("has-mobile-home")')) issues.push(`${size.width}: mobile home navigation did not return to lobby`);
+      }
       if (size.width > 560) {
         const route = async (selector, search) => {
           await evaluate(`document.querySelector('${selector}').click()`);
@@ -329,12 +344,18 @@ async function run() {
         })()`);
         if (!lobby) issues.push(`${size.width}: lobby layout or visibility`);
         await evaluate("document.querySelector('[data-mode=card-dictionary]').click()");
-        await route("#tabletopStart", "?mode=card-dictionary");
+        const startHref = await evaluate('document.querySelector("#tabletopStart").pathname');
+        if (startHref !== "/website/play/card-dictionary/") issues.push(`${size.width}: lobby start should link to dictionary play route`);
+        await cdp.call("Page.navigate", {url: base + "?mode=card-dictionary"});
+        await waitFor(() => evaluate("location.search === '?mode=card-dictionary' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
         const opened = await evaluate(`document.querySelector("#tabletopDictionary").offsetWidth > 0
           && document.querySelector(".tabletop.stage-panel").offsetWidth === 0`);
         if (!opened) issues.push(`${size.width}: dictionary route did not open`);
         await evaluate('document.querySelector(".tabletop-game-menu summary").click()');
-        await route('#tabletopGameLinks a[href$="?mode=debate-board"]', "?mode=debate-board");
+        const boardHref = await evaluate(`document.querySelector('#tabletopGameLinks a[href*="debate-board"]')?.pathname`);
+        if (boardHref !== "/website/play/debate-board/") issues.push(`${size.width}: game menu should link to blackboard play route`);
+        await cdp.call("Page.navigate", {url: base + "?mode=debate-board"});
+        await waitFor(() => evaluate("location.search === '?mode=debate-board' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
         if (!await evaluate('document.querySelector("#debateBoardPanel").offsetWidth > 0')) issues.push(`${size.width}: blackboard menu route`);
         await route("#tabletopBack", "?pick=debate-board");
         if (!await evaluate('document.querySelector("[data-mode=debate-board]").getAttribute("aria-pressed") === "true"')) issues.push(`${size.width}: back did not restore selection`);
@@ -371,7 +392,7 @@ async function run() {
           const mobile = innerWidth <= 560;
           const trigger = document.querySelector(mobile ? '[data-mobile-home-mode="${mode}"]' : '[data-mode="${mode}"]');
           if (!trigger) return { missing: true };
-          if (mobile) trigger.click();
+          if (mobile) window.DebateVisionMobileApi.setMode("${mode}");
           if (${drawModes.has(mode)} && mobile) document.querySelector('[data-mobile-draw]')?.click();
           if (${drawModes.has(mode)} && !mobile) document.querySelector('#drawButton')?.click();
           if (${drawModes.has(mode)}) await new Promise((resolve) => setTimeout(resolve, 550));
@@ -392,7 +413,7 @@ async function run() {
             stageLayout,
             guideReady: mobile || (steps.length === 3 && steps.every((step) => !step.textContent.includes("desktop.guide."))),
             selectionReady: mobile || (trigger.getAttribute("aria-pressed") === "true"
-              && document.querySelector("#tabletopGameLinks [aria-current=page]")?.href === location.href
+              && document.querySelector("#tabletopGameLinks [aria-current=page]")?.pathname === "/website/play/${mode}/"
               && document.querySelector(".desktop-game").offsetWidth > 0),
             active: document.body.dataset.activeMode,
             overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -435,6 +456,116 @@ async function run() {
         ].filter(Boolean);
       })()`);
       for (const problem of editor || []) issues.push(`${size.width}x${size.height} ${problem}`);
+
+      // Mobile normally enters through the home cards; shared old links must still open directly.
+      if (size.width <= 560) {
+        for (const mode of modes) {
+          await cdp.call("Page.navigate", { url: base + "?mode=" + mode });
+          await waitFor(() => evaluate(`location.search === "?mode=${mode}" && document.readyState === "complete" && Boolean(window.DEBATE_MODES)`));
+          const legacy = await evaluate(`document.body.dataset.activeMode === "${mode}" && !document.body.classList.contains("has-mobile-home")`);
+          if (!legacy) issues.push(`${size.width}x${size.height} ${mode}: legacy query did not open`);
+        }
+      }
+
+      // Each static play URL must load directly, survive refresh, and select the same activity.
+      for (const mode of modes) {
+        const playUrl = base + "play/" + mode + "/";
+        const response = await fetch(playUrl);
+        if (!response.ok) {
+          issues.push(`${size.width}x${size.height} ${mode}: play route HTTP ${response.status}`);
+          continue;
+        }
+        await cdp.call("Page.navigate", { url: playUrl });
+        await waitFor(() => evaluate(`location.pathname === "/website/play/${mode}/" && document.readyState === "complete"`));
+        const loaded = await evaluate(`(() => {
+          const room = document.querySelector("#play-room");
+          const mode = document.body.dataset.activeMode;
+          const badImages = [...document.images].filter((image) => image.complete && !image.naturalWidth).length;
+          return {
+            playMode: document.body.dataset.playMode,
+            mode,
+            room: Boolean(room && room.getBoundingClientRect().width),
+            loaded: Boolean(window.DEBATE_MODES),
+            overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            badImages
+          };
+        })()`);
+        for (const [label, failed] of [
+          ["play marker", loaded.playMode !== mode],
+          ["active mode", loaded.mode !== mode],
+          ["room not visible", !loaded.room],
+          ["generated data not loaded", !loaded.loaded],
+          ["overflow", loaded.overflow],
+          ["broken images", loaded.badImages > 0]
+        ]) if (failed) issues.push(`${size.width}x${size.height} ${mode}: ${label}`);
+        const intro = await evaluate(`(() => {
+          const problems = [];
+          const details = document.querySelector(".play-room-guide details");
+          const summary = details?.querySelector("summary");
+          if (!summary) problems.push("guide missing");
+          else {
+            const initial = details.open;
+            summary.click();
+            if (details.open === initial) problems.push("guide did not toggle");
+            summary.click();
+            if (details.open !== initial) problems.push("guide did not toggle back");
+          }
+          const link = document.querySelector(".play-room-start");
+          const target = link?.hash && document.getElementById(decodeURIComponent(link.hash.slice(1)));
+          if (!link || link.pathname !== location.pathname || !target || !target.getBoundingClientRect().width) {
+            problems.push("start link did not point to visible same-page activity");
+          } else {
+            const hash = link.hash;
+            link.click();
+            if (location.hash !== hash || location.pathname !== "/website/play/${mode}/") problems.push("start link did not navigate to its target");
+          }
+          return problems;
+        })()`);
+        for (const problem of intro || []) issues.push(`${size.width}x${size.height} ${mode}: ${problem}`);
+        const operation = await evaluate(`(async () => {
+          const visible = (selector) => {
+            const element = document.querySelector(selector);
+            return Boolean(element && element.getBoundingClientRect().width && element.getBoundingClientRect().height);
+          };
+          const mobile = innerWidth <= 560;
+          if (${drawModes.has(mode)}) {
+            const selector = mobile ? "[data-mobile-draw]" : "#drawButton";
+            if (!visible(selector)) return "draw control not visible";
+            document.querySelector(selector).click();
+            await new Promise((resolve) => setTimeout(resolve, 550));
+            return document.querySelector("#cardGrid .battle-card") ? "" : "draw produced no cards";
+          }
+          const control = {
+            "where-am-i": "#secretAnswerIndex",
+            "debate-board": '[data-debate-field="topic"]',
+            "card-dictionary": "[data-dictionary-deck]"
+          }["${mode}"];
+          if (!visible(control)) return "activity control not visible";
+          if (innerWidth !== 1280) return "";
+          if ("${mode}" === "where-am-i") {
+            const input = document.querySelector(control);
+            input.value = "1";
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            document.querySelector("[data-reveal-secret]").click();
+            return document.querySelector(".secret-board.is-revealed") ? "" : "secret answer did not reveal";
+          }
+          if ("${mode}" === "debate-board") {
+            const input = document.querySelector(control);
+            input.value = "辯論主題測試";
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            return document.querySelector(".debate-topic-copy")?.textContent === input.value ? "" : "blackboard topic did not update";
+          }
+          document.querySelector(control).click();
+          document.querySelector("[data-dictionary-card-key]")?.click();
+          document.querySelector("#drawDictionaryCards").click();
+          return document.querySelector("#dictionaryResult .battle-card") ? "" : "dictionary selection did not save";
+        })()`);
+        if (operation) issues.push(`${size.width}x${size.height} ${mode}: play route ${operation}`);
+        await cdp.call("Page.reload");
+        await waitFor(() => evaluate(`location.pathname === "/website/play/${mode}/" && document.readyState === "complete"`));
+        const reloaded = await evaluate(`document.body.dataset.playMode === "${mode}" && document.body.dataset.activeMode === "${mode}"`);
+        if (!reloaded) issues.push(`${size.width}x${size.height} ${mode}: play route reload`);
+      }
     }
     issues.push(...cdp.exceptions.map((error) => `JavaScript: ${error}`));
     if (issues.length) throw new Error(`瀏覽器 smoke 失敗：\n- ${issues.join("\n- ")}`);

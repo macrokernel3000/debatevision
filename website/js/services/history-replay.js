@@ -14,7 +14,8 @@
 
     function cardsForEntry(entry) {
       return (entry?.cards || []).map((card) => {
-        const found = options.cardsFrom(card.deckId).find((candidate) => candidate.name === card.name);
+        const sameName = options.cardsFrom(card.deckId).filter((candidate) => candidate.name === card.name);
+        const found = sameName.find((candidate) => candidate.rarity === card.rarity) || sameName[0];
         const base = found || options.normalizeCard({ ...card, lore: "", hooks: [] }, card.deckId);
         return {
           ...base,

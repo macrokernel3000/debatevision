@@ -38,7 +38,8 @@ const pools = {
   roles: members.filter((value) => value.deckId === "roles"),
   creatures: members.filter((value) => value.deckId === "creatures"),
   summons: members.filter((value) => value.deckId === "summons"),
-  missions: [card("治理城市", "missions")]
+  missions: [card("治理城市", "missions")],
+  concepts: [card("成長", "concepts", "概念"), card("成長", "concepts", "需求")]
 };
 const cardKey = (value) => `${value.deckId}::${value.rarity}::${value.name}`;
 const replay = sandbox.window.DEBATE_HISTORY_REPLAY.create({
@@ -112,9 +113,14 @@ assert.deepEqual(legacySummonReplay.cards.map((value) => value.name), ["異族1"
 const incompleteSummonReplay = replay.stageAndCards([card("異族1", "summons", "異族")], "missions");
 assert.equal(incompleteSummonReplay.stage, null);
 
+const growth = { name: "成長", deckId: "concepts" };
+assert.equal(replay.cardsForEntry({ cards: [{ ...growth, rarity: "需求" }] })[0].rarity, "需求");
+assert.equal(replay.cardsForEntry({ cards: [growth] })[0].rarity, "概念");
+
 console.log("歷史回放檢查通過。");
 console.log("- 舊冒險紀錄可推回分組");
 console.log("- 新紀錄保存分組設定");
 console.log("- 回放卡片重新套用異境提問");
 console.log("- 現實召喚回放保留任務與召喚卡分工");
 console.log("- 舊現實召喚紀錄可由保存的任務引導文字還原");
+console.log("- 同名卡以紀錄保存的分組重現，舊紀錄仍可讀取");
