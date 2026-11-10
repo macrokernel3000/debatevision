@@ -31,8 +31,8 @@
     <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=20260826-3" />
     <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=20260724-5" />
     <link rel="stylesheet" href="./styles/components/secret-place.css?v=20260724-1" />
-    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=20260810-13" />
-    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=20260810-5" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=mobile-board" />
+    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=move" />
     <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="./styles/components/tabletop.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
-    <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />
+    <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
   </head>
   <body data-play-mode="metaphor-compass">
     <main class="app-shell">
@@ -75,13 +75,14 @@
             </svg>
             <span class="sr-only">活動列表</span>
           </button>
-          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" title="抽卡紀錄">
+          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false" title="抽卡紀錄">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M12 7v5l3.5 2" />
             </svg>
             <span class="sr-only">抽卡紀錄</span>
           </button>
+          <button type="button" data-stopwatch-open aria-controls="debate-stopwatch" aria-expanded="false" aria-label="顯示雙方計時器" title="雙方計時器">◷</button>
         </nav>
         <button class="activity-menu-toggle" id="activityMenuToggle" data-ui-surface="mobile" type="button" aria-expanded="false" aria-controls="activityMenu">
           <span aria-hidden="true">☰</span>
@@ -95,7 +96,6 @@
           <p class="play-room-kicker">比喻 × 關係 × 命題</p>
           <h1 id="play-room-title">隱喻羅盤</h1>
           <p class="play-room-intro">具體版從「人生就像」開始找相似點，抽象版則把兩個詞和一張關係卡組成命題。用一個例子說明這句話在什麼情況下成立。</p>
-          <p class="play-room-question"><strong>開場提問</strong><span>能不能講一件看得見的事，讓大家聽懂這兩端為什麼連得起來？</span></p>
           <div class="play-room-actions"><a class="play-room-start" href="./play/metaphor-compass/#tabletopSetup">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=metaphor-compass">舊版操作</a></div>
         </div>
         <div class="play-room-art">
@@ -104,8 +104,17 @@
             <img src="../assets/backgrounds/modes/metaphor-compass.webp?v=f0cba2a531" alt="" width="1600" height="900" fetchpriority="high" />
           </picture>
         </div>
-        <div class="play-room-guide"><details><summary>玩法指引</summary><ol><li>選擇具體版或抽象版</li><li>具體版固定從人生子池抽「人生」與「就像」，只抽物品或動物作為後綴</li><li>抽象版抽前綴、關係卡與後綴，組成「A 關係 C」命題</li><li>30 秒找相似點或定義兩端詞語</li><li>可鎖定前綴、介係或後綴，再重抽其他位置練習變化</li></ol></details></div>
       </section>
+      <div class="play-room-guide"><details>
+        <summary>玩法指引與難度</summary>
+        <p class="play-room-question"><strong>開場提問</strong><span>能不能講一件看得見的事，讓大家聽懂這兩端為什麼連得起來？</span></p>
+        <dl class="play-room-practice">
+          <div><dt>先玩一輪</dt><dd>從具體版的「人生就像」出發，說出人生和抽到的東西共享的一個特徵，配一個生活例子。</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>改抽象版，先說明兩端詞語各指什麼，再舉一個命題成立的例子和一個不成立的例子。</dd></div>
+          <div><dt>聽聽理由</dt><dd>例子裡真的出現那個共同特徵嗎？若只是把兩個詞都放進同一句話，還要補上它們如何相連。</dd></div>
+        </dl>
+        <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選擇具體版或抽象版</li><li>具體版固定從人生子池抽「人生」與「就像」，只抽物品或動物作為後綴</li><li>抽象版抽前綴、關係卡與後綴，組成「A 關係 C」命題</li><li>30 秒找相似點或定義兩端詞語</li><li>可鎖定前綴、介係或後綴，再重抽其他位置練習變化</li></ol></details>
+      </details></div>
 
       <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
         <div class="activity-menu-panel" role="menu" aria-label="活動列表"></div>
@@ -341,9 +350,9 @@
     <script src="./js/components/secret-place.js?v=20261109-2"></script>
     <script src="./js/components/survival-battle-view.js?v=20261109-2"></script>
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
-    <script src="./js/standalone/debate-dual-stopwatch.js?v=20260810-5"></script>
-    <script src="./js/standalone/debate-board.js?v=20260810-5"></script>
-    <script src="./js/app.js?v=play-rooms"></script>
-    <script src="./js/mobile-app.js?v=play-rooms"></script>
+    <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
+    <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
+    <script src="./js/app.js?v=mobile-guide"></script>
+    <script src="./js/mobile-app.js?v=mobile-guide"></script>
   </body>
 </html>

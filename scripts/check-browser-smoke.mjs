@@ -107,6 +107,54 @@ async function run() {
     await cdp.call("Page.enable"); await cdp.call("Runtime.enable");
     const evaluate = async (expression) => (await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
     const issues = [];
+    const checkDebateTimer = async (size) => {
+      const mobile = size.width <= 560;
+      const opener = mobile ? ".mobile-bottom-nav [data-stopwatch-open]" : ".debate-stopwatch-launch";
+      const point = await evaluate(`(async () => {
+        const timer = document.querySelector("#debate-stopwatch");
+        const open = document.querySelector('${opener}');
+        if (!timer.hidden || !open.getBoundingClientRect().width) return null;
+        open.click();
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const rect = timer.querySelector(".debate-stopwatch-handle").getBoundingClientRect();
+        return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2), top: timer.getBoundingClientRect().top };
+      })()`);
+      if (!point?.y) return "timer did not open from its launcher";
+      const { x, y, top } = point;
+      if (mobile) {
+        await cdp.call("Emulation.setTouchEmulationEnabled", { enabled: true });
+        await cdp.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        await cdp.call("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - 160 }] });
+        await cdp.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await cdp.call("Emulation.setTouchEmulationEnabled", { enabled: false });
+      } else {
+        const key = { key: "ArrowUp", code: "ArrowUp", windowsVirtualKeyCode: 38 };
+        for (let step = 0; step < 3; step++) {
+          await cdp.call("Input.dispatchKeyEvent", { ...key, type: "keyDown" });
+          await cdp.call("Input.dispatchKeyEvent", { ...key, type: "keyUp" });
+        }
+      }
+      return evaluate(`(async () => {
+        const timer = document.querySelector("#debate-stopwatch");
+        const rect = timer.getBoundingClientRect();
+        if (rect.top >= ${top} - 40 || rect.top < 0 || rect.right > innerWidth) return "timer movement failed from " + ${top} + " to " + rect.top;
+        const q = (selector) => timer.querySelector(selector);
+        q('[data-stopwatch-mode="debate"]').click();
+        q('[data-stopwatch-toggle="pro"]').click();
+        q("[data-stopwatch-swap]").click();
+        if (q('[data-stopwatch-toggle="pro"]').textContent !== "開始" || q('[data-stopwatch-toggle="con"]').textContent !== "暫停") return "timer swap did not switch active side";
+        q("[data-stopwatch-collapse]").click();
+        if (!timer.classList.contains("is-collapsed")) return "timer did not collapse";
+        q("[data-stopwatch-hide]").click();
+        if (!timer.hidden || document.activeElement !== document.querySelector('${opener}')) return "timer hide did not restore focus";
+        await new Promise((resolve) => setTimeout(resolve, 160));
+        document.querySelector('${opener}').click();
+        if (timer.hidden || q('[data-stopwatch-summary="con"]').textContent === "00:00.0") return "timer stopped when hidden";
+        q("[data-stopwatch-collapse]").click();
+        q('[data-stopwatch-reset="con"]').click();
+        return q('[data-stopwatch-display="con"]').textContent === "00:00.0" ? "" : "timer reset failed";
+      })()`);
+    };
     const featureCheck = async (size) => {
       const result = await evaluate(`(async () => {
         const problems = [];
@@ -507,6 +555,7 @@ async function run() {
             const initial = details.open;
             summary.click();
             if (details.open === initial) problems.push("guide did not toggle");
+            if (details.querySelectorAll(".play-room-practice dd").length !== 3) problems.push("difficulty or listening guidance missing");
             summary.click();
             if (details.open !== initial) problems.push("guide did not toggle back");
           }
@@ -522,6 +571,10 @@ async function run() {
           return problems;
         })()`);
         for (const problem of intro || []) issues.push(`${size.width}x${size.height} ${mode}: ${problem}`);
+        if (mode === "debate-board") {
+          const timerProblem = await checkDebateTimer(size);
+          if (timerProblem) issues.push(`${size.width}x${size.height} ${timerProblem}`);
+        }
         const operation = await evaluate(`(async () => {
           const visible = (selector) => {
             const element = document.querySelector(selector);
@@ -531,9 +584,22 @@ async function run() {
           if (${drawModes.has(mode)}) {
             const selector = mobile ? "[data-mobile-draw]" : "#drawButton";
             if (!visible(selector)) return "draw control not visible";
+            const historyButton = document.querySelector('[data-mobile-nav="history"]');
+            if (mobile) {
+              historyButton.click();
+              historyButton.click();
+              if (!visible(selector) || historyButton.getAttribute("aria-pressed") !== "false") return "history did not return to setup";
+            }
             document.querySelector(selector).click();
             await new Promise((resolve) => setTimeout(resolve, 550));
-            return document.querySelector("#cardGrid .battle-card") ? "" : "draw produced no cards";
+            if (!document.querySelector("#cardGrid .battle-card")) return "draw produced no cards";
+            if (mobile) {
+              const original = document.querySelector("#cardGrid .battle-card");
+              historyButton.click();
+              historyButton.click();
+              if (!original.isConnected || !visible("#cardGrid .battle-card") || !visible(".play-room-guide summary")) return "history closed without restoring cards or guide";
+            }
+            return "";
           }
           const control = {
             "where-am-i": "#secretAnswerIndex",
@@ -541,7 +607,7 @@ async function run() {
             "card-dictionary": "[data-dictionary-deck]"
           }["${mode}"];
           if (!visible(control)) return "activity control not visible";
-          if (innerWidth !== 1280) return "";
+          if (innerWidth === 768) return "";
           if ("${mode}" === "where-am-i") {
             const input = document.querySelector(control);
             input.value = "1";

@@ -31,8 +31,8 @@
     <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=20260826-3" />
     <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=20260724-5" />
     <link rel="stylesheet" href="./styles/components/secret-place.css?v=20260724-1" />
-    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=20260810-13" />
-    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=20260810-5" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=mobile-board" />
+    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=move" />
     <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="./styles/components/tabletop.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
-    <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />
+    <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
   </head>
   <body data-play-mode="item-survival">
     <main class="app-shell">
@@ -75,13 +75,14 @@
             </svg>
             <span class="sr-only">活動列表</span>
           </button>
-          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" title="抽卡紀錄">
+          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false" title="抽卡紀錄">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M12 7v5l3.5 2" />
             </svg>
             <span class="sr-only">抽卡紀錄</span>
           </button>
+          <button type="button" data-stopwatch-open aria-controls="debate-stopwatch" aria-expanded="false" aria-label="顯示雙方計時器" title="雙方計時器">◷</button>
         </nav>
         <button class="activity-menu-toggle" id="activityMenuToggle" data-ui-surface="mobile" type="button" aria-expanded="false" aria-controls="activityMenu">
           <span aria-hidden="true">☰</span>
@@ -95,7 +96,6 @@
           <p class="play-room-kicker">異境 × 卡牌</p>
           <h1 id="play-room-title">異境冒險</h1>
           <p class="play-room-intro">從奇想島選一處地點接任務，或用異境卡和抽到的資源規劃行動。先說明你要解決的困難，再讓其他人指出計畫可能卡住的地方。</p>
-          <p class="play-room-question"><strong>開場提問</strong><span>你會先用哪件道具或請哪位夥伴幫忙？說說你要做的第一個動作。</span></p>
           <div class="play-room-actions"><a class="play-room-start" href="./play/item-survival/#tabletopSetup">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=item-survival">舊版操作</a></div>
         </div>
         <div class="play-room-art">
@@ -104,8 +104,17 @@
             <img src="../assets/backgrounds/modes/item-survival.webp?v=c236550627" alt="" width="1600" height="900" fetchpriority="high" />
           </picture>
         </div>
-        <div class="play-room-guide"><details><summary>玩法指引</summary><ol><li>選擇求生版或冒險版</li><li>抽道具或職業；也可勾選無異境</li><li>冒險版設定隊伍數，再分別設定每隊會抽到幾張道具、職業、動物、異族、超能、特職</li><li>冒險版所有組別共用同一個異境，但各組拿到不同探險隊</li><li>各組上台說明：我們的探險隊為什麼最適合前往異境</li><li>同學質疑後投票選出最適格的探險隊</li></ol></details></div>
       </section>
+      <div class="play-room-guide"><details>
+        <summary>玩法指引與難度</summary>
+        <p class="play-room-question"><strong>開場提問</strong><span>這個異境最先會讓你遇到什麼困難？你會怎麼用抽到的資源？</span></p>
+        <dl class="play-room-practice">
+          <div><dt>先玩一輪</dt><dd>用求生版抽一個異境和一件道具。先指出一項危險，再描述能立刻做的一個動作。第一次玩也可以先進奇想島，從有住民和故事的地點開始。</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>改用冒險版，讓兩組面對同一異境。互相說明自己的資源最適合哪一段路，並回應對方指出的一個破綻。</dd></div>
+          <div><dt>聽聽理由</dt><dd>理由有連到異境的限制嗎？例如在沙漠，白天避熱和晚上保暖是兩件不同的事。</dd></div>
+        </dl>
+        <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選擇求生版或冒險版</li><li>抽道具或職業；也可勾選無異境</li><li>冒險版設定隊伍數，再分別設定每隊會抽到幾張道具、職業、動物、異族、超能、特職</li><li>冒險版所有組別共用同一個異境，但各組拿到不同探險隊</li><li>各組上台說明：我們的探險隊為什麼最適合前往異境</li><li>同學質疑後投票選出最適格的探險隊</li></ol></details>
+      </details></div>
 
       <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
         <div class="activity-menu-panel" role="menu" aria-label="活動列表"></div>
@@ -341,9 +350,9 @@
     <script src="./js/components/secret-place.js?v=20261109-2"></script>
     <script src="./js/components/survival-battle-view.js?v=20261109-2"></script>
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
-    <script src="./js/standalone/debate-dual-stopwatch.js?v=20260810-5"></script>
-    <script src="./js/standalone/debate-board.js?v=20260810-5"></script>
-    <script src="./js/app.js?v=play-rooms"></script>
-    <script src="./js/mobile-app.js?v=play-rooms"></script>
+    <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
+    <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
+    <script src="./js/app.js?v=mobile-guide"></script>
+    <script src="./js/mobile-app.js?v=mobile-guide"></script>
   </body>
 </html>

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="../assets/ui/logo/debatevision-logo.png">
   <link rel="stylesheet" href="./styles/components/brand.css?v=activity-menu">
   <link rel="stylesheet" href="./styles/components/history.css?v=island">
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=shared-roles">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=mobile-guide">
   <script defer src="../data/generated/decks.js?v=shared-roles"></script>
   <script defer src="../data/generated/modes.js"></script>
   <script defer src="../data/maps/wonder-island.js?v=shared-roles"></script>
@@ -57,17 +57,28 @@
         <div class="mission-brief">
           <h2 id="mission-title"></h2>
           <p id="island-place-story"></p>
-          <section class="island-residents" id="island-residents" hidden aria-labelledby="island-residents-title">
-            <h3 id="island-residents-title">認識住民</h3>
+          <details class="island-residents island-challenges" id="island-residents" hidden>
+            <summary id="island-residents-title">認識住民</summary>
             <ul id="island-resident-list"></ul>
-          </section>
+          </details>
           <p class="island-speaking-prompt"><strong>先開口</strong>。在這裡，誰可能遇到什麼難題？從地方故事挑一個線索，說說你為什麼這樣想。</p>
           <details class="island-challenges">
             <summary>打開挑戰靈感</summary>
             <ul id="mission-list"></ul>
           </details>
           <p>你可以先提一個辦法，再看看背包能幫哪一部分。也可以先挑一件道具，說說它在這裡能幫誰。</p>
-          <button class="island-primary" id="reroll-region" type="button">重抽區域</button>
+          <details class="island-challenges">
+            <summary>怎麼玩得更有挑戰？</summary>
+            <ul>
+              <li><strong>先玩一輪</strong>。從故事找一條線索，指出一位需要幫忙的住民，再選一件道具示範怎麼用。</li>
+              <li><strong>再加一個挑戰</strong>。保留背包重抽區域，看看原來的方法在哪裡失效。也可以請另一人扮演住民，對你的辦法提出一個限制。</li>
+              <li><strong>聽聽理由</strong>。有說清楚幫誰、怎麼做、怎麼知道成功嗎？卡住時可先點開道具特色，再想用途。</li>
+            </ul>
+          </details>
+          <div class="island-mission-actions">
+            <button class="island-primary" id="reroll-region" type="button">重抽區域</button>
+            <a href="#backpack-title">前往背包 ↓</a>
+          </div>
         </div>
         <section class="island-backpack" aria-labelledby="backpack-title">
           <h3 id="backpack-title">探險背包</h3>

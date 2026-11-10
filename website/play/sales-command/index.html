@@ -31,8 +31,8 @@
     <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=20260826-3" />
     <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=20260724-5" />
     <link rel="stylesheet" href="./styles/components/secret-place.css?v=20260724-1" />
-    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=20260810-13" />
-    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=20260810-5" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=mobile-board" />
+    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=move" />
     <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="./styles/components/tabletop.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
-    <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />
+    <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
   </head>
   <body data-play-mode="sales-command">
     <main class="app-shell">
@@ -75,13 +75,14 @@
             </svg>
             <span class="sr-only">活動列表</span>
           </button>
-          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" title="抽卡紀錄">
+          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false" title="抽卡紀錄">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M12 7v5l3.5 2" />
             </svg>
             <span class="sr-only">抽卡紀錄</span>
           </button>
+          <button type="button" data-stopwatch-open aria-controls="debate-stopwatch" aria-expanded="false" aria-label="顯示雙方計時器" title="雙方計時器">◷</button>
         </nav>
         <button class="activity-menu-toggle" id="activityMenuToggle" data-ui-surface="mobile" type="button" aria-expanded="false" aria-controls="activityMenu">
           <span aria-hidden="true">☰</span>
@@ -95,7 +96,6 @@
           <p class="play-room-kicker">供需 × 故事 × 目標</p>
           <h1 id="play-room-title">銷售密令</h1>
           <p class="play-room-intro">從需求、故事或目標客群切入，替抽到的商品做一段推銷。說清楚誰會用、用在什麼時候，以及為什麼值得買。</p>
-          <p class="play-room-question"><strong>開場提問</strong><span>哪一種人會在什麼時候想買這件商品？試著對那個人說第一句推銷詞。</span></p>
           <div class="play-room-actions"><a class="play-room-start" href="./play/sales-command/#tabletopSetup">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=sales-command">舊版操作</a></div>
         </div>
         <div class="play-room-art">
@@ -104,8 +104,17 @@
             <img src="../assets/backgrounds/modes/sales-command.webp?v=e7f162ccb0" alt="" width="1600" height="900" fetchpriority="high" />
           </picture>
         </div>
-        <div class="play-room-guide"><details><summary>玩法指引</summary><ol><li>選擇供需版、故事版或目標版</li><li>供需版先抽需求，再抽商品</li><li>故事版先抽概念或勾選無概念，再抽商品</li><li>目標版先抽目標，再抽商品</li><li>參與者提問：價格、替代品、可信度與真實需求</li></ol></details></div>
       </section>
+      <div class="play-room-guide"><details>
+        <summary>玩法指引與難度</summary>
+        <p class="play-room-question"><strong>開場提問</strong><span>哪一種人會在什麼時候想買這件商品？試著對那個人說第一句推銷詞。</span></p>
+        <dl class="play-room-practice">
+          <div><dt>先玩一輪</dt><dd>用供需版抽一件商品和一個需求。用一句話指出客人遇到的麻煩，再示範商品怎麼幫忙。</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>換目標版，讓另一人當客人，提出一個真實的拒買理由，例如家裡已有替代品。推銷者回應後，客人說明有沒有改變決定。故事版則用一個前後有變化的情境展示價值。</dd></div>
+          <div><dt>聽聽理由</dt><dd>回應有扣住這位客人的理由嗎？只說便宜、好看，還要補上他為什麼在意。</dd></div>
+        </dl>
+        <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選擇供需版、故事版或目標版</li><li>供需版先抽需求，再抽商品</li><li>故事版先抽概念或勾選無概念，再抽商品</li><li>目標版先抽目標，再抽商品</li><li>參與者提問：價格、替代品、可信度與真實需求</li></ol></details>
+      </details></div>
 
       <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
         <div class="activity-menu-panel" role="menu" aria-label="活動列表"></div>
@@ -341,9 +350,9 @@
     <script src="./js/components/secret-place.js?v=20261109-2"></script>
     <script src="./js/components/survival-battle-view.js?v=20261109-2"></script>
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
-    <script src="./js/standalone/debate-dual-stopwatch.js?v=20260810-5"></script>
-    <script src="./js/standalone/debate-board.js?v=20260810-5"></script>
-    <script src="./js/app.js?v=play-rooms"></script>
-    <script src="./js/mobile-app.js?v=play-rooms"></script>
+    <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
+    <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
+    <script src="./js/app.js?v=mobile-guide"></script>
+    <script src="./js/mobile-app.js?v=mobile-guide"></script>
   </body>
 </html>

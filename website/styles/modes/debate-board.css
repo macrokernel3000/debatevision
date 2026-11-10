@@ -2,7 +2,7 @@
   margin-top: 18px;
   display: grid;
   gap: 16px;
-  padding-bottom: max(180px, calc(100dvh - 540px));
+  padding-bottom: 16px;
 }
 
 .debate-board-panel[hidden] { display: none; }
@@ -63,6 +63,10 @@
 .debate-closing-choice input { width: 17px; height: 17px; margin: 0; accent-color: #b83d37; }
 .debate-team-inputs[hidden] { display: none; }
 .debate-board-panel.hide-debate-names .debate-speaker-name input { display: none; }
+.debate-name-editor { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+.debate-name-editor[open] { padding-bottom: 12px; }
+.debate-name-editor summary { padding-block: 12px; cursor: pointer; font-weight: 800; }
+.debate-board-editor > .debate-stopwatch-launch { margin-bottom: 12px; }
 
 .debate-board-scroll {
   overflow-x: auto;
@@ -176,6 +180,10 @@
   .debate-format-picker { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
   .debate-format-picker select { min-width: 0; width: 100%; }
   .debate-format-picker .debate-hide-names { grid-column: 1 / -1; }
+  .debate-board-editor :is(select, textarea, input[type="text"]) { min-height: 44px; font-size: 1rem; }
+  .debate-mobile-topic { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; background: #203e3b; color: #fff5df; }
+  .debate-mobile-topic span, .debate-mobile-topic small { font-size: .78rem; color: #ecd8a9; }
+  .debate-mobile-topic strong { line-height: 1.55; overflow-wrap: anywhere; }
   .debate-name-inputs { grid-template-columns: 1fr; gap: 12px; }
   .debate-team-inputs { gap: 8px; }
   .debate-blackboard { min-width: 920px; min-height: 620px; padding: 20px 16px; }

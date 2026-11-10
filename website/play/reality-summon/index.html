@@ -31,8 +31,8 @@
     <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=20260826-3" />
     <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=20260724-5" />
     <link rel="stylesheet" href="./styles/components/secret-place.css?v=20260724-1" />
-    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=20260810-13" />
-    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=20260810-5" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=mobile-board" />
+    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=move" />
     <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="./styles/components/tabletop.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
-    <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />
+    <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
   </head>
   <body data-play-mode="reality-summon">
     <main class="app-shell">
@@ -75,13 +75,14 @@
             </svg>
             <span class="sr-only">活動列表</span>
           </button>
-          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" title="抽卡紀錄">
+          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false" title="抽卡紀錄">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M12 7v5l3.5 2" />
             </svg>
             <span class="sr-only">抽卡紀錄</span>
           </button>
+          <button type="button" data-stopwatch-open aria-controls="debate-stopwatch" aria-expanded="false" aria-label="顯示雙方計時器" title="雙方計時器">◷</button>
         </nav>
         <button class="activity-menu-toggle" id="activityMenuToggle" data-ui-surface="mobile" type="button" aria-expanded="false" aria-controls="activityMenu">
           <span aria-hidden="true">☰</span>
@@ -95,7 +96,6 @@
           <p class="play-room-kicker">召喚 × 現實任務</p>
           <h1 id="play-room-title">現實召喚</h1>
           <p class="play-room-intro">先抽一個現實任務，再召喚能幫忙的角色。把角色的能力變成現實中合法、做得到的行動，說明需要誰合作。</p>
-          <p class="play-room-question"><strong>開場提問</strong><span>你召喚的角色明天一早就得開始行動。他會先去哪裡、做什麼？</span></p>
           <div class="play-room-actions"><a class="play-room-start" href="./play/reality-summon/#tabletopSetup">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=reality-summon">舊版操作</a></div>
         </div>
         <div class="play-room-art">
@@ -104,8 +104,17 @@
             <img src="../assets/backgrounds/modes/reality-summon.webp?v=9399c16355" alt="" width="1600" height="900" fetchpriority="high" />
           </picture>
         </div>
-        <div class="play-room-guide"><details><summary>玩法指引</summary><ol><li>選 1 到 6 張召喚卡，抽 1 張任務卡</li><li>每位召喚師選一個角色提出現實方案</li><li>誰最能把能力轉成現實中的成功策略</li></ol></details></div>
       </section>
+      <div class="play-room-guide"><details>
+        <summary>玩法指引與難度</summary>
+        <p class="play-room-question"><strong>開場提問</strong><span>你召喚的角色明天一早就得開始行動。他會先去哪裡、做什麼？</span></p>
+        <dl class="play-room-practice">
+          <div><dt>先玩一輪</dt><dd>抽一個任務和一位角色。說出角色的一項能力，接著描述一個現實中做得到的行動。</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>鎖定任務，換一位角色再解一次。比較誰能更早開始、誰需要別人配合，並說明哪個條件一變就會改選。</dd></div>
+          <div><dt>聽聽理由</dt><dd>角色能力怎麼變成行動？只說「他會通靈，所以找得到人」還缺少做法和確認方式。</dd></div>
+        </dl>
+        <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選 1 到 6 張召喚卡，抽 1 張任務卡</li><li>每位召喚師選一個角色提出現實方案</li><li>誰最能把能力轉成現實中的成功策略</li></ol></details>
+      </details></div>
 
       <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
         <div class="activity-menu-panel" role="menu" aria-label="活動列表"></div>
@@ -341,9 +350,9 @@
     <script src="./js/components/secret-place.js?v=20261109-2"></script>
     <script src="./js/components/survival-battle-view.js?v=20261109-2"></script>
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
-    <script src="./js/standalone/debate-dual-stopwatch.js?v=20260810-5"></script>
-    <script src="./js/standalone/debate-board.js?v=20260810-5"></script>
-    <script src="./js/app.js?v=play-rooms"></script>
-    <script src="./js/mobile-app.js?v=play-rooms"></script>
+    <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
+    <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
+    <script src="./js/app.js?v=mobile-guide"></script>
+    <script src="./js/mobile-app.js?v=mobile-guide"></script>
   </body>
 </html>

@@ -1,11 +1,12 @@
 (() => {
   function create(panel) {
     const root = document.createElement("aside");
+    root.id = "debate-stopwatch";
     root.className = "debate-dual-stopwatch";
     root.setAttribute("aria-label", "正反方雙碼錶");
     root.innerHTML = `
       <div class="debate-stopwatch-head">
-        <strong>雙方碼錶</strong>
+        <button type="button" class="debate-stopwatch-handle" aria-label="移動雙方碼錶，可拖曳或用方向鍵">⠿ 拖移</button>
         <div class="debate-stopwatch-summary" aria-hidden="true">
           <span>正 <b data-stopwatch-summary="pro">00:00.0</b></span>
           <span>反 <b data-stopwatch-summary="con">00:00.0</b></span>
@@ -16,6 +17,7 @@
             <button type="button" data-stopwatch-mode="debate">對辯</button>
           </div>
           <button type="button" class="debate-stopwatch-collapse" data-stopwatch-collapse aria-expanded="true">收合</button>
+          <button type="button" class="debate-stopwatch-collapse" data-stopwatch-hide aria-label="隱藏計時器">隱藏</button>
         </div>
       </div>
       <div class="debate-stopwatch-body">
@@ -41,12 +43,20 @@
         </section>
       </div>
     `;
+    panel.querySelector(".debate-board-editor-head").insertAdjacentHTML("afterend", `
+      <button type="button" class="debate-stopwatch-launch" data-stopwatch-open aria-controls="${root.id}" aria-expanded="false">顯示雙方計時器</button>
+    `);
     panel.append(root);
+    const launchers = document.querySelectorAll("[data-stopwatch-open]");
+    const handle = root.querySelector(".debate-stopwatch-handle");
+    let opener;
+    let position;
+    let drag;
 
     const state = {
       mode: "independent",
       active: false,
-      collapsed: true,
+      collapsed: false,
       lastSide: "con",
       pro: { elapsed: 0, running: false, startedAt: 0 },
       con: { elapsed: 0, running: false, startedAt: 0 }
@@ -54,6 +64,60 @@
     let frame = 0;
     let bellPlayback = null;
     let bellHoldTimer = 0;
+
+    function place(x, y) {
+      const { width, height } = root.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const left = (viewport?.offsetLeft || 0) + 8;
+      const top = (viewport?.offsetTop || 0) + 8;
+      position = {
+        x: Math.max(left, Math.min(x, left + (viewport?.width || innerWidth) - width - 16)),
+        y: Math.max(top, Math.min(y, top + (viewport?.height || innerHeight) - height - 16))
+      };
+      root.style.left = `${position.x}px`;
+      root.style.top = `${position.y}px`;
+      root.classList.add("is-positioned");
+    }
+
+    function keepOnScreen() {
+      if (position && !root.hidden) place(position.x, position.y);
+    }
+
+    function setVisible(visible) {
+      root.hidden = !visible;
+      launchers.forEach((button) => button.setAttribute("aria-expanded", String(visible)));
+      if (visible) {
+        render();
+        if (state.pro.running || state.con.running) schedule();
+        keepOnScreen();
+        handle.focus({ preventScroll: true });
+      }
+    }
+
+    launchers.forEach((button) => button.addEventListener("click", () => {
+      if (!state.active) return;
+      opener = button;
+      setVisible(root.hidden);
+    }));
+    handle.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || drag) return;
+      const rect = root.getBoundingClientRect();
+      drag = { id: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top };
+      handle.setPointerCapture(event.pointerId);
+    });
+    handle.addEventListener("pointermove", (event) => {
+      if (drag?.id === event.pointerId) place(event.clientX - drag.x, event.clientY - drag.y);
+    });
+    handle.addEventListener("lostpointercapture", () => { drag = null; });
+    handle.addEventListener("keydown", (event) => {
+      const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      const rect = root.getBoundingClientRect();
+      place(rect.left + direction[0] * 24, rect.top + direction[1] * 24);
+    });
+    window.addEventListener("resize", keepOnScreen);
+    window.visualViewport?.addEventListener("resize", keepOnScreen);
 
     function elapsed(side, now = performance.now()) {
       const timer = state[side];
@@ -205,7 +269,7 @@
 
     function tick() {
       frame = 0;
-      if (!state.active || (!state.pro.running && !state.con.running)) return;
+      if (!state.active || root.hidden || (!state.pro.running && !state.con.running)) return;
       render();
       schedule();
     }
@@ -225,7 +289,16 @@
       else if (event.target.closest("[data-stopwatch-collapse]")) {
         state.collapsed = !state.collapsed;
         render();
+        keepOnScreen();
+      } else if (event.target.closest("[data-stopwatch-hide]")) {
+        setVisible(false);
+        opener?.focus({ preventScroll: true });
       }
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      setVisible(false);
+      opener?.focus({ preventScroll: true });
     });
 
     const bellButton = root.querySelector("[data-stopwatch-bell]");
@@ -247,8 +320,8 @@
 
     function setActive(active) {
       state.active = Boolean(active);
-      root.hidden = !state.active;
       if (!state.active) {
+        setVisible(false);
         stopBell();
         pause("pro");
         pause("con");

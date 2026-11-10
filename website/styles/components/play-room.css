@@ -177,11 +177,16 @@ body[data-play-mode="card-dictionary"] {
 body[data-play-mode="card-dictionary"] .play-room { border-radius: 4px 18px 18px 4px; border-left: 10px solid #386f7b; background-image: linear-gradient(90deg, transparent 48%, #d9cfb844 50%, transparent 52%); }
 body[data-play-mode="card-dictionary"] .play-room-art { border-radius: 3px; box-shadow: 5px 5px 0 #e2d8c4, 6px 6px 0 #bbb6a5; }
 
-.play-room-guide { margin: -8px 0 20px; color: var(--play-ink); }
-.play-room > .play-room-guide { grid-column: 1 / -1; margin: 0; }
-.play-room-guide details { border: 1px solid var(--play-rule); border-radius: 9px; background: var(--play-paper); }
+.play-room-guide { margin: 0 0 16px; color: var(--play-ink); }
+.play-room-guide > details { border: 1px solid var(--play-rule); border-radius: 9px; background: var(--play-paper); }
 .play-room-guide summary { padding: 13px 16px; cursor: pointer; font-weight: 750; min-height: 44px; }
 .play-room-guide summary:focus-visible { outline: 3px solid var(--play-accent); outline-offset: 3px; }
+.play-room-guide .play-room-question { margin: 0 16px 12px; }
+.play-room-practice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 16px 12px; }
+.play-room-practice > div { padding: 11px 12px; border: 1px solid var(--play-rule); border-radius: 7px; }
+.play-room-practice dt { color: var(--play-accent); font-weight: 850; }
+.play-room-practice dd { margin: 4px 0 0; font-size: .9rem; line-height: 1.65; }
+.play-room-steps { border-top: 1px solid var(--play-rule); }
 .play-room-guide ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 5px 26px 20px 40px; }
 .play-room-guide li { padding-left: 4px; font-size: .9rem; line-height: 1.7; }
 .play-room-guide li::marker { color: var(--play-accent); font-weight: 800; }
@@ -204,15 +209,22 @@ body[data-play-mode] :is(#tabletopSetup, #tabletopPlay, #debateBoardPanel, #tabl
   .play-room-brand-name { display: inline; margin: 0; font-size: 1.35rem; line-height: 1; }
   body[data-play-mode] .top-bar :is(.brand-activity-menu, .tagline) { display: none; }
   body[data-play-mode] .top-bar .eyebrow { display: block; margin: 4px 0 0; }
+  body[data-play-mode] .mobile-bottom-nav button { width: 44px; height: 44px; }
   body[data-play-mode].has-mobile-draw-result .play-room { display: none; }
   body[data-play-mode] :is(#tabletopSetup, #tabletopPlay, #debateBoardPanel, #tabletopDictionary) { scroll-margin-top: 76px; }
-  .play-room { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 16px; padding: 21px; }
-  .play-room h1 { font-size: clamp(1.9rem, 8vw, 2.5rem); }
-  .play-room-kicker { margin-bottom: 8px; }
-  .play-room-intro { margin-top: 10px; }
-  .play-room-question { margin-top: 14px; padding-top: 8px; padding-bottom: 8px; }
-  .play-room-art { aspect-ratio: 2; }
-  body[data-play-mode="reality-summon"] .play-room-art { aspect-ratio: 1.8; border-radius: 55px 55px 5px 5px; }
-  body[data-play-mode="metaphor-compass"] .play-room-art { width: min(100%, 215px); }
+  body[data-play-mode] .desktop-game .floating-timer { position: static; margin: 0 0 10px; }
+  body[data-play-mode] .floating-timer.is-collapsed { display: flex; justify-content: flex-end; }
+  .play-room { grid-template-columns: minmax(0, 1fr) minmax(74px, 30%); gap: 4px 10px; margin-bottom: 9px; padding: 14px; }
+  body[data-play-mode="sales-command"] .play-room { padding-top: 20px; }
+  .play-room-copy { display: contents; }
+  .play-room-back { grid-column: 1; justify-self: start; margin: -6px 0 0; }
+  .play-room-kicker { grid-column: 1; margin: 0; }
+  .play-room h1 { grid-column: 1; font-size: clamp(1.6rem, 7.4vw, 2.2rem); }
+  .play-room-intro, .play-room-actions { grid-column: 1 / -1; margin-top: 7px; }
+  .play-room-intro { line-height: 1.6; }
+  .play-room-art { grid-area: 1 / 2 / 4 / 3; width: 100%; aspect-ratio: 1; }
+  body[data-play-mode="reality-summon"] .play-room-art { border-radius: 35px 35px 5px 5px; }
+  body[data-play-mode="where-am-i"] .play-room-art { border-width: 4px 4px 10px; }
   body[data-play-mode="card-dictionary"] .play-room { background-image: none; }
+  .play-room-practice { grid-template-columns: 1fr; }
 }

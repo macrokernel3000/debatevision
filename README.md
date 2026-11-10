@@ -38,7 +38,11 @@ python -m http.server 5178 --bind 127.0.0.1
 
 從活動首頁選擇活動後，會進入 `website/play/<活動代號>/`。各頁有自己的主視覺、開場提問和可收合的玩法指引，並共用原本的卡池與活動紀錄。同一瀏覽器可以在新、舊介面回放同一筆紀錄。
 
-介紹和開場提問集中在 `data/content/activity-room-intros.json`。更改這份資料或 `website/index.html` 的共用版面後，執行 `node scripts/build-seo.mjs` 重建遊戲頁，再用 `node scripts/check-browser-smoke.mjs` 驗證跳頁與主要操作。
+「玩法指引與難度」提供起手玩法、可選的進階挑戰，以及聽別人解釋時可以追問的地方。手機抽卡後仍可展開指引。右上角的抽卡紀錄按鈕按一次開啟，再按一次可回到原本的設定或結果。
+
+辯論黑板點「顯示雙方計時器」開啟浮窗，手機也能用右上角的碼錶按鈕。抓住「拖移」可改變位置，也能聚焦後用方向鍵移動。收合時可看兩方時間，隱藏後時間照跑，再點碼錶即可叫回。
+
+介紹、開場提問和分級指引集中在 `data/content/activity-room-intros.json`。更改這份資料或 `website/index.html` 的共用版面後，執行 `node scripts/build-seo.mjs` 重建遊戲頁，再用 `node scripts/check-browser-smoke.mjs` 驗證跳頁與主要操作。
 
 單一活動可點「舊版操作」。需要比較整站舊版時，在工作目錄沒有未提交變更的情況下，用 `git switch --detach before-activity-rooms` 開啟基準版本，再用 `git switch codex/activity-rooms` 回到新版。
 

@@ -31,8 +31,8 @@
     <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=20260826-3" />
     <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=20260724-5" />
     <link rel="stylesheet" href="./styles/components/secret-place.css?v=20260724-1" />
-    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=20260810-13" />
-    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=20260810-5" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=mobile-board" />
+    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=move" />
     <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="./styles/components/tabletop.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
-    <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />
+    <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
   </head>
   <body data-play-mode="debate-board">
     <main class="app-shell">
@@ -75,13 +75,14 @@
             </svg>
             <span class="sr-only">活動列表</span>
           </button>
-          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" title="抽卡紀錄">
+          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false" title="抽卡紀錄">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M12 7v5l3.5 2" />
             </svg>
             <span class="sr-only">抽卡紀錄</span>
           </button>
+          <button type="button" data-stopwatch-open aria-controls="debate-stopwatch" aria-expanded="false" aria-label="顯示雙方計時器" title="雙方計時器">◷</button>
         </nav>
         <button class="activity-menu-toggle" id="activityMenuToggle" data-ui-surface="mobile" type="button" aria-expanded="false" aria-controls="activityMenu">
           <span aria-hidden="true">☰</span>
@@ -95,7 +96,6 @@
           <p class="play-room-kicker">辯題 × 座位</p>
           <h1 id="play-room-title">辯論黑板</h1>
           <p class="play-room-intro">輸入辯題，設定正反方人數與座位，再用雙方計時器開始辯論。開場時先讓兩方各用一句話說清楚自己的主張。</p>
-          <p class="play-room-question"><strong>開場提問</strong><span>請用一句話說出你支持或反對什麼，再補上一個你最重視的理由。</span></p>
           <div class="play-room-actions"><a class="play-room-start" href="./play/debate-board/#debateBoardPanel">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=debate-board">舊版操作</a></div>
         </div>
         <div class="play-room-art">
@@ -104,8 +104,17 @@
             <img src="../assets/backgrounds/modes/debate-board.webp?v=616509a671" alt="" width="1600" height="900" fetchpriority="high" />
           </picture>
         </div>
-        <div class="play-room-guide"><details><summary>玩法指引</summary><ol><li>輸入本場辯題</li><li>分別選擇正反方人數，視需要填寫姓名並標記雙方結辯</li><li>確認黑板上的鏡像座位順序</li><li>展開雙方辯論計時器，選擇獨立或對辯模式，使用交換與提示鈴聲開始辯論</li></ol></details></div>
       </section>
+      <div class="play-room-guide"><details>
+        <summary>玩法指引與難度</summary>
+        <p class="play-room-question"><strong>開場提問</strong><span>請用一句話說出你支持或反對什麼，再補上一個你最重視的理由。</span></p>
+        <dl class="play-room-practice">
+          <div><dt>先玩一輪</dt><dd>用熟悉的辯題，一對一各發言三十秒。每人說一個主張和一個理由，由持機者切換正反方計時。</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>改成多人分工，安排立論、反駁、結辯。反駁時先重述對方一個理由，再說它在哪種情況下站不住腳。</dd></div>
+          <div><dt>聽聽理由</dt><dd>反駁有接住對方真的說過的理由嗎？結辯有比較兩邊在同一標準下誰更能成立嗎？</dd></div>
+        </dl>
+        <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>輸入本場辯題</li><li>分別選擇正反方人數，視需要填寫姓名並標記雙方結辯</li><li>確認黑板上的鏡像座位順序</li><li>展開雙方辯論計時器，選擇獨立或對辯模式，使用交換與提示鈴聲開始辯論</li></ol></details>
+      </details></div>
 
       <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
         <div class="activity-menu-panel" role="menu" aria-label="活動列表"></div>
@@ -341,9 +350,9 @@
     <script src="./js/components/secret-place.js?v=20261109-2"></script>
     <script src="./js/components/survival-battle-view.js?v=20261109-2"></script>
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
-    <script src="./js/standalone/debate-dual-stopwatch.js?v=20260810-5"></script>
-    <script src="./js/standalone/debate-board.js?v=20260810-5"></script>
-    <script src="./js/app.js?v=play-rooms"></script>
-    <script src="./js/mobile-app.js?v=play-rooms"></script>
+    <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
+    <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
+    <script src="./js/app.js?v=mobile-guide"></script>
+    <script src="./js/mobile-app.js?v=mobile-guide"></script>
   </body>
 </html>

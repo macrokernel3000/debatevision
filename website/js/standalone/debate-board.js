@@ -104,6 +104,7 @@
 
   function renderTopic() {
     const topic = state.topic || "請輸入辯題";
+    panel.querySelector(".debate-mobile-topic strong").textContent = topic;
     const characters = Array.from(topic.replaceAll("\n", ""));
     const chunks = [];
     while (characters.length) chunks.push(characters.splice(0, topicColumnCapacity));
@@ -129,12 +130,16 @@
         <label class="debate-hide-names"><input type="checkbox" data-hide-names${state.hideNames ? " checked" : ""} /><span>不顯示名稱</span></label>
       </div>
       <label class="debate-topic-input"><span>本場辯題</span><textarea data-debate-field="topic" rows="2" maxlength="80">${escapeAttribute(state.topic)}</textarea></label>
-      <div class="debate-team-inputs">
-        <label><span>正方隊伍名稱</span><input type="text" data-debate-field="proTeam" value="${escapeAttribute(state.proTeam)}" maxlength="12" /></label>
-        <label><span>反方隊伍名稱</span><input type="text" data-debate-field="conTeam" value="${escapeAttribute(state.conTeam)}" maxlength="12" /></label>
-      </div>
-      <div class="debate-name-inputs"></div>
+      <details class="debate-name-editor" ${matchMedia("(min-width: 561px)").matches ? "open" : ""}>
+        <summary>隊名、辯士與結辯設定</summary>
+        <div class="debate-team-inputs">
+          <label><span>正方隊伍名稱</span><input type="text" data-debate-field="proTeam" value="${escapeAttribute(state.proTeam)}" maxlength="12" /></label>
+          <label><span>反方隊伍名稱</span><input type="text" data-debate-field="conTeam" value="${escapeAttribute(state.conTeam)}" maxlength="12" /></label>
+        </div>
+        <div class="debate-name-inputs"></div>
+      </details>
     </div>
+    <div class="debate-mobile-topic" data-ui-surface="mobile"><span>本場辯題</span><strong></strong><small>下方座位圖可左右滑動</small></div>
     <div class="debate-board-scroll" tabindex="0" aria-label="辯論座位黑板預覽">
       <div class="debate-blackboard"></div>
     </div>

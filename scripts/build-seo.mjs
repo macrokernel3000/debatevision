@@ -153,7 +153,7 @@ function modePage(mode, seo, allPages) {
 function playPage(template, mode, seo) {
   const id = escapeHtml(mode.id);
   const title = escapeHtml(mode.title);
-  const { intro, question } = roomIntros[mode.id];
+  const { intro, question, start, stretch, listen } = roomIntros[mode.id];
   const canonical = `${appUrl}activities/${seo.slug}/`;
   const target = { secretPlace: "tabletopPlay", debateBoard: "debateBoardPanel", cardDictionary: "tabletopDictionary" }[mode.cardMode] || "tabletopSetup";
   const steps = mode.flow.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
@@ -163,7 +163,6 @@ function playPage(template, mode, seo) {
           <p class="play-room-kicker">${escapeHtml(mode.track)}</p>
           <h1 id="play-room-title">${title}</h1>
           <p class="play-room-intro">${escapeHtml(intro)}</p>
-          <p class="play-room-question"><strong>開場提問</strong><span>${escapeHtml(question)}</span></p>
           <div class="play-room-actions"><a class="play-room-start" href="./play/${id}/#${target}">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=${id}">舊版操作</a></div>
         </div>
         <div class="play-room-art">
@@ -172,8 +171,17 @@ function playPage(template, mode, seo) {
             <img src="${escapeHtml(mode.image)}" alt="" width="1600" height="900" fetchpriority="high" />
           </picture>
         </div>
-        <div class="play-room-guide"><details><summary>玩法指引</summary><ol>${steps}</ol></details></div>
-      </section>`;
+      </section>
+      <div class="play-room-guide"><details>
+        <summary>玩法指引與難度</summary>
+        <p class="play-room-question"><strong>開場提問</strong><span>${escapeHtml(question)}</span></p>
+        <dl class="play-room-practice">
+          <div><dt>先玩一輪</dt><dd>${escapeHtml(start)}</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>${escapeHtml(stretch)}</dd></div>
+          <div><dt>聽聽理由</dt><dd>${escapeHtml(listen)}</dd></div>
+        </dl>
+        <details class="play-room-steps"><summary>完整操作順序</summary><ol>${steps}</ol></details>
+      </details></div>`;
   let html = updateHomepage(template, { ...seo, image: mode.image });
   html = html.replace(/(<meta charset="utf-8" \/>)/, '$1\n    <base href="../../" />');
   html = html.replace('content="index, follow"', 'content="noindex, follow"');
@@ -181,7 +189,7 @@ function playPage(template, mode, seo) {
   html = html.replace(`property="og:url" content="${appUrl}"`, `property="og:url" content="${appUrl}play/${id}/"`);
   html = html.replace(/\s*<meta property="og:image:alt"[^>]*\/>/, "");
   html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
-  html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/play-room.css?v=1" />\n  </head>');
+  html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />\n  </head>');
   html = html.replace('<h1 id="app-title">辯論世界</h1>', '<p id="app-title" class="play-room-brand-name">辯論世界</p>');
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
@@ -233,8 +241,8 @@ const rows = parseCsv(fs.readFileSync(configPath, "utf8"));
 const modes = readModes();
 const { homepage, pages, issues } = validate(rows, modes);
 for (const mode of modes) {
-  if (!roomIntros[mode.id]?.intro || !roomIntros[mode.id]?.question || !mode.image || !mode.flow?.length) {
-    issues.push(`${mode.id} 缺少遊戲頁介紹、開場提問、主圖或玩法指引`);
+  if (["intro", "question", "start", "stretch", "listen"].some((field) => !roomIntros[mode.id]?.[field]?.trim()) || !mode.image || !mode.flow?.length) {
+    issues.push(`${mode.id} 缺少遊戲頁介紹、難度指引、開場提問、主圖或操作步驟`);
   }
 }
 if (issues.length) { console.error(`SEO 設定檢查失敗：\n- ${issues.join("\n- ")}`); process.exit(1); }

@@ -2,9 +2,11 @@
   position: fixed;
   z-index: 72;
   left: 50%;
-  bottom: 18px;
+  bottom: max(12px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  width: min(700px, calc(100vw - 36px));
+  width: min(630px, calc(100% - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 17px;
   padding: 10px;
@@ -15,8 +17,12 @@
 }
 
 .debate-dual-stopwatch[hidden] { display: none; }
+.debate-dual-stopwatch.is-positioned { bottom: auto; transform: none; }
+.debate-stopwatch-launch { justify-self: start; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #16342e; background: #203e3b; color: #fff5df; font-weight: 800; cursor: pointer; }
 .debate-stopwatch-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding: 0 2px; }
-.debate-stopwatch-head > strong { font-size: .78rem; letter-spacing: .08em; }
+.debate-stopwatch-handle { touch-action: none; user-select: none; cursor: grab; flex: 0 0 auto; min-height: 36px; padding: 4px 6px; border: 0; border-radius: 7px; background: #ffffff12; color: #fff; font: inherit; font-size: .76rem; font-weight: 800; }
+.debate-stopwatch-handle:active { cursor: grabbing; }
+.debate-dual-stopwatch button:focus-visible { outline: 2px solid #ffe49e; outline-offset: 2px; }
 .debate-stopwatch-head-actions { display: flex; align-items: center; gap: 5px; }
 .debate-stopwatch-summary { display: none; align-items: center; gap: 12px; margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; }
 .debate-stopwatch-summary span:first-child { color: #ffaaa7; }
@@ -46,14 +52,28 @@
 .debate-stopwatch-bell.is-ringing { transform: translateY(1px); }
 .debate-stopwatch-swap:disabled { background: rgba(255,255,255,.08); color: rgba(255,255,255,.3); cursor: default; }
 
-.debate-dual-stopwatch.is-collapsed { width: min(410px, calc(100vw - 36px)); padding: 8px 10px; }
+.debate-dual-stopwatch.is-collapsed { width: min(410px, calc(100% - 16px)); padding: 8px 10px; }
 .debate-dual-stopwatch.is-collapsed .debate-stopwatch-head { margin-bottom: 0; }
 .debate-dual-stopwatch.is-collapsed .debate-stopwatch-summary { display: flex; }
 .debate-dual-stopwatch.is-collapsed .debate-stopwatch-modes,
 .debate-dual-stopwatch.is-collapsed .debate-stopwatch-body { display: none; }
 
 body[data-active-mode="debate-board"] .floating-timer { display: none !important; }
+body[data-active-mode="debate-board"] .mobile-bottom-nav [data-mobile-nav="history"],
+body:not([data-active-mode="debate-board"]) .mobile-bottom-nav [data-stopwatch-open] { display: none; }
 
 @media (max-width: 560px) {
-  .debate-dual-stopwatch { display: none !important; }
+  .debate-stopwatch-head { gap: 5px; padding: 0; }
+  .debate-stopwatch-summary { gap: 4px; flex-wrap: wrap; font-size: .68rem; }
+  .debate-stopwatch-summary span { white-space: nowrap; }
+  .debate-stopwatch-head-actions { gap: 3px; }
+  .debate-stopwatch-handle,
+  .debate-stopwatch-collapse,
+  .debate-stopwatch-modes button { min-height: 44px; padding-inline: 6px; }
+  .debate-stopwatch-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .debate-stopwatch-side { padding: 8px; }
+  .debate-stopwatch-side button { min-height: 44px; padding-inline: 6px; }
+  .debate-stopwatch-center-actions { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr 1fr; }
+  .debate-stopwatch-swap,
+  .debate-stopwatch-bell { min-height: 44px; display: flex; justify-content: center; gap: 5px; }
 }

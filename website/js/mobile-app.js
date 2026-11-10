@@ -10,6 +10,8 @@
     drawHistory,
     bottomNav
   } = api.elements;
+  let historyReturnToResult = false;
+  let historyReturnToHome = false;
 
   function leaveMobileResult() {
     document.body.classList.remove("has-mobile-draw-result");
@@ -285,10 +287,18 @@
     }
     if (target === "menu") api.setActivityMenu(true);
     if (target === "history") {
-      document.body.classList.remove("has-mobile-home");
-      document.body.classList.add("has-mobile-draw-result");
-      api.setMobileHistoryVisible(true);
-      document.querySelector(".history-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const body = document.body;
+      const open = !body.classList.contains("show-mobile-history");
+      if (open) {
+        historyReturnToResult = body.classList.contains("has-mobile-draw-result");
+        historyReturnToHome = body.classList.contains("has-mobile-home");
+      }
+      body.classList.toggle("has-mobile-home", !open && historyReturnToHome);
+      body.classList.toggle("has-mobile-draw-result", open || historyReturnToResult);
+      api.setMobileHistoryVisible(open);
+      const returnTo = api.activeMode.cardMode === "cardDictionary" ? "#tabletopDictionary"
+        : historyReturnToResult || api.activeMode.cardMode === "secretPlace" ? "#tabletopPlay" : "#tabletopSetup";
+      document.querySelector(open ? ".history-panel" : historyReturnToHome ? "#mobileHomeScreen" : returnTo)?.scrollIntoView({ block: "start" });
     }
   });
 })();

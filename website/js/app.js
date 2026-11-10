@@ -650,6 +650,7 @@ function mobileResourceKey(deckId) {
 
 function setMobileHistoryVisible(visible) {
   document.body.classList.toggle("show-mobile-history", Boolean(visible));
+  document.querySelector('[data-mobile-nav="history"]')?.setAttribute("aria-pressed", String(Boolean(visible)));
 }
 
 function showMobileSetup() {

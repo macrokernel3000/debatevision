@@ -326,6 +326,12 @@ a { color: inherit; }
 .mission-brief .island-speaking-prompt { padding: 12px; border-radius: 10px; background: #e8eedb; }
 .island-challenges { padding: 10px 12px; border: 1px solid #cbb88b; border-radius: 10px; }
 .island-challenges summary { cursor: pointer; font-weight: 750; }
+.island-mission-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; }
+.island-mission-actions a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 800; }
+#backpack-title { scroll-margin-top: 12px; }
+@media (max-width: 380px) {
+  .island-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .island-residents #island-resident-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
