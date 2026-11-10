@@ -97,20 +97,31 @@
       const tile = document.createElement("article");
       const card = toolCards.get(name);
       const artwork = card?.image || card?.iconAsset;
+      const details = button(name, () => {
+        const preview = byId("island-tool-art");
+        preview.hidden = !artwork;
+        if (artwork) preview.src = artwork;
+        byId("island-tool-title").textContent = name;
+        byId("island-tool-lore").textContent = card.lore;
+        byId("island-tool-dialog").showModal();
+      });
+      details.className = "island-tool-details";
+      details.setAttribute("aria-label", `查看${name}的特色`);
+      details.setAttribute("aria-haspopup", "dialog");
       if (artwork) {
         const image = document.createElement("img");
         image.src = artwork;
         image.alt = "";
-        tile.append(image);
+        details.prepend(image);
       }
       const title = document.createElement("h4");
-      title.textContent = name;
+      title.append(details);
       tile.append(title);
       const lock = button(locked.has(name) ? "已鎖定" : "鎖定", () => {
         if (locked.has(name)) locked.delete(name);
         else locked.add(name);
         renderBackpack();
-        results.children[selected.indexOf(name)].querySelector("button").focus();
+        results.children[selected.indexOf(name)].querySelector("[aria-pressed]").focus();
       });
       lock.setAttribute("aria-label", `${locked.has(name) ? "解鎖" : "鎖定"}${name}`);
       lock.setAttribute("aria-pressed", locked.has(name));

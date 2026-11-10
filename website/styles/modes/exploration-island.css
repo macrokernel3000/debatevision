@@ -293,3 +293,29 @@ a { color: inherit; }
 .island-history .history-empty { padding: 12px; border: 1px dashed var(--line); border-radius: 8px; background: #f3f6eb; }
 .island-history .history-item:is(:hover, :focus-visible) { border-color: #50756b; background: #fffdf4; }
 .island-history .history-toolbar button { background: #f3f6eb; }
+
+.island-results .island-tool-details {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 4px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 800;
+}
+.island-results .island-tool-details:is(:hover, :focus-visible) { background: #e8eedb; }
+.island-tool-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 18px;
+  border: 1px solid #ad8751;
+  border-radius: 16px;
+  background: #fff8e8;
+  color: #163634;
+}
+.island-tool-dialog::backdrop { background: #10282ca8; }
+.island-tool-dialog form { display: flex; justify-content: flex-end; }
+.island-tool-dialog img { display: block; width: 100%; height: 130px; object-fit: contain; }
+.island-tool-dialog img[hidden] { display: none; }
+.island-tool-dialog h2 { margin-bottom: .4em; }
+.island-tool-dialog p { line-height: 1.7; margin: 0; }

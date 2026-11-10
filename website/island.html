@@ -6,13 +6,13 @@
   <title>奇想島｜辯論世界</title>
   <link rel="stylesheet" href="./styles/components/brand.css?v=activity-menu">
   <link rel="stylesheet" href="./styles/components/history.css?v=island">
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=missions">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=tool-details">
   <script defer src="../data/generated/decks.js"></script>
   <script defer src="../data/generated/modes.js"></script>
-  <script defer src="../data/maps/wonder-island.js?v=mushroom"></script>
+  <script defer src="../data/maps/wonder-island.js?v=tool-details"></script>
   <script defer src="./js/services/history-service.js?v=20261110-release"></script>
   <script defer src="./js/components/history.js?v=island"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=activity-menu"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=tool-details"></script>
 </head>
 <body>
   <main class="island">
@@ -82,6 +82,14 @@
         </section>
       </div>
     </section>
+    <dialog class="island-tool-dialog" id="island-tool-dialog" aria-labelledby="island-tool-title">
+      <form method="dialog">
+        <button class="island-primary" type="submit" aria-label="關閉道具特色">關閉</button>
+      </form>
+      <img id="island-tool-art" alt="" hidden>
+      <h2 id="island-tool-title"></h2>
+      <p id="island-tool-lore"></p>
+    </dialog>
     <details class="island-history" open>
       <summary>冒險紀錄</summary>
       <div class="draw-history" id="island-history-list"></div>
