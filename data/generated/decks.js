@@ -600,7 +600,7 @@ window.DEBATE_DECKS = {
         "icon": "🌳",
         "iconAsset": "",
         "tokenIcon": "🌳",
-        "image": "../assets/cards/召喚卡/樹人.webp?v=9e6e986a27",
+        "image": "../assets/cards/召喚卡/樹人.webp?v=6064093c9e",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -632,7 +632,7 @@ window.DEBATE_DECKS = {
         "icon": "🌿",
         "iconAsset": "",
         "tokenIcon": "🌿",
-        "image": "../assets/cards/召喚卡/樹妖.webp?v=d22d267db4",
+        "image": "../assets/cards/召喚卡/樹妖.webp?v=6892fb6190",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -664,7 +664,7 @@ window.DEBATE_DECKS = {
         "icon": "🧜‍♀️",
         "iconAsset": "",
         "tokenIcon": "🧜‍♀️",
-        "image": "../assets/cards/召喚卡/海妖.webp?v=3473cb1c42",
+        "image": "../assets/cards/召喚卡/海妖.webp?v=8ab20f3200",
         "rarity": "異族",
         "tags": [
           "異族類",
@@ -680,7 +680,7 @@ window.DEBATE_DECKS = {
         "icon": "🧚‍♀️",
         "iconAsset": "",
         "tokenIcon": "🧚‍♀️",
-        "image": "../assets/cards/召喚卡/仙子.webp?v=6c72c1f711",
+        "image": "../assets/cards/召喚卡/仙子.webp?v=824904c1db",
         "rarity": "異族",
         "tags": [
           "異族類",
