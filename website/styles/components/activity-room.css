@@ -19,8 +19,7 @@
   .activity-room-title { text-align: center; }
   .activity-room-title p { margin: 0 0 4px; color: #d7c498; }
   .desktop-game .activity-room-title h2 { font-size: clamp(1.55rem, 3.1vw, 2.6rem); line-height: 1.12; }
-  .desktop-game .tabletop-back,
-  .desktop-game .tabletop-game-menu summary {
+  .desktop-game .tabletop-back {
     display: block;
     padding: 7px 10px;
     border: 1px solid #d1b57d70;
@@ -30,8 +29,7 @@
     text-decoration: none;
   }
 
-  .desktop-game .tabletop-back:hover,
-  .desktop-game .tabletop-game-menu summary:hover { background: #305157; }
+  .desktop-game .tabletop-back:hover { background: #305157; }
 
   .activity-room-tools {
     display: grid;

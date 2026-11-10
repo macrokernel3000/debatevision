@@ -355,28 +355,8 @@
   }
 
   .tabletop-game-header h2 { margin: 0; color: inherit; font-size: clamp(1rem, 2.2vw, 1.6rem); }
-  .tabletop-back, .tabletop-game-menu summary { color: #ffe0a0; font-weight: 800; }
+  .tabletop-back { color: #ffe0a0; font-weight: 800; }
   .tabletop-back { justify-self: start; }
-  .tabletop-game-menu { justify-self: end; }
-  .tabletop-game-menu summary { cursor: pointer; list-style: none; padding: 8px; }
-  .tabletop-game-menu nav {
-    position: absolute;
-    right: 10px;
-    top: calc(100% + 5px);
-    display: grid;
-    width: min(260px, 100%);
-    max-height: 66vh;
-    overflow: auto;
-    padding: 8px;
-    border: 1px solid #bfa16d;
-    border-radius: 10px;
-    background: #11292c;
-    box-shadow: 0 12px 28px #09171855;
-  }
-
-  .tabletop-game-menu nav a { padding: 8px 12px; color: #f8e9c9; border-radius: 4px; text-decoration: none; }
-  .tabletop-game-menu nav a:is(:hover, :focus-visible, [aria-current]) { background: #305157; }
-
   .desktop-game .tabletop-guide {
     color: #f7e8ca;
     background: #183438;

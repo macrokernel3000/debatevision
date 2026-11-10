@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>奇想島｜辯論世界</title>
-  <link rel="stylesheet" href="./styles/components/brand.css?v=20260810-2">
+  <link rel="stylesheet" href="./styles/components/brand.css?v=activity-menu">
   <link rel="stylesheet" href="./styles/components/history.css?v=island">
   <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=missions">
   <script defer src="../data/generated/decks.js"></script>
+  <script defer src="../data/generated/modes.js"></script>
   <script defer src="../data/maps/wonder-island.js?v=missions"></script>
   <script defer src="./js/services/history-service.js?v=20261110-release"></script>
   <script defer src="./js/components/history.js?v=island"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=missions"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=activity-menu"></script>
 </head>
 <body>
   <main class="island">
@@ -26,6 +27,12 @@
           </div>
         </div>
       </div>
+      <details class="brand-activity-menu">
+        <summary aria-label="切換活動">☰ <span>切換活動</span></summary>
+        <nav id="island-activity-links" aria-label="切換活動">
+          <a href="./island.html" aria-current="page">奇想島</a>
+        </nav>
+      </details>
     </header>
     <nav class="island-header" aria-label="冒險導覽">
       <a id="island-back" href="./?mode=item-survival">← 返回異境冒險</a>

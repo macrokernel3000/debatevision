@@ -84,3 +84,58 @@
   }
 
 }
+
+.island-brand { display: flex; align-items: center; gap: 10px; }
+.brand-activity-menu {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 72;
+  margin-left: auto;
+}
+.brand-activity-menu summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #bfa16d;
+  border-radius: 10px;
+  background: #163634;
+  color: #fff0c9;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.brand-activity-menu summary::-webkit-details-marker { display: none; }
+.brand-activity-menu nav {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  display: grid;
+  width: min(250px, calc(100vw - 28px));
+  max-height: 65vh;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #bfa16d;
+  border-radius: 10px;
+  background: #11292c;
+  box-shadow: 0 12px 28px #09171855;
+}
+.brand-activity-menu nav a {
+  padding: 8px 12px;
+  border-radius: 5px;
+  color: #fff0c9;
+  text-decoration: none;
+}
+.brand-activity-menu nav a:is(:hover, :focus-visible, [aria-current]) { background: #305157; }
+@media (max-width: 560px) {
+  .brand-activity-menu summary span { display: none; }
+  .brand-activity-menu summary { justify-content: center; min-width: 44px; }
+}
+
+@media (max-width: 560px) {
+  .island-brand { position: relative; }
+  .brand-activity-menu { position: static; }
+  .brand-activity-menu nav { right: 10px; z-index: 72; }
+}

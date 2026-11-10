@@ -11,6 +11,13 @@
     "百科全書", "折疊桌", "折疊椅", "鋼杯", "小風扇", "磁鐵",
   ];
   const byId = (id) => document.getElementById(id);
+  const activityLinks = byId("island-activity-links");
+  for (const mode of window.DEBATE_MODES) {
+    const link = document.createElement("a");
+    link.href = `./?mode=${encodeURIComponent(mode.id)}`;
+    link.textContent = mode.title;
+    activityLinks.append(link);
+  }
   const missionPage = byId("island-mission");
   const itemList = byId("island-items");
   const results = byId("island-results");

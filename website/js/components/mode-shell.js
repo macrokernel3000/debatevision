@@ -67,13 +67,6 @@
       if (gameTitle) gameTitle.textContent = mode.title;
       if (gameTrack) gameTrack.textContent = mode.track;
       if (inGame && gameHeader) gameHeader.style.setProperty("--activity-room-art", imageService.cssUrl(imageService.imageForMode(mode)));
-      if (gameLinks) gameLinks.replaceChildren(...modes.map((item) => {
-        const link = document.createElement("a");
-        link.href = activityUrl(item, true);
-        link.textContent = item.title;
-        if (item.id === mode.id) link.setAttribute("aria-current", "page");
-        return link;
-      }));
       if (coordinate) coordinate.textContent = `${String(index).padStart(2, "0")} / ${String(modes.length).padStart(2, "0")}`;
       const paths = [
         "M3 16h26M7 12l5-7 5 7m0 0 3-4 5 8M8 21h16",
@@ -205,6 +198,14 @@
         sceneDescription.textContent = activeMode.description;
         renderGuide(activeMode);
       }
+
+      if (gameLinks) gameLinks.replaceChildren(...modes.map((item) => {
+        const link = document.createElement("a");
+        link.href = activityUrl(item, true);
+        link.textContent = item.title;
+        if (item.id === activeMode.id) link.setAttribute("aria-current", "page");
+        return link;
+      }));
 
       drawButton.textContent = activeMode.drawLabel;
       const dictionaryMode = activeMode.cardMode === "cardDictionary";
