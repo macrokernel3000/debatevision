@@ -30,7 +30,6 @@
       const image = imageService.imageForCard(card);
       const deckCover = card?.deckId ? sharedDeckCover(card.deckId).image : "";
       const fallbackImage = imageService.fallbackForCard(card) || deckCover;
-      const markImage = deckCover || image;
       const target = editTargetForCard(card);
       const style = target ? imageStyleForTarget(target) : "";
       const editAttributes = target
@@ -60,9 +59,6 @@
 
       container.innerHTML = `
         ${image ? `<img class="reel-scene-image" src="${image}" alt="${title} 場景圖" ${imageService.managedAttributes(image, fallbackImage)} ${editAttributes} />` : ""}
-        <div class="reel-scene-mark">
-          ${markImage ? `<img class="reel-scene-mark-image" src="${markImage}" alt="" aria-hidden="true" ${imageService.managedAttributes(markImage, imageService.fallbackForCard(card))} />` : (card ? mode.icon : "?")}
-        </div>
         <div class="reel-scene-copy">
           <span>${card?.deckLabel || mode.secondaryLabel || mode.track || "Scene Card"}</span>
           <strong>${title}</strong>

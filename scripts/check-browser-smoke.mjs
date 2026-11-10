@@ -378,10 +378,18 @@ async function run() {
           const steps = [...document.querySelectorAll("#tabletopSteps li")];
           const taskCopy = document.querySelector(".reel.has-scene-image .reel-scene-copy");
           const copyStyle = taskCopy && getComputedStyle(taskCopy);
+          const stage = document.querySelector("#reel");
+          const results = document.querySelector("#cardGrid");
+          const drawnStage = !mobile && ["item-survival", "reality-summon"].includes(document.body.dataset.activeMode);
+          const stageLayout = !drawnStage || (stage.offsetWidth > 0
+            && stage.parentElement === results.parentElement
+            && !stage.querySelector(".reel-scene-mark")
+            && (innerWidth < 740 || stage.getBoundingClientRect().right < results.getBoundingClientRect().left));
           const taskReadable = mobile || document.body.dataset.activeMode !== "reality-summon" || !taskCopy ||
             taskCopy.clientWidth - parseFloat(copyStyle.paddingLeft) - parseFloat(copyStyle.paddingRight) >= 140;
           return {
             taskReadable,
+            stageLayout,
             guideReady: mobile || (steps.length === 3 && steps.every((step) => !step.textContent.includes("desktop.guide."))),
             selectionReady: mobile || (trigger.getAttribute("aria-pressed") === "true"
               && document.querySelector("#tabletopGameLinks [aria-current=page]")?.href === location.href
@@ -394,7 +402,7 @@ async function run() {
             resultReady: !${drawModes.has(mode)} || (mobile ? Boolean(document.querySelector('#mobileResultActions')?.textContent.trim()) : Boolean(document.querySelector('#cardGrid .battle-card')))
           };
         })()`);
-        for (const [key, bad] of [["missing", result.missing], ["guide", !result.guideReady], ["task text width", !result.taskReadable], ["selection", !result.selectionReady], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
+        for (const [key, bad] of [["missing", result.missing], ["guide", !result.guideReady], ["task text width", !result.taskReadable], ["stage and cards layout", !result.stageLayout], ["selection", !result.selectionReady], ["active", result.active !== mode], ["overflow", result.overflow], ["desktopLeak", result.desktopLeak], ["mobileLeak", result.mobileLeak], ["broken", result.broken > 0], ["resultReady", !result.resultReady]]) {
           if (bad) issues.push(`${size.width}x${size.height} ${mode}: ${key}`);
         }
         if (size.width <= 560) await evaluate("document.querySelector('[data-mobile-nav=\"home\"]')?.click()");
