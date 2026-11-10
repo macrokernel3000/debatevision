@@ -3,18 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>奇想島｜辯語視界</title>
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=mission">
+  <title>奇想島｜辯論世界</title>
+  <link rel="stylesheet" href="./styles/components/brand.css?v=20260810-2">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=adventure">
   <script defer src="../data/generated/decks.js"></script>
-  <script defer src="../data/maps/wonder-island.js?v=mission"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=mission"></script>
+  <script defer src="../data/maps/wonder-island.js?v=adventure"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=adventure"></script>
 </head>
 <body>
   <main class="island">
-    <header class="island-header">
-      <a id="island-back" href="./?mode=item-survival">← 返回異境求生</a>
-      <span>辯語視界 ／ 小學低年級</span>
+    <header class="island-brand">
+      <div class="brand-lockup">
+        <img class="brand-logo" src="../assets/ui/logo/debatevision-logo.png" alt="" width="72" height="72">
+        <div class="brand-copy">
+          <div class="brand-identity"><a href="./">辯論世界</a><p>DebateVision</p></div>
+          <div class="brand-meta">
+            <strong class="brand-purpose">辯論思維卡牌訓練網</strong>
+            <p class="tagline"><strong>思想始於思考</strong> Every Thought Begins with a Question.</p>
+          </div>
+        </div>
+      </div>
     </header>
+    <nav class="island-header" aria-label="冒險導覽">
+      <a id="island-back" href="./?mode=item-survival">← 返回異境冒險</a>
+      <strong>異境冒險</strong>
+    </nav>
     <section id="island-map" aria-labelledby="island-title" hidden>
       <div class="island-intro">
         <h1 id="island-title">奇想島</h1>
@@ -33,6 +46,7 @@
           <h2 id="mission-title"></h2>
           <p id="mission-story"></p>
           <ol id="mission-steps"></ol>
+          <button class="island-primary" id="reroll-region" type="button">重抽區域</button>
         </div>
         <section class="island-backpack" aria-labelledby="backpack-title">
           <h3 id="backpack-title">探險背包</h3>
@@ -49,6 +63,11 @@
         </section>
       </div>
     </section>
+    <details class="island-history">
+      <summary>冒險紀錄</summary>
+      <p id="island-history-empty">完成一次抽卡後，這裡就會留下紀錄。</p>
+      <ol id="island-history-list"></ol>
+    </details>
   </main>
 </body>
 </html>

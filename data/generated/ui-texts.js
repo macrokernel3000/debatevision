@@ -83,7 +83,7 @@ window.DEBATE_UI_TEXTS = {
   "desktop.guide.card-dictionary.3.body": "按「儲存成這場」，用同一組卡和參與者開始活動。",
   "desktop.tabletop.start": "前往本局操作",
   "mobile.home.eyebrow": "DebateVision",
-  "mobile.home.title": "辯語視界",
+  "mobile.home.title": "辯論世界",
   "mobile.home.subtitle": "思想始於思考｜Every Thought Begins with a Question.",
   "mobile.nav.home": "首頁",
   "mobile.nav.menu": "列表",

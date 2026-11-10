@@ -242,7 +242,7 @@
         <div class="mobile-section-head">
           <h2>${mobileText("mobile.itemSurvival.modeHeading", "選擇模式")}</h2>
         </div>
-        <div class="mobile-survival-mode-grid" role="group" aria-label="異境求生模式">
+        <div class="mobile-survival-mode-grid" role="group" aria-label="異境冒險模式">
           <button type="button" class="mobile-survival-mode ${state.survivalModeActive ? "is-active" : ""}" data-mobile-survival-variant="survival">
             <strong>${mobileText("mobile.itemSurvival.survivalTitle", "生存模式")}</strong>
             <span>${mobileText("mobile.itemSurvival.survivalDescription", "抽取求生道具或職業夥伴在異境中求生")}</span>

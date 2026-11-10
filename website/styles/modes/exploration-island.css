@@ -253,3 +253,17 @@ a { color: inherit; }
   box-shadow: 0 0 0 2px #fff0bc, 0 3px 9px #30241488;
 }
 .island-departure[aria-disabled="true"] { cursor: wait; }
+
+.island-brand { padding: 4px 0 18px; color: #211d16; }
+.island-brand .brand-identity a { font-size: clamp(1.7rem, 5vw, 3rem); font-weight: 950; text-decoration: none; }
+.island-brand .brand-identity p { margin: 3px 0 0; font-weight: 850; text-transform: uppercase; }
+.island-brand .tagline { margin: 0; font-size: .85rem; }
+@media (max-width: 560px) { .island-brand .tagline { display: none; } }
+.island-header { background: #163634; color: #fff0c9; border: 1px solid #668276; border-radius: 13px; padding: 12px 15px; }
+.island-header strong { font-size: 1.05rem; }
+.island-history { margin-top: 18px; padding: 14px 18px; border: 1px solid #cbb88b; border-radius: 14px; background: #fff8e8; }
+.island-history summary { cursor: pointer; font-weight: 850; }
+.island-history ol { margin: 10px 0 0; padding-left: 24px; }
+.island-history li { padding: 8px 0; border-bottom: 1px solid #ded1ad; }
+.island-history li:last-child { border-bottom: 0; }
+.island-history li span { display: block; }

@@ -203,7 +203,7 @@
         : "";
       const survivalVariantTools = mode.cardMode === "itemEnvironment"
         ? `
-          <div class="sales-variant-tools is-mode-card-variant is-survival-variant" role="group" aria-label="異境求生版本">
+          <div class="sales-variant-tools is-mode-card-variant is-survival-variant" role="group" aria-label="異境冒險版本">
             <button type="button" class="${survival.variant === "survival" ? "is-active" : ""}" data-survival-variant="survival">
               <strong>求生版</strong>
               <span>${uiText("mobile.itemSurvival.survivalDescription")}</span>

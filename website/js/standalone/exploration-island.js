@@ -20,6 +20,18 @@
   const allTools = Object.values(categories).flat();
   const toolCards = new Map(window.DEBATE_DECKS.items.cards.map((card) => [card.name, card]));
   const worlds = new Map(window.DEBATE_DECKS.worlds.cards.map((card) => [card.name, card]));
+  const historyKey = "debatevision.island.history.v1";
+  const destinationName = new URLSearchParams(location.search).get("destination");
+  let adventureHistory = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(historyKey));
+    if (Array.isArray(stored)) {
+      adventureHistory = stored.filter((entry) =>
+        typeof entry?.destination === "string" && Array.isArray(entry.tools));
+    }
+  } catch {
+    // Keep the current page playable when storage is unavailable.
+  }
   let spinning = false;
   let selected = [];
   let locked = new Set();
@@ -85,6 +97,19 @@
     location.assign(url);
   }
 
+  function renderHistory() {
+    byId("island-history-empty").hidden = adventureHistory.length > 0;
+    byId("island-history-list").replaceChildren(...adventureHistory.map(({ destination, tools }) => {
+      const row = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = destination;
+      const cards = document.createElement("span");
+      cards.textContent = tools.join("、");
+      row.append(title, cards);
+      return row;
+    }));
+  }
+
   function showMission({ name, card, mission, tile, art: [artX, artY] = [] }) {
     const world = mission || worlds.get(card);
     const art = missionPage.querySelector(".mission-landmark");
@@ -102,7 +127,12 @@
     const back = byId("island-back");
     back.href = "./island.html";
     back.textContent = "← 返回奇想島";
-    document.title = name + "｜奇想島";
+    document.title = name + "｜奇想島｜辯論世界";
+    byId("reroll-region").addEventListener("click", () => {
+      const options = locations.map((region, index) => ({ region, index }))
+        .filter(({ region }) => region.name !== name);
+      visit(options[Math.floor(Math.random() * options.length)].index);
+    });
     missionPage.hidden = false;
     drawTools();
   }
@@ -127,9 +157,16 @@
     }
     selected = kept;
     renderBackpack(`抽到 ${selected.join("、")}。`);
+    adventureHistory = [{ destination: destinationName, tools: selected }, ...adventureHistory].slice(0, 20);
+    try {
+      localStorage.setItem(historyKey, JSON.stringify(adventureHistory));
+    } catch {
+      // The visible history still works for this visit.
+    }
+    renderHistory();
   }
 
-  const destinationName = new URLSearchParams(location.search).get("destination");
+  renderHistory();
   const missionLocation = locations.find(({ name }) => name === destinationName);
   if (missionLocation) {
     showMission(missionLocation);

@@ -1,4 +1,4 @@
-# DebateVision 辯語視界
+# DebateVision 辯論世界
 
 Every Thought Begins with a Question. 思想始於思考。
 

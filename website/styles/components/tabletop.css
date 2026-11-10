@@ -453,3 +453,34 @@
 
 .island-entry:hover { background: #ffe6ab; }
 body:not([data-active-mode="item-survival"]) .island-entry-room { display: none; }
+
+.adventure-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+body:not([data-active-mode="item-survival"]) .adventure-choices,
+body:not([data-active-mode="item-survival"]) .adventure-survival-anchor { display: none; }
+.adventure-choice {
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  min-height: 128px;
+  border: 1px solid #ad925c;
+  border-radius: 14px;
+  padding: clamp(10px, 2vw, 20px);
+  background: #163634 center / cover;
+  color: #fff2cd;
+  text-decoration: none;
+}
+.adventure-choice-island {
+  background-image: linear-gradient(0deg, #102c2a 0%, #102c2a12 100%), url("../../../assets/icons/worlds/exploration-island.webp?v=tabletop");
+}
+.adventure-choice-survival {
+  background-image: linear-gradient(0deg, #102c2a 0%, #102c2a18 100%), url("../../../assets/backgrounds/modes/item-survival.webp");
+}
+.adventure-choice:hover { border-color: #dcb35b; }
+.adventure-choice strong { font-size: clamp(1.05rem, 3vw, 1.7rem); }
+.adventure-choice span { font-size: .84rem; }
+.adventure-survival-anchor { display: block; scroll-margin-top: 16px; }

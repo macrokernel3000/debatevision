@@ -2,7 +2,7 @@ window.DEBATE_MODES = [
   {
     "id": "item-survival",
     "order": 1,
-    "title": "異境求生",
+    "title": "異境冒險",
     "icon": "◆",
     "tone": "danger",
     "track": "異境 × 卡牌",

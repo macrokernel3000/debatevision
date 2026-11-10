@@ -1,6 +1,6 @@
 # Google Search Checklist
 
-這份文件用來檢查 DebateVision / 辯語視界是否具備被 Google 搜尋收錄的基本條件。
+這份文件用來檢查 DebateVision / 辯論世界是否具備被 Google 搜尋收錄的基本條件。
 
 ## 接線完成後的網站網址（狀態見 custom-domain.md）
 
@@ -10,7 +10,7 @@ https://debatevision.kerneldebate.com/website/
 
 ## 已在專案內處理的條件
 
-- 首頁有明確標題：`辯語視界 DebateVision｜思辨教育活動抽卡工具`
+- 首頁有明確標題：`辯論世界 DebateVision｜辯論教學・計時器與思辨遊戲`
 - 首頁有搜尋描述：說明這是思辨教育、辯論暖身、口語表達用的抽卡活動網站
 - 首頁允許搜尋引擎索引：`robots` 設為 `index, follow`
 - 首頁有 canonical：指向正式自訂網域網址

@@ -86,7 +86,7 @@ function updateHomepage(source, seo, full = true) {
   html = replaceRequired(html, /<meta\s+property="og:image"[^>]*\/>/, `<meta property="og:image" content="${escapeHtml(absoluteImage(seo.image))}" />`, "og:image");
   const structured = {
     "@context": "https://schema.org", "@type": "WebApplication",
-    name: "辯語視界 DebateVision", url: appUrl, description: seo.description,
+    name: "辯論世界 DebateVision", url: appUrl, description: seo.description,
     inLanguage: "zh-Hant", applicationCategory: "EducationalApplication", operatingSystem: "Any"
   };
   html = replaceRequired(html, /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${JSON.stringify(structured, null, 8)}\n    </script>`, "結構化資料");
@@ -104,7 +104,7 @@ function modePage(mode, seo, allPages) {
     "@context": "https://schema.org", "@type": "LearningResource",
     name: seo.h1, description: seo.description, url: canonical, image: absoluteImage(image),
     inLanguage: "zh-Hant", educationalUse: "課堂活動", isAccessibleForFree: true,
-    isPartOf: { "@type": "WebSite", name: "辯語視界 DebateVision", url: appUrl }
+    isPartOf: { "@type": "WebSite", name: "辯論世界 DebateVision", url: appUrl }
   };
   return `<!doctype html>
 <html lang="zh-Hant">
@@ -128,7 +128,7 @@ function modePage(mode, seo, allPages) {
   </head>
   <body>
     <nav class="seo-shell seo-nav" aria-label="主要導覽">
-      <a class="seo-brand" href="../../">辯語視界 DebateVision</a>
+      <a class="seo-brand" href="../../">辯論世界 DebateVision</a>
       <div class="seo-nav-links"><a href="../../">所有活動</a><a href="../../?mode=${mode.id}">開啟工具</a></div>
     </nav>
     <main class="seo-shell">
@@ -143,7 +143,7 @@ function modePage(mode, seo, allPages) {
       </div>
       <section class="seo-more"><h2>更多思辨活動</h2><div class="seo-more-grid">${more}</div></section>
     </main>
-    <footer class="seo-footer"><div class="seo-shell">辯語視界 DebateVision｜給所有人使用的思辨活動工具</div></footer>
+    <footer class="seo-footer"><div class="seo-shell">辯論世界 DebateVision｜給所有人使用的思辨活動工具</div></footer>
   </body>
 </html>\n`;
 }
