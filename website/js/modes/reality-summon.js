@@ -3,8 +3,11 @@
 
   controllers.summonMission = {
     draw(ctx) {
-      const mission = ctx.lockedResultCard?.("stage", [ctx.activeSecondaryLibrary]) || ctx.pickFrom(ctx.activeSecondaryLibrary, 1)[0];
-      const cards = (ctx.drawWithLockedSlots?.("card", ctx.count, [...ctx.selectedSummonCards()]) || ctx.pickFromPool([...ctx.selectedSummonCards()], ctx.count)).map((card) => ({
+      const chosen = ctx.chosenSummonMission;
+      const mission = chosen || ctx.lockedResultCard?.("stage", [ctx.activeSecondaryLibrary]) || ctx.pickFrom(ctx.activeSecondaryLibrary, 1)[0];
+      const pool = [...ctx.selectedSummonCards()];
+      const eligibleLock = chosen ? (card) => ctx.summonCategorySelection.has(card.rarity) : undefined;
+      const cards = (ctx.drawWithLockedSlots?.("card", ctx.count, pool, eligibleLock) || ctx.pickFromPool(pool, ctx.count)).map((card) => ({
         ...card,
         hooks: ctx.buildHooks(card.name, card.deckId, card.rarity, {
           mission: mission?.name || "",
@@ -15,7 +18,7 @@
       }));
       if (!mission || cards.length < ctx.count) return ctx.renderPoolWarning();
       ctx.renderCombo(mission, cards, "本輪任務", { hideStageInDesktopResults: true });
-      ctx.markDrawn([mission, ...cards]);
+      ctx.markDrawn(chosen ? cards : [mission, ...cards]);
       return [mission, ...cards];
     },
     reelPool(ctx) {

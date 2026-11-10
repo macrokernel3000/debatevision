@@ -107,6 +107,71 @@ async function run() {
     await cdp.call("Page.enable"); await cdp.call("Runtime.enable");
     const evaluate = async (expression) => (await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
     const issues = [];
+    const checkSummonRoom = async (size) => {
+      const mobile = size.width <= 560;
+      if (mobile) {
+        const point = await evaluate(`(() => {
+          const strip = document.querySelector(".summon-mission-strip");
+          strip.scrollIntoView({ block: "center", behavior: "instant" });
+          const rect = strip.getBoundingClientRect();
+          return { x: Math.round(rect.right - 25), y: Math.round(rect.top + 64) };
+        })()`);
+        await cdp.call("Emulation.setTouchEmulationEnabled", { enabled: true });
+        await cdp.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+        await cdp.call("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: point.x - 100, y: point.y }] });
+        await cdp.call("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: point.x - 250, y: point.y }] });
+        await cdp.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await cdp.call("Emulation.setTouchEmulationEnabled", { enabled: false });
+        try { await waitFor(() => evaluate('!document.querySelector(".summon-position").textContent.startsWith("01")')); }
+        catch { return "touch swipe did not move the mission carousel"; }
+      } else {
+        await evaluate('document.querySelector(\'[data-summon-step="1"]\').click()');
+      }
+      return evaluate(`(async () => {
+        const q = (selector) => document.querySelector(selector);
+        const chosen = () => q(".summon-contract strong").textContent;
+        const cards = () => [...document.querySelectorAll("#cardGrid .combo-results .battle-card")];
+        const pause = () => new Promise((resolve) => setTimeout(resolve, 740));
+        const position = q(".summon-position");
+        if (!position || position.textContent.startsWith("01")) return "mission carousel did not advance";
+        const index = Number(position.textContent.split(" / ")[0]) - 1;
+        const mission = q(".summon-mission-strip").children[index].dataset.mission;
+        q("[data-summon-accept]").click();
+        if (chosen() !== mission) return "wrong mission accepted";
+        const challenges = q(".summon-challenges");
+        challenges.querySelector("summary").click();
+        if (challenges.hidden || !challenges.open || challenges.querySelectorAll("li").length !== 3) return "mission challenge stages did not open";
+        challenges.querySelector("summary").click();
+        const count = q(".summon-count select");
+        count.value = "2";
+        count.dispatchEvent(new Event("change", { bubbles: true }));
+        q('[data-summon-type="特職"]').click();
+        q('[data-summon-type="超能"]').click();
+        q('[data-summon-type="異族"]').click();
+        if (q('[data-summon-type="異族"]').getAttribute("aria-pressed") !== "true") return "summon allowed an empty category selection";
+        q("[data-summon-draw]").click();
+        await pause();
+        if (cards().length !== 2 || cards().some((card) => card.dataset.rarity !== "異族")) return "summon count or category mismatched";
+        const first = cards()[0].dataset.cardKey;
+        const lock = '[data-generic-result-lock="card-0"]';
+        q(lock).click();
+        q("[data-summon-draw]").click();
+        await pause();
+        if (chosen() !== mission || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "summon did not retain mission and lock";
+        const previous = chosen();
+        q("[data-summon-random]").click();
+        if (previous === chosen()) return "random mission did not change selection";
+        q("[data-history-index='0']").click();
+        if (chosen() !== previous || cards()[0]?.dataset.cardKey !== first) return "saved round did not restore mission and cards";
+        q('[data-summon-type="超能"]').click();
+        q('[data-summon-type="異族"]').click();
+        count.value = "6";
+        count.dispatchEvent(new Event("change", { bubbles: true }));
+        q("[data-summon-draw]").click();
+        await pause();
+        return cards().length === 6 && cards().every((card) => card.dataset.rarity === "超能") ? "" : "six-card summon did not respect new type";
+      })()`);
+    };
     const checkDebateTimer = async (size) => {
       const mobile = size.width <= 560;
       const opener = mobile ? ".mobile-bottom-nav [data-stopwatch-open]" : ".debate-stopwatch-launch";
@@ -575,12 +640,17 @@ async function run() {
           const timerProblem = await checkDebateTimer(size);
           if (timerProblem) issues.push(`${size.width}x${size.height} ${timerProblem}`);
         }
+        if (mode === "reality-summon") {
+          const summonProblem = await checkSummonRoom(size);
+          if (summonProblem) issues.push(`${size.width}x${size.height} ${summonProblem}`);
+        }
         const operation = await evaluate(`(async () => {
           const visible = (selector) => {
             const element = document.querySelector(selector);
             return Boolean(element && element.getBoundingClientRect().width && element.getBoundingClientRect().height);
           };
           const mobile = innerWidth <= 560;
+          if ("${mode}" === "reality-summon") return "";
           if (${drawModes.has(mode)}) {
             const selector = mobile ? "[data-mobile-draw]" : "#drawButton";
             if (!visible(selector)) return "draw control not visible";

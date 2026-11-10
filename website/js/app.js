@@ -88,8 +88,8 @@ function lockedResultCard(slot, allowedDeckIds = []) {
   return !allowedDeckIds.length || allowedDeckIds.includes(card.deckId) ? card : null;
 }
 
-function drawWithLockedSlots(prefix, count, pool) {
-  const cards = Array.from({ length: count }, (_, index) => lockedResultCard(`${prefix}-${index}`));
+function drawWithLockedSlots(prefix, count, pool, eligible = () => true) {
+  const cards = Array.from({ length: count }, (_, index) => lockedResultCard(`${prefix}-${index}`)).map((card) => card && eligible(card) ? card : null);
   const usedKeys = new Set(cards.filter(Boolean).map(cardKey));
   const replacements = pickFromPool(pool.filter((card) => !usedKeys.has(cardKey(card))), cards.filter((card) => !card).length);
   let replacementIndex = 0;
@@ -576,6 +576,7 @@ function restoreStoredHistoryEntry(entry, options = {}) {
     } else {
       genericLockBucket().cards.stage = stage;
       drawCount.value = roles.length;
+      window.DEBATE_SUMMON_ROOM?.restore(stage);
       renderCombo(stage, roles, "本輪任務", { hideStageInDesktopResults: true });
     }
   } else if (kind === "itemEnvironment") {
@@ -1169,6 +1170,7 @@ function createModeContext(count = activeMode.fixedCount || Math.max(1, Math.min
     get salesNoConcept() { return salesState.noConcept; },
     get salesAudienceDeck() { return salesState.audienceDeck; },
     get summonCategorySelection() { return summonState.categorySelection; },
+    get chosenSummonMission() { return window.DEBATE_SUMMON_ROOM?.mission; },
     get survivalVariant() { return survivalState.variant; },
     get currentSurvivalCards() { return survivalResultState.cards; },
     get currentSurvivalEnvironment() { return survivalResultState.environment; },
@@ -1378,6 +1380,7 @@ function renderAll() {
   renderDrawHistory();
   dictionaryView.render();
   if (!drawState.drawing) renderReelCard();
+  window.DEBATE_SUMMON_ROOM?.sync();
 }
 
 function handleModeClick(event) {
@@ -1455,6 +1458,11 @@ window.DebateVisionMobileApi = {
   set salesVariant(value) { salesState.variant = value; },
   get selectedImportanceDecks() { return importanceState.selectedDecks; },
   get summonCategorySelection() { return summonState.categorySelection; },
+  get summonMissions() { return selectedCardsFrom("missions"); },
+  get availableSummons() { return selectedSummonCards().length; },
+  summonCardImage: imageService.imageForCard,
+  drawSummon() { const cards = drawResult(); if (cards.length) finishDraw(cards); return cards.length > 0; },
+  resetSummonPool() { resetDeckSelectionToDefault("summons"); renderAll(); },
   get survivalDeckSelection() { return survivalState.deckSelection; },
   get survivalGroupCount() { return survivalState.groupCount; },
   set survivalGroupCount(value) { survivalState.groupCount = value; },
