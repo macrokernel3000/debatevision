@@ -436,3 +436,20 @@
   .tabletop.stage-panel { grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); }
   .tabletop .scene-preview { min-height: 360px; }
 }
+
+.island-entry {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: .65rem;
+  padding: .5rem .9rem;
+  border-radius: 999px;
+  background: #f4d58b;
+  color: #163c37;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.island-entry:hover { background: #ffe6ab; }
+body:not([data-active-mode="item-survival"]) .island-entry-room { display: none; }

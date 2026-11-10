@@ -16,6 +16,8 @@ AI_START_HERE.md
 
 ## 使用方式
 
+「奇想島探險」可從活動首頁進入，也可直接預覽 `website/island.html`。島圖使用獨立的 WebP，十二個地標的位置定義在 `website/js/standalone/exploration-island.js`，任務文字沿用異境卡牌組。探險背包每次進入地點時會重新開始。
+
 ### Windows 本機預覽
 
 在此專案資料夾開啟 PowerShell，執行：

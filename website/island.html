@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>奇想島｜辯語視界</title>
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css">
+  <script defer src="../data/generated/decks.js"></script>
+  <script defer src="./js/standalone/exploration-island.js"></script>
+</head>
+<body>
+  <main class="island">
+    <header class="island-header">
+      <a href="./?mode=item-survival">← 返回異境求生</a>
+      <span>辯語視界 ／ 小學低年級</span>
+    </header>
+    <section aria-labelledby="island-title">
+      <div class="island-intro">
+        <div><h1 id="island-title">奇想島</h1><p>十二個地方，十二件等你動腦的事。</p></div>
+        <button class="island-primary" id="random-region" type="button">✦ 隨機探險</button>
+      </div>
+      <div class="island-board">
+        <img src="../assets/icons/worlds/exploration-island.webp" width="1536" height="1024" alt="">
+        <div class="island-regions" id="island-regions" role="group" aria-label="選擇探險地點"></div>
+      </div>
+      <div class="island-directory" id="island-directory" role="group" aria-label="探險地點清單"></div>
+    </section>
+    <dialog id="island-mission" aria-labelledby="mission-title">
+      <form method="dialog"><button class="island-close" aria-label="返回地圖">×</button></form>
+      <div class="mission-landmark" aria-hidden="true"><img src="../assets/icons/worlds/exploration-island.webp" alt=""></div>
+      <div class="mission-body">
+        <p class="island-kicker" id="mission-number"></p>
+        <h2 id="mission-title"></h2>
+        <p id="mission-story"></p>
+        <ol id="mission-steps"></ol>
+        <section class="island-backpack" aria-labelledby="backpack-title">
+          <h3 id="backpack-title">探險背包</h3>
+          <div class="island-controls">
+            <label>道具分類 <select id="item-filter"></select></label>
+            <button class="island-primary" id="draw-items" type="button">隨機抽道具</button>
+          </div>
+          <div class="island-items" id="island-items" role="group" aria-label="背包道具"></div>
+          <p class="island-hint" id="island-status" role="status"></p>
+          <div class="island-results" id="island-results" role="group" aria-label="已選道具"></div>
+        </section>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
