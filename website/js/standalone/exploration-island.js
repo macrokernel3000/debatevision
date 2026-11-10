@@ -183,13 +183,27 @@
     location.assign(url);
   }
 
-  function showMission({ name, missions, tile, art: [artX, artY] = [] }) {
+  function showMission({ name, story, residents = [], missions, tile, art: [artX, artY] = [] }) {
     const art = missionPage.querySelector(".mission-landmark");
     art.classList.toggle("has-tile", Boolean(tile));
     art.querySelector("img").src = tile ? tile.image : mapImage.src;
     art.style.setProperty("--art-x", (artX ?? 50) + "%");
     art.style.setProperty("--art-y", (artY ?? 50) + "%");
     byId("mission-title").textContent = name;
+    byId("island-place-story").textContent = story;
+    byId("island-residents").hidden = !residents.length;
+    byId("island-resident-list").replaceChildren(...residents.map((resident) => {
+      const card = document.createElement("li");
+      const portrait = document.createElement("div");
+      portrait.className = "island-resident-portrait";
+      portrait.style.backgroundPosition = resident.portrait;
+      const label = document.createElement("strong");
+      label.textContent = resident.name + "・" + resident.role;
+      const note = document.createElement("p");
+      note.textContent = resident.note;
+      card.append(portrait, label, note);
+      return card;
+    }));
     byId("mission-list").replaceChildren(...missions.map((task) => {
       const item = document.createElement("li");
       item.textContent = task;

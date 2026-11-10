@@ -322,3 +322,21 @@ a { color: inherit; }
 
 .island-tool-dialog h3 { margin: 0 0 .4em; font-size: 1rem; }
 .island-tool-tip { margin-top: 14px; padding: 12px; border-radius: 10px; background: #e8eedb; }
+
+.mission-brief .island-speaking-prompt { padding: 12px; border-radius: 10px; background: #e8eedb; }
+.island-challenges { padding: 10px 12px; border: 1px solid #cbb88b; border-radius: 10px; }
+.island-challenges summary { cursor: pointer; font-weight: 750; }
+.island-residents #island-resident-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+#island-resident-list li { margin: 0; border: 1px solid #cbb88b; border-radius: 10px; overflow: hidden; }
+#island-resident-list strong, #island-resident-list p { display: block; margin: 6px 8px; }
+.island-resident-portrait {
+  aspect-ratio: 1;
+  background: #e8eedb url("../../../assets/icons/worlds/mushroom-residents.webp") no-repeat;
+  background-size: 200% 200%;
+}
