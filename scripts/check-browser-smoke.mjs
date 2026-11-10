@@ -133,6 +133,9 @@ async function run() {
         const chosen = () => q(".summon-contract strong").textContent;
         const cards = () => [...document.querySelectorAll("#cardGrid .combo-results .battle-card")];
         const pause = () => new Promise((resolve) => setTimeout(resolve, 740));
+        const visible = (selector) => Boolean(q(selector)?.getBoundingClientRect().width);
+        const onPage = (page) => location.hash === "#" + page && document.body.dataset.summonPage === page;
+        const navigate = (page) => q('.summon-journey [data-summon-page-link="' + page + '"]').click();
         const position = q(".summon-position");
         if (!position || position.textContent.startsWith("01")) return "mission book did not advance";
         const book = q(".summon-mission-book");
@@ -144,6 +147,7 @@ async function run() {
         await pause();
         q("[data-summon-accept]").click();
         if (chosen() !== mission) return "wrong mission accepted";
+        if (!onPage("altar") || visible(".summon-missions") || visible("#tabletopPlay") || scrollY > 2) return "altar did not open as a separate view at the top";
         const challenges = q(".summon-challenges");
         challenges.querySelector("summary").click();
         if (challenges.hidden || !challenges.open || challenges.querySelectorAll("li").length !== 3) return "mission challenge stages did not open";
@@ -157,14 +161,22 @@ async function run() {
         if (q('[data-summon-type="異族"]').getAttribute("aria-pressed") !== "true") return "summon allowed an empty category selection";
         q("[data-summon-draw]").click();
         await pause();
+        if (!onPage("result") || visible("#tabletopSetup") || visible(".history-panel") || scrollY > 2) return "summon results did not open as a separate view at the top";
+        const image = q(".mobile-stage-lane .card-art img");
+        const art = image?.parentElement.getBoundingClientRect();
+        const photo = image?.getBoundingClientRect();
+        if (!art?.height || !photo?.height || Math.abs(photo.top - art.top) > 1 || photo.bottom < art.bottom - 1 || getComputedStyle(image).transform !== "none") return "mission artwork did not fill the result banner";
         if (cards().length !== 2 || cards().some((card) => card.dataset.rarity !== "異族")) return "summon count or category mismatched";
         const first = cards()[0].dataset.cardKey;
         const lock = '[data-generic-result-lock="card-0"]';
         q(lock).click();
+        q('.summon-result-links [data-summon-page-link="altar"]').click();
+        if (!onPage("altar") || count.value !== "2") return "returning to the altar lost the summon setup";
         q("[data-summon-draw]").click();
         await pause();
         if (chosen() !== mission || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "summon did not retain mission and lock";
         const previous = chosen();
+        navigate("mission");
         let leaves = 0;
         const observer = new MutationObserver((changes) => {
           for (const change of changes) leaves += [...change.addedNodes].filter((node) => node.classList?.contains("summon-page-leaf")).length;
@@ -178,15 +190,26 @@ async function run() {
         observer.disconnect();
         if (previous === chosen() || chosen() !== book.firstElementChild.dataset.mission || leaves !== 6 || q(".summon-page-leaf")) return "random mission did not finish on the selected page";
         if (q(".summon-accept-label").textContent !== "前往祭壇") return "selected mission did not offer the altar action";
-        q("[data-history-index='0']").click();
-        if (chosen() !== previous || cards()[0]?.dataset.cardKey !== first) return "saved round did not restore mission and cards";
+        navigate("rounds");
+        if (!onPage("rounds") || !visible(".history-panel") || visible("#tabletopPlay")) return "round history did not open separately";
+        q('[data-history-pin-index="0"]').click();
+        q('[data-pinned-history-index="0"]').click();
+        if (!onPage("result") || chosen() !== previous || cards()[0]?.dataset.cardKey !== first) return "pinned round did not restore mission and cards";
+        history.back();
+        await pause();
+        if (!onPage("rounds")) return "browser back did not return to history";
+        history.forward();
+        await pause();
+        if (!onPage("result")) return "browser forward did not return to results";
+        navigate("altar");
         q('[data-summon-type="超能"]').click();
         q('[data-summon-type="異族"]').click();
         count.value = "6";
         count.dispatchEvent(new Event("change", { bubbles: true }));
         q("[data-summon-draw]").click();
         await pause();
-        return cards().length === 6 && cards().every((card) => card.dataset.rarity === "超能") ? "" : "six-card summon did not respect new type";
+        if (cards().length !== 6 || !cards().every((card) => card.dataset.rarity === "超能")) return "six-card summon did not respect new type";
+        return "";
       })()`);
     };
     const checkDebateTimer = async (size) => {
@@ -607,6 +630,11 @@ async function run() {
         }
         await cdp.call("Page.navigate", { url: playUrl });
         await waitFor(() => evaluate(`location.pathname === "/website/play/${mode}/" && document.readyState === "complete"`));
+        if (mode === "reality-summon") {
+          await evaluate('sessionStorage.removeItem("debatevision:summon-journey-v1")');
+          await cdp.call("Page.reload");
+          await waitFor(() => evaluate('document.readyState === "complete" && document.body.dataset.summonPage === "mission"'));
+        }
         const loaded = await evaluate(`(() => {
           const room = document.querySelector("#play-room");
           const mode = document.body.dataset.activeMode;
@@ -641,6 +669,10 @@ async function run() {
             summary.click();
             if (details.open !== initial) problems.push("guide did not toggle back");
           }
+          if (document.body.dataset.summonPage) {
+            if (location.hash !== "#mission" || document.querySelector(".summon-missions").hidden || !document.querySelector(".summon-altar").hidden) problems.push("summon did not open on the mission page");
+            return problems;
+          }
           const link = document.querySelector(".play-room-start");
           const target = link?.hash && document.getElementById(decodeURIComponent(link.hash.slice(1)));
           if (!link || link.pathname !== location.pathname || !target || !target.getBoundingClientRect().width) {
@@ -664,12 +696,23 @@ async function run() {
             await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
             const quiet = await evaluate(`(async () => {
               const before = document.querySelector(".summon-contract strong").textContent;
+              document.querySelector('.summon-journey [data-summon-page-link="mission"]').click();
               document.querySelector("[data-summon-random]").click();
               await new Promise((resolve) => setTimeout(resolve, 50));
-              return before !== document.querySelector(".summon-contract strong").textContent && !document.querySelector(".summon-page-leaf");
+              const changed = before !== document.querySelector(".summon-contract strong").textContent && !document.querySelector(".summon-page-leaf");
+              document.querySelector('.summon-journey [data-summon-page-link="result"]').click();
+              return changed;
             })()`);
             await cdp.call("Emulation.setEmulatedMedia", { features: [] });
             if (!quiet) issues.push(`${size.width}x${size.height} reduced-motion mission selection did not complete without a flip`);
+          }
+          if (!summonProblem) {
+            await evaluate(`document.querySelector('[data-generic-result-lock="card-0"]').focus({ preventScroll: true })`);
+            const key = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+            await cdp.call("Input.dispatchKeyEvent", { ...key, type: "keyDown" });
+            await cdp.call("Input.dispatchKeyEvent", { ...key, type: "keyUp" });
+            const saved = await evaluate('JSON.parse(sessionStorage.getItem("debatevision:summon-journey-v1")).locks.includes("card-0")');
+            if (!saved) issues.push(`${size.width}x${size.height} real lock activation was not saved`);
           }
         }
         const operation = await evaluate(`(async () => {
@@ -729,6 +772,10 @@ async function run() {
         await waitFor(() => evaluate(`location.pathname === "/website/play/${mode}/" && document.readyState === "complete"`));
         const reloaded = await evaluate(`document.body.dataset.playMode === "${mode}" && document.body.dataset.activeMode === "${mode}"`);
         if (!reloaded) issues.push(`${size.width}x${size.height} ${mode}: play route reload`);
+        if (mode === "reality-summon") {
+          const restored = await evaluate(`location.hash === "#result" && !document.querySelector("#tabletopPlay").hidden && document.querySelectorAll(".combo-results .battle-card").length === 6 && document.querySelector('[data-generic-result-lock="card-0"]').getAttribute("aria-pressed") === "true"`);
+          if (!restored) issues.push(`${size.width}x${size.height} summon results and locks did not survive reload`);
+        }
       }
     }
     issues.push(...cdp.exceptions.map((error) => `JavaScript: ${error}`));

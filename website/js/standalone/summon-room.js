@@ -18,13 +18,70 @@
   const arrows = [...room.querySelectorAll("[data-summon-step]")];
   const types = [...room.querySelectorAll("[data-summon-type]")];
   const results = document.querySelector("#tabletopPlay");
+  const journey = document.querySelector(".summon-journey");
+  const rounds = document.querySelector(".history-panel");
+  const views = { mission: room.querySelector(".summon-missions"), altar, result: results, rounds };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const storageKey = "debatevision:summon-journey-v1";
   let missions = [];
   let mission;
   let index = 0;
-  let summoning = false;
+  let summonTimer;
   let pageTurn;
   let swipe;
+  let roundId;
+  let currentPage;
+  let beforeRounds;
+
+  function readDraft() {
+    try { return JSON.parse(sessionStorage.getItem(storageKey)) || {}; }
+    catch { return {}; }
+  }
+
+  function saveDraft() {
+    const locks = [...results.querySelectorAll('[data-generic-result-lock^="card-"][aria-pressed="true"]')];
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        mission: mission?.name, browsed: missions[index]?.name, count: count.value,
+        types: [...api.summonCategorySelection], roundId, locks: locks.map((button) => button.dataset.genericResultLock)
+      }));
+    } catch { /* The current round remains available in this tab. */ }
+  }
+
+  function hasResult() {
+    return Boolean(results.querySelector(".combo-results .battle-card"));
+  }
+
+  function goTo(requested, replace = false) {
+    let page = Object.hasOwn(views, requested) ? requested : "mission";
+    if (page === "result" && !hasResult()) page = "altar";
+    if (page === "altar" && !mission) page = "mission";
+    if (page === "rounds" && currentPage !== "rounds") beforeRounds = currentPage;
+    if (currentPage && page !== currentPage) {
+      cancelTurn();
+      if (summonTimer) {
+        clearTimeout(summonTimer);
+        summonTimer = undefined;
+        altar.classList.remove("is-summoning");
+        status.textContent = "可以再啟動召喚。";
+      }
+    }
+    currentPage = page;
+    const hash = `#${page}`;
+    if (location.hash !== hash) {
+      const url = new URL(location.href);
+      url.hash = hash;
+      history[replace ? "replaceState" : "pushState"]({}, "", url);
+    }
+    document.body.dataset.summonPage = page;
+    document.body.classList.toggle("has-mobile-draw-result", page === "result");
+    api.setMobileHistoryVisible(page === "rounds");
+    for (const [key, element] of Object.entries(views)) element.hidden = key !== page;
+    updateControls();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    views[page].focus({ preventScroll: true });
+    saveDraft();
+  }
 
   function spread(card, ordinal) {
     const article = document.createElement("article");
@@ -54,7 +111,7 @@
 
   function updateControls() {
     const card = missions[index];
-    const busy = summoning || Boolean(pageTurn);
+    const busy = Boolean(summonTimer || pageTurn);
     const accepted = Boolean(mission && card?.name === mission.name);
     book.setAttribute("aria-busy", String(Boolean(pageTurn)));
     position.setAttribute("aria-live", pageTurn ? "off" : "polite");
@@ -69,6 +126,12 @@
     settings.disabled = busy;
     draw.disabled = busy || !mission;
     count.value = api.drawCount.value;
+    for (const button of journey.querySelectorAll("[data-summon-page-link]")) {
+      const page = button.dataset.summonPageLink;
+      button.disabled = (page === "altar" && !mission) || (page === "result" && !hasResult());
+      if (page === currentPage) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    }
     for (const button of types) button.setAttribute("aria-pressed", String(api.summonCategorySelection.has(button.dataset.summonType)));
     book.firstElementChild?.classList.toggle("is-accepted", accepted);
   }
@@ -113,7 +176,7 @@
   }
 
   async function turnTo(next, direction, pick = false) {
-    if (pageTurn || summoning || !missions[next]) return;
+    if (pageTurn || summonTimer || !missions[next]) return;
     const controller = new AbortController();
     pageTurn = controller;
     const { signal } = controller;
@@ -134,6 +197,7 @@
     } finally {
       if (pageTurn === controller) pageTurn = undefined;
       updateControls();
+      saveDraft();
     }
   }
 
@@ -152,14 +216,10 @@
     updateControls();
   }
 
-  function focusSection(section) {
-    section.focus({ preventScroll: true });
-    section.scrollIntoView({ block: "start", behavior: motion.matches ? "instant" : "smooth" });
-  }
-
-  function restore(card) {
+  function restore(card, savedRoundId) {
     cancelTurn();
     mission = card;
+    if (savedRoundId) roundId = savedRoundId;
     challenges.querySelector("ol").replaceChildren(...(card.challenges || []).map((challenge) => {
       const item = document.createElement("li");
       item.textContent = challenge;
@@ -199,10 +259,9 @@
   accept.addEventListener("click", () => {
     if (!missions[index]) return;
     restore(missions[index]);
-    focusSection(altar);
+    goTo("altar");
   });
-  room.querySelector("[data-summon-return]").addEventListener("click", () => focusSection(room.querySelector(".summon-missions")));
-  count.addEventListener("change", () => { api.drawCount.value = count.value; });
+  count.addEventListener("change", () => { api.drawCount.value = count.value; saveDraft(); });
   for (const button of types) button.addEventListener("click", () => {
     const category = button.dataset.summonType;
     const selected = api.summonCategorySelection;
@@ -214,40 +273,88 @@
     else selected.add(category);
     status.textContent = `${[...selected].join("、")}剩 ${api.availableSummons} 張可抽。`;
     updateControls();
+    saveDraft();
   });
   room.querySelector("[data-summon-reset]").addEventListener("click", () => {
     api.resetSummonPool();
     status.textContent = `已補回召喚牌。所選類型有 ${api.availableSummons} 張可抽。`;
   });
   draw.addEventListener("click", () => {
-    if (!mission || summoning) return;
-    summoning = true;
+    if (!mission || summonTimer || pageTurn) return;
     altar.classList.add("is-summoning");
     status.textContent = "召喚陣啟動中……";
-    updateControls();
-    window.setTimeout(() => {
+    summonTimer = window.setTimeout(() => {
       const drawn = mission && api.drawSummon();
-      summoning = false;
+      summonTimer = undefined;
       altar.classList.remove("is-summoning");
       status.textContent = drawn ? `已召喚 ${count.value} 張。` : "可用召喚牌不足。請調整數量、類型，或補回召喚牌。";
       updateControls();
-      if (drawn) focusSection(results);
+      if (drawn) { roundId = drawn; goTo("result"); }
     }, motion.matches ? 0 : 620);
+    updateControls();
   });
 
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "summon-secondary summon-back";
-  back.textContent = "↑ 回召喚祭壇";
-  back.addEventListener("click", () => focusSection(altar));
   const heading = results.querySelector(".section-head");
-  heading.append(back);
+  heading.querySelector("h2").textContent = "召喚結果";
+  const resultActions = document.createElement("div");
+  resultActions.className = "summon-result-links";
+  resultActions.innerHTML = '<button type="button" class="summon-back" data-summon-page-link="altar">← 回祭壇再召喚</button><button type="button" class="summon-back" data-summon-page-link="rounds">查看紀錄</button>';
+  heading.append(resultActions);
   const prompt = document.createElement("p");
   prompt.className = "summon-result-prompt";
   prompt.innerHTML = '<span data-ui-surface="mobile">左右滑看召喚卡。 </span>先選一張，說出它能幫誰、第一步怎麼做，以及如何確認真的有效。';
   heading.after(prompt);
-  window.DEBATE_SUMMON_ROOM = Object.freeze({ get mission() { return mission; }, restore, sync });
+  rounds.tabIndex = -1;
+  document.addEventListener("click", (event) => {
+    const page = event.target.closest("[data-summon-page-link]")?.dataset.summonPageLink;
+    if (page) goTo(page);
+    if (event.target.closest('[data-mobile-nav="history"]')) {
+      event.stopPropagation();
+      goTo(currentPage === "rounds" ? beforeRounds : "rounds");
+    }
+  }, true);
+
+  function replayRound(event) {
+    if (event.target.closest("button")) return;
+    const item = event.target.closest("[data-history-index], [data-pinned-history-index]");
+    if (!item) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const previousRoundId = roundId;
+    roundId = undefined;
+    const { historyIndex, pinnedHistoryIndex } = item.dataset;
+    const restored = pinnedHistoryIndex === undefined ? api.restoreHistoryEntry(historyIndex) : api.restorePinnedHistoryEntry(pinnedHistoryIndex);
+    if (restored) goTo("result");
+    else roundId = previousRoundId;
+  }
+
+  rounds.addEventListener("click", replayRound, true);
+  rounds.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") replayRound(event);
+  }, true);
+  window.addEventListener("popstate", () => goTo(location.hash.slice(1), true));
+  history.scrollRestoration = "manual";
+  window.DEBATE_SUMMON_ROOM = Object.freeze({ get mission() { return mission; }, restore, sync, saveDraft });
   document.body.dataset.summonReady = "true";
   room.hidden = false;
+  journey.hidden = false;
   sync();
+  const draft = readDraft();
+  if (typeof draft.roundId === "string") api.restoreSummonRound(draft.roundId);
+  const selected = missions.find((card) => card.name === draft.mission);
+  if (selected) restore(selected);
+  if (["1", "2", "3", "4", "5", "6"].includes(draft.count)) api.drawCount.value = draft.count;
+  const savedTypes = types.filter((button) => Array.isArray(draft.types) && draft.types.includes(button.dataset.summonType));
+  if (savedTypes.length) {
+    api.summonCategorySelection.clear();
+    savedTypes.forEach((button) => api.summonCategorySelection.add(button.dataset.summonType));
+  }
+  if (Array.isArray(draft.locks)) {
+    results.querySelectorAll('[data-generic-result-lock^="card-"]').forEach((button) => {
+      if (draft.locks.includes(button.dataset.genericResultLock)) button.click();
+    });
+  }
+  const browsed = missions.findIndex((card) => card.name === draft.browsed);
+  if (browsed >= 0) show(browsed);
+  goTo(location.hash.slice(1), true);
 })();

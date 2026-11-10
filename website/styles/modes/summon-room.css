@@ -8,25 +8,36 @@ body[data-summon-ready] {
 }
 
 body[data-summon-ready] #play-room {
-  grid-template-columns: minmax(0, 1fr) minmax(0, .7fr);
-  padding: clamp(14px, 2vw, 26px);
-  margin-bottom: 10px;
-  gap: 10px 28px;
+  display: block;
+  padding: 4px clamp(12px, 2vw, 22px);
+  margin-bottom: 8px;
 }
-body[data-summon-ready] #play-room .play-room-art { aspect-ratio: 2.7; max-height: 175px; border-radius: 48% 48% 5px 5px / 88% 88% 5px 5px; }
-body[data-summon-ready] #play-room .play-room-intro { margin-top: 8px; }
-body[data-summon-ready] #play-room .play-room-actions { margin-top: 9px; }
+body[data-summon-ready] #play-room .play-room-copy { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body[data-summon-ready] #play-room :is(.play-room-art, .play-room-intro, .play-room-start, .play-room-kicker) { display: none; }
+body[data-summon-ready] #play-room :is(.play-room-back, .play-room-actions) { margin: 0; }
+body[data-summon-ready] #play-room h1 { font-size: clamp(1.23rem, 3.7vw, 2rem); }
 body[data-summon-ready] #tabletopSetup:not([hidden]) { display: block; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body[data-summon-ready]:not([data-summon-page="mission"]) .play-room-guide,
+body[data-summon-ready]:not([data-summon-page="altar"]) .library-band,
+body[data-summon-ready]:not([data-summon-page="result"]) #tabletopPlay,
+body[data-summon-ready]:not([data-summon-page="rounds"]) .history-panel,
+body[data-summon-ready]:is([data-summon-page="result"], [data-summon-page="rounds"]) #tabletopSetup { display: none; }
 body[data-summon-ready] #tabletopSetup:focus-visible, .summon-altar:focus-visible { outline: 2px solid #a47a45; outline-offset: 4px; }
 body[data-summon-ready] #tabletopSetup > :not(.summon-room),
-body[data-summon-ready] :is([data-reel-mission-lock], [data-generic-result-lock="stage"], #mobileResultActions),
-body[data-summon-ready] #tabletopPlay:not(:has(.battle-card, .round-warning)) { display: none; }
+body[data-summon-ready] :is([data-reel-mission-lock], [data-generic-result-lock="stage"], #mobileResultActions, #reel) { display: none; }
+body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[hidden] { display: none !important; }
+
+.summon-journey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 10px; padding: 5px; border-radius: 10px; background: #211b2b; }
+.summon-journey[hidden] { display: none; }
+.summon-journey button { min-height: 44px; padding: 3px; border: 1px solid #a784585b; border-radius: 6px; background: #392b41; color: var(--summon-text); font: inherit; font-weight: 800; cursor: pointer; }
+.summon-journey button[aria-current="step"] { background: #f0d397; color: #302024; }
+.summon-journey button:disabled { color: #c9b8cb; opacity: .68; cursor: default; }
+.summon-journey button span { margin-right: 3px; font-size: .7rem; }
 
 .summon-room {
-  display: grid;
-  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
+  display: block;
+  max-width: 980px;
+  margin-inline: auto;
   color: var(--summon-text);
 }
 .summon-room[hidden] { display: none; }
@@ -173,9 +184,22 @@ body[data-summon-ready] #tabletopPlay:not(:has(.battle-card, .round-warning)) { 
 .summon-status { min-height: 1.4em; margin: 8px 0 0; color: var(--summon-muted); font-size: .82rem; line-height: 1.5; }
 body[data-summon-ready] .desktop-game .cards-zone { margin-top: 14px; border: 1px solid var(--summon-line); background: linear-gradient(135deg, #261e2e, #16121d); }
 body[data-summon-ready] .cards-zone .section-head :is(h2, .eyebrow) { color: var(--summon-text); }
-body[data-summon-ready] .section-head .summon-back { margin-left: auto; }
+.summon-result-links { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+body[data-summon-ready] .round-result, body[data-summon-ready] .combo-board { display: block; }
+body[data-summon-ready] .mobile-stage-lane { display: block; margin: 0 0 12px; }
+body[data-summon-ready] .mobile-stage-lane .battle-card { position: relative; min-height: clamp(134px, 24vw, 260px); padding: 0; overflow: hidden; border: 1px solid var(--summon-line); border-radius: 9px; background: #1b1724; }
+body[data-summon-ready] .mobile-stage-lane .card-art { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
+body[data-summon-ready] .mobile-stage-lane .card-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center 42%; transform: none; }
+body[data-summon-ready] .mobile-stage-lane .card-art::after { position: absolute; inset: 0; content: ""; background: linear-gradient(0deg, #140f1cda, transparent 64%); pointer-events: none; }
+body[data-summon-ready] .mobile-stage-lane .card-title { position: absolute; z-index: 1; inset: auto 12px 10px; display: block; padding: 0; border: 0; background: transparent; }
+body[data-summon-ready] .mobile-stage-lane .card-title h3 { color: #fff3d9; }
+body[data-summon-ready] .mobile-stage-lane :is(.card-lore, .card-type, .card-hooks, .mobile-result-card-control) { display: none; }
 .summon-result-prompt { margin: 0 0 12px; padding: 10px 13px; border-left: 2px solid var(--summon-gold); color: var(--summon-text); font-size: .9rem; line-height: 1.6; }
 body[data-summon-ready] .combo-results { scrollbar-width: thin; scrollbar-color: #bd966e #302237; }
+body[data-summon-ready] .history-panel { border-color: var(--summon-line); background: linear-gradient(140deg, #2b2032, var(--summon-night)); color: var(--summon-text); }
+body[data-summon-ready] .history-panel .section-head :is(h2, .eyebrow),
+body[data-summon-ready] .history-panel .history-toolbar-hint { color: var(--summon-text); }
+body[data-summon-ready] .history-panel .history-column { color: #302024; background: #f6e8cf; border-color: #a7825a; }
 
 @media (prefers-reduced-motion: no-preference) {
   body[data-summon-ready] .combo-results .battle-card { animation: summon-card-reveal 430ms cubic-bezier(.2,.7,.3,1) both; }
@@ -183,13 +207,15 @@ body[data-summon-ready] .combo-results { scrollbar-width: thin; scrollbar-color:
   @keyframes summon-card-reveal { from { opacity: .12; translate: 0 11px; } to { opacity: 1; translate: 0; } }
 }
 
+@media (min-width: 901px) {
+  .summon-altar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); }
+  .summon-altar-art { aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--summon-line); }
+}
 @media (max-width: 900px) {
-  .summon-room { grid-template-columns: minmax(0, 1fr); }
   .summon-altar-art { max-height: 270px; }
 }
 @media (max-width: 560px) {
-  body[data-summon-ready] #play-room { grid-template-columns: minmax(0, 1fr) minmax(75px, 30%); gap: 4px 10px; }
-  body[data-summon-ready] #play-room .play-room-art { aspect-ratio: 1; border-radius: 45% 45% 6px 6px; }
+  .summon-journey button { font-size: .82rem; }
   .summon-mission-book { --book-left-page: 42%; }
   .summon-mission-card { min-height: 255px; }
   .summon-mission-copy { padding: 12px 10px; }
@@ -198,6 +224,7 @@ body[data-summon-ready] .combo-results { scrollbar-width: thin; scrollbar-color:
   .summon-altar, .summon-missions { scroll-margin-top: 72px; }
   .summon-altar-art { aspect-ratio: 1.85; background-image: url("../../../assets/backgrounds/banners/reality-summon-altar-mobile.webp"); }
   body[data-summon-ready] .cards-zone .section-head { flex-wrap: wrap; gap: 8px; }
+  body[data-summon-ready] .history-recent-column { order: -2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .summon-altar.is-summoning .summon-altar-art span { animation: none; }

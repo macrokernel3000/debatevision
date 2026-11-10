@@ -152,7 +152,7 @@ function modePage(mode, seo, allPages) {
 
 function summonRoom() {
   return `<div class="summon-room" id="summon-room" hidden>
-    <section class="summon-missions" aria-labelledby="summon-missions-title" tabindex="-1">
+    <section class="summon-missions" data-summon-view="mission" aria-labelledby="summon-missions-title" tabindex="-1">
       <div class="summon-heading"><span>01 / 現實任務書</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右翻頁看任務，也可以讓書替你挑一頁。</p></div>
       <div class="summon-deck-frame">
         <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
@@ -164,14 +164,14 @@ function summonRoom() {
           <button type="button" data-summon-step="1" aria-label="向右翻到下一頁">→</button>
         </div>
         <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
-        <button class="summon-primary" type="button" data-summon-accept><span class="summon-accept-label">接受任務</span> <span aria-hidden="true">↓</span></button>
+        <button class="summon-primary" type="button" data-summon-accept><span class="summon-accept-label">接受任務</span> <span aria-hidden="true">→</span></button>
       </div>
     </section>
-    <section class="summon-altar" aria-labelledby="summon-altar-title" tabindex="-1">
+    <section class="summon-altar" data-summon-view="altar" aria-labelledby="summon-altar-title" tabindex="-1">
       <div class="summon-altar-art" aria-hidden="true"><span></span></div>
       <div class="summon-altar-copy">
         <div class="summon-heading"><span>02 / 召喚祭壇</span><h2 id="summon-altar-title">選擇召喚陣容</h2></div>
-        <div class="summon-contract"><p><span>本輪任務</span><strong>尚未接受任務</strong></p><button type="button" data-summon-return>↑ 換任務</button></div>
+        <div class="summon-contract"><p><span>本輪任務</span><strong>尚未接受任務</strong></p><button type="button" data-summon-page-link="mission">← 換任務</button></div>
         <details class="summon-challenges" hidden><summary>查看任務的進階條件</summary><ol></ol></details>
         <fieldset class="summon-settings">
           <legend class="sr-only">召喚設定</legend>
@@ -233,9 +233,15 @@ function playPage(template, mode, seo) {
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=book" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=journey" />\n  </head>');
+    html = html.replace('<div class="play-room-guide">', `<nav class="summon-journey" aria-label="現實召喚進度" hidden>
+        <button type="button" data-summon-page-link="mission"><span>01</span> 任務書</button>
+        <button type="button" data-summon-page-link="altar"><span>02</span> 祭壇</button>
+        <button type="button" data-summon-page-link="result"><span>03</span> 結果</button>
+        <button type="button" data-summon-page-link="rounds">紀錄</button>
+      </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-room.js?v=book"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-room.js?v=journey"></script>\n  </body>');
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }

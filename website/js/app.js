@@ -576,7 +576,7 @@ function restoreStoredHistoryEntry(entry, options = {}) {
     } else {
       genericLockBucket().cards.stage = stage;
       drawCount.value = roles.length;
-      window.DEBATE_SUMMON_ROOM?.restore(stage);
+      window.DEBATE_SUMMON_ROOM?.restore(stage, entry.id);
       renderCombo(stage, roles, "本輪任務", { hideStageInDesktopResults: true });
     }
   } else if (kind === "itemEnvironment") {
@@ -1461,7 +1461,8 @@ window.DebateVisionMobileApi = {
   get summonMissions() { return selectedCardsFrom("missions"); },
   get availableSummons() { return selectedSummonCards().length; },
   summonCardImage: imageService.imageForCard,
-  drawSummon() { const cards = drawResult(); if (cards.length) finishDraw(cards); return cards.length > 0; },
+  drawSummon() { const cards = drawResult(); if (!cards.length) return ""; finishDraw(cards); return historyService.entry(historyScope(), 0)?.id; },
+  restoreSummonRound(id) { return restoreStoredHistoryEntry([...historyService.entries(historyScope()), ...historyService.pinnedEntries(historyScope())].find((entry) => entry.id === id)); },
   resetSummonPool() { resetDeckSelectionToDefault("summons"); renderAll(); },
   get survivalDeckSelection() { return survivalState.deckSelection; },
   get survivalGroupCount() { return survivalState.groupCount; },
@@ -1614,6 +1615,7 @@ document.addEventListener("click", (event) => {
   lockButton.querySelector("b").textContent = locks.has(slot) ? "已鎖定" : "鎖定";
   lockButton.closest(".battle-card")?.classList.toggle("is-mobile-result-locked", locks.has(slot));
   if (slot === "stage" && activeMode.cardMode === "summonMission") renderReelCard();
+  window.DEBATE_SUMMON_ROOM?.saveDraft();
 });
 
 window.DebateVisionDeckControlEvents.bind({

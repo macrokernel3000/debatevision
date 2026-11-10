@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=book" />
+    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=journey" />
   </head>
   <body data-play-mode="reality-summon">
     <main class="app-shell">
@@ -106,6 +106,12 @@
           </picture>
         </div>
       </section>
+      <nav class="summon-journey" aria-label="現實召喚進度" hidden>
+        <button type="button" data-summon-page-link="mission"><span>01</span> 任務書</button>
+        <button type="button" data-summon-page-link="altar"><span>02</span> 祭壇</button>
+        <button type="button" data-summon-page-link="result"><span>03</span> 結果</button>
+        <button type="button" data-summon-page-link="rounds">紀錄</button>
+      </nav>
       <div class="play-room-guide"><details>
         <summary>玩法指引與難度</summary>
         <p class="play-room-question"><strong>開場提問</strong><span>你召喚的角色明天一早就得開始行動。他會先去哪裡、做什麼？</span></p>
@@ -186,7 +192,7 @@
 
       <section class="control-band" id="tabletopSetup" tabindex="-1" aria-label="抽卡控制台">
         <div class="summon-room" id="summon-room" hidden>
-    <section class="summon-missions" aria-labelledby="summon-missions-title" tabindex="-1">
+    <section class="summon-missions" data-summon-view="mission" aria-labelledby="summon-missions-title" tabindex="-1">
       <div class="summon-heading"><span>01 / 現實任務書</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右翻頁看任務，也可以讓書替你挑一頁。</p></div>
       <div class="summon-deck-frame">
         <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
@@ -198,14 +204,14 @@
           <button type="button" data-summon-step="1" aria-label="向右翻到下一頁">→</button>
         </div>
         <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
-        <button class="summon-primary" type="button" data-summon-accept><span class="summon-accept-label">接受任務</span> <span aria-hidden="true">↓</span></button>
+        <button class="summon-primary" type="button" data-summon-accept><span class="summon-accept-label">接受任務</span> <span aria-hidden="true">→</span></button>
       </div>
     </section>
-    <section class="summon-altar" aria-labelledby="summon-altar-title" tabindex="-1">
+    <section class="summon-altar" data-summon-view="altar" aria-labelledby="summon-altar-title" tabindex="-1">
       <div class="summon-altar-art" aria-hidden="true"><span></span></div>
       <div class="summon-altar-copy">
         <div class="summon-heading"><span>02 / 召喚祭壇</span><h2 id="summon-altar-title">選擇召喚陣容</h2></div>
-        <div class="summon-contract"><p><span>本輪任務</span><strong>尚未接受任務</strong></p><button type="button" data-summon-return>↑ 換任務</button></div>
+        <div class="summon-contract"><p><span>本輪任務</span><strong>尚未接受任務</strong></p><button type="button" data-summon-page-link="mission">← 換任務</button></div>
         <details class="summon-challenges" hidden><summary>查看任務的進階條件</summary><ol></ol></details>
         <fieldset class="summon-settings">
           <legend class="sr-only">召喚設定</legend>
@@ -389,8 +395,8 @@
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
     <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
-    <script src="./js/app.js?v=mission-room"></script>
+    <script src="./js/app.js?v=summon-journey"></script>
     <script src="./js/mobile-app.js?v=mobile-guide"></script>
-    <script src="./js/standalone/summon-room.js?v=book"></script>
+    <script src="./js/standalone/summon-room.js?v=journey"></script>
   </body>
 </html>
