@@ -6,13 +6,14 @@
   <title>奇想島｜辯論世界</title>
   <link rel="stylesheet" href="./styles/components/brand.css?v=activity-menu">
   <link rel="stylesheet" href="./styles/components/history.css?v=island">
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=tool-details">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=tool-hints">
   <script defer src="../data/generated/decks.js"></script>
   <script defer src="../data/generated/modes.js"></script>
   <script defer src="../data/maps/wonder-island.js?v=tool-details"></script>
   <script defer src="./js/services/history-service.js?v=20261110-release"></script>
   <script defer src="./js/components/history.js?v=island"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=tool-details"></script>
+  <script defer src="../data/maps/wonder-island-tools.js?v=1"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=tool-hints"></script>
 </head>
 <body>
   <main class="island">
@@ -88,7 +89,12 @@
       </form>
       <img id="island-tool-art" alt="" hidden>
       <h2 id="island-tool-title"></h2>
+      <h3>道具特色</h3>
       <p id="island-tool-lore"></p>
+      <div class="island-tool-tip">
+        <h3>用法提示</h3>
+        <p id="island-tool-hint"></p>
+      </div>
     </dialog>
     <details class="island-history" open>
       <summary>冒險紀錄</summary>

@@ -319,3 +319,6 @@ a { color: inherit; }
 .island-tool-dialog img[hidden] { display: none; }
 .island-tool-dialog h2 { margin-bottom: .4em; }
 .island-tool-dialog p { line-height: 1.7; margin: 0; }
+
+.island-tool-dialog h3 { margin: 0 0 .4em; font-size: 1rem; }
+.island-tool-tip { margin-top: 14px; padding: 12px; border-radius: 10px; background: #e8eedb; }

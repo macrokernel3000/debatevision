@@ -2,14 +2,8 @@
   "use strict";
 
   const locations = window.DEBATE_ISLAND_LOCATIONS;
-  const allTools = [
-    "繩索", "膠帶", "布條", "針線包", "保鮮膜", "鋁箔紙",
-    "粉筆", "防水筆", "筆記本", "地圖", "手錶", "指南旗",
-    "手電筒", "哨子", "鏡子", "收音機", "擴音器", "反光背心",
-    "背包", "垃圾袋", "防水袋", "折疊水桶", "水壺", "網子",
-    "雨傘", "雨衣", "雨鞋", "睡袋", "保溫毯", "手套",
-    "百科全書", "折疊桌", "折疊椅", "鋼杯", "小風扇", "磁鐵",
-  ];
+  const islandTools = window.DEBATE_ISLAND_TOOLS;
+  const allTools = Object.keys(islandTools);
   const byId = (id) => document.getElementById(id);
   const activityLinks = byId("island-activity-links");
   for (const mode of window.DEBATE_MODES) {
@@ -102,7 +96,9 @@
         preview.hidden = !artwork;
         if (artwork) preview.src = artwork;
         byId("island-tool-title").textContent = name;
-        byId("island-tool-lore").textContent = card.lore;
+        const { feature, hint } = islandTools[name];
+        byId("island-tool-lore").textContent = feature;
+        byId("island-tool-hint").textContent = hint;
         byId("island-tool-dialog").showModal();
       });
       details.className = "island-tool-details";
