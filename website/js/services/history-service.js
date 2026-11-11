@@ -4,117 +4,127 @@
     limit = 20,
     pinnedLimit = 15
   } = {}) {
-    const writeFailures = new Set();
-    const data = read();
     const pinnedStorageKey = `${storageKey}-pinned`;
-    const pinned = readPinned();
+    const cached = new Map();
+    const pending = new Map();
 
-    function read() {
+    function read(key) {
       try {
-        const stored = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
-        return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
-      } catch {
-        return {};
-      }
+        const stored = JSON.parse(window.localStorage.getItem(key) || "{}");
+        cached.set(key, stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {});
+      } catch { /* Use the last readable data while storage is unavailable. */ }
+      const data = { ...cached.get(key) };
+      for (const apply of pending.get(key) || []) apply(data);
+      return data;
     }
 
-    function persist(key, value) {
+    function change(key, apply) {
+      const data = read(key);
+      apply(data);
       try {
-        window.localStorage.setItem(key, JSON.stringify(value));
-        writeFailures.delete(key);
+        window.localStorage.setItem(key, JSON.stringify(data));
+        cached.set(key, data);
+        pending.delete(key);
       } catch {
-        writeFailures.add(key);
+        pending.set(key, [...(pending.get(key) || []), apply]);
       }
+      return data;
     }
 
-    function save() {
-      persist(storageKey, data);
-    }
-
-    function readPinned() {
-      try {
-        const stored = JSON.parse(window.localStorage.getItem(pinnedStorageKey) || "{}");
-        return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function savePinned() {
-      persist(pinnedStorageKey, pinned);
+    function transact(action) {
+      // Web Locks serialize the full read and write across tabs on HTTPS and localhost.
+      return window.navigator?.locks
+        ? window.navigator.locks.request(storageKey, action)
+        : Promise.resolve(action());
     }
 
     function entryKey(entry) {
-      if (entry.id) return entry.id;
-      return JSON.stringify({
+      return encodeURIComponent(entry.id || JSON.stringify({
         roundNumber: entry.roundNumber,
         variant: entry.variant || "",
         cards: entry.cards || []
-      });
+      }));
     }
 
     function entries(scope) {
-      return [...(data[scope] || [])].slice(0, limit);
+      return (read(storageKey)[scope] || []).slice(0, limit);
     }
 
-    function remember(scope, entry) {
-      const storedEntry = {
-        ...entry,
-        id: entry.id || `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-      };
-      data[scope] = [storedEntry, ...(data[scope] || [])].slice(0, limit);
-      save();
-      return storedEntry;
+    function remember(scope, value) {
+      return transact(() => {
+        const current = entries(scope);
+        const existing = value.id && current.find((entry) => entry.id === value.id);
+        if (existing) return existing;
+        const storedEntry = {
+          ...value,
+          id: value.id || `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+        };
+        const saved = change(storageKey, (data) => {
+          const recent = data[scope] || [];
+          if (recent.some((entry) => entry.id === storedEntry.id)) return;
+          const roundNumber = Math.max(0, ...recent.map((entry) => Number(entry.roundNumber) || 0)) + 1;
+          data[scope] = [{ ...storedEntry, roundNumber }, ...recent].slice(0, limit);
+        });
+        return saved[scope][0];
+      });
     }
 
-    function entry(scope, index) {
-      return data[scope]?.[Number(index)] || null;
-    }
-
-    function nextRound(scope) {
-      return Math.max(0, ...entries(scope).map((item) => Number(item.roundNumber) || 0)) + 1;
+    function entry(scope, key) {
+      return entries(scope).find((item) => entryKey(item) === key);
     }
 
     function pinnedEntries(scope) {
-      return [...(pinned[scope] || [])].slice(0, pinnedLimit);
+      return (read(pinnedStorageKey)[scope] || []).slice(0, pinnedLimit);
     }
 
-    function pinnedEntry(scope, index) {
-      return pinned[scope]?.[Number(index)] || null;
+    function pinnedEntry(scope, key) {
+      return pinnedEntries(scope).find((item) => entryKey(item) === key);
     }
 
-    function isPinned(scope, entry) {
-      const key = entryKey(entry);
-      return pinnedEntries(scope).some((item) => entryKey(item) === key);
+    function removePin(scope, key) {
+      change(pinnedStorageKey, (data) => {
+        data[scope] = (data[scope] || []).filter((item) => entryKey(item) !== key);
+      });
     }
 
-    function togglePin(scope, index) {
-      const selected = entry(scope, index);
-      if (!selected) return { changed: false, pinned: false };
-      const key = entryKey(selected);
-      const current = pinnedEntries(scope);
-      const existingIndex = current.findIndex((item) => entryKey(item) === key);
-      if (existingIndex >= 0) {
-        current.splice(existingIndex, 1);
-        pinned[scope] = current;
-        savePinned();
-        return { changed: true, pinned: false };
-      }
-      if (current.length >= pinnedLimit) {
-        return { changed: false, pinned: false, full: true, limit: pinnedLimit };
-      }
-      pinned[scope] = [{ ...selected }, ...current];
-      savePinned();
-      return { changed: true, pinned: true };
+    function togglePin(scope, key) {
+      return transact(() => {
+        if (pinnedEntry(scope, key)) {
+          removePin(scope, key);
+          return { changed: true, pinned: false };
+        }
+        const selected = entry(scope, key);
+        if (!selected) return { changed: false, pinned: false };
+        if (pinnedEntries(scope).length >= pinnedLimit) {
+          return { changed: false, pinned: false, full: true, limit: pinnedLimit };
+        }
+        change(pinnedStorageKey, (data) => {
+          const current = (data[scope] || []).filter((item) => entryKey(item) !== key);
+          data[scope] = [selected, ...current].slice(0, pinnedLimit);
+        });
+        return { changed: true, pinned: true };
+      });
     }
 
-    function unpin(scope, index) {
-      const current = pinnedEntries(scope);
-      if (!current[Number(index)]) return { changed: false };
-      current.splice(Number(index), 1);
-      pinned[scope] = current;
-      savePinned();
-      return { changed: true };
+    function unpin(scope, key) {
+      return transact(() => {
+        if (!pinnedEntry(scope, key)) return { changed: false };
+        removePin(scope, key);
+        return { changed: true };
+      });
+    }
+
+    function updateSummonLocks(scope, key, summonLocks) {
+      return transact(() => {
+        for (const storage of [storageKey, pinnedStorageKey]) {
+          if (!(read(storage)[scope] || []).some((item) => entryKey(item) === key)) continue;
+          change(storage, (data) => {
+            if (data[scope]) data[scope] = data[scope].map((item) => (
+              entryKey(item) === key ? { ...item, meta: { ...item.meta, summonLocks } } : item
+            ));
+          });
+        }
+      });
     }
 
     function exportScope(scope) {
@@ -127,27 +137,34 @@
     }
 
     function clearScope(scope) {
-      delete data[scope];
-      delete pinned[scope];
-      save();
-      savePinned();
+      return transact(() => {
+        const remove = (data) => { delete data[scope]; };
+        change(storageKey, remove);
+        change(pinnedStorageKey, remove);
+      });
+    }
+
+    function watch(listener) {
+      window.addEventListener("storage", (event) => {
+        if (event.key === storageKey || event.key === pinnedStorageKey || event.key === null) listener();
+      });
     }
 
     return Object.freeze({
-      data,
+      entryKey,
       entries,
       remember,
       entry,
-      nextRound,
       pinnedEntries,
       pinnedEntry,
-      isPinned,
       togglePin,
       unpin,
+      updateSummonLocks,
       exportScope,
       clearScope,
+      watch,
       pinnedLimit,
-      get storageUnavailable() { return writeFailures.size > 0; }
+      get storageUnavailable() { return pending.size > 0; }
     });
   }
 

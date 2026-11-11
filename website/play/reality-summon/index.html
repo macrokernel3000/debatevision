@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=journey" />
+    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-replay" />
   </head>
   <body data-play-mode="reality-summon">
     <main class="app-shell">
@@ -194,9 +194,6 @@
         <div class="summon-room" id="summon-room" hidden>
     <section class="summon-missions" data-summon-view="mission" aria-labelledby="summon-missions-title" tabindex="-1">
       <div class="summon-heading"><span>01 / 現實任務書</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右翻頁看任務，也可以讓書替你挑一頁。</p></div>
-      <div class="summon-deck-frame">
-        <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
-      </div>
       <div class="summon-deck-controls">
         <div class="summon-pagination">
           <button type="button" data-summon-step="-1" aria-label="向左翻到前一頁">←</button>
@@ -205,6 +202,9 @@
         </div>
         <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
         <button class="summon-primary" type="button" data-summon-accept><span class="summon-accept-label">接受任務</span> <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="summon-deck-frame">
+        <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
       </div>
     </section>
     <section class="summon-altar" data-summon-view="altar" aria-labelledby="summon-altar-title" tabindex="-1">
@@ -366,8 +366,8 @@
     <script src="./js/core/ui-text.js?v=20260719-1"></script>
     <script src="./js/core/card-hooks.js?v=20260720-1"></script>
     <script src="./js/core/decks.js?v=20261110-age"></script>
-    <script src="./js/services/history-service.js?v=20261110-release"></script>
-    <script src="./js/services/history-replay.js?v=play-rooms"></script>
+    <script src="./js/services/history-service.js?v=round-replay"></script>
+    <script src="./js/services/history-replay.js?v=round-replay"></script>
     <script src="./js/services/timer-service.js?v=20261110-2"></script>
     <script src="./js/services/image-service.js?v=20261109-1"></script>
     <script src="./js/services/survival-result-service.js?v=20260721-1"></script>
@@ -378,7 +378,7 @@
     <script src="./js/components/deck-covers.js?v=20260818-1"></script>
     <script src="./js/components/deck-control-events.js?v=20260826-1"></script>
     <script src="./js/components/deck-controls.js?v=20260826-2"></script>
-    <script src="./js/components/history.js?v=20261110-release"></script>
+    <script src="./js/components/history.js?v=round-replay"></script>
     <script src="./js/components/image-editor.js?v=20260720-1"></script>
     <script src="./js/components/cards.js?v=20261110-age"></script>
     <script src="./js/components/desktop-card-detail.js?v=20260826-3"></script>
@@ -395,8 +395,8 @@
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
     <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
-    <script src="./js/app.js?v=summon-journey"></script>
-    <script src="./js/mobile-app.js?v=mobile-guide"></script>
-    <script src="./js/standalone/summon-room.js?v=journey"></script>
+    <script src="./js/app.js?v=round-replay"></script>
+    <script src="./js/mobile-app.js?v=round-replay"></script>
+    <script src="./js/standalone/summon-room.js?v=round-replay"></script>
   </body>
 </html>

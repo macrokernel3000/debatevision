@@ -1,5 +1,10 @@
 (() => {
   function create({ container, historyService, cardLabel, replay = true }) {
+    let renderedScope;
+    if (container) historyService.watch(() => {
+      if (renderedScope) render(renderedScope);
+    });
+
     function roundTitle(roundNumber) {
       return `第${roundNumber}場`;
     }
@@ -10,17 +15,21 @@
 
     function render(scope) {
       if (!container) return;
+      renderedScope = scope;
       const entries = historyService.entries(scope);
       const pinnedEntries = historyService.pinnedEntries(scope);
+      const pinnedKeys = new Set(pinnedEntries.map(historyService.entryKey));
       const entryMarkup = (entry, index, { pinned = false } = {}) => {
         const roundNumber = Number(entry.roundNumber) || entries.length - index;
+        const key = historyService.entryKey(entry);
+        const isPinned = pinnedKeys.has(key);
         return `
-          <article class="history-item${pinned ? " is-pinned" : ""}" ${replay ? `${pinned ? `data-pinned-history-index="${index}"` : `data-history-index="${index}"`} role="button" tabindex="0" aria-label="查看${roundTitle(roundNumber)}紀錄"` : ""}>
+          <article class="history-item${pinned ? " is-pinned" : ""}" data-history-key="${key}" ${replay ? `${pinned ? `data-pinned-history-index="${index}"` : `data-history-index="${index}"`} role="button" tabindex="0" aria-label="查看${roundTitle(roundNumber)}紀錄"` : ""}>
             <div class="history-item-head">
               <strong>${roundTitle(roundNumber)}</strong>
               <div class="history-item-meta">
                 ${entry.variant ? `<span>${variantLabel(entry.variant)}</span>` : ""}
-                ${pinned ? `<button class="history-pin is-selected" type="button" data-pinned-unpin-index="${index}" aria-label="取消釘選${roundTitle(roundNumber)}" title="取消釘選">📌</button>` : `<button class="history-pin${historyService.isPinned(scope, entry) ? " is-selected" : ""}" type="button" data-history-pin-index="${index}" aria-label="${historyService.isPinned(scope, entry) ? "取消釘選" : "釘選"}${roundTitle(roundNumber)}" title="${historyService.isPinned(scope, entry) ? "取消釘選" : "釘選"}">📌</button>`}
+                ${pinned ? `<button class="history-pin is-selected" type="button" data-pinned-unpin-index="${index}" aria-label="取消釘選${roundTitle(roundNumber)}" title="取消釘選">📌</button>` : `<button class="history-pin${isPinned ? " is-selected" : ""}" type="button" data-history-pin-index="${index}" aria-label="${isPinned ? "取消釘選" : "釘選"}${roundTitle(roundNumber)}" title="${isPinned ? "取消釘選" : "釘選"}">📌</button>`}
               </div>
             </div>
             <div class="history-card-list">
@@ -58,11 +67,11 @@
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       });
-      container.querySelector("[data-history-clear]")?.addEventListener("click", () => {
+      container.querySelector("[data-history-clear]")?.addEventListener("click", async () => {
         if (!entries.length && !pinnedEntries.length) return;
         if (!window.confirm("確定要清除目前活動的所有最近與釘選紀錄嗎？")) return;
-        historyService.clearScope(scope);
-        render(scope);
+        await historyService.clearScope(scope);
+        render(renderedScope);
       });
     }
 
@@ -71,9 +80,8 @@
       container.querySelectorAll(".history-item.is-active").forEach((activeItem) => {
         activeItem.classList.remove("is-active");
       });
-      const pinned = item.dataset.pinnedHistoryIndex;
-      const attribute = pinned === undefined ? "data-history-index" : "data-pinned-history-index";
-      container.querySelector(`[${attribute}="${pinned ?? item.dataset.historyIndex}"]`)?.classList.add("is-active");
+      const attribute = item.matches("[data-pinned-history-index]") ? "data-pinned-history-index" : "data-history-index";
+      container.querySelector(`[${attribute}][data-history-key="${item.dataset.historyKey}"]`)?.classList.add("is-active");
     }
 
     return Object.freeze({ activate, render });

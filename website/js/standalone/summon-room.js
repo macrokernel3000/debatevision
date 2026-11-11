@@ -30,6 +30,9 @@
   let pageTurn;
   let swipe;
   let roundId;
+  let resultMission;
+  let summonSaving = false;
+  let pendingLockWrite;
   let currentPage;
   let beforeRounds;
 
@@ -38,18 +41,34 @@
     catch { return {}; }
   }
 
+  function currentLocks() {
+    return [...results.querySelectorAll('[data-generic-result-lock^="card-"][aria-pressed="true"]')]
+      .map((button) => button.dataset.genericResultLock);
+  }
+
   function saveDraft() {
-    const locks = [...results.querySelectorAll('[data-generic-result-lock^="card-"][aria-pressed="true"]')];
+    const draft = {
+      mission: mission?.name, browsed: missions[index]?.name, count: count.value,
+      types: [...api.summonCategorySelection], roundId, locks: currentLocks()
+    };
+    history.replaceState({ summonDraft: draft }, "");
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify({
-        mission: mission?.name, browsed: missions[index]?.name, count: count.value,
-        types: [...api.summonCategorySelection], roundId, locks: locks.map((button) => button.dataset.genericResultLock)
-      }));
+      sessionStorage.setItem(storageKey, JSON.stringify(draft));
     } catch { /* The current round remains available in this tab. */ }
   }
 
+  function saveLocks() {
+    saveDraft();
+    if (!roundId) return;
+    const write = api.updateSummonLocks(roundId, currentLocks());
+    pendingLockWrite = write;
+    write.finally(() => {
+      if (pendingLockWrite === write) pendingLockWrite = undefined;
+    });
+  }
+
   function hasResult() {
-    return Boolean(results.querySelector(".combo-results .battle-card"));
+    return resultMission === mission?.name && Boolean(roundId && results.querySelector(".combo-results .battle-card"));
   }
 
   function goTo(requested, replace = false) {
@@ -62,6 +81,8 @@
       if (summonTimer) {
         clearTimeout(summonTimer);
         summonTimer = undefined;
+        if (summonSaving && !replace) restoreDraft(history.state?.summonDraft || readDraft());
+        summonSaving = false;
         altar.classList.remove("is-summoning");
         status.textContent = "可以再啟動召喚。";
       }
@@ -219,7 +240,10 @@
   function restore(card, savedRoundId) {
     cancelTurn();
     mission = card;
-    if (savedRoundId) roundId = savedRoundId;
+    if (savedRoundId) {
+      roundId = savedRoundId;
+      resultMission = card.name;
+    }
     challenges.querySelector("ol").replaceChildren(...(card.challenges || []).map((challenge) => {
       const item = document.createElement("li");
       item.textContent = challenge;
@@ -283,14 +307,22 @@
     if (!mission || summonTimer || pageTurn) return;
     altar.classList.add("is-summoning");
     status.textContent = "召喚陣啟動中……";
-    summonTimer = window.setTimeout(() => {
-      const drawn = mission && api.drawSummon();
+    const timer = window.setTimeout(async () => {
+      summonSaving = true;
+      const drawn = mission && await api.drawSummon();
+      if (summonTimer !== timer) return;
+      summonSaving = false;
       summonTimer = undefined;
       altar.classList.remove("is-summoning");
       status.textContent = drawn ? `已召喚 ${count.value} 張。` : "可用召喚牌不足。請調整數量、類型，或補回召喚牌。";
       updateControls();
-      if (drawn) { roundId = drawn; goTo("result"); }
+      if (drawn) {
+        roundId = drawn;
+        resultMission = mission.name;
+        goTo("result");
+      }
     }, motion.matches ? 0 : 620);
+    summonTimer = timer;
     updateControls();
   });
 
@@ -320,41 +352,45 @@
     if (!item) return;
     event.preventDefault();
     event.stopPropagation();
-    const previousRoundId = roundId;
-    roundId = undefined;
-    const { historyIndex, pinnedHistoryIndex } = item.dataset;
-    const restored = pinnedHistoryIndex === undefined ? api.restoreHistoryEntry(historyIndex) : api.restorePinnedHistoryEntry(pinnedHistoryIndex);
+    const sameRoundLocks = item.dataset.historyKey === roundId ? currentLocks() : undefined;
+    const restored = api.restoreHistoryItem(item, {
+      locks: pendingLockWrite ? sameRoundLocks : undefined,
+      fallbackLocks: sameRoundLocks
+    });
     if (restored) goTo("result");
-    else roundId = previousRoundId;
   }
 
   rounds.addEventListener("click", replayRound, true);
   rounds.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") replayRound(event);
   }, true);
-  window.addEventListener("popstate", () => goTo(location.hash.slice(1), true));
+  function restoreDraft(draft) {
+    mission = undefined;
+    roundId = undefined;
+    resultMission = undefined;
+    if (!draft.roundId || !api.restoreSummonRound(draft.roundId, draft.locks)) api.clearSummonResult();
+    const selected = missions.find((card) => card.name === draft.mission);
+    if (selected) restore(selected);
+    if (["1", "2", "3", "4", "5", "6"].includes(draft.count)) api.drawCount.value = draft.count;
+    const savedTypes = types.filter((button) => Array.isArray(draft.types) && draft.types.includes(button.dataset.summonType));
+    if (savedTypes.length) {
+      api.summonCategorySelection.clear();
+      savedTypes.forEach((button) => api.summonCategorySelection.add(button.dataset.summonType));
+    }
+    const browsed = missions.findIndex((card) => card.name === draft.browsed);
+    if (browsed >= 0) show(browsed);
+  }
+
+  window.addEventListener("popstate", () => {
+    restoreDraft(history.state?.summonDraft || readDraft());
+    goTo(location.hash.slice(1), true);
+  });
   history.scrollRestoration = "manual";
-  window.DEBATE_SUMMON_ROOM = Object.freeze({ get mission() { return mission; }, restore, sync, saveDraft });
+  window.DEBATE_SUMMON_ROOM = Object.freeze({ get mission() { return mission; }, restore, sync, saveLocks });
   document.body.dataset.summonReady = "true";
   room.hidden = false;
   journey.hidden = false;
   sync();
-  const draft = readDraft();
-  if (typeof draft.roundId === "string") api.restoreSummonRound(draft.roundId);
-  const selected = missions.find((card) => card.name === draft.mission);
-  if (selected) restore(selected);
-  if (["1", "2", "3", "4", "5", "6"].includes(draft.count)) api.drawCount.value = draft.count;
-  const savedTypes = types.filter((button) => Array.isArray(draft.types) && draft.types.includes(button.dataset.summonType));
-  if (savedTypes.length) {
-    api.summonCategorySelection.clear();
-    savedTypes.forEach((button) => api.summonCategorySelection.add(button.dataset.summonType));
-  }
-  if (Array.isArray(draft.locks)) {
-    results.querySelectorAll('[data-generic-result-lock^="card-"]').forEach((button) => {
-      if (draft.locks.includes(button.dataset.genericResultLock)) button.click();
-    });
-  }
-  const browsed = missions.findIndex((card) => card.name === draft.browsed);
-  if (browsed >= 0) show(browsed);
+  restoreDraft(history.state?.summonDraft || readDraft());
   goTo(location.hash.slice(1), true);
 })();

@@ -79,7 +79,11 @@ async function connect(wsUrl) {
 async function waitFor(test, timeout = 5000) {
   const started = Date.now();
   while (Date.now() - started < timeout) {
-    if (await test()) return;
+    try {
+      if (await test()) return;
+    } catch (error) {
+      if (!/target navigated|context was destroyed|Cannot find context/i.test(error.message)) throw error;
+    }
     await new Promise((resolveWait) => setTimeout(resolveWait, 80));
   }
   throw new Error("等待網站狀態逾時");
@@ -105,7 +109,13 @@ async function run() {
     const page = await (await fetch("http://127.0.0.1:9229/json/new?about:blank", { method: "PUT" })).json();
     cdp = await connect(page.webSocketDebuggerUrl);
     await cdp.call("Page.enable"); await cdp.call("Runtime.enable");
-    const evaluate = async (expression) => (await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
+    const evaluate = async (expression) => {
+      try {
+        return (await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
+      } catch (error) {
+        throw new Error(`${error.message} while evaluating ${expression.slice(0, 120).trim()}`);
+      }
+    };
     const issues = [];
     const checkSummonRoom = async (size) => {
       const mobile = size.width <= 560;
@@ -128,7 +138,7 @@ async function run() {
         await evaluate('document.querySelector(\'[data-summon-step="1"]\').click()');
         await waitFor(() => evaluate('document.querySelector(".summon-mission-book").getAttribute("aria-busy") === "false"'));
       }
-      return evaluate(`(async () => {
+      const roundsProblem = await evaluate(`(async () => {
         const q = (selector) => document.querySelector(selector);
         const chosen = () => q(".summon-contract strong").textContent;
         const cards = () => [...document.querySelectorAll("#cardGrid .combo-results .battle-card")];
@@ -172,9 +182,38 @@ async function run() {
         q(lock).click();
         q('.summon-result-links [data-summon-page-link="altar"]').click();
         if (!onPage("altar") || count.value !== "2") return "returning to the altar lost the summon setup";
+        count.value = "3";
+        count.dispatchEvent(new Event("change", { bubbles: true }));
         q("[data-summon-draw]").click();
         await pause();
         if (chosen() !== mission || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "summon did not retain mission and lock";
+        if (cards().length !== 3) return "second summon did not produce three cards";
+        navigate("rounds");
+        if (!onPage("rounds") || !visible(".history-panel") || visible("#tabletopPlay")) return "round history did not open separately";
+        q('[data-history-pin-index="1"]').click();
+        await pause();
+        q('[data-pinned-history-index="0"]').click();
+        if (!onPage("result") || cards().length !== 2 || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "pinned round did not restore its cards and lock";
+        return "";
+      })()`);
+      if (roundsProblem) return roundsProblem;
+      const { currentIndex, entries } = await cdp.call("Page.getNavigationHistory");
+      for (const [offset, hash, count] of [[-1, "rounds"], [-2, "result", 3], [0, "result", 2]]) {
+        const target = entries[currentIndex + offset];
+        if (!target?.url.endsWith("#" + hash)) return "summon browser history did not preserve the navigation entry";
+        await cdp.call("Page.navigateToHistoryEntry", { entryId: target.id });
+        try {
+          await waitFor(() => evaluate(`document.body.dataset.summonPage === "${hash}" && location.hash === "#${hash}"
+            ${count ? '&& document.querySelectorAll("#cardGrid .combo-results .battle-card").length === ' + count : ""}`));
+        } catch { return "summon browser navigation did not restore the requested round"; }
+      }
+      return evaluate(`(async () => {
+        const q = (selector) => document.querySelector(selector);
+        const chosen = () => q(".summon-contract strong").textContent;
+        const cards = () => [...document.querySelectorAll("#cardGrid .combo-results .battle-card")];
+        const book = q(".summon-mission-book");
+        const count = q(".summon-count select");
+        const navigate = (page) => q('.summon-journey [data-summon-page-link="' + page + '"]').click();
         const previous = chosen();
         navigate("mission");
         let leaves = 0;
@@ -190,24 +229,14 @@ async function run() {
         observer.disconnect();
         if (previous === chosen() || chosen() !== book.firstElementChild.dataset.mission || leaves !== 6 || q(".summon-page-leaf")) return "random mission did not finish on the selected page";
         if (q(".summon-accept-label").textContent !== "前往祭壇") return "selected mission did not offer the altar action";
-        navigate("rounds");
-        if (!onPage("rounds") || !visible(".history-panel") || visible("#tabletopPlay")) return "round history did not open separately";
-        q('[data-history-pin-index="0"]').click();
-        q('[data-pinned-history-index="0"]').click();
-        if (!onPage("result") || chosen() !== previous || cards()[0]?.dataset.cardKey !== first) return "pinned round did not restore mission and cards";
-        history.back();
-        await pause();
-        if (!onPage("rounds")) return "browser back did not return to history";
-        history.forward();
-        await pause();
-        if (!onPage("result")) return "browser forward did not return to results";
         navigate("altar");
+        if (!q('.summon-journey [data-summon-page-link="result"]').disabled) return "old result remained available after changing missions";
         q('[data-summon-type="超能"]').click();
         q('[data-summon-type="異族"]').click();
         count.value = "6";
         count.dispatchEvent(new Event("change", { bubbles: true }));
         q("[data-summon-draw]").click();
-        await pause();
+        await new Promise((resolve) => setTimeout(resolve, 740));
         if (cards().length !== 6 || !cards().every((card) => card.dataset.rarity === "超能")) return "six-card summon did not respect new type";
         return "";
       })()`);
@@ -310,6 +339,11 @@ async function run() {
         const check = (ok, message) => { if (!ok) problems.push(message); };
         const pause = () => new Promise((resolve) => setTimeout(resolve, 560));
         const history = (id) => JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")[id] || [];
+        const waitForRecord = async (id, previous) => {
+          for (let tries = 0; tries < 25 && history(id)[0]?.id === previous; tries++) {
+            await new Promise((resolve) => setTimeout(resolve, 40));
+          }
+        };
         const keys = (selector) => [...document.querySelectorAll(selector)].map((card) => card.dataset.cardKey);
         const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         const select = (id) => {
@@ -365,6 +399,7 @@ async function run() {
         await draw();
         const groupCards = () => [...document.querySelectorAll(".survival-group-card")].map((group) => [...group.querySelectorAll(".battle-card")].map((card) => card.dataset.cardKey));
         const teams = groupCards();
+        const beforeReroll = history("item-survival")[0]?.id;
         const environment = q(".survival-battle-board .environment-card")?.dataset.cardKey;
         const environmentLock = mobile ? '[data-mobile-result-lock="environment"]' : "[data-reel-stage-lock]";
         click(environmentLock);
@@ -374,6 +409,7 @@ async function run() {
         const rerolled = groupCards();
         check(teams.length > 1 && !same(teams[0], rerolled[0]) && same(teams.slice(1), rerolled.slice(1)), "adventure: reroll changed wrong teams");
         check(q(".survival-battle-board .environment-card")?.dataset.cardKey === environment, "adventure: reroll changed environment");
+        await waitForRecord("item-survival", beforeReroll);
         select("item-survival");
         replay(1);
         check(same(teams, groupCards()), "adventure: teams did not replay");
@@ -383,7 +419,9 @@ async function run() {
         const answer = q("#secretAnswerIndex");
         if (answer) { answer.value = "2"; answer.dispatchEvent(new Event("input", {bubbles:true})); }
         check(!has(".secret-board.is-revealed"), "secret: revealed before requested");
+        const beforeSecret = history("where-am-i")[0]?.id;
         click("[data-reveal-secret]");
+        await waitForRecord("where-am-i", beforeSecret);
         const revealed = q(".secret-banner h2")?.textContent;
         const secretId = history("where-am-i")[0]?.id;
         click("[data-restart-secret]");
@@ -393,7 +431,9 @@ async function run() {
         select("card-dictionary");
         click('[data-dictionary-deck="items"]');
         click("[data-dictionary-card-key]");
+        const beforeDictionary = history("card-dictionary")[0]?.id;
         click("#drawDictionaryCards");
+        await waitForRecord("card-dictionary", beforeDictionary);
         const chosen = keys("#dictionaryResult .battle-card");
         const dictId = history("card-dictionary")[0]?.id;
         click("#clearDictionaryDecks");
@@ -631,7 +671,7 @@ async function run() {
         await cdp.call("Page.navigate", { url: playUrl });
         await waitFor(() => evaluate(`location.pathname === "/website/play/${mode}/" && document.readyState === "complete"`));
         if (mode === "reality-summon") {
-          await evaluate('sessionStorage.removeItem("debatevision:summon-journey-v1")');
+          await evaluate('sessionStorage.removeItem("debatevision:summon-journey-v1"); history.replaceState(null, "", location.pathname)');
           await cdp.call("Page.reload");
           await waitFor(() => evaluate('document.readyState === "complete" && document.body.dataset.summonPage === "mission"'));
         }
@@ -700,9 +740,10 @@ async function run() {
               document.querySelector("[data-summon-random]").click();
               await new Promise((resolve) => setTimeout(resolve, 50));
               const changed = before !== document.querySelector(".summon-contract strong").textContent && !document.querySelector(".summon-page-leaf");
-              document.querySelector('.summon-journey [data-summon-page-link="result"]').click();
               return changed;
             })()`);
+            await evaluate("setTimeout(() => history.back(), 50); true");
+            await waitFor(() => evaluate('location.hash === "#result" && document.body.dataset.summonPage === "result"'));
             await cdp.call("Emulation.setEmulatedMedia", { features: [] });
             if (!quiet) issues.push(`${size.width}x${size.height} reduced-motion mission selection did not complete without a flip`);
           }

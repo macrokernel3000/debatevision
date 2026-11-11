@@ -12,6 +12,23 @@
       };
     }
 
+    function describeRound({ mode, variant, meta, cards, deckLabel }) {
+      return {
+        modeId: mode.id,
+        modeTitle: mode.title,
+        variant,
+        time: new Date().toISOString(),
+        meta,
+        cards: cards.map((card) => ({
+          name: card.name,
+          deckId: card.deckId,
+          deckLabel: card.deckLabel || deckLabel(card.deckId) || "",
+          rarity: card.rarity || "",
+          hooks: Array.isArray(card.hooks) ? [...card.hooks] : []
+        }))
+      };
+    }
+
     function cardsForEntry(entry) {
       return (entry?.cards || []).map((card) => {
         const sameName = options.cardsFrom(card.deckId).filter((candidate) => candidate.name === card.name);
@@ -105,6 +122,7 @@
     return Object.freeze({
       cardsForEntry,
       entryMeta,
+      describeRound,
       itemEnvironment,
       stageAndCards
     });

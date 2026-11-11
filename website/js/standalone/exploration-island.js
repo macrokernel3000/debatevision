@@ -35,30 +35,32 @@
   const replayId = params.get("replay");
 
   function rememberAdventure(destination, tools, id, drawCount) {
-    historyService.remember(historyScope, {
+    return historyService.remember(historyScope, {
       id,
       drawCount,
-      roundNumber: historyService.nextRound(historyScope),
       cards: [{ name: destination }, ...tools.map((name) => ({ name }))]
     });
   }
 
-  try {
-    const legacyKey = "debatevision.island.history.v1";
-    const stored = JSON.parse(localStorage.getItem(legacyKey));
-    if (Array.isArray(stored)) {
-      const existing = new Set(historyService.entries(historyScope).map(({ id }) => id));
-      for (const [index, entry] of [...stored.slice(0, 20).entries()].reverse()) {
-        const id = `legacy-${index}`;
-        if (existing.has(id) || !locations.some(({ name }) => name === entry?.destination) ||
-            !Array.isArray(entry.tools)) continue;
-        rememberAdventure(entry.destination, entry.tools.filter((name) => toolCards.has(name)), id);
+  async function migrateLegacyHistory() {
+    try {
+      const legacyKey = "debatevision.island.history.v1";
+      const stored = JSON.parse(localStorage.getItem(legacyKey));
+      if (Array.isArray(stored)) {
+        const writes = [];
+        for (const [index, entry] of [...stored.slice(0, 20).entries()].reverse()) {
+          if (!locations.some(({ name }) => name === entry?.destination) || !Array.isArray(entry.tools)) continue;
+          writes.push(rememberAdventure(entry.destination, entry.tools.filter((name) => toolCards.has(name)), `legacy-${index}`));
+        }
+        await Promise.all(writes);
+        if (!historyService.storageUnavailable) localStorage.removeItem(legacyKey);
+        historyView.render(historyScope);
       }
-      if (!historyService.storageUnavailable) localStorage.removeItem(legacyKey);
+    } catch {
+      // Keep playing when the old history cannot be read.
     }
-  } catch {
-    // Keep playing when the old history cannot be read.
   }
+  migrateLegacyHistory();
   let spinning = false;
   let selected = [];
   let locked = new Set();
@@ -145,22 +147,21 @@
     location.assign(url);
   }
 
-  historyContainer.addEventListener("click", (event) => {
+  historyContainer.addEventListener("click", async (event) => {
     const recent = event.target.closest("[data-history-pin-index]");
     const pinned = event.target.closest("[data-pinned-unpin-index]");
     if (!recent && !pinned) {
       if (!event.target.closest("button")) replayHistoryItem(event.target.closest(".history-item"));
       return;
     }
-    const result = recent
-      ? historyService.togglePin(historyScope, recent.dataset.historyPinIndex)
-      : historyService.unpin(historyScope, pinned.dataset.pinnedUnpinIndex);
+    const key = (recent || pinned).closest(".history-item").dataset.historyKey;
+    const result = await (recent ? historyService.togglePin(historyScope, key) : historyService.unpin(historyScope, key));
     historyStatus.hidden = !result.full;
     historyStatus.textContent = result.full ? "釘選已滿，請先取消一筆釘選。" : "";
     if (!result.changed) return;
     historyView.render(historyScope);
     if (recent) {
-      historyContainer.querySelector(`[data-history-pin-index="${recent.dataset.historyPinIndex}"]`)?.focus();
+      historyContainer.querySelector(`[data-history-key="${key}"] [data-history-pin-index]`)?.focus();
     } else {
       historyContainer.querySelector("[data-pinned-unpin-index], [data-history-pin-index]")?.focus();
     }
@@ -174,10 +175,10 @@
 
   function replayHistoryItem(item) {
     if (!item || spinning) return;
-    const index = item.dataset.pinnedHistoryIndex;
-    const entry = index === undefined
-      ? historyService.entry(historyScope, item.dataset.historyIndex)
-      : historyService.pinnedEntry(historyScope, index);
+    const key = item.dataset.historyKey;
+    const entry = item.matches("[data-pinned-history-index]")
+      ? historyService.pinnedEntry(historyScope, key)
+      : historyService.entry(historyScope, key);
     if (!entry?.cards?.length) return;
     const url = new URL(location.href);
     url.searchParams.set("destination", entry.cards[0].name);
@@ -290,8 +291,8 @@
     recordBackpack();
   }
 
-  function recordBackpack() {
-    rememberAdventure(destinationName, selected, undefined, Number(count.value));
+  async function recordBackpack() {
+    await rememberAdventure(destinationName, selected, undefined, Number(count.value));
     historyView.render(historyScope);
   }
 

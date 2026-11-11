@@ -525,30 +525,19 @@ function renderDrawHistory() {
   historyView.render(historyScope());
 }
 
-function rememberDraw(cards, options = {}) {
+async function rememberDraw(cards, options = {}) {
   if (!Array.isArray(cards) || !cards.length) return;
   if (activeMode.cardMode === "secretPlace" && !options.includeSecret) return;
-  const scope = historyScope();
-  const entry = {
-    modeId: activeMode.id,
-    modeTitle: activeMode.title,
-    variant: historyVariantLabel(),
-    roundNumber: historyService.nextRound(scope),
-    time: new Date().toISOString(),
-    meta: historyReplay.entryMeta(activeMode, survivalState) || {
-      salesVariant: activeMode.cardMode === "salesPitch" ? salesState.variant : undefined,
-      metaphorVariant: activeMode.cardMode === "metaphorCompass" ? metaphorState.variant : undefined
-    },
-    cards: cards.map((card) => ({
-      name: card.name,
-      deckId: card.deckId,
-      deckLabel: card.deckLabel || decks[card.deckId]?.label || "",
-      rarity: card.rarity || "",
-      hooks: Array.isArray(card.hooks) ? [...card.hooks] : []
-    }))
+  const meta = historyReplay.entryMeta(activeMode, survivalState) || {
+    salesVariant: activeMode.cardMode === "salesPitch" ? salesState.variant : undefined,
+    metaphorVariant: activeMode.cardMode === "metaphorCompass" ? metaphorState.variant : undefined,
+    summonLocks: activeMode.cardMode === "summonMission" ? [...genericLockBucket().locks] : undefined
   };
-  historyService.remember(scope, entry);
+  const saved = await historyService.remember(historyScope(), historyReplay.describeRound({
+    mode: activeMode, variant: historyVariantLabel(), meta, cards, deckLabel: (id) => decks[id]?.label
+  }));
   renderDrawHistory();
+  return saved;
 }
 
 function rememberSecretAnswer(card) {
@@ -574,9 +563,13 @@ function restoreStoredHistoryEntry(entry, options = {}) {
       resultsView.empty("這筆舊紀錄缺少任務，請重新抽一場。");
       drawState.stageCard = null;
     } else {
-      genericLockBucket().cards.stage = stage;
+      const bucket = genericLockBucket();
+      bucket.cards.stage = stage;
+      const locks = options.locks ?? entry.meta?.summonLocks ?? options.fallbackLocks;
+      const slots = roles.map((_, index) => `card-${index}`);
+      if (Array.isArray(locks)) bucket.locks = new Set(slots.filter((slot) => locks.includes(slot)));
       drawCount.value = roles.length;
-      window.DEBATE_SUMMON_ROOM?.restore(stage, entry.id);
+      window.DEBATE_SUMMON_ROOM?.restore(stage, historyService.entryKey(entry));
       renderCombo(stage, roles, "本輪任務", { hideStageInDesktopResults: true });
     }
   } else if (kind === "itemEnvironment") {
@@ -627,14 +620,13 @@ function restoreStoredHistoryEntry(entry, options = {}) {
   return true;
 }
 
-function restoreHistoryEntry(index, options = {}) {
-  return restoreStoredHistoryEntry(historyService.entry(historyScope(), index), options);
+function restoreHistoryItem(item, options = {}) {
+  const key = item.dataset.historyKey;
+  const entry = item.matches("[data-pinned-history-index]")
+    ? historyService.pinnedEntry(historyScope(), key)
+    : historyService.entry(historyScope(), key);
+  return restoreStoredHistoryEntry(entry, options);
 }
-
-function restorePinnedHistoryEntry(index, options = {}) {
-  return restoreStoredHistoryEntry(historyService.pinnedEntry(historyScope(), index), options);
-}
-
 const deckCovers = window.DebateVisionDeckCovers.create({ cardKey, cardsFrom, getActiveMode: () => activeMode, iconFor, isMobileView: isMobileAppView, normalizeCard, selectedKeysForDeck });
 const { cards: mobileDeckCards, cover: sharedDeckCover, target: mobileDeckTarget } = deckCovers;
 
@@ -1259,13 +1251,14 @@ function stopDraw() {
 }
 
 function finishDraw(selected) {
-  if (selected.length) rememberDraw(selected);
+  const saved = selected.length ? rememberDraw(selected) : undefined;
   stopDraw();
   if (activeMode.cardMode !== "secretPlace" && activeMode.cardMode !== "cardDictionary" && isMobileAppView()) {
     document.body.classList.add("has-mobile-draw-result");
     setMobileHistoryVisible(false);
   }
   renderAll();
+  return saved;
 }
 
 function spinDraw() {
@@ -1461,8 +1454,21 @@ window.DebateVisionMobileApi = {
   get summonMissions() { return selectedCardsFrom("missions"); },
   get availableSummons() { return selectedSummonCards().length; },
   summonCardImage: imageService.imageForCard,
-  drawSummon() { const cards = drawResult(); if (!cards.length) return ""; finishDraw(cards); return historyService.entry(historyScope(), 0)?.id; },
-  restoreSummonRound(id) { return restoreStoredHistoryEntry([...historyService.entries(historyScope()), ...historyService.pinnedEntries(historyScope())].find((entry) => entry.id === id)); },
+  async drawSummon() {
+    const cards = drawResult();
+    const saved = cards.length && await finishDraw(cards);
+    return saved && historyService.entryKey(saved);
+  },
+  restoreSummonRound(key, locks) {
+    const scope = historyScope();
+    return restoreStoredHistoryEntry(historyService.entry(scope, key) || historyService.pinnedEntry(scope, key), { locks });
+  },
+  updateSummonLocks(key, locks) { return historyService.updateSummonLocks(historyScope(), key, locks); },
+  clearSummonResult() {
+    delete genericLockState.byMode[activeMode.id];
+    drawState.stageCard = null;
+    renderEmptyState();
+  },
   resetSummonPool() { resetDeckSelectionToDefault("summons"); renderAll(); },
   get survivalDeckSelection() { return survivalState.deckSelection; },
   get survivalGroupCount() { return survivalState.groupCount; },
@@ -1490,8 +1496,7 @@ window.DebateVisionMobileApi = {
   renderMobileCardModal,
   renderReelCard,
   rerollSurvivalGroup: survivalResults.rerollGroup,
-  restoreHistoryEntry,
-  restorePinnedHistoryEntry,
+  restoreHistoryItem,
   resetDeckSelectionToDefault,
   selectedKeysForDeck,
   setActivityMenu,
@@ -1522,10 +1527,7 @@ libraryTools.addEventListener("click", (event) => {
 
 function handleHistoryItemOpen(item, options = {}) {
   if (!item) return;
-  const isPinnedItem = item.dataset.pinnedHistoryIndex !== undefined;
-  const restored = isPinnedItem
-    ? restorePinnedHistoryEntry(item.dataset.pinnedHistoryIndex, options)
-    : restoreHistoryEntry(item.dataset.historyIndex, options);
+  const restored = restoreHistoryItem(item, options);
   if (!restored) return;
   historyView.activate(item);
   if (!options.skipScroll) {
@@ -1533,20 +1535,20 @@ function handleHistoryItemOpen(item, options = {}) {
   }
 }
 
-drawHistory?.addEventListener("click", (event) => {
+drawHistory?.addEventListener("click", async (event) => {
   const unpinButton = event.target.closest("[data-pinned-unpin-index]");
   if (unpinButton) {
     event.stopPropagation();
-    historyService.unpin(historyScope(), unpinButton.dataset.pinnedUnpinIndex);
-    historyView.render(historyScope());
+    await historyService.unpin(historyScope(), unpinButton.closest(".history-item").dataset.historyKey);
+    renderDrawHistory();
     return;
   }
   const pinButton = event.target.closest("[data-history-pin-index]");
   if (pinButton) {
     event.stopPropagation();
-    const result = historyService.togglePin(historyScope(), pinButton.dataset.historyPinIndex);
+    const result = await historyService.togglePin(historyScope(), pinButton.closest(".history-item").dataset.historyKey);
     if (result.full) window.alert(`最多可釘選 ${result.limit} 場紀錄。`);
-    historyView.render(historyScope());
+    renderDrawHistory();
     return;
   }
   if (isMobileAppView()) return;
@@ -1615,7 +1617,7 @@ document.addEventListener("click", (event) => {
   lockButton.querySelector("b").textContent = locks.has(slot) ? "已鎖定" : "鎖定";
   lockButton.closest(".battle-card")?.classList.toggle("is-mobile-result-locked", locks.has(slot));
   if (slot === "stage" && activeMode.cardMode === "summonMission") renderReelCard();
-  window.DEBATE_SUMMON_ROOM?.saveDraft();
+  window.DEBATE_SUMMON_ROOM?.saveLocks();
 });
 
 window.DebateVisionDeckControlEvents.bind({

@@ -117,6 +117,52 @@ const growth = { name: "成長", deckId: "concepts" };
 assert.equal(replay.cardsForEntry({ cards: [{ ...growth, rarity: "需求" }] })[0].rarity, "需求");
 assert.equal(replay.cardsForEntry({ cards: [growth] })[0].rarity, "概念");
 
+const saved = new Map();
+let denyWrites = false;
+let queue = Promise.resolve();
+sandbox.window.localStorage = {
+  getItem: (key) => saved.get(key) ?? null,
+  setItem: (key, value) => {
+    if (denyWrites) throw new Error("storage full");
+    saved.set(key, value);
+  }
+};
+sandbox.window.navigator = { locks: { request: (key, action) => queue = queue.then(action) } };
+vm.runInContext(
+  fs.readFileSync(path.join(root, "website/js/services/history-service.js"), "utf8"),
+  sandbox,
+  { filename: "history-service.js" }
+);
+const { create } = sandbox.window.DEBATE_HISTORY_SERVICE;
+const a = create();
+const b = create();
+const scope = "reality-summon";
+const [one, two] = await Promise.all([
+  a.remember(scope, { cards: summonCards }),
+  b.remember(scope, { cards: summonCards })
+]);
+assert.equal(one.roundNumber, 1);
+assert.equal(two.roundNumber, 2);
+assert.equal(a.entries(scope).length, 2);
+const firstKey = a.entryKey(one);
+await a.togglePin(scope, firstKey);
+await b.updateSummonLocks(scope, firstKey, ["card-0"]);
+assert.equal(a.pinnedEntry(scope, firstKey).meta.summonLocks[0], "card-0");
+await b.unpin(scope, firstKey);
+assert.equal(a.pinnedEntries(scope).length, 0);
+denyWrites = true;
+const unsaved = await a.remember("wonder-island", { cards: [environment] });
+assert.equal(a.storageUnavailable, true);
+assert.equal(a.entries("wonder-island")[0].id, unsaved.id);
+denyWrites = false;
+await b.clearScope(scope);
+await b.remember("wonder-island", { cards: [environment] });
+await a.remember("wonder-island", { cards: [environment] });
+assert.equal(b.entries("wonder-island").length, 3);
+assert.equal(new Set(b.entries("wonder-island").map((entry) => entry.roundNumber)).size, 3);
+assert.equal(b.entries(scope).length, 0);
+assert.equal(a.storageUnavailable, false);
+
 console.log("歷史回放檢查通過。");
 console.log("- 舊冒險紀錄可推回分組");
 console.log("- 新紀錄保存分組設定");

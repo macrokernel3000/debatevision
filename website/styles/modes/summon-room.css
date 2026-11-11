@@ -122,7 +122,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-mission-description { margin: 0; font-size: .92rem; line-height: 1.62; }
 .summon-mission-tag { margin: 8px 0 0; color: #744b34; font-size: .74rem; font-weight: 800; }
 .summon-mission-tag:empty { display: none; }
-.summon-deck-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+.summon-deck-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
 .summon-deck-controls > .summon-primary { margin-left: auto; }
 .summon-pagination { display: flex; align-items: center; gap: 5px; }
 .summon-position { min-width: 53px; text-align: center; color: var(--summon-gold); font: 700 .75rem/1.2 ui-monospace, Consolas, monospace; }
@@ -225,6 +225,26 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   .summon-altar-art { aspect-ratio: 1.85; background-image: url("../../../assets/backgrounds/banners/reality-summon-altar-mobile.webp"); }
   body[data-summon-ready] .cards-zone .section-head { flex-wrap: wrap; gap: 8px; }
   body[data-summon-ready] .history-recent-column { order: -2; }
+}
+@media (max-width: 560px) and (max-height: 740px) {
+  .summon-altar { position: relative; isolation: isolate; }
+  .summon-altar-art {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 74px;
+    aspect-ratio: auto;
+    border: 0;
+    mask-image: linear-gradient(#000, transparent);
+  }
+  .summon-altar-art::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #241c2db8, transparent 72%);
+    content: "";
+  }
+  .summon-altar-copy { position: relative; }
+  .summon-altar .summon-heading > span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .summon-altar.is-summoning .summon-altar-art span { animation: none; }
