@@ -45,6 +45,13 @@
       return entry?.meta?.survivalVariant === "battle" || String(entry?.variant || "").startsWith("冒險版");
     }
 
+    function salesLocks(entry, count) {
+      const locks = entry.meta?.salesLocks;
+      if (!Array.isArray(locks)) return [];
+      const slots = ["challenge", ...Array.from({ length: count }, (_, index) => `product-${index}`)];
+      return slots.filter((slot) => locks.includes(slot));
+    }
+
     function groupCountFor(entry, memberCount) {
       const stored = Number(entry?.meta?.groupCount);
       if (stored > 0) return stored;
@@ -123,6 +130,7 @@
       cardsForEntry,
       entryMeta,
       describeRound,
+      salesLocks,
       itemEnvironment,
       stageAndCards
     });

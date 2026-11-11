@@ -114,13 +114,13 @@
       });
     }
 
-    function updateSummonLocks(scope, key, summonLocks) {
+    function updateRoundLocks(scope, key, field, locks) {
       return transact(() => {
         for (const storage of [storageKey, pinnedStorageKey]) {
           if (!(read(storage)[scope] || []).some((item) => entryKey(item) === key)) continue;
           change(storage, (data) => {
             if (data[scope]) data[scope] = data[scope].map((item) => (
-              entryKey(item) === key ? { ...item, meta: { ...item.meta, summonLocks } } : item
+              entryKey(item) === key ? { ...item, meta: { ...item.meta, [field]: locks } } : item
             ));
           });
         }
@@ -159,7 +159,7 @@
       pinnedEntry,
       togglePin,
       unpin,
-      updateSummonLocks,
+      updateRoundLocks,
       exportScope,
       clearScope,
       watch,

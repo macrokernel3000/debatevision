@@ -524,25 +524,21 @@ const historyView = window.DebateVisionHistory.create({
 function renderDrawHistory() {
   historyView.render(historyScope());
 }
-
 async function rememberDraw(cards, options = {}) {
-  if (!Array.isArray(cards) || !cards.length) return;
-  if (activeMode.cardMode === "secretPlace" && !options.includeSecret) return;
+  if (!Array.isArray(cards) || !cards.length || (activeMode.cardMode === "secretPlace" && !options.includeSecret)) return;
   const meta = historyReplay.entryMeta(activeMode, survivalState) || {
     salesVariant: activeMode.cardMode === "salesPitch" ? salesState.variant : undefined,
     metaphorVariant: activeMode.cardMode === "metaphorCompass" ? metaphorState.variant : undefined,
-    summonLocks: activeMode.cardMode === "summonMission" ? [...genericLockBucket().locks] : undefined
+    summonLocks: activeMode.cardMode === "summonMission" ? [...genericLockBucket().locks] : undefined,
+    salesLocks: window.DEBATE_SALES_ROOM ? [...genericLockBucket().locks] : undefined
   };
+  const confirmSalesRound = window.DEBATE_SALES_ROOM?.pendingRound();
   const saved = await historyService.remember(historyScope(), historyReplay.describeRound({
     mode: activeMode, variant: historyVariantLabel(), meta, cards, deckLabel: (id) => decks[id]?.label
   }));
   renderDrawHistory();
+  confirmSalesRound?.(historyService.entryKey(saved));
   return saved;
-}
-
-function rememberSecretAnswer(card) {
-  if (!card) return;
-  rememberDraw([card], { includeSecret: true });
 }
 
 function restoreStoredHistoryEntry(entry, options = {}) {
@@ -600,7 +596,9 @@ function restoreStoredHistoryEntry(entry, options = {}) {
     const challenge = salesState.noConcept ? modeControllers.salesPitch.noConceptCard : first;
     if (salesState.variant === "target") salesState.audienceDeck = challenge.deckId;
     drawCount.value = products.length;
+    if (window.DEBATE_SALES_ROOM) genericLockBucket().locks = new Set(historyReplay.salesLocks(entry, products.length));
     renderSalesPair(products, challenge, { left: "我的產品", right: modeControllers.salesPitch.challengeLabels[salesState.variant] });
+    window.DEBATE_SALES_ROOM?.identify(historyService.entryKey(entry));
   } else if (kind === "cardDictionary") {
     dictionaryView.restore(cards);
   } else if (kind === "secretPlace") {
@@ -1038,7 +1036,7 @@ const secretPlace = window.DebateVisionSecretPlace.create({
   getActiveDeck: () => activeLibrary,
   getActiveMode: () => activeMode,
   getDeckLabel: () => decks[activeLibrary]?.label || activeMode.primaryLabel || "詞庫",
-  rememberAnswer: rememberSecretAnswer,
+  rememberAnswer: (card) => { if (card) rememberDraw([card], { includeSecret: true }); },
   uiText,
   view: secretPlaceView
 });
@@ -1072,11 +1070,11 @@ function renderPoolWarning() {
   return [];
 }
 
+function pruneResultLocks(prefix, count) {
+  for (let index = count; index < 6; index++) genericLockBucket().locks.delete(`${prefix}-${index}`);
+}
 function renderCombo(environment, cards, label, options = {}) {
-  const { locks } = genericLockBucket();
-  for (const slot of locks) {
-    if (slot.startsWith("card-") && Number(slot.slice(5)) >= cards.length) locks.delete(slot);
-  }
+  pruneResultLocks("card", cards.length);
   drawState.stageCard = environment;
   renderReelCard(environment || {
     name: "無異境",
@@ -1126,6 +1124,7 @@ function renderMetaphorCompass(concepts, relation) {
 }
 
 function renderSalesPair(items, challenge, labels) {
+  pruneResultLocks("product", items.length);
   drawState.stageCard = challenge;
   if (isMobileAppView()) {
     resultsView.combo(challenge, items, {
@@ -1459,11 +1458,11 @@ window.DebateVisionMobileApi = {
     const saved = cards.length && await finishDraw(cards);
     return saved && historyService.entryKey(saved);
   },
-  restoreSummonRound(key, locks) {
+  restoreRound(key, locks) {
     const scope = historyScope();
     return restoreStoredHistoryEntry(historyService.entry(scope, key) || historyService.pinnedEntry(scope, key), { locks });
   },
-  updateSummonLocks(key, locks) { return historyService.updateSummonLocks(historyScope(), key, locks); },
+  updateRoundLocks(key, field, locks) { return historyService.updateRoundLocks(historyScope(), key, field, locks); },
   clearSummonResult() {
     delete genericLockState.byMode[activeMode.id];
     drawState.stageCard = null;
@@ -1618,6 +1617,7 @@ document.addEventListener("click", (event) => {
   lockButton.closest(".battle-card")?.classList.toggle("is-mobile-result-locked", locks.has(slot));
   if (slot === "stage" && activeMode.cardMode === "summonMission") renderReelCard();
   window.DEBATE_SUMMON_ROOM?.saveLocks();
+  window.DEBATE_SALES_ROOM?.saveLocks();
 });
 
 window.DebateVisionDeckControlEvents.bind({

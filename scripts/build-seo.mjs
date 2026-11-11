@@ -210,6 +210,36 @@ function summonTable(steps) {
         </section>`;
 }
 
+function salesDesk(variants) {
+  return `<section class="sales-desk" aria-label="本輪推銷" hidden>
+            <div class="sales-brief">
+              <p class="sales-variant-name"></p>
+              <p class="sales-brief-label"></p>
+              <h3 class="sales-challenge-name"></h3>
+              <p class="sales-challenge-copy"></p>
+              <label class="sales-product-picker">主推商品 <select></select></label>
+              <p class="sales-product-copy"></p>
+            </div>
+            <div class="sales-dialogue">
+              <ol class="sales-phase-list" aria-label="推銷進度">
+                <li>推銷</li><li>拒買理由</li><li>回應</li><li>購買決定</li>
+              </ol>
+              <h3 class="sales-phase-title" tabindex="-1"></h3>
+              <p class="sales-phase-copy"></p>
+              <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
+                <button type="button" aria-pressed="false">會買</button>
+                <button type="button" aria-pressed="false">再考慮</button>
+                <button type="button" aria-pressed="false">不買</button>
+              </div>
+              <div class="sales-dialogue-actions">
+                <button type="button" data-sales-back>回上一步</button>
+                <button type="button" data-sales-next></button>
+              </div>
+            </div>
+            ${Object.entries(variants).map(([id, guide]) => `<template data-sales-guide="${id}" ${Object.entries(guide).map(([key, value]) => `data-${key}="${escapeHtml(value)}"`).join(" ")}></template>`).join("")}
+          </section>`;
+}
+
 function playPage(template, mode, seo) {
   const id = escapeHtml(mode.id);
   const title = escapeHtml(mode.title);
@@ -263,7 +293,17 @@ function playPage(template, mode, seo) {
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
     html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=summon-pool"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=sales-desk"></script>\n  </body>');
+  }
+  if (mode.id === "sales-command") {
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-desk" />\n  </head>');
+    html = html.replace('<div class="play-room-guide">', `<nav class="sales-navigation" aria-label="銷售密令操作" hidden>
+        <button type="button" data-sales-screen-link="setup">開局設定</button>
+        <button type="button" data-sales-screen-link="round">本輪推銷</button>
+        <button type="button" data-sales-screen-link="history">活動紀錄</button>
+      </nav>\n      <div class="play-room-guide">`);
+    html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=sales-desk"></script>\n  </body>');
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }

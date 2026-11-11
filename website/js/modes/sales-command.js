@@ -39,7 +39,8 @@
   }
 
   function drawStory(ctx) {
-    const concept = ctx.salesNoConcept ? null : ctx.lockedResultCard?.("challenge", ["concepts"]) || ctx.pickFrom("concepts", 1)[0];
+    const locked = ctx.lockedResultCard?.("challenge", ["concepts"]);
+    const concept = ctx.salesNoConcept ? null : (locked?.name !== noConceptCard.name && locked) || ctx.pickFrom("concepts", 1)[0];
     const items = (ctx.drawWithLockedSlots?.("product", ctx.count, ctx.selectedCardsFrom("items")) || ctx.pickFrom("items", ctx.count)).map((card) => ctx.cardWithSalesStoryHooks(card, concept));
     if ((!ctx.salesNoConcept && !concept) || items.length < ctx.count) return ctx.renderPoolWarning();
     const stageCard = concept || noConceptCard;

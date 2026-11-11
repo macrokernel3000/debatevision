@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
+    <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-desk" />
   </head>
   <body data-play-mode="sales-command">
     <main class="app-shell">
@@ -105,6 +106,11 @@
           </picture>
         </div>
       </section>
+      <nav class="sales-navigation" aria-label="銷售密令操作" hidden>
+        <button type="button" data-sales-screen-link="setup">開局設定</button>
+        <button type="button" data-sales-screen-link="round">本輪推銷</button>
+        <button type="button" data-sales-screen-link="history">活動紀錄</button>
+      </nav>
       <div class="play-room-guide"><details>
         <summary>玩法指引與難度</summary>
         <p class="play-room-question"><strong>開場提問</strong><span>哪一種人會在什麼時候想買這件商品？試著對那個人說第一句推銷詞。</span></p>
@@ -240,6 +246,33 @@
             <p class="eyebrow" data-ui-text="section.drawn.eyebrow">Drawn Cards</p>
             <h2 data-ui-text="section.drawn.title">本輪卡牌</h2>
           </div>
+          <section class="sales-desk" aria-label="本輪推銷" hidden>
+            <div class="sales-brief">
+              <p class="sales-variant-name"></p>
+              <p class="sales-brief-label"></p>
+              <h3 class="sales-challenge-name"></h3>
+              <p class="sales-challenge-copy"></p>
+              <label class="sales-product-picker">主推商品 <select></select></label>
+              <p class="sales-product-copy"></p>
+            </div>
+            <div class="sales-dialogue">
+              <ol class="sales-phase-list" aria-label="推銷進度">
+                <li>推銷</li><li>拒買理由</li><li>回應</li><li>購買決定</li>
+              </ol>
+              <h3 class="sales-phase-title" tabindex="-1"></h3>
+              <p class="sales-phase-copy"></p>
+              <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
+                <button type="button" aria-pressed="false">會買</button>
+                <button type="button" aria-pressed="false">再考慮</button>
+                <button type="button" aria-pressed="false">不買</button>
+              </div>
+              <div class="sales-dialogue-actions">
+                <button type="button" data-sales-back>回上一步</button>
+                <button type="button" data-sales-next></button>
+              </div>
+            </div>
+            <template data-sales-guide="supply" data-title="供需版" data-label="客戶需求" data-pitch="說出顧客在什麼場合遇到麻煩，再示範你選的商品會怎麼幫上忙。" data-question="你已經有別的辦法。問推銷者，新商品能替你省下什麼，或多解決哪一件事？" data-reply="比較兩種做法。指出商品在哪個情況更適合，並說明哪個情況你反而會建議顧客用原本的方法。"></template><template data-sales-guide="story" data-title="故事版" data-label="故事主題" data-pitch="講兩個短場景。先說人物遇到什麼，再說用過商品後，哪件事真的變得不同。有主題牌時，把它融進故事。" data-question="如果把故事裡的商品拿走，結局還會一樣嗎？請推銷者指出一個可看見的變化。" data-reply="補上一個可以示範或查證的細節，讓顧客知道這個變化為什麼和商品有關。"></template><template data-sales-guide="target" data-title="目標版" data-label="目標顧客" data-pitch="把眼前的人當成卡上的顧客。先說他現在要完成什麼，再用這件商品幫他做成其中一件事。" data-question="用顧客的身分提出一個拒買理由。可以是預算、使用限制，或他已經有替代品。" data-reply="回應剛才的拒買理由。調整用法或提出一次小試用，說明怎麼讓這位顧客判斷值不值得買。"></template>
+          </section>
           <div class="mobile-result-actions" id="mobileResultActions" data-ui-surface="mobile"></div>
           <div class="round-result">
             <div class="reel" id="reel" aria-live="polite"></div>
@@ -315,7 +348,7 @@
     <script src="./js/mode-lifecycle.js"></script>
     <script src="./js/modes/item-environment.js?v=20260820-1"></script>
     <script src="./js/modes/importance-duel.js?v=20261109-2"></script>
-    <script src="./js/modes/sales-command.js?v=20261109-2"></script>
+    <script src="./js/modes/sales-command.js?v=sales-desk"></script>
     <script src="./js/modes/metaphor-compass.js?v=20261109-2"></script>
     <script src="./js/modes/secret-place.js"></script>
     <script src="./js/modes/reality-summon.js?v=mission-room"></script>
@@ -323,8 +356,8 @@
     <script src="./js/core/ui-text.js?v=20260719-1"></script>
     <script src="./js/core/card-hooks.js?v=20260720-1"></script>
     <script src="./js/core/decks.js?v=20261110-age"></script>
-    <script src="./js/services/history-service.js?v=round-replay"></script>
-    <script src="./js/services/history-replay.js?v=round-replay"></script>
+    <script src="./js/services/history-service.js?v=sales-desk"></script>
+    <script src="./js/services/history-replay.js?v=sales-desk"></script>
     <script src="./js/services/timer-service.js?v=20261110-2"></script>
     <script src="./js/services/image-service.js?v=20261109-1"></script>
     <script src="./js/services/survival-result-service.js?v=20260721-1"></script>
@@ -352,7 +385,8 @@
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
     <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
-    <script src="./js/app.js?v=summon-pool"></script>
+    <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
+    <script src="./js/standalone/sales-room.js?v=sales-desk"></script>
   </body>
 </html>

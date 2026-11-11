@@ -1,0 +1,211 @@
+(() => {
+  const api = window.DebateVisionMobileApi;
+  const desk = document.querySelector(".sales-desk");
+  if (!desk || api?.activeMode.id !== "sales-command") return;
+
+  const body = document.body;
+  const grid = document.querySelector("#cardGrid");
+  const navigation = document.querySelector(".sales-navigation");
+  const historyPanel = document.querySelector(".history-panel");
+  const views = { setup: document.querySelector("#tabletopSetup"), round: document.querySelector("#tabletopPlay"), history: historyPanel };
+  const heading = views.round.querySelector(".section-head");
+  const timerDock = document.querySelector(".activity-room-tools");
+  const timer = timerDock?.querySelector("#floatingTimer");
+  const links = [...navigation.querySelectorAll("[data-sales-screen-link]")];
+  const guides = new Map([...desk.querySelectorAll("[data-sales-guide]")].map(({ dataset }) => [dataset.salesGuide, dataset]));
+  const picker = desk.querySelector("select");
+  const productCopy = desk.querySelector(".sales-product-copy");
+  const progress = [...desk.querySelectorAll(".sales-phase-list li")];
+  const title = desk.querySelector(".sales-phase-title");
+  const prompt = desk.querySelector(".sales-phase-copy");
+  const verdicts = desk.querySelector(".sales-verdict");
+  const back = desk.querySelector("[data-sales-back]");
+  const next = desk.querySelector("[data-sales-next]");
+  const storageKey = "debatevision:sales-desk-v1";
+  const roundKeys = new WeakMap();
+  const phases = [
+    { title: "把商品介紹給顧客", prompt: "pitch", next: "請顧客提出拒買理由" },
+    { title: "說出你為什麼暫時不買", prompt: "question", next: "交給推銷者回應" },
+    { title: "回應顧客的顧慮", prompt: "reply", next: "請顧客做決定" },
+    { title: "你願意買嗎？", next: "交換角色，再試一次" }
+  ];
+  let screen = "setup";
+  let beforeHistory = "setup";
+  let board;
+  let products = [];
+  let guide;
+  let phase = 0;
+  let verdict;
+  let resume;
+  let pendingLocks;
+
+  const renderedBoard = () => grid.querySelector(".sales-result-board, .combo-board");
+  const lockedSlots = (result) => [...result.querySelectorAll('[data-generic-result-lock][aria-pressed="true"]')]
+    .map((button) => button.dataset.genericResultLock);
+
+  function saveDraft() {
+    try {
+      const key = board && roundKeys.get(board);
+      if (key) sessionStorage.setItem(storageKey, JSON.stringify({
+        key, phase, screen, beforeHistory, product: picker.selectedIndex, verdict: [...verdicts.children].indexOf(verdict)
+      }));
+      else if (!board) sessionStorage.removeItem(storageKey);
+    } catch { /* The current round can still be played in memory. */ }
+  }
+
+  function pendingRound() {
+    const result = renderedBoard();
+    if (!result) return;
+    const initial = lockedSlots(result).join();
+    return (key) => {
+      roundKeys.set(result, key);
+      const locks = lockedSlots(result);
+      if (locks.join() !== initial) api.updateRoundLocks(key, "salesLocks", locks);
+      if (result === board) saveDraft();
+    };
+  }
+
+  function identify(key) {
+    const result = renderedBoard();
+    if (result) roundKeys.set(result, key);
+  }
+
+  function saveLocks() {
+    const key = board && roundKeys.get(board);
+    if (key) pendingLocks = api.updateRoundLocks(key, "salesLocks", lockedSlots(board));
+  }
+
+  function showScreen(requested, moveFocus = true) {
+    const page = requested === "round" && !board ? "setup" : requested;
+    if (page === "history" && screen !== "history") beforeHistory = screen;
+    screen = page;
+    body.dataset.salesScreen = page;
+    body.classList.toggle("has-mobile-draw-result", page !== "setup");
+    api.setMobileHistoryVisible(page === "history");
+    if (timer && page === "round") heading.append(timer);
+    else if (timer && timer.parentElement !== timerDock) timerDock.prepend(timer);
+    for (const link of links) {
+      link.disabled = link.dataset.salesScreenLink === "round" && !board;
+      if (link.dataset.salesScreenLink === page) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+    }
+    if (moveFocus) {
+      const view = views[page];
+      view.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    saveDraft();
+  }
+
+  function cardFor(control) {
+    const card = control.closest(".battle-card");
+    return { name: card.querySelector("h3").textContent, detail: card.querySelector(".card-lore").textContent };
+  }
+
+  function renderPhase(moveFocus = false) {
+    const step = phases[phase];
+    const decision = phase === phases.length - 1;
+    const product = products[picker.selectedIndex];
+    picker.disabled = phase > 0 || products.length === 1;
+    productCopy.textContent = product?.detail || "";
+    title.textContent = step.title;
+    prompt.textContent = decision
+      ? "顧客做出決定後，說出哪個理由最影響你。"
+      : guide[step.prompt];
+    for (const [index, item] of progress.entries()) {
+      if (index === phase) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    }
+    verdicts.hidden = !decision;
+    for (const button of verdicts.children) button.setAttribute("aria-pressed", String(button === verdict));
+    back.hidden = phase === 0;
+    next.textContent = step.next;
+    next.disabled = decision && !verdict;
+    if (moveFocus) title.focus();
+    saveDraft();
+  }
+
+  function renderRound() {
+    const result = renderedBoard();
+    if (result === board) return;
+    board = result;
+    if (!board) {
+      desk.hidden = true;
+      showScreen(screen === "round" ? "setup" : screen, false);
+      return;
+    }
+    const challenge = cardFor(board.querySelector('[data-generic-result-lock="challenge"]'));
+    products = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(cardFor);
+    guide = guides.get(board.dataset.salesVariant || api.salesVariant);
+    desk.querySelector(".sales-variant-name").textContent = guide.title;
+    desk.querySelector(".sales-brief-label").textContent = guide.label;
+    desk.querySelector(".sales-challenge-name").textContent = challenge.name;
+    desk.querySelector(".sales-challenge-copy").textContent = challenge.detail;
+    picker.replaceChildren(...products.map(({ name }) => new Option(name)));
+    phase = 0;
+    verdict = undefined;
+    const restored = resume?.key === roundKeys.get(board) ? resume : undefined;
+    resume = undefined;
+    if (restored) {
+      if (Number.isInteger(restored.phase) && phases[restored.phase]) phase = restored.phase;
+      if (Number.isInteger(restored.product) && products[restored.product]) picker.selectedIndex = restored.product;
+      if (Number.isInteger(restored.verdict)) verdict = verdicts.children[restored.verdict];
+      if (restored.beforeHistory === "round") beforeHistory = "round";
+    }
+    desk.hidden = false;
+    renderPhase();
+    showScreen(Object.hasOwn(views, restored?.screen) ? restored.screen : "round", !restored);
+  }
+
+  picker.addEventListener("change", () => renderPhase());
+  back.addEventListener("click", () => {
+    phase--;
+    renderPhase(true);
+  });
+  next.addEventListener("click", () => {
+    phase = (phase + 1) % phases.length;
+    if (phase === 0) verdict = undefined;
+    renderPhase(true);
+  });
+  verdicts.addEventListener("click", (event) => {
+    const choice = event.target.closest("button");
+    if (!choice) return;
+    verdict = choice;
+    renderPhase();
+  });
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-sales-screen-link]");
+    if (link && !link.disabled) showScreen(link.dataset.salesScreenLink);
+    if (event.target.closest('[data-mobile-nav="history"]')) {
+      event.stopPropagation();
+      showScreen(screen === "history" ? beforeHistory : "history");
+    }
+    if (screen !== "setup" && event.target.closest(".play-room-start")) {
+      event.preventDefault();
+      showScreen("setup");
+    }
+  }, true);
+  async function replay(event) {
+    if (event.target.closest("button")) return;
+    const item = event.target.closest("[data-history-index], [data-pinned-history-index]");
+    if (!item) return;
+    event.preventDefault();
+    event.stopPropagation();
+    await pendingLocks;
+    api.restoreHistoryItem(item);
+  }
+  historyPanel.addEventListener("click", replay, true);
+  historyPanel.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") replay(event);
+  }, true);
+  historyPanel.tabIndex = -1;
+  heading.querySelector(".eyebrow")?.remove();
+  heading.querySelector("h2").removeAttribute("data-ui-text");
+  heading.querySelector("h2").textContent = "本輪推銷";
+  navigation.hidden = false;
+  try { resume = JSON.parse(sessionStorage.getItem(storageKey)); } catch { /* Start a fresh round. */ }
+  window.DEBATE_SALES_ROOM = Object.freeze({ pendingRound, identify, saveLocks });
+  showScreen("setup", false);
+  new MutationObserver(renderRound).observe(grid, { childList: true });
+  if (resume?.key && api.restoreRound(resume.key)) renderRound();
+})();

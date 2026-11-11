@@ -81,7 +81,7 @@
   function saveLocks() {
     saveDraft();
     if (!roundId) return;
-    const write = api.updateSummonLocks(roundId, currentLocks());
+    const write = api.updateRoundLocks(roundId, "summonLocks", currentLocks());
     pendingLockWrite = write;
     write.finally(() => {
       if (pendingLockWrite === write) pendingLockWrite = undefined;
@@ -408,7 +408,7 @@
     resultMission = undefined;
     table.restore(draft.table);
     beforeRounds = draft.beforeRounds;
-    if (!draft.roundId || !api.restoreSummonRound(draft.roundId, draft.locks)) api.clearSummonResult();
+    if (!draft.roundId || !api.restoreRound(draft.roundId, draft.locks)) api.clearSummonResult();
     const selected = missions.find((card) => card.name === draft.mission);
     if (selected) restore(selected);
     if (["1", "2", "3", "4", "5", "6"].includes(draft.count)) api.drawCount.value = draft.count;

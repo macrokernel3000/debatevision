@@ -701,6 +701,11 @@ async function run() {
           await cdp.call("Page.reload");
           await waitFor(() => evaluate('document.readyState === "complete" && document.body.dataset.summonPage === "mission"'));
         }
+        if (mode === "sales-command") {
+          await evaluate('sessionStorage.removeItem("debatevision:sales-desk-v1")');
+          await cdp.call("Page.reload");
+          await waitFor(() => evaluate('document.readyState === "complete" && document.body.dataset.salesScreen === "setup"'));
+        }
         const loaded = await evaluate(`(() => {
           const room = document.querySelector("#play-room");
           const mode = document.body.dataset.activeMode;
@@ -801,6 +806,19 @@ async function run() {
             document.querySelector(selector).click();
             await new Promise((resolve) => setTimeout(resolve, 550));
             if (!document.querySelector("#cardGrid .battle-card")) return "draw produced no cards";
+            if ("${mode}" === "sales-command") {
+              const next = document.querySelector("[data-sales-next]");
+              const phase = () => document.querySelector(".sales-phase-list [aria-current]")?.textContent;
+              if (!visible(".sales-challenge-copy") || phase() !== "推銷") return "sales tabletop did not show the challenge";
+              for (const label of ["拒買理由", "回應", "購買決定"]) {
+                next.click();
+                if (phase() !== label) return "sales tabletop skipped " + label;
+              }
+              if (!next.disabled) return "sales tabletop did not wait for a buyer decision";
+              document.querySelector(".sales-verdict button").click();
+              next.click();
+              if (phase() !== "推銷") return "sales tabletop did not swap roles";
+            }
             if (mobile) {
               const original = document.querySelector("#cardGrid .battle-card");
               historyButton.click();
