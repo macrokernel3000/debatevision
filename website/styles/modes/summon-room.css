@@ -21,6 +21,7 @@ body[data-summon-ready]:not([data-summon-page="mission"]) .play-room-guide,
 body[data-summon-ready]:not([data-summon-page="altar"]) .library-band,
 body[data-summon-ready]:not([data-summon-page="result"]) #tabletopPlay,
 body[data-summon-ready]:not([data-summon-page="rounds"]) .history-panel,
+body[data-summon-page="result"] .activity-room-tools,
 body[data-summon-ready]:is([data-summon-page="result"], [data-summon-page="rounds"]) #tabletopSetup { display: none; }
 body[data-summon-ready] #tabletopSetup:focus-visible, .summon-altar:focus-visible { outline: 2px solid #a47a45; outline-offset: 4px; }
 body[data-summon-ready] #tabletopSetup > :not(.summon-room),
@@ -126,7 +127,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-deck-controls > .summon-primary { margin-left: auto; }
 .summon-pagination { display: flex; align-items: center; gap: 5px; }
 .summon-position { min-width: 53px; text-align: center; color: var(--summon-gold); font: 700 .75rem/1.2 ui-monospace, Consolas, monospace; }
-.summon-room button, .summon-back {
+.summon-room button, .summon-back, .summon-role-choice {
   min-height: 44px;
   padding: 6px 12px;
   border: 1px solid #c6a17678;
@@ -139,10 +140,10 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
   cursor: pointer;
 }
 .summon-pagination button { min-width: 44px; }
-.summon-room button:hover:not(:disabled), .summon-back:hover { background: #554054; }
+.summon-room button:hover:not(:disabled), .summon-back:hover:not(:disabled), .summon-role-choice:hover:not(:disabled) { background: #554054; }
 .summon-room button:disabled { opacity: .55; cursor: default; }
-.summon-room .summon-primary { border-color: #f2c879; background: linear-gradient(180deg, #ffe5ac, #e5aa5b); color: #2c1a17; }
-.summon-room .summon-primary:hover:not(:disabled) { background: #ffdfa0; }
+:is(.summon-room, .summon-turn) .summon-primary { border-color: #f2c879; background: linear-gradient(180deg, #ffe5ac, #e5aa5b); color: #2c1a17; }
+:is(.summon-room, .summon-turn) .summon-primary:hover:not(:disabled) { background: #ffdfa0; }
 .summon-altar { overflow: hidden; scroll-margin-top: 18px; }
 .summon-altar-art {
   position: relative;
@@ -185,17 +186,62 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 body[data-summon-ready] .desktop-game .cards-zone { margin-top: 14px; border: 1px solid var(--summon-line); background: linear-gradient(135deg, #261e2e, #16121d); }
 body[data-summon-ready] .cards-zone .section-head :is(h2, .eyebrow) { color: var(--summon-text); }
 .summon-result-links { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-body[data-summon-ready] .round-result, body[data-summon-ready] .combo-board { display: block; }
-body[data-summon-ready] .mobile-stage-lane { display: block; margin: 0 0 12px; }
-body[data-summon-ready] .mobile-stage-lane .battle-card { position: relative; min-height: clamp(134px, 24vw, 260px); padding: 0; overflow: hidden; border: 1px solid var(--summon-line); border-radius: 9px; background: #1b1724; }
+body[data-summon-ready] .cards-zone .floating-timer { position: static; margin: 0; }
+body[data-summon-ready] .cards-zone .floating-timer .timer-launcher { min-height: 44px; }
+body[data-summon-ready] .round-result { display: block; }
+body[data-summon-ready] .combo-board { display: grid; gap: 12px; }
+body[data-summon-ready] .mobile-stage-lane { display: block; margin: 0; min-width: 0; }
+body[data-summon-ready] .mobile-stage-lane .battle-card { position: relative; min-height: clamp(108px, 17vw, 174px); padding: 0; overflow: hidden; border: 1px solid var(--summon-line); border-radius: 9px 9px 0 0; background: #1b1724; }
 body[data-summon-ready] .mobile-stage-lane .card-art { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
 body[data-summon-ready] .mobile-stage-lane .card-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center top; transform: none; }
 body[data-summon-ready] .mobile-stage-lane .card-art::after { position: absolute; inset: 0; content: ""; background: linear-gradient(0deg, #140f1cda, transparent 64%); pointer-events: none; }
 body[data-summon-ready] .mobile-stage-lane .card-title { position: absolute; z-index: 1; inset: auto 12px 10px; display: block; padding: 0; border: 0; background: transparent; }
 body[data-summon-ready] .mobile-stage-lane .card-title h3 { color: #fff3d9; }
 body[data-summon-ready] .mobile-stage-lane :is(.card-lore, .card-type, .card-hooks, .mobile-result-card-control) { display: none; }
-.summon-result-prompt { margin: 0 0 12px; padding: 10px 13px; border-left: 2px solid var(--summon-gold); color: var(--summon-text); font-size: .9rem; line-height: 1.6; }
+.summon-brief, .summon-roster, .summon-turn { min-width: 0; padding: 12px; border: 1px solid #a084604f; color: var(--summon-text); background: #2d2235; }
+.summon-brief { border-top: 0; border-radius: 0 0 9px 9px; }
+.summon-roster, .summon-turn { border-radius: 9px; }
+.summon-roster h3, .summon-turn h3 { margin: 0; color: var(--summon-text); font-size: 1.05rem; }
+.summon-brief p, .summon-roster p, .summon-turn p { margin: 0; color: var(--summon-muted); font-size: .9rem; line-height: 1.55; }
+.summon-roster > p { margin: 4px 0 9px; }
+.summon-brief .summon-challenges { margin: 10px 0 0; }
+.summon-brief .summon-challenges summary { color: var(--summon-gold); }
 body[data-summon-ready] .combo-results { scrollbar-width: thin; scrollbar-color: #bd966e #302237; }
+body[data-summon-ready] .summon-roster .battle-card {
+  position: relative;
+  display: block;
+  min-height: 184px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #a084606e;
+  border-radius: 9px;
+  background: #1b1724;
+}
+body[data-summon-ready] .summon-roster .battle-card.is-summon-selected { border-color: var(--summon-gold); }
+body[data-summon-ready] .summon-roster .card-art { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
+body[data-summon-ready] .summon-roster .card-art img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+body[data-summon-ready] .summon-roster .card-title {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 43px;
+  display: block;
+  padding: 20px 7px 6px;
+  border: 0;
+  background: linear-gradient(transparent, #18121def 65%);
+}
+body[data-summon-ready] .summon-roster .card-title h3 { color: var(--summon-text); font-size: 1rem; }
+body[data-summon-ready] .summon-roster .battle-card :is(.card-type, .card-lore, .card-hooks) { display: none; }
+.summon-role-choice { position: absolute; z-index: 2; inset: auto 0 0; width: 100%; padding-inline: 4px; border-radius: 0; }
+.summon-role-choice[aria-pressed="true"] { border-color: var(--summon-gold); background: #50374b; color: #fff2cf; }
+.summon-turn-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.summon-turn-steps li { padding: 4px 7px; border-radius: 5px; color: var(--summon-muted); font-size: .78rem; font-weight: 750; }
+.summon-turn-steps li[aria-current="step"] { background: var(--summon-gold); color: #2c1a17; }
+.summon-role-focus { margin: 0 0 10px; padding: 7px 9px; border-left: 2px solid var(--summon-gold); background: #221927; }
+.summon-role-focus strong { color: var(--summon-gold); }
+.summon-turn-step p { margin-top: 4px; }
+.summon-turn-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.summon-turn-actions button:disabled { opacity: .58; cursor: default; }
+.summon-role-choice:focus-visible { outline: 2px solid var(--summon-gold); outline-offset: -4px; }
 body[data-summon-ready] .history-panel { border-color: var(--summon-line); background: linear-gradient(140deg, #2b2032, var(--summon-night)); color: var(--summon-text); }
 body[data-summon-ready] .history-panel .section-head :is(h2, .eyebrow),
 body[data-summon-ready] .history-panel .history-toolbar-hint { color: var(--summon-text); }
@@ -214,6 +260,18 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
 @media (max-width: 900px) {
   .summon-altar-art { max-height: 270px; }
 }
+@media (min-width: 561px) {
+  body[data-summon-ready] .combo-board {
+    grid-template-columns: minmax(190px, .78fr) minmax(0, 1.22fr);
+    grid-template-areas: "mission roster" "turn roster";
+    align-items: start;
+  }
+  body[data-summon-ready] .mobile-stage-lane { grid-area: mission; }
+  .summon-roster { grid-area: roster; }
+  .summon-turn { grid-area: turn; }
+  body[data-summon-ready] .summon-roster .combo-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 9px; }
+  body[data-summon-ready] .summon-roster .battle-card { aspect-ratio: .86; }
+}
 @media (max-width: 560px) {
   .summon-journey button { font-size: .82rem; }
   .summon-mission-book { --book-left-page: 42%; }
@@ -224,6 +282,8 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   .summon-altar, .summon-missions { scroll-margin-top: 72px; }
   .summon-altar-art { aspect-ratio: 1.85; background-image: url("../../../assets/backgrounds/banners/reality-summon-altar-mobile.webp"); }
   body[data-summon-ready] .cards-zone .section-head { flex-wrap: wrap; gap: 8px; }
+  body[data-summon-ready] .cards-zone .floating-timer { margin-left: auto; }
+  .summon-result-links { flex: 0 0 100%; justify-content: start; margin: 0; }
   body[data-summon-ready] .history-recent-column { order: -2; }
 }
 @media (max-width: 560px) and (max-height: 740px) {

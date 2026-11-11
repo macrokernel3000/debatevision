@@ -20,6 +20,9 @@
   const results = document.querySelector("#tabletopPlay");
   const journey = document.querySelector(".summon-journey");
   const rounds = document.querySelector(".history-panel");
+  const table = window.DebateVisionSummonTable.create(results, saveDraft);
+  const timerDock = document.querySelector(".activity-room-tools");
+  const classTimer = timerDock?.querySelector("#floatingTimer");
   const views = { mission: room.querySelector(".summon-missions"), altar, result: results, rounds };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const storageKey = "debatevision:summon-journey-v1";
@@ -49,7 +52,7 @@
   function saveDraft() {
     const draft = {
       mission: mission?.name, browsed: missions[index]?.name, count: count.value,
-      types: [...api.summonCategorySelection], roundId, locks: currentLocks()
+      types: [...api.summonCategorySelection], roundId, locks: currentLocks(), table: table.snapshot(), beforeRounds
     };
     history.replaceState({ summonDraft: draft }, "");
     try {
@@ -75,7 +78,7 @@
     let page = Object.hasOwn(views, requested) ? requested : "mission";
     if (page === "result" && !hasResult()) page = "altar";
     if (page === "altar" && !mission) page = "mission";
-    if (page === "rounds" && currentPage !== "rounds") beforeRounds = currentPage;
+    if (page === "rounds" && currentPage !== "rounds" && !replace) beforeRounds = currentPage;
     if (currentPage && page !== currentPage) {
       cancelTurn();
       if (summonTimer) {
@@ -98,6 +101,12 @@
     document.body.classList.toggle("has-mobile-draw-result", page === "result");
     api.setMobileHistoryVisible(page === "rounds");
     for (const [key, element] of Object.entries(views)) element.hidden = key !== page;
+    if (page === "result") {
+      if (classTimer) heading.insertBefore(classTimer, resultActions);
+      table.show(mission);
+    } else if (classTimer && classTimer.parentElement !== timerDock) {
+      timerDock.prepend(classTimer);
+    }
     updateControls();
     window.scrollTo({ top: 0, behavior: "instant" });
     views[page].focus({ preventScroll: true });
@@ -305,6 +314,13 @@
   });
   draw.addEventListener("click", () => {
     if (!mission || summonTimer || pageTurn) return;
+    const cards = [...results.querySelectorAll(".combo-results .battle-card")];
+    if (hasResult() && cards.length === Number(count.value) && cards.every((card) =>
+      api.summonCategorySelection.has(card.dataset.rarity) &&
+      card.querySelector('[data-generic-result-lock][aria-pressed="true"]'))) {
+      status.textContent = "目前的角色都已鎖定。可回結果解鎖，或調整召喚數量與類型。";
+      return;
+    }
     altar.classList.add("is-summoning");
     status.textContent = "召喚陣啟動中……";
     const timer = window.setTimeout(async () => {
@@ -319,6 +335,7 @@
       if (drawn) {
         roundId = drawn;
         resultMission = mission.name;
+        table.restore();
         goTo("result");
       }
     }, motion.matches ? 0 : 620);
@@ -327,15 +344,12 @@
   });
 
   const heading = results.querySelector(".section-head");
-  heading.querySelector("h2").textContent = "召喚結果";
+  heading.querySelector(".eyebrow")?.remove();
+  heading.querySelector("h2").textContent = "本輪討論";
   const resultActions = document.createElement("div");
   resultActions.className = "summon-result-links";
-  resultActions.innerHTML = '<button type="button" class="summon-back" data-summon-page-link="altar">← 回祭壇再召喚</button><button type="button" class="summon-back" data-summon-page-link="rounds">查看紀錄</button>';
+  resultActions.innerHTML = '<button type="button" class="summon-back" data-summon-page-link="altar">回祭壇再召喚</button><button type="button" class="summon-back" data-summon-page-link="mission">選新任務</button><button type="button" class="summon-back" data-summon-page-link="rounds">查看紀錄</button>';
   heading.append(resultActions);
-  const prompt = document.createElement("p");
-  prompt.className = "summon-result-prompt";
-  prompt.innerHTML = '<span data-ui-surface="mobile">左右滑看召喚卡。 </span>先選一張，說出它能幫誰、第一步怎麼做，以及如何確認真的有效。';
-  heading.after(prompt);
   rounds.tabIndex = -1;
   document.addEventListener("click", (event) => {
     const page = event.target.closest("[data-summon-page-link]")?.dataset.summonPageLink;
@@ -357,7 +371,10 @@
       locks: pendingLockWrite ? sameRoundLocks : undefined,
       fallbackLocks: sameRoundLocks
     });
-    if (restored) goTo("result");
+    if (restored) {
+      table.restore();
+      goTo("result");
+    }
   }
 
   rounds.addEventListener("click", replayRound, true);
@@ -368,6 +385,8 @@
     mission = undefined;
     roundId = undefined;
     resultMission = undefined;
+    table.restore(draft.table);
+    beforeRounds = draft.beforeRounds;
     if (!draft.roundId || !api.restoreSummonRound(draft.roundId, draft.locks)) api.clearSummonResult();
     const selected = missions.find((card) => card.name === draft.mission);
     if (selected) restore(selected);

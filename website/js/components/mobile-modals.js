@@ -18,6 +18,7 @@
       tokenIconMarkup
     } = options;
     let editingDeck = "";
+    let artTrigger;
 
     function escapeHtml(value) {
       return String(value || "")
@@ -29,14 +30,15 @@
 
     function challengeDetailMarkup(card) {
       const challenges = Array.isArray(card.challenges) ? card.challenges : [];
+      const label = card.deckId === "missions" ? "任務條件" : "異境挑戰";
       return `
         <section class="mobile-art-intro" aria-label="卡片介紹">
           <h3>卡片介紹</h3>
           <p>${escapeHtml(card.lore)}</p>
         </section>
         ${challenges.length ? `
-          <section class="mobile-art-challenges" aria-label="異境挑戰">
-            <h3>異境挑戰</h3>
+          <section class="mobile-art-challenges" aria-label="${label}">
+            <h3>${label}</h3>
             <ol>
               ${challenges.map((challenge) => {
                 const [title, ...details] = challenge.split("：");
@@ -100,22 +102,40 @@
       if (!artModal || !artPreview || !card) return;
       const image = imageService.imageForCard(card);
       if (!image) return;
+      artTrigger = document.activeElement;
       artTitle.textContent = card.name;
       artPreview.innerHTML = `
         <img src="${image}" alt="${card.name} 全圖" ${imageService.managedAttributes(image, imageService.fallbackForCard(card))} />
         ${challengeDetailMarkup(card)}
       `;
       artModal.hidden = false;
+      artModal.querySelector("[data-mobile-art-close]")?.focus();
     }
 
     function closeArt() {
-      if (!artModal) return;
+      if (!artModal || artModal.hidden) return;
       artModal.hidden = true;
       if (artPreview) artPreview.innerHTML = "";
+      artTrigger?.focus();
+      artTrigger = undefined;
     }
 
     artModal?.addEventListener("click", (event) => {
       if (event.target === artModal || event.target.closest("[data-mobile-art-close]")) closeArt();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!artModal || artModal.hidden || !artModal.getClientRects().length) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeArt();
+      }
+      if (event.key !== "Tab") return;
+      const close = artModal.querySelector("[data-mobile-art-close]");
+      const active = document.activeElement;
+      if (!artModal.contains(active) || active === (event.shiftKey ? close : artPreview)) {
+        event.preventDefault();
+        (event.shiftKey ? artPreview : close)?.focus();
+      }
     });
 
     return Object.freeze({

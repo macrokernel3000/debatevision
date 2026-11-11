@@ -189,6 +189,27 @@ function summonRoom() {
   </div>`;
 }
 
+function summonTable(steps) {
+  return `<div class="summon-brief" hidden>
+          <p class="summon-brief-text"></p>
+          <details class="summon-challenges" hidden><summary>查看進階條件</summary><ol></ol></details>
+        </div>
+        <section class="summon-turn" aria-label="發言流程" hidden>
+          <ol class="summon-turn-steps" aria-label="發言進度">${steps.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ol>
+          <div class="summon-role-focus" aria-live="polite" hidden>
+            <strong></strong><p></p>
+          </div>
+          ${steps.map(({ title, prompt, action }) => `<div class="summon-turn-step" data-next="${escapeHtml(action)}" hidden>
+            <h3 tabindex="-1">${escapeHtml(title)}</h3>
+            <p>${escapeHtml(prompt)}</p>
+          </div>`).join("")}
+          <div class="summon-turn-actions">
+            <button type="button" class="summon-back" data-summon-turn-back>回上一步</button>
+            <button type="button" class="summon-back summon-primary" data-summon-turn-next></button>
+          </div>
+        </section>`;
+}
+
 function playPage(template, mode, seo) {
   const id = escapeHtml(mode.id);
   const title = escapeHtml(mode.title);
@@ -233,7 +254,7 @@ function playPage(template, mode, seo) {
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-replay" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=table-play" />\n  </head>');
     html = html.replace('<div class="play-room-guide">', `<nav class="summon-journey" aria-label="現實召喚進度" hidden>
         <button type="button" data-summon-page-link="mission"><span>01</span> 任務書</button>
         <button type="button" data-summon-page-link="altar"><span>02</span> 祭壇</button>
@@ -241,7 +262,8 @@ function playPage(template, mode, seo) {
         <button type="button" data-summon-page-link="rounds">紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-room.js?v=round-replay"></script>\n  </body>');
+    html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=table-play"></script>\n  </body>');
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }

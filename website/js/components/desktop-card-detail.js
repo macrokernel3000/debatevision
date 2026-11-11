@@ -10,11 +10,11 @@
         .replaceAll('"', "&quot;");
     }
 
-    function challengeMarkup(challenges) {
+    function challengeMarkup(challenges, label) {
       if (!challenges.length) return "";
       return `
-        <section class="desktop-card-challenges" aria-label="異境挑戰">
-          <h4>異境挑戰</h4>
+        <section class="desktop-card-challenges" aria-label="${label}">
+          <h4>${label}</h4>
           <ol>
             ${challenges.map((challenge) => {
               const [title, ...details] = challenge.split("：");
@@ -46,7 +46,7 @@
           .replace("</p>", "</p></section>")
         : baseMarkup;
       content.innerHTML = challenges.length
-        ? labeledMarkup.replace("</article>", `${challengeMarkup(challenges)}</article>`)
+        ? labeledMarkup.replace("</article>", `${challengeMarkup(challenges, card.deckId === "missions" ? "任務條件" : "異境挑戰")}</article>`)
         : baseMarkup;
       lastTrigger = trigger;
       modal.hidden = false;

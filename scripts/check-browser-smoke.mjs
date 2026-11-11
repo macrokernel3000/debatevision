@@ -188,6 +188,12 @@ async function run() {
         await pause();
         if (chosen() !== mission || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "summon did not retain mission and lock";
         if (cards().length !== 3) return "second summon did not produce three cards";
+        if (!visible(".summon-brief-text") || !q(".summon-brief-text").textContent.trim()) return "mission brief was absent at the table";
+        const speak = q("[data-summon-turn-next]");
+        if (!speak?.disabled) return "the table advanced without a role choice";
+        q("[data-summon-role]").click();
+        speak.click();
+        if (q(".summon-turn-steps [aria-current]").textContent !== "追問") return "the table did not pass to the challenger";
         navigate("rounds");
         if (!onPage("rounds") || !visible(".history-panel") || visible("#tabletopPlay")) return "round history did not open separately";
         q('[data-history-pin-index="1"]').click();
@@ -206,6 +212,9 @@ async function run() {
           await waitFor(() => evaluate(`document.body.dataset.summonPage === "${hash}" && location.hash === "#${hash}"
             ${count ? '&& document.querySelectorAll("#cardGrid .combo-results .battle-card").length === ' + count : ""}`));
         } catch { return "summon browser navigation did not restore the requested round"; }
+        if (count && await evaluate('document.querySelector(".summon-turn-steps [aria-current]").textContent') !== (count === 3 ? "追問" : "提案")) {
+          return "summon browser navigation restored the wrong speaking step";
+        }
       }
       return evaluate(`(async () => {
         const q = (selector) => document.querySelector(selector);
@@ -238,6 +247,13 @@ async function run() {
         q("[data-summon-draw]").click();
         await new Promise((resolve) => setTimeout(resolve, 740));
         if (cards().length !== 6 || !cards().every((card) => card.dataset.rarity === "超能")) return "six-card summon did not respect new type";
+        const next = q("[data-summon-turn-next]");
+        q("[data-summon-role]").click();
+        for (const phase of ["追問", "修正", "收尾", "提案"]) {
+          next.click();
+          if (q(".summon-turn-steps [aria-current]").textContent !== phase) return "the table missed " + phase;
+        }
+        if (!next.disabled || cards().length !== 6) return "the next speaker did not keep the cards and start a fresh proposal";
         return "";
       })()`);
     };

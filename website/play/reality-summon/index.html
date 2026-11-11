@@ -34,14 +34,14 @@
     <link rel="stylesheet" href="./styles/modes/debate-board.css?v=mobile-board" />
     <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=move" />
     <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
-    <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=20260826-2" />
+    <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=table-play" />
     <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=20260721-1" />
     <link rel="stylesheet" href="./styles/components/mobile-survival-results.css?v=20260809-1" />
     <link rel="stylesheet" href="./styles/components/tabletop.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-replay" />
+    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=table-play" />
   </head>
   <body data-play-mode="reality-summon">
     <main class="app-shell">
@@ -116,8 +116,8 @@
         <summary>玩法指引與難度</summary>
         <p class="play-room-question"><strong>開場提問</strong><span>你召喚的角色明天一早就得開始行動。他會先去哪裡、做什麼？</span></p>
         <dl class="play-room-practice">
-          <div><dt>先玩一輪</dt><dd>抽一個任務和一位角色。說出角色的一項能力，接著描述一個現實中做得到的行動。</dd></div>
-          <div><dt>再加一個挑戰</dt><dd>鎖定任務，換一位角色再解一次。比較誰能更早開始、誰需要別人配合，並說明哪個條件一變就會改選。</dd></div>
+          <div><dt>先玩一輪</dt><dd>兩人以上共用同一個任務。先抽一張召喚卡，一人提案、一人追問，再由提案的人修正。輪完後一起比較方案。</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>想比較不同能力，可以多抽幾張，或回祭壇沿用任務再召喚。想增加難度，就從任務的進階條件挑一條，全桌一起遵守。</dd></div>
           <div><dt>聽聽理由</dt><dd>角色能力怎麼變成行動？只說「他會通靈，所以找得到人」還缺少做法和確認方式。</dd></div>
         </dl>
         <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選 1 到 6 張召喚卡，抽 1 張任務卡</li><li>每位召喚師選一個角色提出現實方案</li><li>誰最能把能力轉成現實中的成功策略</li></ol></details>
@@ -278,6 +278,33 @@
       </section>
 
       <section class="play-area" id="tabletopPlay" tabindex="-1" aria-label="活動卡牌與提示">
+        <div class="summon-brief" hidden>
+          <p class="summon-brief-text"></p>
+          <details class="summon-challenges" hidden><summary>查看進階條件</summary><ol></ol></details>
+        </div>
+        <section class="summon-turn" aria-label="發言流程" hidden>
+          <ol class="summon-turn-steps" aria-label="發言進度"><li>提案</li><li>追問</li><li>修正</li><li>收尾</li></ol>
+          <div class="summon-role-focus" aria-live="polite" hidden>
+            <strong></strong><p></p>
+          </div>
+          <div class="summon-turn-step" data-next="交給另一人追問" hidden>
+            <h3 tabindex="-1">說出你會先做什麼</h3>
+            <p>提案的人選一張召喚卡，說明要幫誰、怎麼用它的能力，以及第一個現實中做得到的動作。</p>
+          </div><div class="summon-turn-step" data-next="請提案的人回應" hidden>
+            <h3 tabindex="-1">找出方案會卡住的地方</h3>
+            <p>換另一人發言。挑一個具體問題：誰可能不同意？缺什麼資源？哪條規則會擋住這一步？</p>
+          </div><div class="summon-turn-step" data-next="結束這次發言" hidden>
+            <h3 tabindex="-1">改一步，再說怎麼驗證</h3>
+            <p>提案的人回應剛才的追問，說明會改哪一步，以及要看到什麼才算方案有效。</p>
+          </div><div class="summon-turn-step" data-next="換下一位發言" hidden>
+            <h3 tabindex="-1">換人提案，或全桌表決</h3>
+            <p>還有人想提案，就把同一個任務交給下一位。都輪過後，每人選一個最可行的方案，說出它符合哪項任務條件。</p>
+          </div>
+          <div class="summon-turn-actions">
+            <button type="button" class="summon-back" data-summon-turn-back>回上一步</button>
+            <button type="button" class="summon-back summon-primary" data-summon-turn-next></button>
+          </div>
+        </section>
         <div class="cards-zone">
           <div class="section-head">
             <p class="eyebrow" data-ui-text="section.drawn.eyebrow">Drawn Cards</p>
@@ -338,7 +365,7 @@
       <div class="mobile-art-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mobileArtModalTitle">
         <button type="button" data-mobile-art-close>關閉</button>
         <h2 id="mobileArtModalTitle">卡牌圖片</h2>
-        <div class="mobile-art-preview" id="mobileArtPreview"></div>
+        <div class="mobile-art-preview" id="mobileArtPreview" tabindex="0"></div>
       </div>
     </div>
 
@@ -381,10 +408,10 @@
     <script src="./js/components/history.js?v=round-replay"></script>
     <script src="./js/components/image-editor.js?v=20260720-1"></script>
     <script src="./js/components/cards.js?v=20261110-age"></script>
-    <script src="./js/components/desktop-card-detail.js?v=20260826-3"></script>
+    <script src="./js/components/desktop-card-detail.js?v=table-play"></script>
     <script src="./js/components/card-dictionary.js?v=20261109-2"></script>
     <script src="./js/components/reel-view.js?v=20261110-stage"></script>
-    <script src="./js/components/mobile-modals.js?v=20260826-2"></script>
+    <script src="./js/components/mobile-modals.js?v=table-play"></script>
     <script src="./js/components/mobile-dashboard.js?v=20260818-1"></script>
     <script src="./js/components/mobile-mode-images.js?v=20260721-1"></script>
     <script src="./js/components/mode-shell.js?v=play-rooms"></script>
@@ -397,6 +424,7 @@
     <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
     <script src="./js/app.js?v=round-replay"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/summon-room.js?v=round-replay"></script>
+    <script src="./js/standalone/summon-table.js?v=table-play"></script>
+    <script src="./js/standalone/summon-room.js?v=table-play"></script>
   </body>
 </html>
