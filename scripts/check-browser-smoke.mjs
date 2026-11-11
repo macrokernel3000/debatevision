@@ -254,6 +254,16 @@ async function run() {
           if (q(".summon-turn-steps [aria-current]").textContent !== phase) return "the table missed " + phase;
         }
         if (!next.disabled || cards().length !== 6) return "the next speaker did not keep the cards and start a fresh proposal";
+        q('[data-generic-result-lock="card-5"]').click();
+        for (const size of ["2", "6"]) {
+          navigate("altar");
+          count.value = size;
+          count.dispatchEvent(new Event("change", { bubbles: true }));
+          q("[data-summon-draw]").click();
+          await new Promise((resolve) => setTimeout(resolve, 740));
+          if (cards().length !== Number(size)) return "changing cast size did not draw the requested count";
+        }
+        if (q('[data-generic-result-lock="card-5"]').getAttribute("aria-pressed") === "true") return "a lock returned after its card left the table";
         return "";
       })()`);
     };
@@ -687,7 +697,7 @@ async function run() {
         await cdp.call("Page.navigate", { url: playUrl });
         await waitFor(() => evaluate(`location.pathname === "/website/play/${mode}/" && document.readyState === "complete"`));
         if (mode === "reality-summon") {
-          await evaluate('sessionStorage.removeItem("debatevision:summon-journey-v1"); history.replaceState(null, "", location.pathname)');
+          await evaluate('sessionStorage.removeItem("debatevision:summon-journey-v1"); sessionStorage.removeItem("debatevision:summon-pool-v1"); history.replaceState(null, "", location.pathname)');
           await cdp.call("Page.reload");
           await waitFor(() => evaluate('document.readyState === "complete" && document.body.dataset.summonPage === "mission"'));
         }
@@ -766,6 +776,7 @@ async function run() {
           if (!summonProblem) {
             const saved = await evaluate(`(() => {
               document.querySelector('[data-generic-result-lock="card-0"]').click();
+              sessionStorage.setItem("smoke-summon-remaining", window.DebateVisionMobileApi.availableSummons);
               return JSON.parse(sessionStorage.getItem("debatevision:summon-journey-v1")).locks.includes("card-0");
             })()`);
             if (!saved) issues.push(`${size.width}x${size.height} lock activation was not saved`);
@@ -831,6 +842,8 @@ async function run() {
         if (mode === "reality-summon") {
           const restored = await evaluate(`location.hash === "#result" && !document.querySelector("#tabletopPlay").hidden && document.querySelectorAll(".combo-results .battle-card").length === 6 && document.querySelector('[data-generic-result-lock="card-0"]').getAttribute("aria-pressed") === "true"`);
           if (!restored) issues.push(`${size.width}x${size.height} summon results and locks did not survive reload`);
+          const samePool = await evaluate('sessionStorage.getItem("smoke-summon-remaining") === String(window.DebateVisionMobileApi.availableSummons)');
+          if (!samePool) issues.push(`${size.width}x${size.height} summon pool changed after reload`);
         }
       }
     }

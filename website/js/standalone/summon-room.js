@@ -26,6 +26,7 @@
   const views = { mission: room.querySelector(".summon-missions"), altar, result: results, rounds };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const storageKey = "debatevision:summon-journey-v1";
+  const poolStorageKey = "debatevision:summon-pool-v1";
   let missions = [];
   let mission;
   let index = 0;
@@ -42,6 +43,23 @@
   function readDraft() {
     try { return JSON.parse(sessionStorage.getItem(storageKey)) || {}; }
     catch { return {}; }
+  }
+
+  function restorePool() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(poolStorageKey));
+      if (!Array.isArray(saved) || saved.some((key) => typeof key !== "string")) return false;
+      const remaining = new Set(saved);
+      const pool = api.selectedKeysForDeck("summons");
+      for (const key of pool) if (!remaining.has(key)) pool.delete(key);
+      return true;
+    } catch { return false; }
+  }
+
+  function savePool() {
+    try {
+      sessionStorage.setItem(poolStorageKey, JSON.stringify([...api.selectedKeysForDeck("summons")]));
+    } catch { /* Continue using the in-memory deck. */ }
   }
 
   function currentLocks() {
@@ -107,6 +125,7 @@
     } else if (classTimer && classTimer.parentElement !== timerDock) {
       timerDock.prepend(classTimer);
     }
+    if (page === "altar") status.textContent = `所選類型剩 ${api.availableSummons} 張可抽。`;
     updateControls();
     window.scrollTo({ top: 0, behavior: "instant" });
     views[page].focus({ preventScroll: true });
@@ -232,6 +251,8 @@
   }
 
   function sync() {
+    if (api.activeMode.id !== "reality-summon") return;
+    savePool();
     const next = api.summonMissions;
     if (next.map((card) => card.name).join("\n") !== missions.map((card) => card.name).join("\n")) {
       cancelTurn();
@@ -409,7 +430,8 @@
   document.body.dataset.summonReady = "true";
   room.hidden = false;
   journey.hidden = false;
-  sync();
+  if (restorePool()) api.renderAll();
+  else sync();
   restoreDraft(history.state?.summonDraft || readDraft());
   goTo(location.hash.slice(1), true);
 })();

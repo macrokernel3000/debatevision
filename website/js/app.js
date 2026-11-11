@@ -545,12 +545,8 @@ function rememberSecretAnswer(card) {
   rememberDraw([card], { includeSecret: true });
 }
 
-function cardsFromHistoryEntry(entry) {
-  return historyReplay.cardsForEntry(entry);
-}
-
 function restoreStoredHistoryEntry(entry, options = {}) {
-  const cards = cardsFromHistoryEntry(entry);
+  const cards = historyReplay.cardsForEntry(entry);
   if (!cards.length) return false;
   stopDraw();
   delete genericLockState.byMode[activeMode.id];
@@ -1077,6 +1073,10 @@ function renderPoolWarning() {
 }
 
 function renderCombo(environment, cards, label, options = {}) {
+  const { locks } = genericLockBucket();
+  for (const slot of locks) {
+    if (slot.startsWith("card-") && Number(slot.slice(5)) >= cards.length) locks.delete(slot);
+  }
   drawState.stageCard = environment;
   renderReelCard(environment || {
     name: "無異境",
@@ -1477,7 +1477,7 @@ window.DebateVisionMobileApi = {
   set survivalVariant(value) { survivalState.variant = value; },
   cardKey,
   cardMarkup,
-  cardsFromHistoryEntry,
+  cardsFromHistoryEntry: historyReplay.cardsForEntry,
   closeMobileCardModal,
   clearSurvivalResult: survivalResults.clear,
   exchangeSurvivalResources: survivalResults.exchange,

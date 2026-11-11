@@ -263,7 +263,7 @@ function playPage(template, mode, seo) {
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
     html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=table-play"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=summon-pool"></script>\n  </body>');
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }
