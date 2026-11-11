@@ -109,9 +109,9 @@ async function run() {
     const page = await (await fetch("http://127.0.0.1:9229/json/new?about:blank", { method: "PUT" })).json();
     cdp = await connect(page.webSocketDebuggerUrl);
     await cdp.call("Page.enable"); await cdp.call("Runtime.enable");
-    const evaluate = async (expression) => {
+    const evaluate = async (expression, userGesture = false) => {
       try {
-        return (await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
+        return (await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true, userGesture })).result.value;
       } catch (error) {
         throw new Error(`${error.message} while evaluating ${expression.slice(0, 120).trim()}`);
       }
@@ -195,12 +195,12 @@ async function run() {
         q('[data-pinned-history-index="0"]').click();
         if (!onPage("result") || cards().length !== 2 || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "pinned round did not restore its cards and lock";
         return "";
-      })()`);
+      })()`, true);
       if (roundsProblem) return roundsProblem;
       const { currentIndex, entries } = await cdp.call("Page.getNavigationHistory");
       for (const [offset, hash, count] of [[-1, "rounds"], [-2, "result", 3], [0, "result", 2]]) {
         const target = entries[currentIndex + offset];
-        if (!target?.url.endsWith("#" + hash)) return "summon browser history did not preserve the navigation entry";
+        if (!target?.url.endsWith("#" + hash)) return `summon browser history expected #${hash} at offset ${offset}, found ${target?.url || "no entry"}`;
         await cdp.call("Page.navigateToHistoryEntry", { entryId: target.id });
         try {
           await waitFor(() => evaluate(`document.body.dataset.summonPage === "${hash}" && location.hash === "#${hash}"
