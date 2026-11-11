@@ -15,7 +15,10 @@
       lastCard: null,
       revealed: false,
       answerIndex: "",
-      showAnswerNumber: false
+      showAnswerNumber: false,
+      markMode: false,
+      excludedKeys: new Set(),
+      wrongKeys: new Set()
     });
 
     function places() {
@@ -67,9 +70,27 @@
       const optionList = container.querySelector(".secret-place-options");
       if (!optionList) return;
 
+      container.querySelector("[data-secret-mark-mode]")?.addEventListener("click", () => {
+        state.markMode = !state.markMode;
+        render(state.lastCard, false, false);
+        container.querySelector("[data-secret-mark-mode]")?.focus();
+      });
+
       optionList.addEventListener("click", (event) => {
         const option = event.target.closest(".secret-place-option");
         if (!option || option.disabled || state.revealed) return;
+
+        if (state.markMode) {
+          const key = option.dataset.cardKey;
+          if (state.excludedKeys.has(key)) {
+            state.excludedKeys.delete(key);
+            state.wrongKeys.delete(key);
+          } else state.excludedKeys.add(key);
+          render(state.lastCard, false, false);
+          [...container.querySelectorAll(".secret-place-option")]
+            .find((candidate) => candidate.dataset.cardKey === key)?.focus();
+          return;
+        }
 
         if (!state.lastCard) {
           const status = container.querySelector("#secretAnswerStatus");
@@ -82,10 +103,12 @@
           return;
         }
 
-        option.classList.add("is-wrong");
-        if (!option.querySelector("span")) {
-          option.insertAdjacentHTML("beforeend", `<span>${uiText("secret.wrong")}</span>`);
-        }
+        const key = option.dataset.cardKey;
+        state.excludedKeys.add(key);
+        state.wrongKeys.add(key);
+        render(state.lastCard, false, false);
+        [...container.querySelectorAll(".secret-place-option")]
+          .find((candidate) => candidate.dataset.cardKey === key)?.focus();
       });
 
       container.querySelector("[data-reveal-secret]")?.addEventListener("click", () => {
@@ -103,7 +126,7 @@
 
       if (revealed && card) {
         if (save) rememberAnswer(card);
-        container.innerHTML = view.revealed({ card, places: availablePlaces });
+        container.innerHTML = view.revealed({ card, places: availablePlaces, excludedKeys: state.excludedKeys, wrongKeys: state.wrongKeys });
         bindOptions();
         return;
       }
@@ -119,11 +142,14 @@
       container.innerHTML = view.setup({
         answerCard: card,
         deckLabel: getDeckLabel(),
+        excludedKeys: state.excludedKeys,
         hasValidAnswer,
+        markMode: state.markMode,
         places: availablePlaces,
         secretAnswerIndex: state.answerIndex,
         secretShowAnswerNumber: state.showAnswerNumber,
-        statusText
+        statusText,
+        wrongKeys: state.wrongKeys
       });
       bindOptions();
       bindAnswerControls();
@@ -139,6 +165,9 @@
       state.showAnswerNumber = false;
       state.revealed = false;
       state.lastCard = null;
+      state.markMode = false;
+      state.excludedKeys.clear();
+      state.wrongKeys.clear();
     }
 
     function reset() {

@@ -192,3 +192,16 @@
   .debate-speaker,
   .debate-team { min-height: 330px; }
 }
+.debate-board-editor[hidden] { display: none; }
+.debate-view-toolbar { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border: 1px solid #a59163; border-radius: 14px; background: #f5edd6; color: #173f38; scroll-margin-top: 12px; }
+.debate-view-toolbar > div { display: grid; gap: 4px; margin-right: auto; }
+.debate-view-toolbar span { font-size: .9rem; }
+.debate-view-toolbar button { min-height: 44px; border: 1px solid #8c784d; border-radius: 10px; padding: 10px 16px; background: #173f38; color: #fff3d2; font: inherit; font-weight: 700; }
+.debate-view-toolbar button:focus-visible { outline: 3px solid #b77118; outline-offset: 3px; }
+.debate-save-status:empty { display: none; }
+#debateBoardPanel.is-projecting .debate-view-toolbar span { display: none; }
+@media (max-width: 560px) {
+  .debate-view-toolbar { flex-wrap: wrap; padding: 12px; gap: 8px; scroll-margin-top: 78px; }
+  .debate-view-toolbar > div { flex-basis: 100%; }
+  .debate-view-toolbar button { flex: 1; padding-inline: 8px; }
+}

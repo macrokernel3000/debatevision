@@ -34,10 +34,11 @@
   const destinationName = params.get("destination");
   const replayId = params.get("replay");
 
-  function rememberAdventure(destination, tools, id, drawCount) {
+  function rememberAdventure(destination, tools, id, drawCount, locks = []) {
     return historyService.remember(historyScope, {
       id,
       drawCount,
+      meta: { islandLocks: locks },
       cards: [{ name: destination }, ...tools.map((name) => ({ name }))]
     });
   }
@@ -64,6 +65,8 @@
   let spinning = false;
   let selected = [];
   let locked = new Set();
+  let currentAdventure = Promise.resolve(null);
+  let currentAdventureId = null;
 
   function button(label, action) {
     const element = document.createElement("button");
@@ -119,6 +122,10 @@
         if (locked.has(name)) locked.delete(name);
         else locked.add(name);
         renderBackpack();
+        const locks = [...locked];
+        currentAdventure.then((entry) => {
+          if (entry) return historyService.updateRoundLocks(historyScope, historyService.entryKey(entry), "islandLocks", locks);
+        });
         results.children[selected.indexOf(name)].querySelector("[aria-pressed]").focus();
       });
       lock.setAttribute("aria-label", `${locked.has(name) ? "解鎖" : "鎖定"}${name}`);
@@ -132,7 +139,7 @@
   }
 
   function backpackSnapshot() {
-    return { count: Number(count.value), tools: selected, locks: [...locked] };
+    return { count: Number(count.value), tools: selected, locks: [...locked], adventureId: currentAdventureId };
   }
 
   function visit(index, keepBackpack = false) {
@@ -239,10 +246,16 @@
       ...historyService.entries(historyScope), ...historyService.pinnedEntries(historyScope)
     ].find((entry) => entry.id === replayId && entry.cards[0]?.name === name);
     if (restoreBackpack(history.state?.islandBackpack)) {
+      const entry = [...historyService.entries(historyScope), ...historyService.pinnedEntries(historyScope)]
+        .find((item) => item.id === currentAdventureId);
+      currentAdventure = Promise.resolve(entry || null);
       renderBackpack("已恢復這一頁的探險背包。");
     } else if (replay) {
       selected = replay.cards.slice(1).map(({ name }) => name).filter((name) => toolCards.has(name));
       count.value = replay.drawCount || Math.max(1, Math.min(6, selected.length || 3));
+      locked = new Set((replay.meta?.islandLocks || []).filter((name) => selected.includes(name)));
+      currentAdventure = Promise.resolve(replay);
+      currentAdventureId = replay.id;
       renderBackpack(`已叫回第 ${replay.roundNumber} 場的道具。`);
     } else if (restoreBackpack(readTravelBackpack())) {
       renderBackpack("已帶著原有道具抵達新區域。");
@@ -271,6 +284,7 @@
     count.value = saved.count;
     selected = [...new Set(saved.tools)].filter((name) => allTools.includes(name)).slice(0, saved.count);
     locked = new Set(saved.locks.filter((name) => selected.includes(name)));
+    currentAdventureId = saved.adventureId || null;
     return true;
   }
 
@@ -292,7 +306,14 @@
   }
 
   async function recordBackpack() {
-    await rememberAdventure(destinationName, selected, undefined, Number(count.value));
+    currentAdventureId = null;
+    const pendingAdventure = rememberAdventure(destinationName, [...selected], undefined, Number(count.value), [...locked]);
+    currentAdventure = pendingAdventure;
+    const entry = await pendingAdventure;
+    if (currentAdventure === pendingAdventure) {
+      currentAdventureId = entry?.id || null;
+      history.replaceState({ islandBackpack: backpackSnapshot() }, "");
+    }
     historyView.render(historyScope);
   }
 

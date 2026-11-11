@@ -30,8 +30,9 @@
     <link rel="stylesheet" href="./styles/components/desktop-result-grid.css?v=20260806-1" />
     <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=20260826-3" />
     <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=20260724-5" />
-    <link rel="stylesheet" href="./styles/components/secret-place.css?v=20260724-1" />
-    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=mobile-board" />
+    <link rel="stylesheet" href="./styles/components/secret-place.css?v=activity-tables" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=activity-tables" />
+    <link rel="stylesheet" href="./styles/modes/card-dictionary.css?v=activity-tables" />
     <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=move" />
     <link rel="stylesheet" href="./styles/mobile.css?v=20261109-2" />
     <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=table-play" />
@@ -41,6 +42,7 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
+    <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
   </head>
   <body data-play-mode="item-survival">
     <main class="app-shell">
@@ -105,6 +107,11 @@
           </picture>
         </div>
       </section>
+      <nav class="discussion-navigation" aria-label="異境冒險操作" hidden>
+        <button type="button" data-discussion-link="setup">開局設定</button>
+        <button type="button" data-discussion-link="round" disabled>探險桌</button>
+        <button type="button" data-discussion-link="history">活動紀錄</button>
+      </nav>
       <div class="play-room-guide"><details>
         <summary>玩法指引與難度</summary>
         <p class="play-room-question"><strong>開場提問</strong><span>這個異境最先會讓你遇到什麼困難？你會怎麼用抽到的資源？</span></p>
@@ -240,6 +247,7 @@
             <p class="eyebrow" data-ui-text="section.drawn.eyebrow">Drawn Cards</p>
             <h2 data-ui-text="section.drawn.title">本輪卡牌</h2>
           </div>
+          <section class="discussion-desk" aria-label="探險桌" hidden></section>
           <div class="mobile-result-actions" id="mobileResultActions" data-ui-surface="mobile"></div>
           <div class="round-result">
             <div class="reel" id="reel" aria-live="polite"></div>
@@ -339,20 +347,21 @@
     <script src="./js/components/image-editor.js?v=20260720-1"></script>
     <script src="./js/components/cards.js?v=20261110-age"></script>
     <script src="./js/components/desktop-card-detail.js?v=table-play"></script>
-    <script src="./js/components/card-dictionary.js?v=20261109-2"></script>
+    <script src="./js/components/card-dictionary.js?v=activity-tables"></script>
     <script src="./js/components/reel-view.js?v=20261110-stage"></script>
     <script src="./js/components/mobile-modals.js?v=table-play"></script>
     <script src="./js/components/mobile-dashboard.js?v=20260818-1"></script>
     <script src="./js/components/mobile-mode-images.js?v=20260721-1"></script>
     <script src="./js/components/mode-shell.js?v=play-rooms"></script>
     <script src="./js/components/results.js?v=20261109-3"></script>
-    <script src="./js/components/secret-place-view.js?v=20260720-1"></script>
-    <script src="./js/components/secret-place.js?v=20261109-2"></script>
+    <script src="./js/components/secret-place-view.js?v=activity-tables"></script>
+    <script src="./js/components/secret-place.js?v=activity-tables"></script>
     <script src="./js/components/survival-battle-view.js?v=20261109-2"></script>
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
-    <script src="./js/standalone/debate-board.js?v=mobile-board"></script>
+    <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
+    <script src="./js/standalone/discussion-room.js?v=activity-tables"></script>
   </body>
 </html>

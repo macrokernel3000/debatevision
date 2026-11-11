@@ -305,6 +305,17 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
     html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=sales-desk"></script>\n  </body>');
   }
+  const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
+  if (roundLabels[id]) {
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />\n  </head>');
+    html = replaceRequired(html, /(<div class="play-room-guide">)/, `<nav class="discussion-navigation" aria-label="${title}操作" hidden>
+        <button type="button" data-discussion-link="setup">開局設定</button>
+        <button type="button" data-discussion-link="round" disabled>${roundLabels[id]}</button>
+        <button type="button" data-discussion-link="history">活動紀錄</button>
+      </nav>\n      $1`, "討論桌導覽");
+    html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
+    html = html.replace("</body>", '  <script src="./js/standalone/discussion-room.js?v=activity-tables"></script>\n  </body>');
+  }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }
 

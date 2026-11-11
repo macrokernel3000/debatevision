@@ -138,6 +138,12 @@
         </div>
         <div class="debate-name-inputs"></div>
       </details>
+      <p class="debate-save-status" role="status"></p>
+    </div>
+    <div class="debate-view-toolbar">
+      <div><strong>本場座位圖</strong><span>設定完成後，切換到投影檢視開始辯論。</span></div>
+      <button type="button" data-debate-project aria-pressed="false">開啟投影檢視</button>
+      <button type="button" data-stopwatch-open aria-controls="debate-stopwatch" aria-expanded="false">雙方計時器</button>
     </div>
     <div class="debate-mobile-topic" data-ui-surface="mobile"><span>本場辯題</span><strong></strong><small>下方座位圖可左右滑動</small></div>
     <div class="debate-board-scroll" tabindex="0" aria-label="辯論座位黑板預覽">
@@ -145,6 +151,37 @@
     </div>
   `;
   const dualStopwatch = window.DEBATE_DUAL_STOPWATCH?.create(panel);
+  let projected = false;
+
+  function setProjected(value) {
+    projected = value;
+    panel.classList.toggle("is-projecting", value);
+    const button = panel.querySelector("[data-debate-project]");
+    button.textContent = value ? "返回本場設定" : "開啟投影檢視";
+    button.setAttribute("aria-pressed", String(value));
+    panel.querySelector(".debate-board-editor").hidden = value;
+    if (value) panel.querySelector(".debate-view-toolbar").scrollIntoView({ block: "start" });
+  }
+
+  panel.addEventListener("click", (event) => {
+    if (event.target.closest("[data-debate-project]")) setProjected(!projected);
+  });
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && projected && !event.target.closest(".debate-dual-stopwatch")) {
+      setProjected(false);
+      panel.querySelector("[data-debate-project]").focus({ preventScroll: true });
+    }
+  });
+
+  function saveState() {
+    const status = panel.querySelector(".debate-save-status");
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      status.textContent = "";
+    } catch {
+      status.textContent = "本場仍可使用，但目前無法儲存設定；重新整理前請保留辯題與名單。";
+    }
+  }
 
   function render() {
     renderTopic();
@@ -174,7 +211,7 @@
       const key = `${closing.dataset.closingSide}Closing`;
       state[key] = closing.checked ? Number(closing.dataset.closingNumber) : 0;
     }
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    saveState();
     renderStructure();
     render();
   });
@@ -183,12 +220,13 @@
     const input = event.target.closest("[data-debate-field]");
     if (!input) return;
     state[input.dataset.debateField] = input.value.trimStart();
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    saveState();
     render();
   });
 
   function setActive(active) {
     panel.hidden = !active;
+    if (!active) setProjected(false);
     dualStopwatch?.setActive(active);
     if (active) render();
   }

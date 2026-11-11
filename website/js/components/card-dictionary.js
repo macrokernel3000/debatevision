@@ -20,6 +20,20 @@
     const selectedCards = new Set();
     const presetStorageKey = "debatevision-card-dictionary-presets";
     let activeDeck = "";
+    let searchQuery = "";
+
+    function renderPicker() {
+      const picker = container?.querySelector(".dictionary-card-picker");
+      if (!picker) return;
+      const cards = activeDeck ? cardsFrom(activeDeck).map((card) => normalize(card, activeDeck)) : [];
+      const query = searchQuery.trim().toLocaleLowerCase();
+      const matches = cards.filter((card) => [card.name, card.description, card.lore, ...(Array.isArray(card.tags) ? card.tags : [])].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
+      picker.innerHTML = !activeDeck
+        ? `<div class="dictionary-empty compact">${uiText("mobile.dictionary.emptyPicker")}</div>`
+        : matches.length ? matches.map(tokenMarkup).join("")
+          : '<div class="dictionary-empty compact">沒有符合的卡片。換個關鍵字，或清除搜尋查看全部。</div>';
+      container.querySelector("[data-dictionary-search-count]").textContent = activeDeck ? `${decks[activeDeck].label} · 顯示 ${matches.length} / ${cards.length} 張` : "先啟用一個牌組，再搜尋卡片。";
+    }
 
     function escapeHtml(value) {
       return String(value || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -113,9 +127,8 @@
       if (!container) return;
       const available = ensureActiveDeck();
       const chosenCards = selectedCardList();
-      const activeCards = activeDeck
-        ? cardsFrom(activeDeck).map((card) => normalize(card, activeDeck))
-        : [];
+      const draftName = container.querySelector("[data-dictionary-preset-name]")?.value || "";
+      const draftPreset = container.querySelector("[data-dictionary-preset-select]")?.value || "";
 
       container.innerHTML = `
         <div class="dictionary-preset-toolbar">
@@ -140,11 +153,12 @@
                 `).join("")
                 : `<span>${uiText("mobile.dictionary.deckHeading")}</span>`}
             </div>
-            <div class="dictionary-card-picker">
-              ${activeDeck
-                ? activeCards.map(tokenMarkup).join("")
-                : `<div class="dictionary-empty compact">${uiText("mobile.dictionary.emptyPicker")}</div>`}
+            <div class="dictionary-search">
+              <label><span>搜尋目前牌組</span><input type="search" data-dictionary-search value="${escapeHtml(searchQuery)}" placeholder="輸入卡名或特色" ${activeDeck ? "" : "disabled"} /></label>
+              <button type="button" data-dictionary-search-clear>清除搜尋</button>
+              <span data-dictionary-search-count role="status" aria-live="polite"></span>
             </div>
+            <div class="dictionary-card-picker"></div>
             <div class="dictionary-tray">
               <div class="dictionary-tray-head">
                 <strong>${uiText("mobile.dictionary.selectedHeading")}</strong>
@@ -163,6 +177,9 @@
           </div>
         </div>
       `;
+      container.querySelector("[data-dictionary-preset-name]").value = draftName;
+      container.querySelector("[data-dictionary-preset-select]").value = draftPreset;
+      renderPicker();
     }
 
     function renderResult(cards = [], saved = false) {
@@ -181,6 +198,12 @@
         </div>
       `;
     }
+
+    container?.addEventListener("input", (event) => {
+      if (!event.target.matches("[data-dictionary-search]")) return;
+      searchQuery = event.target.value;
+      renderPicker();
+    });
 
     container?.addEventListener("change", (event) => {
       const deckCheckbox = event.target.closest("[data-dictionary-deck]");
@@ -203,10 +226,20 @@
       if (!cardCheckbox) return;
       if (cardCheckbox.checked) selectedCards.add(cardCheckbox.dataset.dictionaryCardKey);
       else selectedCards.delete(cardCheckbox.dataset.dictionaryCardKey);
+      const key = cardCheckbox.dataset.dictionaryCardKey;
       render();
+      [...container.querySelectorAll("[data-dictionary-card-key]")].find((input) => input.dataset.dictionaryCardKey === key)?.focus({ preventScroll: true });
     });
 
     container?.addEventListener("click", (event) => {
+      if (event.target.closest("[data-dictionary-search-clear]")) {
+        searchQuery = "";
+        const input = container.querySelector("[data-dictionary-search]");
+        input.value = "";
+        renderPicker();
+        input.focus();
+        return;
+      }
       const status = container.querySelector("[data-dictionary-preset-status]");
       const presetName = container.querySelector("[data-dictionary-preset-name]")?.value.trim() || "";
       const presetSelect = container.querySelector("[data-dictionary-preset-select]");
@@ -225,6 +258,7 @@
         (selected.decks || []).filter((deckId) => decks[deckId]).forEach((deckId) => selectedDecks.add(deckId));
         (selected.cards || []).filter((key) => cardFromKey(key)).forEach((key) => selectedCards.add(key));
         activeDeck = [...selectedDecks][0] || "";
+        searchQuery = "";
         render(); renderResult(selectedCardList());
         return;
       }
@@ -254,6 +288,7 @@
       selectedDecks.clear();
       selectedCards.clear();
       activeDeck = "";
+      searchQuery = "";
       render();
       renderResult([]);
     });
@@ -266,6 +301,7 @@
         selectedCards.add(cardKey(card.deckId, card.name));
       }
       activeDeck = cards[0]?.deckId || "";
+      searchQuery = "";
       render();
       renderResult(cards, true);
     }

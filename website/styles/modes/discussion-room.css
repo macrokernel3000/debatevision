@@ -1,0 +1,128 @@
+body[data-discussion-screen]:not([data-discussion-screen="setup"]) :is(#tabletopSetup, .library-band),
+body[data-discussion-screen]:not([data-discussion-screen="round"]) #tabletopPlay,
+body[data-discussion-screen]:not([data-discussion-screen="history"]) .history-panel { display: none !important; }
+
+body[data-discussion-screen]:not([data-discussion-screen="setup"]) #play-room {
+  display: block;
+  margin-bottom: 10px;
+  padding: 6px 14px;
+}
+body[data-discussion-screen]:not([data-discussion-screen="setup"]) .play-room-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+body[data-discussion-screen]:not([data-discussion-screen="setup"]) #play-room :is(.play-room-art, .play-room-intro, .play-room-kicker, .play-room-actions) { display: none; }
+body[data-discussion-screen]:not([data-discussion-screen="setup"]) .play-room-back { margin: 0; }
+body[data-discussion-screen]:not([data-discussion-screen="setup"]) #play-room h1 { font-size: clamp(1.25rem, 3vw, 1.85rem); }
+body[data-discussion-screen="round"] .activity-room-tools { display: none; }
+body[data-discussion-screen="round"] .cards-zone > .section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+body[data-discussion-screen="round"] .cards-zone > .section-head h2 { color: var(--play-ink); }
+body[data-discussion-screen="round"] .cards-zone #floatingTimer { position: static; margin: 0; }
+
+.discussion-navigation:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--play-ink);
+}
+.discussion-navigation button,
+.discussion-choices button,
+.discussion-standard select {
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid var(--play-rule);
+  border-radius: 6px;
+  background: var(--play-paper);
+  color: var(--play-ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.discussion-navigation button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--play-paper);
+  font-size: .86rem;
+}
+.discussion-navigation button:disabled { opacity: .6; cursor: default; }
+.discussion-navigation [aria-current="step"] { background: var(--play-paper); color: var(--play-ink); }
+.discussion-choices [aria-pressed="true"] { background: var(--play-ink); color: var(--play-paper); }
+.discussion-navigation button:focus-visible,
+.discussion-desk :is(button, select, summary):focus-visible { outline: 2px solid var(--play-accent); outline-offset: 2px; }
+
+.discussion-desk:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.discussion-brief, .discussion-play {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--play-rule);
+  border-radius: 9px;
+  background: var(--play-paper);
+  color: var(--play-ink);
+  overflow-wrap: anywhere;
+}
+.discussion-brief {
+  border-left: 5px solid var(--play-accent);
+  background-image: radial-gradient(ellipse at right top, var(--play-glow), transparent 85%);
+}
+.discussion-play { background: #fffdf6; }
+[data-play-mode="importance-duel"] .discussion-brief { border-left-color: #a63c30; }
+[data-play-mode="importance-duel"] .discussion-play { border-right: 5px solid #426f89; }
+.discussion-desk h3 { margin: 0 0 5px; font-size: clamp(1.15rem, 2.2vw, 1.55rem); }
+.discussion-desk :is(p, li) { margin: 0; font-size: .94rem; line-height: 1.65; }
+.discussion-desk ol { margin: 0; padding-left: 1.4em; }
+.discussion-desk .discussion-prompt { margin-top: 8px; }
+.discussion-standard { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: .92rem; }
+.discussion-choices:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.discussion-notes:not([hidden]) { display: grid; gap: 4px; margin-top: 10px; }
+.discussion-notes details { border-top: 1px solid var(--play-rule); }
+.discussion-notes details details { margin-left: 9px; }
+.discussion-notes summary { padding: 10px 0; font-weight: 750; font-size: .9rem; cursor: pointer; }
+.discussion-notes details p { padding-bottom: 8px; }
+body[data-discussion-screen="round"] .metaphor-board :is(.metaphor-sentence, .metaphor-guide) { display: none; }
+body[data-discussion-screen="round"] .duel-board .battle-card:first-child { border-color: #a63c30; }
+body[data-discussion-screen="round"] .duel-board .battle-card:last-child { border-color: #426f89; }
+
+@media (min-width: 561px) {
+  body[data-play-mode="importance-duel"][data-discussion-screen="round"] .duel-board .battle-card {
+    height: auto;
+    grid-template-rows: auto 180px auto auto;
+  }
+  body[data-play-mode="importance-duel"][data-discussion-screen="round"] .duel-board .card-art { height: 180px; }
+}
+
+@media (min-width: 761px) {
+  .discussion-notes:not([hidden]) { display: none; }
+  body[data-play-mode="item-survival"]:has(.survival-battle-board) .discussion-notes:not([hidden]),
+  body[data-play-mode="importance-duel"] .discussion-notes:not([hidden]) { display: grid; }
+}
+
+@media (max-width: 560px) {
+  .discussion-desk:not([hidden]) { grid-template-columns: minmax(0, 1fr); order: 1; }
+  body[data-discussion-screen="round"] #mobileResultActions { order: 4; }
+  body[data-discussion-screen="round"] .round-result { order: 2; }
+  body[data-play-mode="importance-duel"][data-discussion-screen="round"] .round-result { order: 0; margin-bottom: 10px; }
+  body[data-play-mode="importance-duel"][data-discussion-screen="round"] .duel-board .battle-card {
+    height: clamp(150px, 43vw, 208px);
+    min-height: 0;
+  }
+  body[data-play-mode="importance-duel"][data-discussion-screen="round"] .duel-board .card-art { height: 100%; }
+  body[data-play-mode="importance-duel"][data-discussion-screen="round"] .duel-board .card-title h3 { white-space: normal; }
+  body[data-discussion-screen="history"] .history-recent-column { order: -2; }
+}

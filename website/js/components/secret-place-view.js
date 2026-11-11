@@ -1,12 +1,15 @@
 (() => {
   function create({ cardKey, tokenIconMarkup, uiText }) {
-    function placeOptions({ answerCard, places, revealed }) {
+    function placeOptions({ answerCard, places, revealed, excludedKeys, markMode, wrongKeys }) {
       return places.map((place, index) => {
         const isAnswer = answerCard && cardKey(place) === cardKey(answerCard);
-        const stateClass = revealed && isAnswer ? "is-correct" : "";
-        const stateText = revealed && isAnswer ? `<span>${uiText("secret.correct")}</span>` : "";
+        const excluded = excludedKeys.has(cardKey(place)) && !(revealed && isAnswer);
+        const stateClass = revealed && isAnswer ? "is-correct" : excluded ? "is-wrong" : "";
+        const stateText = revealed && isAnswer ? `<span>${uiText("secret.correct")}</span>`
+          : excluded ? `<span>${wrongKeys.has(cardKey(place)) ? uiText("secret.wrong") : "已排除"}</span>` : "";
+        const markState = markMode ? `aria-pressed="${excluded}"` : "";
         return `
-          <button class="secret-place-option ${stateClass}" data-card-key="${cardKey(place)}" type="button">
+          <button class="secret-place-option ${stateClass}" data-card-key="${cardKey(place)}" type="button" ${markState}>
             <b class="secret-place-number">${index + 1}</b>
             ${tokenIconMarkup(place)}
             <strong>${place.name}</strong>
@@ -16,7 +19,7 @@
       }).join("");
     }
 
-    function revealed({ card, places }) {
+    function revealed({ card, places, excludedKeys, wrongKeys }) {
       return `
         <div class="secret-board is-revealed">
           <div class="secret-banner">
@@ -26,7 +29,7 @@
             <button class="reveal-action restart-action" data-restart-secret type="button">${uiText("secret.restart")}</button>
           </div>
           <div class="secret-place-options">
-            ${placeOptions({ answerCard: card, places, revealed: true })}
+            ${placeOptions({ answerCard: card, places, revealed: true, excludedKeys, wrongKeys })}
           </div>
         </div>
       `;
@@ -35,13 +38,17 @@
     function setup({
       answerCard,
       deckLabel,
+      excludedKeys,
       hasValidAnswer,
+      markMode,
       places,
       secretAnswerIndex,
       secretShowAnswerNumber,
-      statusText
+      statusText,
+      wrongKeys
     }) {
       const total = places.length;
+      const remaining = places.filter((place) => !excludedKeys.has(cardKey(place))).length;
       return `
         <div class="secret-board">
           <div class="secret-banner">
@@ -71,8 +78,13 @@
             </div>
             <button class="reveal-action" data-reveal-secret type="button" ${hasValidAnswer ? "" : "disabled"}>${uiText("secret.reveal")}</button>
           </div>
+          <div class="secret-candidate-tools">
+            <button class="secret-mark-toggle" type="button" data-secret-mark-mode aria-pressed="${markMode}">${markMode ? "完成排除" : "排除候選"}</button>
+            <p class="secret-candidate-count" role="status">剩餘 <strong>${remaining}</strong> / ${total} 個候選</p>
+            <p class="secret-candidate-hint">${markMode ? "點選地點來排除或恢復，不會揭曉答案。" : "先問問題，依線索排除候選。要猜答案時，直接點選地點。"}</p>
+          </div>
           <div class="secret-place-options">
-            ${placeOptions({ answerCard, places, revealed: false })}
+            ${placeOptions({ answerCard, places, revealed: false, excludedKeys, markMode, wrongKeys })}
           </div>
         </div>
       `;
