@@ -162,7 +162,6 @@ function summonRoom() {
         </div>
         <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
       </div>
-      <p class="sr-only" role="status" data-summon-book-status></p>
       <div class="summon-deck-frame">
         <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
       </div>
@@ -284,16 +283,16 @@ function playPage(template, mode, seo) {
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=roster-portraits" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-flow" />\n  </head>');
     html = html.replace('<div class="play-room-guide">', `<nav class="summon-journey" aria-label="現實召喚進度" hidden>
         <button type="button" data-summon-page-link="mission"><span>01</span> 任務書</button>
         <button type="button" data-summon-page-link="altar"><span>02</span> 祭壇</button>
-        <button type="button" data-summon-page-link="result"><span>03</span> 結果</button>
-        <button type="button" data-summon-page-link="rounds">紀錄</button>
+        <button type="button" data-summon-page-link="result"><span>03</span> 結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
     html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=mission-pair"></script>\n  </body>');
+    html = replaceRequired(html, /(<section class="history-panel"[^>]*>)/, '$1\n        <p class="summon-empty-result" hidden>完成召喚後，結果會出現在紀錄上方。</p>', "召喚紀錄");
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=round-flow"></script>\n  </body>');
   }
   if (mode.id === "sales-command") {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-desk" />\n  </head>');

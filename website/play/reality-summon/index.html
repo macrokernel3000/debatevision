@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=roster-portraits" />
+    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-flow" />
   </head>
   <body data-play-mode="reality-summon">
     <main class="app-shell">
@@ -110,8 +110,7 @@
       <nav class="summon-journey" aria-label="現實召喚進度" hidden>
         <button type="button" data-summon-page-link="mission"><span>01</span> 任務書</button>
         <button type="button" data-summon-page-link="altar"><span>02</span> 祭壇</button>
-        <button type="button" data-summon-page-link="result"><span>03</span> 結果</button>
-        <button type="button" data-summon-page-link="rounds">紀錄</button>
+        <button type="button" data-summon-page-link="result"><span>03</span> 結果與紀錄</button>
       </nav>
       <div class="play-room-guide"><details>
         <summary>玩法指引與難度</summary>
@@ -203,7 +202,6 @@
         </div>
         <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
       </div>
-      <p class="sr-only" role="status" data-summon-book-status></p>
       <div class="summon-deck-frame">
         <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
       </div>
@@ -320,6 +318,7 @@
       </section>
 
       <section class="history-panel" aria-label="抽卡記憶">
+        <p class="summon-empty-result" hidden>完成召喚後，結果會出現在紀錄上方。</p>
         <div class="section-head">
           <p class="eyebrow" data-ui-text="mobile.history.eyebrow">Memory Log</p>
           <h2>活動紀錄</h2>
@@ -426,6 +425,6 @@
     <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
     <script src="./js/standalone/summon-table.js?v=table-play"></script>
-    <script src="./js/standalone/summon-room.js?v=mission-pair"></script>
+    <script src="./js/standalone/summon-room.js?v=round-flow"></script>
   </body>
 </html>

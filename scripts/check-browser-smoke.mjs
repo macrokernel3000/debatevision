@@ -173,7 +173,8 @@ async function run() {
         if (q('[data-summon-type="異族"]').getAttribute("aria-pressed") !== "true") return "summon allowed an empty category selection";
         q("[data-summon-draw]").click();
         await pause();
-        if (!onPage("result") || visible("#tabletopSetup") || visible(".history-panel") || scrollY > 2) return "summon results did not open as a separate view at the top";
+        if (!onPage("result") || visible("#tabletopSetup") || !visible(".history-panel") || scrollY > 2) return "summon results and history did not open together";
+        if (q(".history-panel").getBoundingClientRect().top < q("#tabletopPlay").getBoundingClientRect().bottom) return "history did not sit below the summon results";
         const image = q(".mobile-stage-lane .card-art img");
         const art = image?.parentElement.getBoundingClientRect();
         const photo = image?.getBoundingClientRect();
@@ -196,8 +197,11 @@ async function run() {
         q("[data-summon-role]").click();
         speak.click();
         if (q(".summon-turn-steps [aria-current]").textContent !== "追問") return "the table did not pass to the challenger";
-        navigate("rounds");
-        if (!onPage("rounds") || !visible(".history-panel") || visible("#tabletopPlay")) return "round history did not open separately";
+        if (matchMedia("(max-width: 560px)").matches) {
+          const entries = history.length;
+          q('[data-mobile-nav="history"]').click();
+          if (!onPage("result") || document.activeElement !== q(".history-panel") || history.length !== entries) return "history shortcut did not jump within the results";
+        }
         q('[data-history-pin-index="1"]').click();
         await pause();
         q('[data-pinned-history-index="0"]').click();
@@ -206,7 +210,7 @@ async function run() {
       })()`, true);
       if (roundsProblem) return roundsProblem;
       const { currentIndex, entries } = await cdp.call("Page.getNavigationHistory");
-      for (const [offset, hash, count] of [[-1, "rounds"], [-2, "result", 3], [0, "result", 2]]) {
+      for (const [offset, hash, count] of [[-1, "result", 3], [0, "result", 2]]) {
         const target = entries[currentIndex + offset];
         if (!target?.url.endsWith("#" + hash)) return `summon browser history expected #${hash} at offset ${offset}, found ${target?.url || "no entry"}`;
         await cdp.call("Page.navigateToHistoryEntry", { entryId: target.id });
@@ -240,9 +244,10 @@ async function run() {
         observer.disconnect();
         const accepted = [...book.querySelectorAll(".summon-spread .is-accepted")];
         if (previous === chosen() || accepted.length !== 1 || chosen() !== accepted[0].dataset.mission || leaves !== 6 || q(".summon-page-leaf")) return "random mission did not finish on the selected page";
-        if (accepted[0].querySelector("[data-summon-accept]").textContent !== "前往祭壇") return "selected mission did not offer the altar action";
+        if (location.hash !== "#altar" || document.body.dataset.summonPage !== "altar" || !q(".summon-missions").hidden) return "random mission did not open the altar automatically";
+        navigate("result");
+        if (!q("#tabletopPlay").hidden || q(".summon-empty-result").hidden || !q(".history-panel").getBoundingClientRect().width) return "history was unavailable before the new mission had a result";
         navigate("altar");
-        if (!q('.summon-journey [data-summon-page-link="result"]').disabled) return "old result remained available after changing missions";
         q('[data-summon-type="超能"]').click();
         q('[data-summon-type="異族"]').click();
         count.value = "6";
@@ -773,10 +778,10 @@ async function run() {
               document.querySelector('.summon-journey [data-summon-page-link="mission"]').click();
               document.querySelector("[data-summon-random]").click();
               await new Promise((resolve) => setTimeout(resolve, 50));
-              const changed = before !== document.querySelector(".summon-contract strong").textContent && !document.querySelector(".summon-page-leaf");
+              const changed = location.hash === "#altar" && before !== document.querySelector(".summon-contract strong").textContent && !document.querySelector(".summon-page-leaf");
               return changed;
             })()`);
-            await evaluate("setTimeout(() => history.back(), 50); true");
+            await evaluate("setTimeout(() => history.go(-2), 50); true");
             await waitFor(() => evaluate('location.hash === "#result" && document.body.dataset.summonPage === "result"'));
             await cdp.call("Emulation.setEmulatedMedia", { features: [] });
             if (!quiet) issues.push(`${size.width}x${size.height} reduced-motion mission selection did not complete without a flip`);

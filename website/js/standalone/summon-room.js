@@ -13,16 +13,17 @@
   const position = room.querySelector(".summon-position");
   const draw = room.querySelector("[data-summon-draw]");
   const random = room.querySelector("[data-summon-random]");
-  const bookStatus = room.querySelector("[data-summon-book-status]");
   const arrows = [...room.querySelectorAll("[data-summon-step]")];
   const types = [...room.querySelectorAll("[data-summon-type]")];
   const results = document.querySelector("#tabletopPlay");
   const journey = document.querySelector(".summon-journey");
   const rounds = document.querySelector(".history-panel");
+  const emptyResult = rounds.querySelector(".summon-empty-result");
+  const mobileHistory = document.querySelector('[data-mobile-nav="history"]');
   const table = window.DebateVisionSummonTable.create(results, saveDraft);
   const timerDock = document.querySelector(".activity-room-tools");
   const classTimer = timerDock?.querySelector("#floatingTimer");
-  const views = { mission: room.querySelector(".summon-missions"), altar, result: results, rounds };
+  const views = { mission: room.querySelector(".summon-missions"), altar, result: results };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const storageKey = "debatevision:summon-journey-v1";
   const poolStorageKey = "debatevision:summon-pool-v1";
@@ -38,7 +39,6 @@
   let summonSaving = false;
   let pendingLockWrite;
   let currentPage;
-  let beforeRounds;
 
   function readDraft() {
     try { return JSON.parse(sessionStorage.getItem(storageKey)) || {}; }
@@ -70,7 +70,7 @@
   function saveDraft() {
     const draft = {
       mission: mission?.name, browsed: missions[index]?.name, count: count.value,
-      types: [...api.summonCategorySelection], roundId, locks: currentLocks(), table: table.snapshot(), beforeRounds
+      types: [...api.summonCategorySelection], roundId, locks: currentLocks(), table: table.snapshot()
     };
     history.replaceState({ summonDraft: draft }, "");
     try {
@@ -92,11 +92,10 @@
     return resultMission === mission?.name && Boolean(roundId && results.querySelector(".combo-results .battle-card"));
   }
 
-  function goTo(requested, replace = false) {
-    let page = Object.hasOwn(views, requested) ? requested : "mission";
-    if (page === "result" && !hasResult()) page = "altar";
+  function goTo(requested, { replace = false, replay = false } = {}) {
+    const focusHistory = requested === "rounds";
+    let page = focusHistory ? "result" : Object.hasOwn(views, requested) ? requested : "mission";
     if (page === "altar" && !mission) page = "mission";
-    if (page === "rounds" && currentPage !== "rounds" && !replace) beforeRounds = currentPage;
     if (currentPage && page !== currentPage) {
       cancelTurn();
       if (summonTimer) {
@@ -110,16 +109,19 @@
     }
     currentPage = page;
     const hash = `#${page}`;
-    if (location.hash !== hash) {
+    if (location.hash !== hash || replay) {
       const url = new URL(location.href);
       url.hash = hash;
       history[replace ? "replaceState" : "pushState"]({}, "", url);
     }
+    const showResult = page === "result" && hasResult();
     document.body.dataset.summonPage = page;
     document.body.classList.toggle("has-mobile-draw-result", page === "result");
-    api.setMobileHistoryVisible(page === "rounds");
+    mobileHistory?.removeAttribute("aria-pressed");
     for (const [key, element] of Object.entries(views)) element.hidden = key !== page;
-    if (page === "result") {
+    results.hidden = !showResult;
+    emptyResult.hidden = showResult;
+    if (showResult) {
       if (classTimer) heading.insertBefore(classTimer, resultActions);
       table.show(mission);
     } else if (classTimer && classTimer.parentElement !== timerDock) {
@@ -127,8 +129,10 @@
     }
     if (page === "altar") status.textContent = `所選類型剩 ${api.availableSummons} 張可抽。`;
     updateControls();
-    window.scrollTo({ top: 0, behavior: "instant" });
-    views[page].focus({ preventScroll: true });
+    const target = page === "result" && (focusHistory || !showResult) ? rounds : views[page];
+    target.focus({ preventScroll: true });
+    if (focusHistory) target.scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
     saveDraft();
   }
 
@@ -192,7 +196,7 @@
     count.value = api.drawCount.value;
     for (const button of journey.querySelectorAll("[data-summon-page-link]")) {
       const page = button.dataset.summonPageLink;
-      button.disabled = (page === "altar" && !mission) || (page === "result" && !hasResult());
+      button.disabled = page === "altar" && !mission;
       if (page === currentPage) button.setAttribute("aria-current", "step");
       else button.removeAttribute("aria-current");
     }
@@ -260,7 +264,7 @@
       await flipTo(next, direction, picked ? 230 : 320, signal);
       if (picked && !signal.aborted) {
         restore(picked);
-        bookStatus.textContent = `隨機選中「${picked.name}」。`;
+        goTo("altar");
       }
     } finally {
       if (pageTurn === controller) pageTurn = undefined;
@@ -390,7 +394,7 @@
   heading.querySelector("h2").textContent = "本輪討論";
   const resultActions = document.createElement("div");
   resultActions.className = "summon-result-links";
-  resultActions.innerHTML = '<button type="button" class="summon-back" data-summon-page-link="altar">回祭壇再召喚</button><button type="button" class="summon-back" data-summon-page-link="mission">選新任務</button><button type="button" class="summon-back" data-summon-page-link="rounds">查看紀錄</button>';
+  resultActions.innerHTML = '<button type="button" class="summon-back" data-summon-page-link="altar">回祭壇再召喚</button><button type="button" class="summon-back" data-summon-page-link="mission">選新任務</button>';
   heading.append(resultActions);
   rounds.tabIndex = -1;
   document.addEventListener("click", (event) => {
@@ -398,7 +402,7 @@
     if (page) goTo(page);
     if (event.target.closest('[data-mobile-nav="history"]')) {
       event.stopPropagation();
-      goTo(currentPage === "rounds" ? beforeRounds : "rounds");
+      goTo("rounds");
     }
   }, true);
 
@@ -415,7 +419,7 @@
     });
     if (restored) {
       table.restore();
-      goTo("result");
+      goTo("result", { replay: true });
     }
   }
 
@@ -428,7 +432,6 @@
     roundId = undefined;
     resultMission = undefined;
     table.restore(draft.table);
-    beforeRounds = draft.beforeRounds;
     if (!draft.roundId || !api.restoreRound(draft.roundId, draft.locks)) api.clearSummonResult();
     const selected = missions.find((card) => card.name === draft.mission);
     if (selected) restore(selected);
@@ -444,7 +447,7 @@
 
   window.addEventListener("popstate", () => {
     restoreDraft(history.state?.summonDraft || readDraft());
-    goTo(location.hash.slice(1), true);
+    goTo(location.hash.slice(1), { replace: true });
   });
   history.scrollRestoration = "manual";
   window.DEBATE_SUMMON_ROOM = Object.freeze({ get mission() { return mission; }, restore, sync, saveLocks });
@@ -454,5 +457,5 @@
   if (restorePool()) api.renderAll();
   else sync();
   restoreDraft(history.state?.summonDraft || readDraft());
-  goTo(location.hash.slice(1), true);
+  goTo(location.hash.slice(1), { replace: true });
 })();
