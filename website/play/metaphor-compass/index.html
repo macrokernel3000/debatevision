@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
+    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=table-scenes" />
   </head>
   <body data-play-mode="metaphor-compass">
     <main class="app-shell">
@@ -92,7 +93,7 @@
         </button>
       </header>
 
-      <section class="play-room" id="play-room" aria-labelledby="play-room-title">
+      <section class="play-room play-room-cinematic" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
           <a class="play-room-back" href="./?pick=metaphor-compass">← 選擇活動</a>
           <p class="play-room-kicker">比喻 × 關係 × 命題</p>
@@ -102,8 +103,8 @@
         </div>
         <div class="play-room-art">
           <picture>
-            <source media="(max-width: 560px)" srcset="../assets/backgrounds/modes/mobile/metaphor-compass-banner.webp" />
-            <img src="../assets/backgrounds/modes/metaphor-compass.webp?v=f0cba2a531" alt="" width="1600" height="900" fetchpriority="high" />
+            <source media="(max-width: 560px)" srcset="../assets/backgrounds/banners/metaphor-compass-table-mobile.webp" />
+            <img src="../assets/backgrounds/banners/metaphor-compass-table.webp" alt="" width="1440" height="960" fetchpriority="high" />
           </picture>
         </div>
       </section>
@@ -210,6 +211,7 @@
           </a>
         </nav>
         <span id="adventure-survival" class="adventure-survival-anchor"></span>
+        <div class="room-draw-effect" aria-hidden="true"><div class="room-draw-emblem room-draw-compass"><span></span></div></div>
         <div class="mobile-survival-dashboard" id="mobileSurvivalDashboard" data-ui-surface="mobile" aria-label="手機版活動設定"></div>
 
         <div class="selector-row">
@@ -362,6 +364,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/discussion-room.js?v=activity-tables"></script>
+    <script src="./js/standalone/discussion-room.js?v=table-scenes"></script>
   </body>
 </html>

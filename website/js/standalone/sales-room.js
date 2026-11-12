@@ -17,6 +17,7 @@
   const productCopy = desk.querySelector(".sales-product-copy");
   const progress = [...desk.querySelectorAll(".sales-phase-list li")];
   const title = desk.querySelector(".sales-phase-title");
+  const speaker = desk.querySelector(".sales-speaker");
   const prompt = desk.querySelector(".sales-phase-copy");
   const verdicts = desk.querySelector(".sales-verdict");
   const back = desk.querySelector("[data-sales-back]");
@@ -24,10 +25,10 @@
   const storageKey = "debatevision:sales-desk-v1";
   const roundKeys = new WeakMap();
   const phases = [
-    { title: "把商品介紹給顧客", prompt: "pitch", next: "請顧客提出拒買理由" },
-    { title: "說出你為什麼暫時不買", prompt: "question", next: "交給推銷者回應" },
-    { title: "回應顧客的顧慮", prompt: "reply", next: "請顧客做決定" },
-    { title: "你願意買嗎？", next: "交換角色，再試一次" }
+    { speaker: "推銷者", title: "把商品介紹給顧客", prompt: "pitch", next: "請顧客提出拒買理由" },
+    { speaker: "顧客", title: "說出你為什麼暫時不買", prompt: "question", next: "交給推銷者回應" },
+    { speaker: "推銷者", title: "回應顧客的顧慮", prompt: "reply", next: "請顧客做決定" },
+    { speaker: "顧客", title: "你願意買嗎？", next: "交換角色，再試一次" }
   ];
   let screen = "setup";
   let beforeHistory = "setup";
@@ -108,6 +109,8 @@
     const product = products[picker.selectedIndex];
     picker.disabled = phase > 0 || products.length === 1;
     productCopy.textContent = product?.detail || "";
+    speaker.textContent = `${step.speaker}發言`;
+    speaker.dataset.role = step.speaker;
     title.textContent = step.title;
     prompt.textContent = decision
       ? "顧客做出決定後，說出哪個理由最影響你。"

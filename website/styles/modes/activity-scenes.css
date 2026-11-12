@@ -1,0 +1,213 @@
+body[data-play-mode="metaphor-compass"] {
+  --scene-night: #0e2029;
+  --scene-panel: #172f39;
+  --scene-accent: #dfc184;
+  --scene-muted: #a8d4c6;
+}
+
+body[data-play-mode="sales-command"] {
+  --scene-night: #291718;
+  --scene-panel: #412222;
+  --scene-accent: #edbd86;
+  --scene-muted: #f2b697;
+}
+
+body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) #play-room.play-room-cinematic {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: clamp(290px, 30vw, 400px);
+  padding: clamp(18px, 4.2vw, 56px);
+  border: 1px solid #9d805b;
+  border-radius: 14px;
+  background: var(--scene-night);
+  color: #fff2da;
+}
+
+#play-room.play-room-cinematic::before { content: none; }
+body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) .play-room-cinematic .play-room-copy { max-width: min(50%, 540px); }
+.play-room-cinematic .play-room-intro { max-width: 35ch; color: #f5e7d0; }
+body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) .play-room-cinematic :is(.play-room-back, .play-room-kicker, .play-room-legacy) { color: var(--scene-accent); }
+.play-room-cinematic .play-room-start {
+  border-color: var(--scene-accent);
+  background: linear-gradient(180deg, #ffe3a7, var(--scene-accent));
+  color: #241b19;
+}
+.play-room-cinematic .play-room-start:hover { background: #fff0c1; }
+
+body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) #play-room.play-room-cinematic .play-room-art {
+  position: absolute;
+  inset: 0;
+  grid-area: auto;
+  justify-self: stretch;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+}
+.play-room-cinematic .play-room-art img { object-position: center 53%; }
+.play-room-cinematic .play-room-art::after {
+  inset: 0;
+  border: 0;
+  background: linear-gradient(90deg, var(--scene-night) 0%, color-mix(in srgb, var(--scene-night) 80%, transparent) 36%, transparent 74%);
+}
+
+body[data-play-mode="metaphor-compass"] .discussion-navigation,
+body[data-play-mode="sales-command"] .sales-navigation {
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 35%, var(--scene-night));
+  background: var(--scene-night);
+}
+body[data-play-mode="metaphor-compass"] .discussion-navigation [aria-current="step"],
+body[data-play-mode="sales-command"] .sales-navigation [aria-current="step"] { background: var(--scene-accent); color: #231c18; }
+
+body[data-play-mode="metaphor-compass"] .desktop-game #drawButton,
+body[data-play-mode="sales-command"] .desktop-game #drawButton,
+body:is([data-play-mode="metaphor-compass"], [data-play-mode="sales-command"]) [data-mobile-draw] {
+  border-color: #a67c4b;
+  background: linear-gradient(180deg, #ffe4ac, var(--scene-accent));
+  color: #251918;
+}
+
+body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .desktop-game .cards-zone,
+body[data-play-mode="sales-command"][data-sales-screen="round"] .desktop-game .cards-zone {
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 50%, var(--scene-night));
+  background: radial-gradient(ellipse at 15% 0, var(--scene-panel), var(--scene-night) 72%);
+}
+body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .cards-zone .section-head h2 { color: #fff2da; }
+
+body[data-play-mode="metaphor-compass"] :is(.metaphor-reading, .discussion-play) {
+  padding: clamp(12px, 1.8vw, 21px);
+  border: 1px solid #52726e;
+  background: var(--scene-panel);
+  color: #f6edda;
+}
+body[data-play-mode="metaphor-compass"] .metaphor-reading {
+  background: radial-gradient(ellipse at 85% 15%, #2c5b59, transparent 75%), var(--scene-panel);
+  box-shadow: inset 0 0 0 4px #132832;
+}
+.metaphor-reading > p { color: var(--scene-muted); font-weight: 800; }
+.metaphor-reading h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.metaphor-reading h3 > span {
+  padding: 5px 9px;
+  border: 1px solid #86aa9e;
+  border-radius: 5px;
+  background: #112a33;
+  color: #fff2da;
+}
+.metaphor-reading h3 > span:nth-child(2) { border-color: var(--scene-accent); color: var(--scene-accent); }
+body[data-play-mode="metaphor-compass"] .discussion-choices [aria-pressed="true"] { background: var(--scene-muted); color: #172f39; }
+body[data-play-mode="metaphor-compass"] .metaphor-cards .battle-card { border-color: #52726e; }
+body[data-play-mode="metaphor-compass"] .metaphor-cards .card-art { background: radial-gradient(ellipse at 50% 26%, #e1e5c7, #9fbeb3 80%); }
+body[data-play-mode="metaphor-compass"] .metaphor-cards .relation-card .card-art { background: radial-gradient(ellipse at 50% 26%, #f4dcb0, #b89460 90%); }
+
+body[data-play-mode="sales-command"] .sales-brief {
+  border-color: #a67754;
+  background: radial-gradient(ellipse at top right, #714034, transparent 70%), var(--scene-panel);
+  color: #fff2da;
+}
+body[data-play-mode="sales-command"] .sales-brief :is(h3, .sales-product-copy) { color: #fff2da; }
+body[data-play-mode="sales-command"] .sales-brief .sales-brief-label { color: var(--scene-accent); }
+body[data-play-mode="sales-command"] .sales-brief .sales-variant-name { background: #f0c68d; color: #351d1b; }
+.sales-desk .sales-speaker {
+  display: inline-block;
+  margin-bottom: 5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #6e3329;
+  color: #fff2da;
+  font-weight: 800;
+  font-size: .79rem;
+}
+.sales-desk .sales-speaker[data-role="顧客"] { background: #38584d; }
+.sales-desk .sales-phase-list [aria-current="step"] { background: #61362b; }
+body[data-sales-screen="round"] .sales-result-slot {
+  border-color: #8d674f;
+  background: linear-gradient(145deg, #442a26, #261919);
+}
+body[data-sales-screen="round"] .sales-result-slot.is-challenge { background: linear-gradient(145deg, #34433b, #1c2926); }
+body[data-sales-screen="round"] .sales-result-slot .sales-result-label { border-bottom-color: #a58b644a; color: #f5dfb7; }
+body[data-sales-screen="round"] .sales-result-link { background: var(--scene-accent); color: #351d1b; }
+body[data-sales-screen="round"] .sales-result-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 230px));
+  justify-content: center;
+}
+
+.room-draw-effect { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#reel.is-spinning) .room-draw-effect {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse, #0b1319d9, #0b131949 61%, transparent);
+    pointer-events: none;
+    animation: room-draw-light 480ms ease both;
+  }
+  .room-draw-emblem { position: relative; }
+  .room-draw-compass {
+    width: min(42vw, 164px);
+    aspect-ratio: 1;
+    border: 4px double #f8d596;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, #d8bb78 0 2deg, #14333b 2deg 15deg);
+    box-shadow: 0 0 36px #80e3c990;
+  }
+  .room-draw-compass::before { position: absolute; inset: 10%; border-radius: 50%; border: 1px solid #dfc184; background: #132c35; content: ""; }
+  .room-draw-compass span {
+    position: absolute;
+    inset: 12% 34%;
+    background: linear-gradient(#ffe5a8 50%, #80b6ab 50%);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    animation: room-compass-turn 470ms cubic-bezier(.12,.65,.18,1) both;
+  }
+  .room-draw-sales {
+    width: min(45vw, 186px);
+    aspect-ratio: 1.5;
+    border: 1px solid #f1bc89;
+    border-radius: 5px;
+    background: linear-gradient(140deg, #b26249, #6f312e 72%);
+    box-shadow: 0 0 42px #fb9a5680;
+    perspective: 360px;
+  }
+  .room-draw-sales::before {
+    position: absolute;
+    inset: 0;
+    background: #f3cf9f;
+    clip-path: polygon(0 0, 100% 0, 50% 65%);
+    transform-origin: top;
+    animation: room-envelope-open 470ms ease both;
+    content: "";
+  }
+  .room-draw-sales span {
+    position: absolute;
+    inset: 46% auto auto 43%;
+    width: 14%;
+    aspect-ratio: 1;
+    border: 2px double #ffe4a9;
+    border-radius: 50%;
+    background: #a85633;
+    animation: room-seal-break 470ms ease both;
+  }
+  body[data-play-mode="metaphor-compass"] .metaphor-cards .battle-card,
+  body[data-play-mode="sales-command"] :is(.sales-result-board, .combo-board) .battle-card { animation: room-card-reveal 380ms cubic-bezier(.18,.65,.27,1) both; }
+  body[data-play-mode="metaphor-compass"] .metaphor-cards .battle-card:nth-child(2),
+  body[data-play-mode="sales-command"] :is(.is-challenge, .combo-results) .battle-card { animation-delay: 55ms; }
+  body[data-play-mode="metaphor-compass"] .metaphor-cards .battle-card:nth-child(3) { animation-delay: 105ms; }
+  @keyframes room-draw-light { 0% { opacity: 0; } 22%, 76% { opacity: 1; } 100% { opacity: .65; } }
+  @keyframes room-compass-turn { from { transform: rotate(-70deg); } to { transform: rotate(405deg); } }
+  @keyframes room-envelope-open { 0%, 25% { transform: rotateX(0); } 100% { transform: rotateX(165deg); } }
+  @keyframes room-seal-break { 0%, 35% { opacity: 1; } 65%, 100% { opacity: 0; transform: translateY(-12px) scale(.65); } }
+  @keyframes room-card-reveal { from { opacity: .2; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+}
+
+@media (max-width: 560px) {
+  body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) #play-room.play-room-cinematic { min-height: 280px; align-items: end; }
+  body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) .play-room-cinematic .play-room-copy { display: block; max-width: 100%; }
+  .play-room-cinematic .play-room-kicker { margin-bottom: 4px; }
+  .play-room-cinematic .play-room-art img { object-position: 60% 48%; }
+  .play-room-cinematic .play-room-art::after { background: linear-gradient(0deg, var(--scene-night) 4%, #101719c9 38%, #10171955 72%), linear-gradient(90deg, #161519a0, transparent 85%); }
+  body[data-play-mode="metaphor-compass"] .metaphor-cards .card-art { display: grid; min-height: 62px; aspect-ratio: 1.24; font-size: clamp(1.25rem, 6.5vw, 2rem); }
+  body[data-play-mode="metaphor-compass"] .metaphor-cards .card-art img { width: 100%; height: 100%; object-fit: contain; transform: none; }
+}

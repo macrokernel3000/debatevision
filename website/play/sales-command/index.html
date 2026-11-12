@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-desk" />
+    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=table-scenes" />
   </head>
   <body data-play-mode="sales-command">
     <main class="app-shell">
@@ -92,7 +93,7 @@
         </button>
       </header>
 
-      <section class="play-room" id="play-room" aria-labelledby="play-room-title">
+      <section class="play-room play-room-cinematic" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
           <a class="play-room-back" href="./?pick=sales-command">← 選擇活動</a>
           <p class="play-room-kicker">供需 × 故事 × 目標</p>
@@ -102,8 +103,8 @@
         </div>
         <div class="play-room-art">
           <picture>
-            <source media="(max-width: 560px)" srcset="../assets/backgrounds/modes/mobile/sales-command-banner.webp" />
-            <img src="../assets/backgrounds/modes/sales-command.webp?v=e7f162ccb0" alt="" width="1600" height="900" fetchpriority="high" />
+            <source media="(max-width: 560px)" srcset="../assets/backgrounds/banners/sales-command-table-mobile.webp" />
+            <img src="../assets/backgrounds/banners/sales-command-table.webp" alt="" width="1440" height="960" fetchpriority="high" />
           </picture>
         </div>
       </section>
@@ -210,6 +211,7 @@
           </a>
         </nav>
         <span id="adventure-survival" class="adventure-survival-anchor"></span>
+        <div class="room-draw-effect" aria-hidden="true"><div class="room-draw-emblem room-draw-sales"><span></span></div></div>
         <div class="mobile-survival-dashboard" id="mobileSurvivalDashboard" data-ui-surface="mobile" aria-label="手機版活動設定"></div>
 
         <div class="selector-row">
@@ -260,6 +262,7 @@
               <ol class="sales-phase-list" aria-label="推銷進度">
                 <li>推銷</li><li>拒買理由</li><li>回應</li><li>購買決定</li>
               </ol>
+              <p class="sales-speaker"></p>
               <h3 class="sales-phase-title" tabindex="-1"></h3>
               <p class="sales-phase-copy"></p>
               <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
@@ -388,6 +391,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/sales-room.js?v=sales-desk"></script>
+    <script src="./js/standalone/sales-room.js?v=table-scenes"></script>
   </body>
 </html>

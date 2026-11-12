@@ -223,6 +223,7 @@ function salesDesk(variants) {
               <ol class="sales-phase-list" aria-label="推銷進度">
                 <li>推銷</li><li>拒買理由</li><li>回應</li><li>購買決定</li>
               </ol>
+              <p class="sales-speaker"></p>
               <h3 class="sales-phase-title" tabindex="-1"></h3>
               <p class="sales-phase-copy"></p>
               <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
@@ -242,11 +243,13 @@ function salesDesk(variants) {
 function playPage(template, mode, seo) {
   const id = escapeHtml(mode.id);
   const title = escapeHtml(mode.title);
+  const scene = { "metaphor-compass": "compass", "sales-command": "sales" }[id];
+  const sceneAsset = `../assets/backgrounds/banners/${id}-table`;
   const { intro, question, start, stretch, listen } = roomIntros[mode.id];
   const canonical = `${appUrl}activities/${seo.slug}/`;
   const target = { secretPlace: "tabletopPlay", debateBoard: "debateBoardPanel", cardDictionary: "tabletopDictionary" }[mode.cardMode] || "tabletopSetup";
   const steps = mode.flow.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
-  const room = `<section class="play-room" id="play-room" aria-labelledby="play-room-title">
+  const room = `<section class="play-room${scene ? " play-room-cinematic" : ""}" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
           <a class="play-room-back" href="./?pick=${id}">← 選擇活動</a>
           <p class="play-room-kicker">${escapeHtml(mode.track)}</p>
@@ -256,8 +259,8 @@ function playPage(template, mode, seo) {
         </div>
         <div class="play-room-art">
           <picture>
-            <source media="(max-width: 560px)" srcset="../assets/backgrounds/modes/mobile/${id}-banner.webp" />
-            <img src="${escapeHtml(mode.image)}" alt="" width="1600" height="900" fetchpriority="high" />
+            <source media="(max-width: 560px)" srcset="${scene ? `${sceneAsset}-mobile.webp` : `../assets/backgrounds/modes/mobile/${id}-banner.webp`}" />
+            <img src="${scene ? `${sceneAsset}.webp` : escapeHtml(mode.image)}" alt="" width="${scene ? 1440 : 1600}" height="${scene ? 960 : 900}" fetchpriority="high" />
           </picture>
         </div>
       </section>
@@ -302,7 +305,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-sales-screen-link="history">活動紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=sales-desk"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=table-scenes"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
@@ -313,7 +316,12 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="history">活動紀錄</button>
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/discussion-room.js?v=activity-tables"></script>\n  </body>');
+    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "table-scenes" : "activity-tables"}"></script>\n  </body>`);
+  }
+  if (scene) {
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=table-scenes" />\n  </head>');
+    const drawEffect = `<div class="room-draw-effect" aria-hidden="true"><div class="room-draw-emblem room-draw-${scene}"><span></span></div></div>`;
+    html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }
