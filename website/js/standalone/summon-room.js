@@ -12,9 +12,8 @@
   const status = room.querySelector(".summon-status");
   const position = room.querySelector(".summon-position");
   const draw = room.querySelector("[data-summon-draw]");
-  const accept = room.querySelector("[data-summon-accept]");
-  const acceptLabel = accept.querySelector(".summon-accept-label");
   const random = room.querySelector("[data-summon-random]");
+  const bookStatus = room.querySelector("[data-summon-book-status]");
   const arrows = [...room.querySelectorAll("[data-summon-step]")];
   const types = [...room.querySelectorAll("[data-summon-type]")];
   const results = document.querySelector("#tabletopPlay");
@@ -33,6 +32,7 @@
   let summonTimer;
   let pageTurn;
   let swipe;
+  let didSwipe = false;
   let roundId;
   let resultMission;
   let summonSaving = false;
@@ -132,19 +132,29 @@
     saveDraft();
   }
 
-  function spread(card, ordinal) {
+  const firstInSpread = (cardIndex) => cardIndex - cardIndex % 2;
+
+  function missionPage(card, ordinal) {
     const article = document.createElement("article");
     article.className = "summon-mission-card";
+    if (!card) {
+      article.classList.add("is-blank");
+      article.setAttribute("aria-hidden", "true");
+      return article;
+    }
     article.dataset.mission = card.name;
     article.setAttribute("aria-label", card.name);
     article.innerHTML = `<div class="summon-mission-image"><span></span></div>
-      <div class="summon-mission-copy"><p class="summon-mission-id"></p><h3></h3><p class="summon-mission-description"></p><p class="summon-mission-tag"></p></div>`;
+      <div class="summon-mission-copy"><p class="summon-mission-id"></p><h3></h3><p class="summon-mission-description"></p><p class="summon-mission-tag"></p>
+        <button type="button" class="summon-primary" data-summon-accept="${ordinal}"></button>
+      </div>`;
     const photo = article.querySelector(".summon-mission-image");
     photo.querySelector("span").textContent = card.icon;
     const imageUrl = api.summonCardImage(card);
     if (imageUrl) {
       const image = new Image();
       image.alt = "";
+      image.draggable = false;
       image.decoding = "async";
       image.addEventListener("error", () => image.remove(), { once: true });
       image.src = imageUrl;
@@ -159,17 +169,22 @@
   }
 
   function updateControls() {
-    const card = missions[index];
     const busy = Boolean(summonTimer || pageTurn);
-    const accepted = Boolean(mission && card?.name === mission.name);
     book.setAttribute("aria-busy", String(Boolean(pageTurn)));
     position.setAttribute("aria-live", pageTurn ? "off" : "polite");
-    position.textContent = card ? `${String(index + 1).padStart(2, "0")} / ${missions.length}` : "沒有可選任務";
+    const spreads = Math.ceil(missions.length / 2);
+    position.textContent = spreads ? `${String(index / 2 + 1).padStart(2, "0")} / ${spreads}` : "沒有可選任務";
     arrows[0].disabled = busy || index === 0;
-    arrows[1].disabled = busy || index >= missions.length - 1;
-    random.disabled = busy || !card;
-    accept.disabled = busy || !card;
-    acceptLabel.textContent = accepted ? "前往祭壇" : "接受任務";
+    arrows[1].disabled = busy || index + 2 >= missions.length;
+    random.disabled = busy || !spreads;
+    for (const button of book.querySelectorAll(".summon-spread [data-summon-accept]")) {
+      const card = missions[Number(button.dataset.summonAccept)];
+      const accepted = card.name === mission?.name;
+      button.disabled = busy;
+      button.textContent = accepted ? "前往祭壇" : "接受任務";
+      button.setAttribute("aria-label", accepted ? `帶著「${card.name}」前往祭壇` : `接受任務「${card.name}」`);
+      button.closest("article").classList.toggle("is-accepted", accepted);
+    }
     contract.textContent = mission?.name || "尚未接受任務";
     challenges.hidden = !mission?.challenges?.length;
     settings.disabled = busy;
@@ -182,14 +197,16 @@
       else button.removeAttribute("aria-current");
     }
     for (const button of types) button.setAttribute("aria-pressed", String(api.summonCategorySelection.has(button.dataset.summonType)));
-    book.firstElementChild?.classList.toggle("is-accepted", accepted);
   }
 
   function show(indexToShow) {
-    index = Math.max(0, Math.min(indexToShow, missions.length - 1));
-    const card = missions[index];
-    if (card) book.replaceChildren(spread(card, index));
-    else book.replaceChildren();
+    index = firstInSpread(Math.max(0, Math.min(indexToShow, missions.length - 1)));
+    if (missions.length) {
+      const spread = document.createElement("div");
+      spread.className = "summon-spread";
+      spread.append(missionPage(missions[index], index), missionPage(missions[index + 1], index + 1));
+      book.replaceChildren(spread);
+    } else book.replaceChildren();
     updateControls();
   }
 
@@ -208,10 +225,10 @@
     const heldSide = 1 - turningSide;
     const hold = previous.children[heldSide].cloneNode(true);
     hold.classList.add("summon-page-hold", heldSide ? "is-right" : "is-left");
-    hold.setAttribute("aria-hidden", "true");
+    hold.inert = true;
     const leaf = document.createElement("div");
     leaf.className = `summon-page-leaf ${turningSide ? "is-right" : "is-left"}`;
-    leaf.setAttribute("aria-hidden", "true");
+    leaf.inert = true;
     leaf.append(previous.children[turningSide].cloneNode(true), book.firstElementChild.children[heldSide].cloneNode(true));
     book.append(hold, leaf);
     const turn = leaf.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${-180 * direction}deg)` }], { duration, easing: "cubic-bezier(.35,.12,.36,1)", fill: "both" });
@@ -224,24 +241,26 @@
     hold.remove();
   }
 
-  async function turnTo(next, direction, pick = false) {
+  async function turnTo(next, direction, picked) {
     if (pageTurn || summonTimer || !missions[next]) return;
+    if (book.contains(document.activeElement)) book.focus({ preventScroll: true });
     const controller = new AbortController();
     pageTurn = controller;
     const { signal } = controller;
     updateControls();
     try {
-      if (pick && !motion.matches && missions.length > 2) {
+      const spreadEnd = Math.ceil(missions.length / 2) * 2;
+      if (picked && !motion.matches && spreadEnd > 4) {
         for (const duration of [100, 104, 113, 132, 164]) {
-          const following = (index + 1) % missions.length;
-          await flipTo(following === next ? (following + 1) % missions.length : following, 1, duration, signal);
+          const following = (index + 2) % spreadEnd;
+          await flipTo(following === next ? (following + 2) % spreadEnd : following, 1, duration, signal);
           if (signal.aborted) return;
         }
       }
-      await flipTo(next, direction, pick ? 230 : 320, signal);
-      if (pick && !signal.aborted) {
-        restore(missions[next]);
-        status.textContent = `已隨機接受「${mission.name}」。`;
+      await flipTo(next, direction, picked ? 230 : 320, signal);
+      if (picked && !signal.aborted) {
+        restore(picked);
+        bookStatus.textContent = `隨機選中「${picked.name}」。`;
       }
     } finally {
       if (pageTurn === controller) pageTurn = undefined;
@@ -280,12 +299,12 @@
       return item;
     }));
     const matched = missions.findIndex((option) => option.name === card.name);
-    if (matched >= 0 && matched !== index) show(matched);
+    if (matched >= 0 && firstInSpread(matched) !== index) show(matched);
     status.textContent = `已選任務「${card.name}」。可在祭壇設定陣容。`;
     updateControls();
   }
 
-  const step = (direction) => turnTo(index + direction, direction);
+  const step = (direction) => turnTo(index + direction * 2, direction);
   book.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
@@ -293,26 +312,28 @@
   });
   book.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
+    didSwipe = false;
     swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    book.setPointerCapture(event.pointerId);
   });
   book.addEventListener("pointerup", (event) => {
     if (swipe?.id !== event.pointerId) return;
     const dx = event.clientX - swipe.x;
     const dy = event.clientY - swipe.y;
     swipe = undefined;
-    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1);
+    didSwipe = Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2;
+    if (didSwipe) step(dx < 0 ? 1 : -1);
   });
-  book.addEventListener("lostpointercapture", () => { swipe = undefined; });
+  book.addEventListener("pointercancel", () => { swipe = undefined; });
   for (const arrow of arrows) arrow.addEventListener("click", () => step(Number(arrow.dataset.summonStep)));
   random.addEventListener("click", () => {
-    if (missions.length === 1) { restore(missions[0]); return; }
-    const pick = Math.floor(Math.random() * (missions.length - 1));
-    turnTo(pick < index ? pick : pick + 1, 1, true);
+    const choices = missions.length > 1 ? missions.filter((card) => card.name !== mission?.name) : missions;
+    const picked = choices[Math.floor(Math.random() * choices.length)];
+    if (picked) turnTo(firstInSpread(missions.indexOf(picked)), 1, picked);
   });
-  accept.addEventListener("click", () => {
-    if (!missions[index]) return;
-    restore(missions[index]);
+  book.addEventListener("click", (event) => {
+    const accept = event.target.closest(".summon-spread [data-summon-accept]");
+    if (!accept || pageTurn || (didSwipe && event.detail)) return;
+    restore(missions[Number(accept.dataset.summonAccept)]);
     goTo("altar");
   });
   count.addEventListener("change", () => { api.drawCount.value = count.value; saveDraft(); });

@@ -65,7 +65,6 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
   box-shadow: 0 5px 0 #0f0a11, inset 0 0 0 2px #f9c78426;
 }
 .summon-mission-book {
-  --book-left-page: 46%;
   position: relative;
   isolation: isolate;
   perspective: 920px;
@@ -77,32 +76,37 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-mission-book:not(:empty)::after {
   position: absolute;
   z-index: 2;
-  inset: 0 auto 0 var(--book-left-page);
+  inset: 0 auto 0 50%;
   width: 17px;
   transform: translateX(-50%);
   background: linear-gradient(90deg, transparent, #35231891 47%, #fff0b653 52%, transparent);
   pointer-events: none;
   content: "";
 }
-.summon-mission-card {
+.summon-spread {
   display: grid;
-  grid-template-columns: minmax(0, var(--book-left-page)) minmax(0, 1fr);
-  min-height: clamp(240px, 25vw, 355px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
   border-radius: 7px;
-  background: #e8cca3;
   box-shadow: 0 2px 0 #a67e56, 0 4px 0 #dab88a, 0 6px 0 #72513c;
 }
-.summon-mission-image { position: relative; display: grid; place-items: center; overflow: hidden; min-width: 0; background: radial-gradient(ellipse at center, #795039, #271c30); }
+.summon-mission-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: #f4e0bd;
+}
+.summon-mission-image { position: relative; display: grid; place-items: center; flex: none; height: clamp(114px, 15vw, 192px); overflow: hidden; background: radial-gradient(ellipse at center, #795039, #271c30); }
 .summon-mission-image > span { font-size: 2.3rem; }
 .summon-mission-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 49%; user-select: none; -webkit-user-drag: none; }
 .summon-mission-image::after { position: absolute; inset: 7px; border: 1px solid #f7ca888a; box-shadow: 0 0 0 1px #20131870; content: ""; }
 .summon-mission-copy {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  justify-content: center;
   min-width: 0;
-  padding: clamp(12px, 2vw, 23px);
+  padding: clamp(10px, 1.7vw, 20px);
   background: radial-gradient(ellipse at 72% 30%, #fff5dd, transparent 80%), linear-gradient(90deg, #d6b88e, #f7e5c7 10%, #eed4a9 97%, #d9b988);
   color: #302024;
 }
@@ -112,10 +116,10 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
   z-index: 3;
   pointer-events: none;
 }
-.summon-page-hold.is-left, .summon-page-leaf.is-left { left: 0; width: var(--book-left-page); transform-origin: right center; }
-.summon-page-hold.is-right, .summon-page-leaf.is-right { right: 0; width: calc(100% - var(--book-left-page)); transform-origin: left center; }
+.summon-page-hold.is-left, .summon-page-leaf.is-left { left: 0; width: 50%; transform-origin: right center; }
+.summon-page-hold.is-right, .summon-page-leaf.is-right { right: 0; width: 50%; transform-origin: left center; }
 .summon-page-leaf { z-index: 4; transform-style: preserve-3d; }
-.summon-page-leaf > div { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 4px; box-shadow: 0 0 13px #21152042; }
+.summon-page-leaf > .summon-mission-card { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 4px; box-shadow: 0 0 13px #21152042; }
 .summon-page-leaf > :last-child { transform: rotateY(180deg); }
 .summon-mission-id { margin: 0 0 3px; color: #795033; font-size: .73rem; font-weight: 850; letter-spacing: .12em; }
 .summon-mission-card.is-accepted .summon-mission-id::after { content: "已接受"; margin-left: 8px; color: #773632; letter-spacing: 0; }
@@ -123,8 +127,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-mission-description { margin: 0; font-size: .92rem; line-height: 1.62; }
 .summon-mission-tag { margin: 8px 0 0; color: #744b34; font-size: .74rem; font-weight: 800; }
 .summon-mission-tag:empty { display: none; }
-.summon-deck-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
-.summon-deck-controls > .summon-primary { margin-left: auto; }
+.summon-deck-controls { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
 .summon-pagination { display: flex; align-items: center; gap: 5px; }
 .summon-position { min-width: 53px; text-align: center; color: var(--summon-gold); font: 700 .75rem/1.2 ui-monospace, Consolas, monospace; }
 .summon-room button, .summon-back, .summon-role-choice {
@@ -144,6 +147,9 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-room button:disabled { opacity: .55; cursor: default; }
 :is(.summon-room, .summon-turn) .summon-primary { border-color: #f2c879; background: linear-gradient(180deg, #ffe5ac, #e5aa5b); color: #2c1a17; }
 :is(.summon-room, .summon-turn) .summon-primary:hover:not(:disabled) { background: #ffdfa0; }
+.summon-mission-copy button { align-self: start; margin: auto 0 0; }
+.summon-mission-copy > :is(.summon-mission-description, .summon-mission-tag) { padding-bottom: 7px; }
+.summon-mission-card.is-accepted .summon-mission-copy { box-shadow: inset 0 -3px #b57239; }
 .summon-altar { overflow: hidden; scroll-margin-top: 18px; }
 .summon-altar-art {
   position: relative;
@@ -274,11 +280,11 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
 }
 @media (max-width: 560px) {
   .summon-journey button { font-size: .82rem; }
-  .summon-mission-book { --book-left-page: 42%; }
-  .summon-mission-card { min-height: 255px; }
-  .summon-mission-copy { padding: 12px 10px; }
+  .summon-mission-image { height: clamp(68px, 22vw, 114px); }
+  .summon-mission-copy { padding: 9px 8px; }
+  .summon-mission-copy h3 { font-size: clamp(.99rem, 4.2vw, 1.2rem); }
   .summon-mission-description { font-size: .85rem; }
-  .summon-deck-controls > .summon-primary { flex: 1 1 115px; margin: 0; }
+  .summon-mission-copy button { align-self: stretch; padding-inline: 3px; }
   .summon-altar, .summon-missions { scroll-margin-top: 72px; }
   .summon-altar-art { aspect-ratio: 1.85; background-image: url("../../../assets/backgrounds/banners/reality-summon-altar-mobile.webp"); }
   body[data-summon-ready] .cards-zone .section-head { flex-wrap: wrap; gap: 8px; }

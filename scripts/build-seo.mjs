@@ -153,7 +153,7 @@ function modePage(mode, seo, allPages) {
 function summonRoom() {
   return `<div class="summon-room" id="summon-room" hidden>
     <section class="summon-missions" data-summon-view="mission" aria-labelledby="summon-missions-title" tabindex="-1">
-      <div class="summon-heading"><span>01 / 現實任務書</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右翻頁看任務，也可以讓書替你挑一頁。</p></div>
+      <div class="summon-heading"><span>01 / 現實任務書</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右各有一張任務。選一張前往祭壇，或翻頁看下一組。</p></div>
       <div class="summon-deck-controls">
         <div class="summon-pagination">
           <button type="button" data-summon-step="-1" aria-label="向左翻到前一頁">←</button>
@@ -161,8 +161,8 @@ function summonRoom() {
           <button type="button" data-summon-step="1" aria-label="向右翻到下一頁">→</button>
         </div>
         <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
-        <button class="summon-primary" type="button" data-summon-accept><span class="summon-accept-label">接受任務</span> <span aria-hidden="true">→</span></button>
       </div>
+      <p class="sr-only" role="status" data-summon-book-status></p>
       <div class="summon-deck-frame">
         <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
       </div>
@@ -284,7 +284,7 @@ function playPage(template, mode, seo) {
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=table-play" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=mission-pair" />\n  </head>');
     html = html.replace('<div class="play-room-guide">', `<nav class="summon-journey" aria-label="現實召喚進度" hidden>
         <button type="button" data-summon-page-link="mission"><span>01</span> 任務書</button>
         <button type="button" data-summon-page-link="altar"><span>02</span> 祭壇</button>
@@ -293,7 +293,7 @@ function playPage(template, mode, seo) {
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
     html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=sales-desk"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=mission-pair"></script>\n  </body>');
   }
   if (mode.id === "sales-command") {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-desk" />\n  </head>');
