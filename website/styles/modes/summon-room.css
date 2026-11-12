@@ -212,11 +212,21 @@ body[data-summon-ready] .mobile-stage-lane :is(.card-lore, .card-type, .card-hoo
 .summon-roster > p { margin: 4px 0 9px; }
 .summon-brief .summon-challenges { margin: 10px 0 0; }
 .summon-brief .summon-challenges summary { color: var(--summon-gold); }
-body[data-summon-ready] .combo-results { scrollbar-width: thin; scrollbar-color: #bd966e #302237; }
-body[data-summon-ready] .summon-roster .battle-card {
+body[data-summon-ready] .desktop-game .summon-roster .combo-results {
+  display: flex;
+  justify-content: start;
+  align-items: start;
+  gap: 9px;
+  scrollbar-width: thin;
+  scrollbar-color: #bd966e #302237;
+}
+body[data-summon-ready] .summon-roster .combo-results > .battle-card {
   position: relative;
   display: block;
-  min-height: 184px;
+  flex: 0 0 auto;
+  width: min(100%, 170px);
+  min-height: 0;
+  aspect-ratio: .78;
   padding: 0;
   overflow: hidden;
   border: 2px solid #a084606e;
@@ -224,8 +234,22 @@ body[data-summon-ready] .summon-roster .battle-card {
   background: #1b1724;
 }
 body[data-summon-ready] .summon-roster .battle-card.is-summon-selected { border-color: var(--summon-gold); }
-body[data-summon-ready] .summon-roster .card-art { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
-body[data-summon-ready] .summon-roster .card-art img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+body[data-summon-ready] .summon-roster .combo-results > .battle-card .card-art {
+  position: absolute;
+  inset: 0 0 43px;
+  min-height: 0;
+  padding: 5px 5px 0;
+  border: 0;
+  border-radius: 0;
+}
+body[data-summon-ready] .summon-roster .card-art img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  object-position: center top;
+  transform: none;
+}
 body[data-summon-ready] .summon-roster .card-title {
   position: absolute;
   z-index: 1;
@@ -275,8 +299,7 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   body[data-summon-ready] .mobile-stage-lane { grid-area: mission; }
   .summon-roster { grid-area: roster; }
   .summon-turn { grid-area: turn; }
-  body[data-summon-ready] .summon-roster .combo-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 9px; }
-  body[data-summon-ready] .summon-roster .battle-card { aspect-ratio: .86; }
+  body[data-summon-ready] .summon-roster .combo-results { flex-wrap: wrap; }
 }
 @media (max-width: 560px) {
   .summon-journey button { font-size: .82rem; }
@@ -291,6 +314,7 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   body[data-summon-ready] .cards-zone .floating-timer { margin-left: auto; }
   .summon-result-links { flex: 0 0 100%; justify-content: start; margin: 0; }
   body[data-summon-ready] .history-recent-column { order: -2; }
+  body[data-summon-ready] .summon-roster .combo-results > .battle-card { width: clamp(124px, 40vw, 152px); }
 }
 @media (max-width: 560px) and (max-height: 740px) {
   .summon-altar { position: relative; isolation: isolate; }

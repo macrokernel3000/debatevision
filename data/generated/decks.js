@@ -1080,7 +1080,7 @@ window.DEBATE_DECKS = {
         "icon": "🗡️",
         "iconAsset": "",
         "tokenIcon": "🗡️",
-        "image": "../assets/cards/召喚卡/浪人.webp?v=2822033937",
+        "image": "../assets/cards/召喚卡/浪人.webp?v=d70f5b6399",
         "rarity": "特職",
         "tags": [
           "特職類",
@@ -1096,7 +1096,7 @@ window.DEBATE_DECKS = {
         "icon": "🎻",
         "iconAsset": "",
         "tokenIcon": "🎻",
-        "image": "../assets/cards/召喚卡/吟遊詩人.webp?v=4f5c943866",
+        "image": "../assets/cards/召喚卡/吟遊詩人.webp?v=f66a65679d",
         "rarity": "特職",
         "tags": [
           "特職類",
@@ -1112,7 +1112,7 @@ window.DEBATE_DECKS = {
         "icon": "💻",
         "iconAsset": "",
         "tokenIcon": "💻",
-        "image": "../assets/cards/召喚卡/駭客.webp?v=e0c00523d8",
+        "image": "../assets/cards/召喚卡/駭客.webp?v=1aa335b360",
         "rarity": "特職",
         "tags": [
           "特職類",
@@ -1128,7 +1128,7 @@ window.DEBATE_DECKS = {
         "icon": "🥼",
         "iconAsset": "",
         "tokenIcon": "🥼",
-        "image": "../assets/cards/召喚卡/瘋狂科學家.webp?v=0af2e6852d",
+        "image": "../assets/cards/召喚卡/瘋狂科學家.webp?v=ce910a29ca",
         "rarity": "特職",
         "tags": [
           "特職類",
@@ -1144,7 +1144,7 @@ window.DEBATE_DECKS = {
         "icon": "🏴‍☠️",
         "iconAsset": "",
         "tokenIcon": "🏴‍☠️",
-        "image": "../assets/cards/召喚卡/海盜.webp?v=3230320238",
+        "image": "../assets/cards/召喚卡/海盜.webp?v=d06d462ef4",
         "rarity": "特職",
         "tags": [
           "特職類",
@@ -1160,7 +1160,7 @@ window.DEBATE_DECKS = {
         "icon": "🤠",
         "iconAsset": "",
         "tokenIcon": "🤠",
-        "image": "../assets/cards/召喚卡/牛仔.webp?v=4bff73a9d3",
+        "image": "../assets/cards/召喚卡/牛仔.webp?v=d0c836110f",
         "rarity": "特職",
         "tags": [
           "特職類",
@@ -1176,7 +1176,7 @@ window.DEBATE_DECKS = {
         "icon": "🔭",
         "iconAsset": "",
         "tokenIcon": "🔭",
-        "image": "../assets/cards/召喚卡/觀星者.webp?v=00598035cb",
+        "image": "../assets/cards/召喚卡/觀星者.webp?v=a40d8b8dd4",
         "rarity": "特職",
         "tags": [
           "特職類",
@@ -1192,7 +1192,7 @@ window.DEBATE_DECKS = {
         "icon": "🥷",
         "iconAsset": "",
         "tokenIcon": "🥷",
-        "image": "../assets/cards/召喚卡/忍者.webp?v=f32a3c7704",
+        "image": "../assets/cards/召喚卡/忍者.webp?v=bbf78b6e95",
         "rarity": "特職",
         "tags": [
           "特職類",
