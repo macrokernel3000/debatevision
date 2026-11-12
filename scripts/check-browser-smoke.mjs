@@ -806,10 +806,14 @@ async function run() {
             const selector = mobile ? "[data-mobile-draw]" : "#drawButton";
             if (!visible(selector)) return "draw control not visible";
             const historyButton = document.querySelector('[data-mobile-nav="history"]');
+            const inlineHistory = document.querySelector(".room-inline-history");
             if (mobile) {
               historyButton.click();
-              historyButton.click();
-              if (!visible(selector) || historyButton.getAttribute("aria-pressed") !== "false") return "history did not return to setup";
+              if (inlineHistory) {
+                if (!visible(".room-inline-history") || visible("#tabletopPlay") || document.activeElement !== inlineHistory) return "history shortcut did not open the results and history view before drawing";
+                document.querySelector('[data-sales-screen-link="setup"], [data-discussion-link="setup"]').click();
+              } else historyButton.click();
+              if (!visible(selector)) return "history did not return to setup";
             }
             document.querySelector(selector).click();
             await new Promise((resolve) => setTimeout(resolve, 550));
@@ -827,7 +831,18 @@ async function run() {
               next.click();
               if (phase() !== "推銷") return "sales tabletop did not swap roles";
             }
-            if (mobile) {
+            if (inlineHistory) {
+              if (!visible(".room-inline-history") || inlineHistory.getBoundingClientRect().top < document.querySelector("#tabletopPlay").getBoundingClientRect().bottom) return "history did not appear below results";
+              if (mobile) {
+                historyButton.click();
+                if (document.activeElement !== inlineHistory || !visible("#cardGrid .battle-card")) return "history shortcut hid the current result";
+                const latest = inlineHistory.querySelector("[data-history-index]");
+                if (!latest) return "no history entry to replay";
+                latest.click();
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                if (document.activeElement !== document.querySelector("#tabletopPlay") || !visible(".room-inline-history")) return "mobile history replay did not return to the result";
+              }
+            } else if (mobile) {
               const original = document.querySelector("#cardGrid .battle-card");
               historyButton.click();
               historyButton.click();

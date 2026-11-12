@@ -1,6 +1,6 @@
 body[data-discussion-screen]:not([data-discussion-screen="setup"]) :is(#tabletopSetup, .library-band),
 body[data-discussion-screen]:not([data-discussion-screen="round"]) #tabletopPlay,
-body[data-discussion-screen]:not([data-discussion-screen="history"]) .history-panel { display: none !important; }
+body[data-discussion-screen]:not([data-discussion-screen="history"]) .history-panel:not(.room-inline-history) { display: none !important; }
 
 body[data-discussion-screen]:not([data-discussion-screen="setup"]) #play-room {
   display: block;

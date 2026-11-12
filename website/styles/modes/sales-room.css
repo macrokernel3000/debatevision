@@ -7,7 +7,6 @@ body[data-sales-screen] {
 
 body[data-sales-screen]:not([data-sales-screen="setup"]) :is(#tabletopSetup, .library-band),
 body[data-sales-screen]:not([data-sales-screen="round"]) #tabletopPlay,
-body[data-sales-screen]:not([data-sales-screen="history"]) .history-panel,
 body[data-sales-screen="round"] .activity-room-tools,
 body[data-sales-screen] #mobileResultActions { display: none !important; }
 
@@ -97,5 +96,4 @@ body[data-sales-screen="round"] .sales-result-cards { grid-template-columns: rep
   .sales-navigation button { font-size: .82rem; }
   body[data-sales-screen="round"] .sales-desk { order: 1; }
   body[data-sales-screen="round"] .round-result { order: 2; }
-  body[data-sales-screen="history"] .history-recent-column { order: -2; }
 }

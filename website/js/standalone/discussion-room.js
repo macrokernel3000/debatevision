@@ -13,6 +13,9 @@
     round: document.querySelector("#tabletopPlay"),
     history: document.querySelector(".history-panel")
   };
+  const inlineHistory = views.history.classList.contains("room-inline-history");
+  const emptyRound = views.history.querySelector(".room-empty-round");
+  const historyShortcut = document.querySelector('[data-mobile-nav="history"]');
   const heading = views.round.querySelector(".section-head");
   const timer = document.querySelector("#floatingTimer");
   const timerDock = timer?.parentElement;
@@ -27,24 +30,31 @@
   let signature;
 
   function showScreen(requested, moveFocus = true) {
-    const page = requested === "round" && !board ? "setup" : requested;
+    const page = requested === "round" && !board && !inlineHistory ? "setup" : requested;
     if (page === "history" && screen !== "history") beforeHistory = screen;
     screen = page;
     body.dataset.discussionScreen = page;
     body.classList.toggle("has-mobile-draw-result", page !== "setup");
     api.setMobileHistoryVisible(page === "history");
+    const showResult = page === "round" && Boolean(board);
+    if (inlineHistory) {
+      views.round.hidden = !showResult;
+      emptyRound.hidden = Boolean(board);
+      historyShortcut?.removeAttribute("aria-pressed");
+    }
     if (timer) {
-      const dock = page === "round" ? heading : timerDock;
+      const dock = showResult ? heading : timerDock;
       if (timer.parentElement !== dock) dock.append(timer);
     }
     for (const link of links) {
       const destination = link.dataset.discussionLink;
-      link.disabled = destination === "round" && !board;
+      link.disabled = destination === "round" && !board && !inlineHistory;
       if (destination === page) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
     }
     if (moveFocus) {
-      views[page].focus({ preventScroll: true });
+      const target = page === "round" && !showResult ? views.history : views[page];
+      target.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }
@@ -187,17 +197,30 @@
     const link = event.target.closest("[data-discussion-link]");
     if (link) showScreen(link.dataset.discussionLink);
   });
-  views.history.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    if (!event.target.matches("[data-history-index], [data-pinned-history-index]")) return;
+  function replayRound(event) {
+    if (event.target.closest("button")) return;
+    const item = event.target.closest("[data-history-index], [data-pinned-history-index]");
+    if (!item) return;
     event.preventDefault();
     event.stopPropagation();
-    api.restoreHistoryItem(event.target);
+    if (api.restoreHistoryItem(item) && inlineHistory) {
+      signature = undefined;
+      syncRound();
+      showScreen("round");
+    }
+  }
+  if (inlineHistory) views.history.addEventListener("click", replayRound, true);
+  views.history.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") replayRound(event);
   }, true);
   document.addEventListener("click", (event) => {
     if (event.target.closest('[data-mobile-nav="history"]')) {
       event.stopPropagation();
-      showScreen(screen === "history" ? beforeHistory : "history");
+      if (inlineHistory) {
+        if (screen !== "round") showScreen("round", false);
+        views.history.focus({ preventScroll: true });
+        views.history.scrollIntoView({ block: "start", behavior: "instant" });
+      } else showScreen(screen === "history" ? beforeHistory : "history");
     }
     if (event.target.closest("[data-mobile-again]")) {
       event.stopPropagation();

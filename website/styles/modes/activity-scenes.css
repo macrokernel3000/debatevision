@@ -54,11 +54,22 @@ body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) #play-roo
 
 body[data-play-mode="metaphor-compass"] .discussion-navigation,
 body[data-play-mode="sales-command"] .sales-navigation {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border: 1px solid color-mix(in srgb, var(--scene-accent) 35%, var(--scene-night));
   background: var(--scene-night);
 }
 body[data-play-mode="metaphor-compass"] .discussion-navigation [aria-current="step"],
 body[data-play-mode="sales-command"] .sales-navigation [aria-current="step"] { background: var(--scene-accent); color: #231c18; }
+
+.room-inline-history { display: none; scroll-margin-top: 16px; }
+body:is([data-sales-screen="round"], [data-discussion-screen="round"]) .room-inline-history:not([hidden]) { display: block; }
+body:is([data-play-mode="sales-command"], [data-play-mode="metaphor-compass"]) #tabletopPlay[hidden] { display: none !important; }
+body:is([data-sales-screen="round"], [data-discussion-screen="round"]) .desktop-game .room-inline-history {
+  border-color: color-mix(in srgb, var(--scene-accent) 50%, var(--scene-night));
+  background: radial-gradient(ellipse at 15% 0, var(--scene-panel), var(--scene-night) 72%);
+}
+.room-inline-history :is(.section-head h2, .section-head .eyebrow, .history-toolbar-hint, .room-empty-round) { color: #fff2da; }
+.room-empty-round { margin: 0 0 12px; }
 
 body[data-play-mode="metaphor-compass"] .desktop-game #drawButton,
 body[data-play-mode="sales-command"] .desktop-game #drawButton,
@@ -203,6 +214,11 @@ body[data-sales-screen="round"] .sales-result-cards {
 }
 
 @media (max-width: 560px) {
+  .room-inline-history { scroll-margin-top: 76px; }
+  .room-inline-history .history-recent-column { order: -2; }
+  .room-inline-history .history-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .room-inline-history .history-toolbar button { min-height: 44px; padding-inline: 8px; border-radius: 8px; }
+  .room-inline-history .history-toolbar-hint { grid-column: 1 / -1; }
   body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) #play-room.play-room-cinematic { min-height: 280px; align-items: end; }
   body:is([data-sales-screen="setup"], [data-discussion-screen="setup"]) .play-room-cinematic .play-room-copy { display: block; max-width: 100%; }
   .play-room-cinematic .play-room-kicker { margin-bottom: 4px; }

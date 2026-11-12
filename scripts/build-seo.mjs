@@ -298,28 +298,29 @@ function playPage(template, mode, seo) {
     html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=table-play"></script>\n    <script src="./js/standalone/summon-room.js?v=round-flow"></script>\n  </body>');
   }
   if (mode.id === "sales-command") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-desk" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=round-history" />\n  </head>');
     html = html.replace('<div class="play-room-guide">', `<nav class="sales-navigation" aria-label="銷售密令操作" hidden>
         <button type="button" data-sales-screen-link="setup">開局設定</button>
-        <button type="button" data-sales-screen-link="round">本輪推銷</button>
-        <button type="button" data-sales-screen-link="history">活動紀錄</button>
+        <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=table-scenes"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=round-history"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />\n  </head>');
+    html = html.replace("</head>", `  <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=${scene ? "round-history" : "activity-tables"}" />\n  </head>`);
     html = replaceRequired(html, /(<div class="play-room-guide">)/, `<nav class="discussion-navigation" aria-label="${title}操作" hidden>
         <button type="button" data-discussion-link="setup">開局設定</button>
-        <button type="button" data-discussion-link="round" disabled>${roundLabels[id]}</button>
-        <button type="button" data-discussion-link="history">活動紀錄</button>
+        <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "table-scenes" : "activity-tables"}"></script>\n  </body>`);
+    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "round-history" : "activity-tables"}"></script>\n  </body>`);
   }
   if (scene) {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=table-scenes" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-history" />\n  </head>');
+    html = replaceRequired(html, /<section class="history-panel" aria-label="抽卡記憶">/, `<section class="history-panel room-inline-history" id="activity-history" aria-label="活動紀錄">
+        <p class="room-empty-round" hidden>完成抽牌後，結果會出現在紀錄上方。</p>`, "結果下方紀錄");
+    html = replaceRequired(html, /data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false"/, 'data-mobile-nav="history" aria-label="跳到活動紀錄" aria-controls="activity-history"', "手機紀錄捷徑");
     const drawEffect = `<div class="room-draw-effect" aria-hidden="true"><div class="room-draw-emblem room-draw-${scene}"><span></span></div></div>`;
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }

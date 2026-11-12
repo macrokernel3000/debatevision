@@ -7,7 +7,9 @@
   const grid = document.querySelector("#cardGrid");
   const navigation = document.querySelector(".sales-navigation");
   const historyPanel = document.querySelector(".history-panel");
-  const views = { setup: document.querySelector("#tabletopSetup"), round: document.querySelector("#tabletopPlay"), history: historyPanel };
+  const emptyRound = historyPanel.querySelector(".room-empty-round");
+  const historyShortcut = document.querySelector('[data-mobile-nav="history"]');
+  const views = { setup: document.querySelector("#tabletopSetup"), round: document.querySelector("#tabletopPlay") };
   const heading = views.round.querySelector(".section-head");
   const timerDock = document.querySelector(".activity-room-tools");
   const timer = timerDock?.querySelector("#floatingTimer");
@@ -31,7 +33,6 @@
     { speaker: "顧客", title: "你願意買嗎？", next: "交換角色，再試一次" }
   ];
   let screen = "setup";
-  let beforeHistory = "setup";
   let board;
   let products = [];
   let guide;
@@ -48,7 +49,7 @@
     try {
       const key = board && roundKeys.get(board);
       if (key) sessionStorage.setItem(storageKey, JSON.stringify({
-        key, phase, screen, beforeHistory, product: picker.selectedIndex, verdict: [...verdicts.children].indexOf(verdict)
+        key, phase, screen, product: picker.selectedIndex, verdict: [...verdicts.children].indexOf(verdict)
       }));
       else if (!board) sessionStorage.removeItem(storageKey);
     } catch { /* The current round can still be played in memory. */ }
@@ -76,22 +77,22 @@
     if (key) pendingLocks = api.updateRoundLocks(key, "salesLocks", lockedSlots(board));
   }
 
-  function showScreen(requested, moveFocus = true) {
-    const page = requested === "round" && !board ? "setup" : requested;
-    if (page === "history" && screen !== "history") beforeHistory = screen;
+  function showScreen(page, moveFocus = true) {
     screen = page;
+    const showResult = page === "round" && Boolean(board);
     body.dataset.salesScreen = page;
-    body.classList.toggle("has-mobile-draw-result", page !== "setup");
-    api.setMobileHistoryVisible(page === "history");
-    if (timer && page === "round") heading.append(timer);
+    body.classList.toggle("has-mobile-draw-result", page === "round");
+    views.round.hidden = !showResult;
+    emptyRound.hidden = Boolean(board);
+    historyShortcut?.removeAttribute("aria-pressed");
+    if (timer && showResult) heading.append(timer);
     else if (timer && timer.parentElement !== timerDock) timerDock.prepend(timer);
     for (const link of links) {
-      link.disabled = link.dataset.salesScreenLink === "round" && !board;
       if (link.dataset.salesScreenLink === page) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
     }
     if (moveFocus) {
-      const view = views[page];
+      const view = page === "round" && !showResult ? historyPanel : views[page];
       view.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -134,7 +135,7 @@
     board = result;
     if (!board) {
       desk.hidden = true;
-      showScreen(screen === "round" ? "setup" : screen, false);
+      showScreen(screen, false);
       return;
     }
     const challenge = cardFor(board.querySelector('[data-generic-result-lock="challenge"]'));
@@ -153,7 +154,6 @@
       if (Number.isInteger(restored.phase) && phases[restored.phase]) phase = restored.phase;
       if (Number.isInteger(restored.product) && products[restored.product]) picker.selectedIndex = restored.product;
       if (Number.isInteger(restored.verdict)) verdict = verdicts.children[restored.verdict];
-      if (restored.beforeHistory === "round") beforeHistory = "round";
     }
     desk.hidden = false;
     renderPhase();
@@ -181,7 +181,9 @@
     if (link && !link.disabled) showScreen(link.dataset.salesScreenLink);
     if (event.target.closest('[data-mobile-nav="history"]')) {
       event.stopPropagation();
-      showScreen(screen === "history" ? beforeHistory : "history");
+      if (screen !== "round") showScreen("round", false);
+      historyPanel.focus({ preventScroll: true });
+      historyPanel.scrollIntoView({ block: "start", behavior: "instant" });
     }
     if (screen !== "setup" && event.target.closest(".play-room-start")) {
       event.preventDefault();

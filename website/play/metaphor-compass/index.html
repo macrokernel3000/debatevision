@@ -42,8 +42,8 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
-    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=table-scenes" />
+    <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=round-history" />
+    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-history" />
   </head>
   <body data-play-mode="metaphor-compass">
     <main class="app-shell">
@@ -78,7 +78,7 @@
             </svg>
             <span class="sr-only">活動列表</span>
           </button>
-          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false" title="抽卡紀錄">
+          <button type="button" data-mobile-nav="history" aria-label="跳到活動紀錄" aria-controls="activity-history" title="抽卡紀錄">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M12 7v5l3.5 2" />
@@ -110,8 +110,7 @@
       </section>
       <nav class="discussion-navigation" aria-label="隱喻羅盤操作" hidden>
         <button type="button" data-discussion-link="setup">開局設定</button>
-        <button type="button" data-discussion-link="round" disabled>推敲命題</button>
-        <button type="button" data-discussion-link="history">活動紀錄</button>
+        <button type="button" data-discussion-link="round">結果與紀錄</button>
       </nav>
       <div class="play-room-guide"><details>
         <summary>玩法指引與難度</summary>
@@ -258,7 +257,8 @@
         </div>
       </section>
 
-      <section class="history-panel" aria-label="抽卡記憶">
+      <section class="history-panel room-inline-history" id="activity-history" aria-label="活動紀錄">
+        <p class="room-empty-round" hidden>完成抽牌後，結果會出現在紀錄上方。</p>
         <div class="section-head">
           <p class="eyebrow" data-ui-text="mobile.history.eyebrow">Memory Log</p>
           <h2>活動紀錄</h2>
@@ -364,6 +364,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/discussion-room.js?v=table-scenes"></script>
+    <script src="./js/standalone/discussion-room.js?v=round-history"></script>
   </body>
 </html>
