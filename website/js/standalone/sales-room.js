@@ -17,6 +17,9 @@
   const guides = new Map([...desk.querySelectorAll("[data-sales-guide]")].map(({ dataset }) => [dataset.salesGuide, dataset]));
   const picker = desk.querySelector("select");
   const productCopy = desk.querySelector(".sales-product-copy");
+  const currentProduct = desk.querySelector(".sales-current-product");
+  const viewProducts = desk.querySelector(".sales-view-products");
+  const dialogue = desk.querySelector(".sales-dialogue");
   const progress = [...desk.querySelectorAll(".sales-phase-list li")];
   const title = desk.querySelector(".sales-phase-title");
   const speaker = desk.querySelector(".sales-speaker");
@@ -105,11 +108,18 @@
     return { card, name: card.querySelector("h3").textContent, detail: card.querySelector(".card-lore").textContent };
   }
 
+  function focusDialogue(block = "nearest") {
+    title.focus({ preventScroll: true });
+    dialogue.scrollIntoView({ block, behavior: "instant" });
+  }
+
   function renderPhase(moveFocus = false) {
     const step = phases[phase];
     const decision = phase === phases.length - 1;
     const product = products[picker.selectedIndex];
     picker.disabled = phase > 0 || products.length === 1;
+    viewProducts.hidden = picker.disabled;
+    currentProduct.textContent = product?.name || "";
     productCopy.textContent = product?.detail || "";
     for (const entry of products) {
       const selected = entry === product;
@@ -136,7 +146,7 @@
     back.hidden = phase === 0;
     next.textContent = step.next;
     next.disabled = decision && !verdict;
-    if (moveFocus) title.focus();
+    if (moveFocus) focusDialogue();
     saveDraft();
   }
 
@@ -159,6 +169,7 @@
       button.addEventListener("click", () => {
         picker.selectedIndex = index;
         renderPhase();
+        if (api.isMobileAppView()) focusDialogue("start");
       });
       product.button = button;
       product.card.querySelector(".card-title").after(button);
@@ -184,6 +195,12 @@
   }
 
   picker.addEventListener("change", () => renderPhase());
+  viewProducts.addEventListener("click", () => {
+    const product = products[picker.selectedIndex];
+    if (!product) return;
+    product.button.focus({ preventScroll: true });
+    product.card.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+  });
   back.addEventListener("click", () => {
     phase--;
     renderPhase(true);

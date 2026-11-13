@@ -125,6 +125,7 @@
       ? ["說出一件真實發生過的事，讓大家聽懂這兩端哪一點相像。", "另一人舉出一種這個比喻不適用的情況。兩端在哪裡開始不一樣？", "補上一個條件，把比喻改成一句在那個條件下說得通的話。"]
       : ["先說明兩端的詞在這句話中各指什麼，再用具體情境說明這段關係。", "另一人提出一個兩端都出現、這段關係卻不成立的例子。", "把反例用來改寫這句話，說出關係在什麼條件下成立。"];
     desk.innerHTML = `<div class="discussion-brief metaphor-reading"><h3>本輪命題</h3>
+        <p class="metaphor-reading-hint">點詞語看牌義。</p>
         <div class="metaphor-words" role="group" aria-label="命題與卡牌說明"></div>
         <p class="metaphor-card-note" aria-live="polite"></p>
       </div>
@@ -177,6 +178,8 @@
 
   const render = { "item-survival": renderSurvival, "metaphor-compass": renderMetaphor, "importance-duel": renderDuel }[mode];
   function syncRound() {
+    const again = inlineHistory && views.round.querySelector("[data-mobile-again]");
+    if (again) again.textContent = "回開局設定";
     const result = grid.querySelector(boardSelector);
     if (board === result) return;
     board = result;

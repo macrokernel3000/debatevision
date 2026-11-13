@@ -225,6 +225,10 @@ function salesDesk(variants) {
               </ol>
               <p class="sales-speaker"></p>
               <h3 class="sales-phase-title" tabindex="-1"></h3>
+              <div class="sales-product-shortcut">
+                <p>主推：<strong class="sales-current-product"></strong></p>
+                <button type="button" class="sales-view-products" aria-controls="cardGrid">看商品卡 <span aria-hidden="true">↓</span></button>
+              </div>
               <p class="sales-phase-copy"></p>
               <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
                 <button type="button" aria-pressed="false">會買</button>
@@ -305,7 +309,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=card-focus"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=round-usability"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
@@ -315,12 +319,13 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "card-focus" : "activity-tables"}"></script>\n  </body>`);
+    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "round-usability" : "activity-tables"}"></script>\n  </body>`);
   }
   if (scene) {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=card-focus" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />\n  </head>');
     html = replaceRequired(html, /<section class="history-panel" aria-label="抽卡記憶">/, `<section class="history-panel room-inline-history" id="activity-history" aria-label="活動紀錄">
         <p class="room-empty-round" hidden>完成抽牌後，結果會出現在紀錄上方。</p>`, "結果下方紀錄");
+    html = replaceRequired(html, /(<h2>活動紀錄<\/h2>\s*<\/div>)/, '$1\n        <p class="room-replay-hint">點一場回放牌組，按圖釘保留這一場。</p>', "回放提示");
     html = replaceRequired(html, /data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false"/, 'data-mobile-nav="history" aria-label="跳到活動紀錄" aria-controls="activity-history"', "手機紀錄捷徑");
     const drawEffect = `<div class="room-draw-effect" aria-hidden="true"><div class="room-draw-emblem room-draw-${scene}"><span></span></div></div>`;
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");

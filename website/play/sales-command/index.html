@@ -43,7 +43,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/sales-room.css?v=round-history" />
-    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=card-focus" />
+    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />
   </head>
   <body data-play-mode="sales-command">
     <main class="app-shell">
@@ -263,6 +263,10 @@
               </ol>
               <p class="sales-speaker"></p>
               <h3 class="sales-phase-title" tabindex="-1"></h3>
+              <div class="sales-product-shortcut">
+                <p>主推：<strong class="sales-current-product"></strong></p>
+                <button type="button" class="sales-view-products" aria-controls="cardGrid">看商品卡 <span aria-hidden="true">↓</span></button>
+              </div>
               <p class="sales-phase-copy"></p>
               <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
                 <button type="button" aria-pressed="false">會買</button>
@@ -291,6 +295,7 @@
           <p class="eyebrow" data-ui-text="mobile.history.eyebrow">Memory Log</p>
           <h2>活動紀錄</h2>
         </div>
+        <p class="room-replay-hint">點一場回放牌組，按圖釘保留這一場。</p>
         <div class="draw-history" id="drawHistory"></div>
       </section>
 
@@ -392,6 +397,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/sales-room.js?v=card-focus"></script>
+    <script src="./js/standalone/sales-room.js?v=round-usability"></script>
   </body>
 </html>
