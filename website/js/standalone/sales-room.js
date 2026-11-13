@@ -22,6 +22,7 @@
   const speaker = desk.querySelector(".sales-speaker");
   const prompt = desk.querySelector(".sales-phase-copy");
   const verdicts = desk.querySelector(".sales-verdict");
+  const receipt = desk.querySelector(".sales-receipt");
   const back = desk.querySelector("[data-sales-back]");
   const next = desk.querySelector("[data-sales-next]");
   const storageKey = "debatevision:sales-desk-v1";
@@ -101,7 +102,7 @@
 
   function cardFor(control) {
     const card = control.closest(".battle-card");
-    return { name: card.querySelector("h3").textContent, detail: card.querySelector(".card-lore").textContent };
+    return { card, name: card.querySelector("h3").textContent, detail: card.querySelector(".card-lore").textContent };
   }
 
   function renderPhase(moveFocus = false) {
@@ -110,6 +111,13 @@
     const product = products[picker.selectedIndex];
     picker.disabled = phase > 0 || products.length === 1;
     productCopy.textContent = product?.detail || "";
+    for (const entry of products) {
+      const selected = entry === product;
+      entry.card.classList.toggle("is-featured-product", selected);
+      entry.button.textContent = selected ? "主推商品" : "選為主推";
+      entry.button.setAttribute("aria-pressed", String(selected));
+      entry.button.disabled = picker.disabled;
+    }
     speaker.textContent = `${step.speaker}發言`;
     speaker.dataset.role = step.speaker;
     title.textContent = step.title;
@@ -122,6 +130,9 @@
     }
     verdicts.hidden = !decision;
     for (const button of verdicts.children) button.setAttribute("aria-pressed", String(button === verdict));
+    receipt.hidden = !decision || !verdict;
+    receipt.dataset.decision = verdict?.textContent || "";
+    receipt.querySelector("strong").textContent = verdict?.textContent || "";
     back.hidden = phase === 0;
     next.textContent = step.next;
     next.disabled = decision && !verdict;
@@ -140,6 +151,18 @@
     }
     const challenge = cardFor(board.querySelector('[data-generic-result-lock="challenge"]'));
     products = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(cardFor);
+    for (const [index, product] of products.entries()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sales-feature-product";
+      button.setAttribute("aria-label", `主推${product.name}`);
+      button.addEventListener("click", () => {
+        picker.selectedIndex = index;
+        renderPhase();
+      });
+      product.button = button;
+      product.card.querySelector(".card-title").after(button);
+    }
     guide = guides.get(board.dataset.salesVariant || api.salesVariant);
     desk.querySelector(".sales-variant-name").textContent = guide.title;
     desk.querySelector(".sales-brief-label").textContent = guide.label;

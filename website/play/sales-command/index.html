@@ -43,7 +43,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/sales-room.css?v=round-history" />
-    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-history" />
+    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=card-focus" />
   </head>
   <body data-play-mode="sales-command">
     <main class="app-shell">
@@ -269,6 +269,7 @@
                 <button type="button" aria-pressed="false">再考慮</button>
                 <button type="button" aria-pressed="false">不買</button>
               </div>
+              <p class="sales-receipt" role="status" hidden><span>顧客決定</span><strong></strong></p>
               <div class="sales-dialogue-actions">
                 <button type="button" data-sales-back>回上一步</button>
                 <button type="button" data-sales-next></button>
@@ -391,6 +392,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=sales-desk"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/sales-room.js?v=round-history"></script>
+    <script src="./js/standalone/sales-room.js?v=card-focus"></script>
   </body>
 </html>

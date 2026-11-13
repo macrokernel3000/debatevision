@@ -231,6 +231,7 @@ function salesDesk(variants) {
                 <button type="button" aria-pressed="false">再考慮</button>
                 <button type="button" aria-pressed="false">不買</button>
               </div>
+              <p class="sales-receipt" role="status" hidden><span>顧客決定</span><strong></strong></p>
               <div class="sales-dialogue-actions">
                 <button type="button" data-sales-back>回上一步</button>
                 <button type="button" data-sales-next></button>
@@ -304,7 +305,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=round-history"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=card-focus"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
@@ -314,10 +315,10 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "round-history" : "activity-tables"}"></script>\n  </body>`);
+    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "card-focus" : "activity-tables"}"></script>\n  </body>`);
   }
   if (scene) {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-history" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=card-focus" />\n  </head>');
     html = replaceRequired(html, /<section class="history-panel" aria-label="抽卡記憶">/, `<section class="history-panel room-inline-history" id="activity-history" aria-label="活動紀錄">
         <p class="room-empty-round" hidden>完成抽牌後，結果會出現在紀錄上方。</p>`, "結果下方紀錄");
     html = replaceRequired(html, /data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false"/, 'data-mobile-nav="history" aria-label="跳到活動紀錄" aria-controls="activity-history"', "手機紀錄捷徑");
