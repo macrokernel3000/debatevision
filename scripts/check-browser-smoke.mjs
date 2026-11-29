@@ -744,7 +744,10 @@ async function run() {
             const initial = details.open;
             summary.click();
             if (details.open === initial) problems.push("guide did not toggle");
-            if (details.querySelectorAll(".play-room-practice dd").length !== 3) problems.push("difficulty or listening guidance missing");
+            if (details.querySelectorAll(".play-room-practice:not(.play-room-session) dd").length !== 3) problems.push("difficulty or listening guidance missing");
+            const session = [...details.querySelectorAll(".play-room-session dd")];
+            if (session.length !== 3 || session.some((item) => !item.textContent.trim())) problems.push("participants, duration or completion guidance missing");
+            if (details.scrollWidth > details.clientWidth + 1) problems.push("expanded guide overflow");
             summary.click();
             if (details.open !== initial) problems.push("guide did not toggle back");
           }

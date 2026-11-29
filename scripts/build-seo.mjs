@@ -250,7 +250,7 @@ function playPage(template, mode, seo) {
   const title = escapeHtml(mode.title);
   const scene = { "metaphor-compass": "compass", "sales-command": "sales" }[id];
   const sceneAsset = `../assets/backgrounds/banners/${id}-table`;
-  const { intro, question, start, stretch, listen } = roomIntros[mode.id];
+  const { intro, question, start, stretch, listen, participants, duration, finish } = roomIntros[mode.id];
   const canonical = `${appUrl}activities/${seo.slug}/`;
   const target = { secretPlace: "tabletopPlay", debateBoard: "debateBoardPanel", cardDictionary: "tabletopDictionary" }[mode.cardMode] || "tabletopSetup";
   const steps = mode.flow.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
@@ -271,6 +271,11 @@ function playPage(template, mode, seo) {
       </section>
       <div class="play-room-guide"><details>
         <summary>玩法指引與難度</summary>
+        <dl class="play-room-practice play-room-session">
+          <div><dt>人數與分工</dt><dd>${escapeHtml(participants)}</dd></div>
+          <div><dt>建議時間</dt><dd>${escapeHtml(duration)}</dd></div>
+          <div><dt>這輪怎樣完成</dt><dd>${escapeHtml(finish)}</dd></div>
+        </dl>
         <p class="play-room-question"><strong>開場提問</strong><span>${escapeHtml(question)}</span></p>
         <dl class="play-room-practice">
           <div><dt>先玩一輪</dt><dd>${escapeHtml(start)}</dd></div>
@@ -378,7 +383,7 @@ const rows = parseCsv(fs.readFileSync(configPath, "utf8"));
 const modes = readModes();
 const { homepage, pages, issues } = validate(rows, modes);
 for (const mode of modes) {
-  if (["intro", "question", "start", "stretch", "listen"].some((field) => !roomIntros[mode.id]?.[field]?.trim()) || !mode.image || !mode.flow?.length) {
+  if (["intro", "question", "start", "stretch", "listen", "participants", "duration", "finish"].some((field) => !roomIntros[mode.id]?.[field]?.trim()) || !mode.image || !mode.flow?.length) {
     issues.push(`${mode.id} 缺少遊戲頁介紹、難度指引、開場提問、主圖或操作步驟`);
   }
 }
