@@ -43,11 +43,12 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
-    <link rel="stylesheet" data-activity-template="importance-duel" href="./styles/modes/duel-arena.css?v=cards-first" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
-    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
+    <link rel="stylesheet" data-activity-template="importance-duel" href="./styles/modes/duel-arena.css?v=game-worlds" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=game-worlds" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=game-worlds" />
+    <link rel="stylesheet" href="./styles/components/game-shell.css?v=game-worlds" />
   </head>
-  <body data-play-mode="importance-duel" data-room-template="importance-duel">
+  <body data-play-mode="importance-duel" data-room-template="importance-duel" data-game-world="importance-duel">
     <main class="app-shell">
       <header class="top-bar">
         <div class="brand-lockup">
@@ -201,11 +202,13 @@
       <section class="control-band" id="tabletopSetup" tabindex="-1" aria-label="抽卡控制台">
         <section class="illustrated-launch" aria-label="選擇本局玩法">
     <picture><source media="(max-width: 560px)" srcset="../assets/backgrounds/play-scenes/duel-mobile.webp" /><img src="../assets/backgrounds/play-scenes/duel.webp" width="1440" height="960" alt="" fetchpriority="high" /></picture>
+    <div class="scene-duel-mobile-pools" role="group" aria-label="抽選牌池，可複選"></div><div class="scene-duel-seats"><button type="button" data-scene-deck="red" aria-haspopup="dialog"><span>紅角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button><button type="button" data-scene-deck="blue" aria-haspopup="dialog"><span>藍角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button></div>
     <div class="scene-launch-controls">
-      <div class="scene-contenders" aria-hidden="true"><span>紅角</span><span>VS</span><span>藍角</span></div>
+
       <button type="button" class="scene-primary" data-scene-draw>抽出紅藍對手<span aria-hidden="true"> →</span></button>
     </div>
   </section>
+  <dialog class="scene-deck-dialog" aria-labelledby="scene-deck-title"><header><h2 id="scene-deck-title"></h2><button type="button" data-scene-deck-close aria-label="關閉牌池選擇">×</button></header><div class="scene-deck-options"></div></dialog>
   <div class="scene-settings-bar"><button type="button" data-scene-settings aria-expanded="false"><span aria-hidden="true">⚙</span> 卡池與數量</button><span class="scene-draw-status" role="status"></span></div>
         <div class="mobile-mode-banner" id="mobileModeBanner" data-ui-surface="mobile" aria-hidden="true">
           <div class="mobile-mode-banner-media" aria-hidden="true"></div>
@@ -378,8 +381,8 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/duel-table.js?v=cards-first"></script>
-    <script src="./js/standalone/discussion-room.js?v=cards-first"></script>
-    <script src="./js/standalone/illustrated-entry.js?v=cards-first"></script>
+    <script src="./js/standalone/duel-table.js?v=game-worlds"></script>
+    <script src="./js/standalone/discussion-room.js?v=game-worlds"></script>
+    <script src="./js/standalone/illustrated-entry.js?v=game-worlds"></script>
   </body>
 </html>

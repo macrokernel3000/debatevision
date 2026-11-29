@@ -1,156 +1,202 @@
-/* Expedition field desk. The shared draw controls and cards keep their events. */
+/* A drawn environment is the map. Its original card and lock stay interactive. */
 body[data-play-mode="item-survival"] {
-  --expedition-green: #204c3f;
-  --expedition-paper: #f7f0dc;
-  --expedition-rule: #c4b48b;
-  background: #e8eadb;
+  --field-brass: #e7c37e;
+  --field-ink: #142b24;
+  --field-paper: #eedfc0;
 }
-
-body[data-play-mode="item-survival"] #tabletopSetup {
-  border: 1px solid var(--expedition-rule);
-  border-top: 7px solid var(--expedition-green);
-  border-radius: 3px 3px 15px 15px;
-  background: var(--expedition-paper);
-  box-shadow: 0 8px 0 #d3cfbb, 0 14px 30px #203c2720;
+body[data-play-mode="item-survival"][data-discussion-screen="round"] #tabletopPlay,
+body[data-play-mode="item-survival"][data-discussion-screen="round"] .cards-zone {
+  min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
 }
-
-body[data-play-mode="item-survival"] #tabletopPlay {
-  padding: clamp(12px, 2vw, 26px);
-  border: 1px solid #a9b19a;
-  border-radius: 4px;
-  background-color: #e7ebda;
-  background-image: linear-gradient(#4b715215 1px, transparent 1px), linear-gradient(90deg, #4b715215 1px, transparent 1px);
-  background-size: 30px 30px;
+body[data-play-mode="item-survival"][data-discussion-screen] .cards-zone > .round-result {
+  position: relative; display: block; min-width: 0; margin-bottom: 0;
 }
-
-body[data-play-mode="item-survival"][data-discussion-screen="round"] .cards-zone { border: 1px solid #c4b48b; border-radius: 7px; background: #f3efdc; }
-body[data-play-mode="item-survival"][data-discussion-screen="round"] .cards-zone > .section-head h2 { color: #234630; }
-
+body[data-play-mode="item-survival"] #cardGrid { display: block; }
+body[data-game-world="item-survival"][data-discussion-screen="round"] .cards-zone > .section-head h2 { color: #f4dfad; }
+#cardGrid .expedition-field .battle-card { animation: none; }
+#cardGrid .expedition-field {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 0; overflow: hidden;
+  border: 1px solid #876d45; border-radius: 12px 12px 0 0;
+  background: #183227; box-shadow: 0 8px 24px #18181142;
+}
+#cardGrid .expedition-field .mobile-stage-lane {
+  position: relative; isolation: isolate; display: block; margin: 0; width: 100%; min-width: 0;
+  background: #284836 url("../../../assets/backgrounds/play-scenes/expedition.webp") center 48% / cover;
+}
+#cardGrid .expedition-field .mobile-stage-lane::after {
+  content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
+  background: url("../../../assets/ui/game/field-frame.webp") center / 100% 100% no-repeat;
+}
+#cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land) {
+  position: relative; display: block; width: 100%; height: clamp(260px, 32vw, 396px); min-height: 0;
+  overflow: hidden; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+#cardGrid .expedition-field .mobile-stage-lane .card-art {
+  display: grid; position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; border: 0; padding: 0;
+  background: transparent; border-radius: 0;
+}
+#cardGrid .expedition-field .mobile-stage-lane .card-art img {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover;
+  object-position: 50% 45%; padding: 0; border-radius: 0; transform: none;
+}
+#cardGrid .expedition-field .mobile-stage-lane .card-art:not(:has(img)) { color: #fff8df; font-size: 3rem; }
+#cardGrid .expedition-field .mobile-stage-lane .card-art > span {
+  position: absolute; z-index: 1; inset: 7% auto auto 4%; display: grid; place-items: center;
+  width: clamp(42px,5.2vw,65px); aspect-ratio: 1; border: 3px double #efd496; border-radius: 50%;
+  background: #193229dd; box-shadow: 0 2px 7px #101d18b0; font-size: clamp(1.3rem,2.5vw,2.1rem);
+}
+.expedition-field .mobile-stage-lane:has(.card-art > span) .expedition-bearing { display: none; }
+#cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(0deg, #101e1bf0, #13292259 29%, transparent 65%), linear-gradient(100deg, #182c2460, transparent 55%);
+}
+#cardGrid .expedition-field .mobile-stage-lane .card-title,
+#cardGrid .expedition-field .expedition-free-land h3 {
+  position: absolute; z-index: 1; inset: auto 7% 12%; display: block; padding: 0; margin: 0;
+  color: #fff4ce; border: 0; background: transparent;
+}
+#cardGrid .expedition-field .mobile-stage-lane h3 {
+  margin: 0; color: #fff1cd; text-align: left; text-shadow: 0 3px 8px #03120c; font: 800 clamp(1.8rem,4vw,3.6rem)/1.15 Georgia,"PMingLiU",serif;
+}
+#cardGrid .expedition-field .mobile-stage-lane .card-title::before,
+#cardGrid .expedition-field .expedition-free-land h3::before {
+  content: "本輪異境"; display: block; color: #f4d792; font: 800 .75rem/2 system-ui; letter-spacing: .19em;
+}
+#cardGrid .expedition-field :is(.card-type,.card-lore,.card-hooks) { display: none; }
+.expedition-bearing {
+  position: absolute; z-index: 3; top: 7%; left: 4%; width: clamp(42px,5.2vw,65px); aspect-ratio: 1;
+  border: 3px double #efd496; border-radius: 50%; background: repeating-conic-gradient(#d8b56f 0 .7deg, transparent .7deg 30deg), #193229cd;
+  box-shadow: 0 2px 7px #101d18b0, inset 0 0 0 4px #233d32; pointer-events: none;
+}
+.expedition-bearing::before,.expedition-bearing::after { content: ""; position: absolute; inset: 12% 31% 49%; background: #ffe7a3; clip-path: polygon(50% 0,100% 100%,50% 82%,0 100%); transform-origin: 50% 100%; transform: rotate(22deg); }
+.expedition-bearing::after { transform: rotate(202deg); background: #bea36a; }
+.expedition-map-trail {
+  display: flex; align-items: center; position: absolute; z-index: 2; top: 39%; left: 45%; right: 10%;
+  height: 1px; pointer-events: none; transform: rotate(-13deg); filter: drop-shadow(0 2px 3px #15231e);
+}
+.expedition-map-trail i { flex: 1; display: flex; align-items: center; }
+.expedition-map-trail i:last-child { flex: 0; }
+.expedition-map-trail i::before { content: ""; flex: 0 0 8px; height: 8px; border: 1px solid #f8d99c; background: #314e3e; transform: rotate(45deg); }
+.expedition-map-trail i:not(:last-child)::after { content:""; flex:1; border-top: 2px dashed #f5d99c; }
+.expedition-map-trail .is-complete::before { background: #e1b76a; }
+.expedition-map-trail .is-current::before { background: #ffdfa1; outline: 2px solid #ffdfa1; outline-offset: 3px; }
+#cardGrid .expedition-field .expedition-hold {
+  min-width: 0; padding: clamp(12px,2.2vw,24px); border-top: 4px double #c0a06a; background:
+    repeating-linear-gradient(0deg,transparent 0 5px,#d7bb8a07 6px,transparent 8px), linear-gradient(105deg,#34291f,#514034 48%,#30271d);
+}
+.expedition-hold > header { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; color: #f5dfad; }
+.expedition-hold > header::before { content:""; width: 9px; height: 9px; border: 1px solid #cba464; transform:rotate(45deg); }
+.expedition-hold > header::after { content:""; flex: 1; height: 3px; border-block: 1px solid #b79b6359; }
+.expedition-hold > header h3 { margin: 0; color: inherit; font: 800 1.18rem/1.3 Georgia,"PMingLiU",serif; }
+.expedition-hold > header span { font-size: .78rem; }
+#cardGrid .expedition-hold :is(.combo-results,.survival-mini-list) {
+  display: flex; align-items: stretch; flex-wrap: wrap; min-width: 0; max-width: 100%; padding: 4px 3px 7px;
+  margin: 0; gap: clamp(8px,1.5vw,16px);
+}
+#cardGrid .expedition-hold .battle-card {
+  position: relative; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(70px,1fr) auto auto; gap: 0;
+  width: clamp(108px,15vw,165px); flex: 0 0 auto; min-width: 0; min-height: 0; height: auto; padding: 4px;
+  overflow: visible; color: #2e291c; border: 2px solid #ac9061; border-radius: 3px;
+  background: linear-gradient(145deg,#f8ebcb,#d6c299); box-shadow: 2px 4px 0 #211e1770, inset 0 0 0 1px #fff2cb;
+}
+#cardGrid .expedition-hold .battle-card.is-expedition-resource { border-color: #ffe3a0; box-shadow: 0 0 0 2px #ba934a,0 4px 11px #151a15; }
+#cardGrid .expedition-hold .battle-card .card-art {
+  position: relative; inset: auto; display: grid; place-items: center; grid-row: 1; width: 100%; height: clamp(85px,12vw,137px);
+  min-height: 0; padding: 0; border: 1px solid #92734163; border-radius: 0; background:
+    repeating-linear-gradient(0deg,transparent 0 16px,#8c724016 17px), repeating-linear-gradient(90deg,transparent 0 16px,#8c724016 17px), #e0cfab;
+}
+#cardGrid .expedition-hold .card-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-height: 100%; object-fit: contain; padding: 4px; border-radius: 0; transform: none; }
+#cardGrid .expedition-hold .card-art::after { content: none; }
+#cardGrid .expedition-hold .battle-card .card-title {
+  position: static; display: grid; place-items: center; min-height: 37px; grid-row: 2; padding: 3px; border: 0;
+  background: transparent; color: #30291d;
+}
+#cardGrid .expedition-hold .card-title h3 { margin: 0; max-width: 100%; color: inherit; font: 800 clamp(.9rem,1.4vw,1.15rem)/1.28 Georgia,"PMingLiU",serif; white-space: normal; text-align: center; text-shadow: none; overflow-wrap: anywhere; }
+.expedition-kit-choice {
+  grid-row: 3; width: 100%; min-width: 0; min-height: 44px; padding: 3px; border: 1px solid #6f6249; border-radius: 1px;
+  background: #f1e3c5; color: #394333; font: 750 .84rem/1.2 system-ui; cursor: pointer;
+}
+.expedition-kit-choice[aria-pressed="true"] { color: #fff1c3; background: #304c3c; border-color: #20392c; }
+.expedition-kit-choice:disabled { cursor: default; }
+#cardGrid .expedition-field .mobile-result-card-control { z-index: 4; top: 3px; right: 3px; }
+#cardGrid .expedition-field .mobile-result-lock { min-width: 44px; width: 44px; min-height: 44px; height: 44px; border: 1px solid #b5a17b; border-radius: 4px; background: #25372ae8; color: #ffe7ac; }
+#cardGrid .expedition-field .mobile-result-lock.is-locked { background: #edcc86; color: #263226; border-color: #735225; }
+#cardGrid .expedition-field .survival-group-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+#cardGrid .expedition-field .survival-group-card { padding: 10px; min-width: 0; gap: 5px; border: 1px solid #9c8157; border-radius: 2px; background: #332f24; color: #f6e2b8; }
+#cardGrid .expedition-field .survival-group-head { color: #f6e2b8; border-bottom: 1px solid #967b55; }
+#cardGrid .expedition-field .survival-group-head :is(strong,small,span) { color: inherit; }
+#cardGrid .expedition-field .survival-group-index { background: #3a583f; }
+#cardGrid .expedition-field .survival-group-actions button { min-height: 44px; }
+#cardGrid .expedition-field .survival-battle-notice { margin: 0; padding: 8px; background: #eee1bb; color: #35432b; }
 body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  gap: 0;
-  border: 1px solid var(--expedition-rule);
-  border-radius: 3px;
-  background: var(--expedition-paper);
-  box-shadow: 4px 4px 0 #47604726;
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 0; border: 1px solid #8d7753; border-top: 0; color: #26372b;
+  border-radius: 0 0 8px 8px; background: linear-gradient(110deg,#ddd0ae,#f5e8c8 45%,#dfcba7);
 }
-
-body[data-play-mode="item-survival"] .discussion-desk :is(.discussion-brief, .discussion-play) {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #233d31;
-}
-
-body[data-play-mode="item-survival"] .discussion-desk .discussion-brief {
-  border-right: 1px dashed var(--expedition-rule);
-  background: #dedfc25c;
-}
-
-body[data-play-mode="item-survival"] .discussion-desk h3 { color: #204c3f; }
-body[data-play-mode="item-survival"] .discussion-choices [aria-pressed="true"] { background: #204c3f; color: #fff8df; }
-
-body[data-play-mode="item-survival"] #cardGrid { min-width: 0; }
-body[data-play-mode="item-survival"] .round-result { gap: 18px; }
-body[data-play-mode="item-survival"] .round-result > .reel {
-  border: 5px solid #faf5e5;
-  border-radius: 3px;
-  box-shadow: 0 2px 0 #b7b99b, 0 8px 20px #1c362c25;
-}
-
-body[data-play-mode="item-survival"] .survival-group-card {
-  border: 1px solid var(--expedition-rule);
-  border-left: 6px solid var(--expedition-green);
-  border-radius: 3px;
-  background: var(--expedition-paper);
-  box-shadow: 3px 3px 0 #52664c25;
-}
-
-body[data-play-mode="item-survival"] .survival-group-head { border-bottom: 1px dashed var(--expedition-rule); }
-body[data-play-mode="item-survival"] .survival-group-index { border-radius: 50%; background: var(--expedition-green); }
-body[data-play-mode="item-survival"] .survival-group-actions button { border-radius: 3px; }
-body[data-play-mode="item-survival"] .battle-card .mobile-result-lock { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
-body[data-play-mode="item-survival"] .battle-card.is-mobile-result-locked { outline: 2px solid #9c7621; outline-offset: 2px; }
-
+.expedition-journey { padding: clamp(14px,2.6vw,28px); }
+.expedition-journey .expedition-progress { display: flex; list-style: none; padding: 0; margin: 0 0 16px; }
+.expedition-progress li { position: relative; flex: 1; text-align: center; }
+.expedition-progress li:not(:last-child)::before { content: ""; position: absolute; top: 12px; left: 50%; width: 100%; border-top: 2px dashed #8f896e; pointer-events: none; }
+.expedition-progress li button { display: grid; gap: 5px; place-items: center; position: relative; z-index: 1; width: 100%; min-height: 44px; border: 0; background: transparent; color: #625d4a; font: 720 .84rem/1.25 system-ui; cursor: pointer; }
+.expedition-progress li button:disabled { cursor: default; opacity: 1; }
+.expedition-progress li i { display: block; width: 12px; height: 12px; border: 2px solid #8b8266; background: #e5d7b6; transform: rotate(45deg); }
+.expedition-progress li.is-complete i { background: #708465; }
+.expedition-progress li[aria-current] i { border-color: #284e39; outline: 1px solid #445b3e; outline-offset: 3px; background: #355c40; }
+.expedition-progress li[aria-current] button { color: #1f432f; }
+.expedition-turn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.expedition-turn h3 { color: #273e2f; font-family: Georgia,"PMingLiU",serif; }
+.expedition-current-resource:not(:empty) { display: block; margin-bottom: 3px; color: #485c41; font-weight: 750; }
+.expedition-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.expedition-actions button,.expedition-teams button { min-height: 44px; padding: 8px 15px; border: 1px solid #48644e; border-radius: 3px; background: #f5e9cb; color: #244231; cursor: pointer; font: 750 .91rem/1.2 system-ui; }
+.expedition-actions [data-expedition-next], .expedition-teams button[aria-pressed="true"] { background: #274e37; color: #fff1c5; box-shadow: inset 0 0 0 2px #8c9a6b50; }
+.expedition-actions button:disabled { opacity: .6; cursor: default; }
+.expedition-log { border-top: 1px dashed #988968; padding: 4px clamp(14px,2.6vw,28px); }
+.expedition-log > summary { padding: 12px 0; width: fit-content; font-weight: 800; cursor: pointer; }
+.expedition-log .discussion-notes:not([hidden]) { display: block; }
+.expedition-outcome:not([hidden]) { margin-top: 10px; font-weight: 800; }
+.expedition-field :focus-visible,.expedition-journey :focus-visible { outline: 3px solid #ce9c34; outline-offset: 2px; }
 @media (min-width: 561px) {
-  body[data-play-mode="item-survival"] .round-result:has(> .reel .reel-stage-lock) {
-    grid-template-columns: minmax(210px, .8fr) minmax(0, 1.5fr);
-    align-items: start;
+  /* The existing desktop environment lock belongs to the reel controller. */
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) > #reel {
+    display: contents; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none;
   }
-
-  body[data-play-mode="item-survival"] .round-result > .reel:is(:has(.reel-stage-lock), .is-spinning) {
-    min-height: 320px;
-  }
-
-  body[data-play-mode="item-survival"] .combo-results,
-  body[data-play-mode="item-survival"] .round-result:has(> .reel .reel-stage-lock) .combo-results {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-    gap: 14px;
-  }
-
-  body[data-play-mode="item-survival"] .combo-results > .battle-card {
-    min-width: 0;
-    border: 1px solid var(--expedition-rule);
-    border-radius: 4px;
-    background: #fffaf0;
-    color: #233d31;
-    box-shadow: 3px 4px 0 #6b77552b;
-  }
-
-  body[data-play-mode="item-survival"] .combo-results > .battle-card .card-title {
-    min-height: 68px;
-    padding-right: 62px;
-    background: #e6e4c9;
-    color: #233d31;
-  }
-
-  body[data-play-mode="item-survival"] .combo-results > .battle-card .card-title h3 { color: #233d31; }
-  body[data-play-mode="item-survival"] .combo-results > .battle-card .card-art { background: #f4efd9; }
-  body[data-play-mode="item-survival"] .survival-group-grid { grid-template-columns: minmax(0, 1fr); }
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) > #reel :is(.reel-scene-image,.reel-scene-copy),
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) > #reel::after,
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) > #reel::before,
+  #cardGrid .expedition-field .mobile-stage-lane .mobile-result-card-control { display: none !important; }
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) #reel .reel-stage-lock { top: 16px; right: 16px; min-height: 44px; }
 }
-
-@media (max-width: 760px) {
-  body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
-  body[data-play-mode="item-survival"] .discussion-desk .discussion-brief { border-right: 0; border-bottom: 1px dashed var(--expedition-rule); }
-}
-
 @media (max-width: 560px) {
-  body[data-play-mode="item-survival"] #tabletopPlay { padding: 10px; }
-  body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) { margin-bottom: 16px; }
-  body[data-play-mode="item-survival"] .mobile-stage-lane .battle-card { border: 4px solid #fff9e7; border-radius: 3px; }
-  body[data-play-mode="item-survival"] .survival-group-card { padding: 12px; }
-  body[data-play-mode="item-survival"] .survival-group-head { align-items: start; }
-  body[data-play-mode="item-survival"] .survival-group-actions { flex-wrap: wrap; }
-  body[data-play-mode="item-survival"] .combo-results { gap: 12px; }
-  body[data-play-mode="item-survival"] .combo-results > .battle-card { border-radius: 4px; border-color: #bbb38a; }
+  #cardGrid .expedition-field .mobile-stage-lane { background-image: url("../../../assets/backgrounds/play-scenes/expedition-mobile.webp"); }
+  #cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land) { height: clamp(208px,61vw,295px); }
+  #cardGrid .expedition-field .mobile-stage-lane .mobile-result-card-control { top: 10px; right: 10px; }
+  #cardGrid .expedition-hold :is(.combo-results,.survival-mini-list) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); gap: 8px; overflow: visible; }
+  #cardGrid .expedition-hold .battle-card { width: 100%; min-width: 0; }
+  #cardGrid .expedition-hold .survival-mini-list { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-color: #b79a69 #3d3427; }
+  #cardGrid .expedition-hold .survival-mini-list .battle-card { width: clamp(99px,28vw,145px); flex-shrink: 0; scroll-snap-align: start; }
+  #cardGrid .expedition-hold .card-art { height: 92px; }
+  .expedition-turn { align-items: start; }
+  .expedition-actions { flex: 1 0 100%; }
+  .expedition-actions [data-expedition-next] { flex: 1; }
 }
-
-/* The route advances through a picked resource, a challenge and a departure. */
-body[data-play-mode="item-survival"] .expedition-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; list-style: none; margin: 0 0 20px; padding: 0; }
-body[data-play-mode="item-survival"] .expedition-progress li { min-width: 0; padding: 8px 2px; border-bottom: 3px solid #b8bda4; color: #53684e; text-align: center; font-size: .8rem; font-weight: 750; }
-body[data-play-mode="item-survival"] .expedition-progress [aria-current] { border-color: #234d38; color: #173d2c; background: #e2e9c9; }
-body[data-play-mode="item-survival"] .expedition-progress .is-complete { border-color: #729350; }
-body[data-play-mode="item-survival"] .expedition-cargo { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 9px; max-height: 280px; overflow: auto; padding: 5px 5px 12px; margin: 16px -5px 2px; }
-body[data-play-mode="item-survival"] .expedition-kit-choice { display: grid; justify-items: center; gap: 6px; min-width: 0; min-height: 106px; padding: 8px; border: 1px solid #bcb694; border-radius: 9px; background: #fffaf0; color: #234630; cursor: pointer; }
-body[data-play-mode="item-survival"] .expedition-kit-choice :is(img, span) { width: 64px; height: 64px; object-fit: contain; font-size: 2.8rem; }
-body[data-play-mode="item-survival"] .expedition-kit-choice strong { max-width: 100%; overflow-wrap: anywhere; font-size: .9rem; }
-body[data-play-mode="item-survival"] .expedition-kit-choice[aria-pressed="true"] { border: 3px solid #426c37; padding: 6px; background: #edf3d7; box-shadow: 0 3px 0 #6c8150; }
-body[data-play-mode="item-survival"] .expedition-kit-choice:disabled { cursor: default; opacity: .7; }
-body[data-play-mode="item-survival"] .expedition-kit-choice[aria-pressed="true"]:disabled { opacity: 1; }
-body[data-play-mode="item-survival"] .expedition-waypoint { display: grid; place-items: center; width: 72px; height: 72px; margin: 12px auto; border: 2px solid #b59b51; border-radius: 50%; background: #fff4ce; color: #325139; font-size: 2.6rem; box-shadow: 0 4px 0 #b9aa7c55; }
-body[data-play-mode="item-survival"] .expedition-journey .expedition-prompt { text-align: center; font-size: clamp(1.25rem, 2.8vw, 1.8rem); }
-body[data-play-mode="item-survival"] .expedition-current-resource { min-height: 1.4em; text-align: center; color: #325139; font-weight: 800; }
-body[data-play-mode="item-survival"] .expedition-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
-body[data-play-mode="item-survival"] .expedition-actions button { min-height: 48px; padding: 10px 16px; border: 1px solid #32553a; border-radius: 8px; background: #fffdf2; color: #284834; font: inherit; font-weight: 750; cursor: pointer; }
-body[data-play-mode="item-survival"] .expedition-actions [data-expedition-next] { flex: 1; background: #28503b; color: #fff9df; }
-body[data-play-mode="item-survival"] .expedition-actions button:disabled { opacity: .5; cursor: default; }
-body[data-play-mode="item-survival"] .expedition-outcome { padding: 12px; border-radius: 6px; background: #dce9c6; color: #274630; text-align: center; font-weight: 850; }
-body[data-play-mode="item-survival"] .battle-card.is-expedition-resource { box-shadow: 0 0 0 3px #618042, 0 5px 0 #264c2825; }
-body[data-play-mode="item-survival"] .expedition-cargo button:focus-visible, body[data-play-mode="item-survival"] .expedition-actions button:focus-visible { outline: 3px solid #8a5c13; outline-offset: 3px; }
-@media (max-width: 560px) {
-  body[data-play-mode="item-survival"] .expedition-cargo { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 240px; }
-  body[data-play-mode="item-survival"] .expedition-kit-choice { padding: 6px 3px; }
-  body[data-play-mode="item-survival"] .expedition-kit-choice[aria-pressed="true"] { padding: 4px 1px; }
-  body[data-play-mode="item-survival"] .expedition-kit-choice :is(img, span) { width: 54px; height: 54px; }
-  body[data-play-mode="item-survival"] .expedition-progress li { font-size: .72rem; }
+@media (prefers-reduced-motion: no-preference) {
+  #cardGrid .expedition-field .mobile-stage-lane .card-art img { animation: expedition-arrival 850ms ease-out both; }
+  @keyframes expedition-arrival { from { scale: 1.05; filter: brightness(.75); } }
 }
+/* A lone supply takes the form of an illustrated equipment entry. */
+#cardGrid .expedition-hold .combo-results > .battle-card:only-child {
+  display: grid; flex: 1 1 100%; max-width: 800px; grid-template-columns: minmax(90px,32%) minmax(0,1fr);
+  grid-template-rows: auto 1fr auto; gap: 4px clamp(10px,2vw,24px); align-items: start;
+  min-height: 140px; margin: 0 auto; padding: clamp(8px,1.4vw,16px);
+}
+#cardGrid .expedition-hold .combo-results > .battle-card:only-child .card-art {
+  grid-column: 1; grid-row: 1 / 4; align-self: stretch; width: 100%; min-height: 116px; height: auto;
+}
+#cardGrid .expedition-hold .combo-results > .battle-card:only-child .card-title {
+  grid-column: 2; grid-row: 1; justify-items: start; min-height: 0; padding: 3px 32px 2px 0;
+}
+#cardGrid .expedition-hold .combo-results > .battle-card:only-child .card-title h3 { text-align: left; font-size: clamp(1.05rem,2vw,1.65rem); }
+#cardGrid .expedition-hold .combo-results > .battle-card:only-child .card-lore {
+  display: block; grid-column: 2; grid-row: 2; padding: 0; margin: 0; color: #48412f; background: transparent;
+  border: 0; font-size: clamp(.82rem,1.2vw,1rem); line-height: 1.55;
+}
+#cardGrid .expedition-hold .combo-results > .battle-card:only-child .expedition-kit-choice { grid-column: 2; width: fit-content; min-width: min(100%,100px); padding-inline: 10px; }

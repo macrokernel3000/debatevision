@@ -10,11 +10,15 @@
     <button type="button" data-inference-stage="keeper"><span aria-hidden="true">◈</span> 封存答案</button>
     <button type="button" data-inference-stage="clues"><span aria-hidden="true">⌕</span> 調查線索</button>
     <button type="button" data-inference-stage="result"><span aria-hidden="true">✦</span> 揭曉</button>
-    </nav><div class="inference-action-bar">
+    </nav><div class="case-console">
+      <div class="case-envelope" aria-hidden="true"><span></span><b>密封</b></div>
+      <div class="case-counter"><span>候選線索</span><strong data-case-count>—</strong></div>
+      <div class="inference-action-bar">
       <strong class="inference-state" role="status"></strong>
       <button type="button" class="inference-primary" data-inference-next></button>
-    </div>`;
+    </div></div>`;
   play.prepend(journey);
+  play.classList.add("case-room");
   let stage = "keeper";
 
   function validAnswer() {
@@ -42,8 +46,13 @@
     journey.querySelector(".inference-state").textContent = stage === "keeper"
       ? validAnswer() ? "答案已封存" : "主持人選一張秘密卡"
       : stage === "result" ? "案件解開了" : marking ? "排除模式 · 點卡片作記號" : "猜測模式 · 點卡片作答";
+    const candidates = [...grid.querySelectorAll(".secret-place-option")];
+    const remaining = candidates.filter((card) => !card.classList.contains("is-wrong")).length;
+    journey.querySelector("[data-case-count]").textContent = `${remaining} / ${candidates.length}`;
+    journey.querySelector(".case-envelope b").textContent = stage === "keeper" ? "密封" : stage === "clues" ? "調查" : "結案";
+    grid.dataset.caseMode = marking ? "exclude" : "guess";
     const banner = grid.querySelector(".secret-banner h2");
-    if (banner && stage !== "result") banner.textContent = stage === "keeper" ? "主持人選秘密卡" : "哪張卡符合線索？";
+    if (banner && stage !== "result") banner.textContent = stage === "keeper" ? "秘密檔案" : "線索板";
   }
 
   function startClues() {

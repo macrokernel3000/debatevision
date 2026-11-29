@@ -9,14 +9,20 @@ export function sceneMarkup(id) {
   if (!scene) return "";
   const image = `../assets/backgrounds/play-scenes/${scene.art}`;
   const picture = `<picture><source media="(max-width: 560px)" srcset="${image}-mobile.webp" /><img src="${image}.webp" width="1440" height="960" alt="" fetchpriority="high" /></picture>`;
-  if (!scene.action) return `<div class="illustrated-cover" aria-hidden="true">${picture}</div>`;
+  if (!scene.action) return "";
   const choices = scene.choices.map(({ value, label, icon }) => `<button type="button" data-scene-variant="${value}" aria-pressed="false"><span aria-hidden="true">${icon}</span>${label}</button>`).join("");
+  const loadout = id === "importance-duel"
+    ? `<div class="scene-duel-mobile-pools" role="group" aria-label="抽選牌池，可複選"></div><div class="scene-duel-seats"><button type="button" data-scene-deck="red" aria-haspopup="dialog"><span>紅角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button><button type="button" data-scene-deck="blue" aria-haspopup="dialog"><span>藍角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button></div>`
+    : id === "metaphor-compass" ? '<div class="scene-astrolabe" aria-hidden="true"><span></span></div>'
+      : `<div class="scene-count-control"><strong data-scene-count-label>${id === "sales-command" ? "展示商品" : "隨身裝備"}</strong><div><button type="button" data-scene-count-step="-1" aria-label="減少數量">−</button><output data-scene-count></output><button type="button" data-scene-count-step="1" aria-label="增加數量">＋</button></div></div>`;
   return `<section class="illustrated-launch" aria-label="選擇本局玩法">
     ${picture}
+    ${loadout}
     <div class="scene-launch-controls">
-      ${choices ? `<div class="scene-choices" role="group" aria-label="玩法版本">${choices}</div>` : `<div class="scene-contenders" aria-hidden="true"><span>紅角</span><span>VS</span><span>藍角</span></div>`}
+      ${choices ? `<div class="scene-choices" role="group" aria-label="玩法版本">${choices}</div>` : ""}
       <button type="button" class="scene-primary" data-scene-draw>${scene.action}<span aria-hidden="true"> →</span></button>
     </div>
   </section>
+  ${id === "importance-duel" ? '<dialog class="scene-deck-dialog" aria-labelledby="scene-deck-title"><header><h2 id="scene-deck-title"></h2><button type="button" data-scene-deck-close aria-label="關閉牌池選擇">×</button></header><div class="scene-deck-options"></div></dialog>' : ""}
   <div class="scene-settings-bar"><button type="button" data-scene-settings aria-expanded="false"><span aria-hidden="true">⚙</span> 卡池與數量</button>${id === "item-survival" ? '<a href="./island.html">探索奇想島 ↗</a>' : ""}<span class="scene-draw-status" role="status"></span></div>`;
 }

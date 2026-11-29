@@ -17,12 +17,40 @@
   const summary = document.createElement("section");
   summary.className = "forum-closing";
   summary.hidden = true;
-  summary.innerHTML = `<h2>哪個理由改變了你的想法？</h2><div class="forum-recap-times"><div>正方 <strong data-forum-time="pro"></strong></div><div>反方 <strong data-forum-time="con"></strong></div></div><p data-forum-topic></p><button type="button" data-forum-rematch>同一題，再辯一場 ↻</button>`;
+  summary.innerHTML = `<h2>本場落幕</h2><div class="forum-recap-times"><div>正方 <strong data-forum-time="pro"></strong></div><div>反方 <strong data-forum-time="con"></strong></div></div><p data-forum-topic></p><button type="button" data-forum-rematch>同一題，再辯一場 ↻</button>`;
   panel.prepend(summary);
   panel.prepend(journey);
   let stage = "prepare";
   const project = panel.querySelector("[data-debate-project]");
   const timer = panel.querySelector("#debate-stopwatch");
+  const arena = document.createElement("section");
+  arena.className = "forum-stage";
+  arena.setAttribute("aria-label", "辯論舞台");
+  const podiums = document.createElement("div");
+  podiums.className = "forum-podiums";
+  for (const side of ["pro", "con"]) {
+    const button = journey.querySelector(`[data-forum-speaker="${side}"]`);
+    button.innerHTML = `<span>${side === "pro" ? "正方" : "反方"}</span><strong data-forum-clock="${side}">00:00.0</strong><small>發言 ▶</small>`;
+    button.setAttribute("aria-label", `${side === "pro" ? "正方" : "反方"}發言`);
+    podiums.append(button);
+  }
+  arena.append(panel.querySelector(".debate-view-toolbar"), panel.querySelector(".debate-board-scroll"), podiums, summary);
+  panel.append(arena);
+  panel.classList.add("forum-room");
+  function syncClocks() {
+    let active = "none";
+    for (const side of ["pro", "con"]) {
+      const text = timer?.querySelector(`[data-stopwatch-display="${side}"]`)?.textContent || "00:00.0";
+      const clock = arena.querySelector(`[data-forum-clock="${side}"]`);
+      if (clock.textContent !== text) clock.textContent = text;
+      const running = timer?.querySelector(`[data-stopwatch-side="${side}"]`)?.classList.contains("is-running");
+      arena.querySelector(`[data-forum-speaker="${side}"]`).setAttribute("aria-pressed", String(Boolean(running)));
+      if (running) active = side;
+    }
+    arena.dataset.speaker = active;
+  }
+  if (timer) new MutationObserver(syncClocks).observe(timer, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  syncClocks();
 
   function update() {
     document.body.dataset.forumStage = stage;
@@ -56,13 +84,26 @@
     show("prepare");
   }
 
-  journey.addEventListener("click", (event) => {
+  panel.addEventListener("click", (event) => {
+    if (event.target.closest("[data-stopwatch-open]") && timer?.classList.contains("is-podium-clock")) {
+      timer.hidden = true;
+      timer.classList.remove("is-podium-clock");
+    }
+  }, true);
+
+  panel.addEventListener("click", (event) => {
     const tab = event.target.closest("button[data-forum-stage]");
     const speaker = event.target.closest("[data-forum-speaker]");
+    if (event.target.closest("[data-forum-rematch]")) { newMatch(); return; }
     if (tab) show(tab.dataset.forumStage);
     else if (speaker) {
       show("debate");
-      if (timer?.hidden) panel.querySelector(".debate-view-toolbar [data-stopwatch-open]").click();
+      // Keep the native clock rendering while the podium carries its display.
+      if (timer?.hidden) {
+        panel.querySelector(".debate-view-toolbar [data-stopwatch-open]").click();
+        timer.classList.add("is-podium-clock");
+        speaker.focus({ preventScroll: true });
+      }
       timer?.querySelector('[data-stopwatch-mode="debate"]')?.click();
       const toggle = timer?.querySelector(`[data-stopwatch-toggle="${speaker.dataset.forumSpeaker}"]`);
       if (toggle?.textContent !== "暫停") toggle?.click();
@@ -71,7 +112,6 @@
       else show(stage === "prepare" ? "debate" : "closing");
     }
   });
-  summary.querySelector("[data-forum-rematch]").addEventListener("click", newMatch);
   new MutationObserver(() => {
     if (stage !== "closing") stage = panel.classList.contains("is-projecting") ? "debate" : "prepare";
     update();

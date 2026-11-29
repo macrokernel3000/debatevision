@@ -11,6 +11,24 @@
       { icon: "✧", name: "自行發想", prompt: "這次想從哪個面向比較？" }
     ];
     const labels = ["選面向", "紅角", "藍角", "判定", "結果"];
+    const names = cards.map((card) => card.querySelector("h3")?.textContent.trim() || "");
+    board.classList.add("duel-stage");
+    cards.forEach((card, index) => {
+      const podium = document.createElement("div");
+      podium.className = "duel-podium";
+      podium.dataset.corner = index === 0 ? "red" : "blue";
+      card.before(podium);
+      podium.append(card);
+      const ribbon = document.createElement("span");
+      ribbon.className = "duel-corner";
+      ribbon.textContent = index === 0 ? "紅角" : "藍角";
+      podium.append(ribbon);
+    });
+    const balance = board.querySelector(".vs-badge");
+    balance.className = "duel-balance";
+    balance.setAttribute("aria-hidden", "true");
+    balance.innerHTML = '<div class="duel-beam"><i></i><i></i></div><span></span>';
+    board.insertAdjacentHTML("beforeend", '<div class="duel-marquee"><strong></strong></div>');
     let phase = 0;
     let standard = 0;
     let verdict = -1;
@@ -38,7 +56,6 @@
       </div>
       <div class="discussion-play duel-speaking-desk">
         <ol class="duel-progress" aria-label="對決進度">${labels.map((label) => `<li>${label}</li>`).join("")}</ol>
-        <div class="duel-turn-medallion" aria-hidden="true">⚖</div>
         <h3 class="duel-turn-title" tabindex="-1"></h3>
         <p class="duel-turn-card"></p>
         <div class="discussion-choices duel-verdicts" role="group" aria-label="本輪判定" hidden></div>
@@ -77,7 +94,6 @@
     function update() {
       desk.dataset.duelPhase = phase;
       board.dataset.duelPhase = phase;
-      const names = cards.map((card) => card.querySelector("h3")?.textContent.trim() || "");
       picker.selectedIndex = standard;
       standardButtons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === standard)));
       customField.hidden = standard !== 3;
@@ -92,7 +108,8 @@
         card.classList.toggle("is-duel-speaker", phase === index + 1);
         card.classList.toggle("is-duel-winner", phase === 4 && verdict === index);
       });
-      desk.querySelector(".duel-turn-medallion").textContent = ["⚖", "紅", "藍", "?", verdict === 2 ? "↺" : "★"][phase];
+      board.dataset.verdict = phase === 4 ? ["red", "blue", "open"][verdict] : "";
+      board.querySelector(".duel-marquee strong").textContent = ["開場對陣", "紅角發言", "藍角發言", "等待判定", verdict === 2 ? "延長交鋒" : `${verdict === 0 ? "紅角" : "藍角"}勝出`][phase];
       desk.querySelector(".duel-turn-title").textContent = ["選好面向，開始對決", "紅角先說", "換藍角回應", "誰更符合這個面向？", verdict === 2 ? "再給一個理由" : `${verdict === 0 ? "紅角" : "藍角"}勝出`][phase];
       desk.querySelector(".duel-turn-card").textContent = phase === 1 ? names[0] : phase === 2 ? names[1] : "";
       choices.hidden = phase !== 3;
@@ -102,7 +119,7 @@
       outcome.textContent = verdict === 2 ? "同一組牌，再辯一次。" : `依「${aspect}」判定。`;
       back.hidden = phase === 0;
       next.hidden = phase === 3;
-      next.textContent = ["紅角開始 →", "換藍角 →", "一起判定 →", "", verdict === 2 ? "繼續交鋒 ↻" : "換標準，再比一次 ↻"][phase];
+      next.textContent = ["紅角開始 →", "換藍角 →", "一起判定 →", "", verdict === 2 ? "繼續交鋒 ↻" : "換面向，再比一次 ↻"][phase];
       save();
     }
     next.addEventListener("click", () => {

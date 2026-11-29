@@ -50,10 +50,10 @@
   prompt.before(hint);
   hint.append(hintSummary, prompt);
   const phases = [
-    { speaker: "推銷者", title: "把商品介紹給顧客", prompt: "pitch", next: "換顧客追問 →" },
-    { speaker: "顧客", title: "說出你為什麼暫時不買", prompt: "question", next: "換推銷者回應 →" },
-    { speaker: "推銷者", title: "回應顧客的顧慮", prompt: "reply", next: "顧客做決定 →" },
-    { speaker: "顧客", title: "你願意買嗎？", next: "交換角色，再試一次" }
+    { speaker: "推銷者", title: "介紹商品", prompt: "pitch", next: "換顧客追問 →" },
+    { speaker: "顧客", title: "顧客疑問", prompt: "question", next: "換推銷者回應 →" },
+    { speaker: "推銷者", title: "回應顧慮", prompt: "reply", next: "顧客做決定 →" },
+    { speaker: "顧客", title: "購買決定", next: "交換角色，再試一次" }
   ];
   let screen = "setup";
   let board;
@@ -136,6 +136,12 @@
     const step = phases[phase];
     const decision = phase === phases.length - 1;
     desk.dataset.salesPhase = String(phase);
+    if (board) {
+      board.dataset.shopPhase = String(phase);
+      const state = board.querySelector(".sales-counter-state");
+      if (state) state.textContent = verdict ? `顧客決定・${verdict.textContent}` : ["商品上架", "顧客提問", "洽談回應", "等待決定"][phase];
+      board.dataset.shopDecision = verdict?.textContent || "";
+    }
     hint.open = false;
     const product = products[picker.selectedIndex];
     picker.disabled = phase > 0 || products.length === 1;
@@ -182,8 +188,35 @@
       showScreen(screen, false);
       return;
     }
+    if (board.classList.contains("combo-board")) {
+      const shelf = board.querySelector(".combo-results");
+      const counter = document.createElement("section");
+      counter.className = "sales-result-slot is-product";
+      const label = document.createElement("p");
+      label.className = "sales-result-label";
+      label.textContent = "我的產品";
+      shelf.classList.add("sales-result-cards");
+      counter.append(label, shelf);
+      board.prepend(counter);
+      const customerOrder = board.querySelector(".mobile-stage-lane");
+      customerOrder.classList.add("sales-result-slot", "is-challenge");
+    }
+    board.classList.add("sales-shop-counter");
+    const shop = document.createElement("div");
+    shop.className = "sales-shop-sign";
+    shop.innerHTML = '<span class="sales-counter-lamp" aria-hidden="true"></span><strong class="sales-counter-state" role="status">商品上架</strong><button type="button" class="sales-counter-talk">敲鈴洽談 →</button>';
+    const customer = document.createElement("div");
+    customer.className = "sales-counter-customer";
+    customer.setAttribute("aria-hidden", "true");
+    customer.innerHTML = '<img src="../assets/ui/game/customer.webp" width="600" height="600" alt="" />';
+    board.append(customer, shop);
+    shop.querySelector("button").addEventListener("click", () => focusDialogue("center"));
     const challenge = cardFor(board.querySelector('[data-generic-result-lock="challenge"]'));
     products = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(cardFor);
+    board.dataset.productCount = String(products.length);
+    const shelf = board.querySelector(".is-product .sales-result-cards");
+    if (shelf) { shelf.tabIndex = 0; shelf.setAttribute("aria-label", "商品展示台，可左右捲動"); }
+    productGallery.hidden = products.length < 2;
     productGallery.replaceChildren();
     for (const [index, product] of products.entries()) {
       const button = document.createElement("button");

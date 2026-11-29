@@ -1,6 +1,6 @@
 # 各活動獨立模板
 
-後續已加入插畫入口與逐步操作，最新功能及驗證見 [插畫與操作流程試玩](Illustrated_Playtest_2026-11-29.md)。
+後續已加入完整遊戲場景、插畫圖層與逐步操作，最新功能及驗證見 [插畫與操作流程試玩](Illustrated_Playtest_2026-11-29.md)。共用遊戲外框為 `website/styles/components/game-shell.css`，各活動仍各自維護結果場景。
 
 ## 目標與範圍
 
@@ -19,9 +19,9 @@
 | 銷售密令 | 客戶需求單、洽談桌、四步推銷流程、商品展示台與購買收據 | `js/standalone/sales-room.js` | `styles/modes/sales-showroom.css` |
 | 隱喻羅盤 | 三段命題、牌義閱讀、推敲步驟與卡牌檔案 | `js/standalone/metaphor-table.js` | `styles/modes/metaphor-workshop.css` |
 | 誰更重要 | 中央判定席、紅藍辯護台與比較標準 | `js/standalone/duel-table.js` | `styles/modes/duel-arena.css` |
-| 推理解密 | 主持人設定區與候選線索板 | `js/components/secret-place.js`、`secret-place-view.js` | `styles/modes/inference-room.css` |
-| 辯論黑板 | 準備區與發言舞台，保留投影和雙方計時 | `js/standalone/debate-board.js`、`debate-dual-stopwatch.js` | `styles/modes/debate-forum.css` |
-| 卡片字典 | 卡池目錄、檢索卡架、已選卡托盤與本場成果 | `js/components/card-dictionary.js` | `styles/modes/dictionary-studio.css` |
+| 推理解密 | 密封檔案與候選證據桌 | `js/standalone/inference-journey.js`、`js/components/secret-place.js` | `styles/modes/inference-room.css` |
+| 辯論黑板 | 準備單、舞台黑板、紅藍講台與同步計時 | `js/standalone/forum-journey.js`、`debate-board.js`、`debate-dual-stopwatch.js` | `styles/modes/debate-forum.css` |
+| 卡片字典 | 木抽屜、檢索卡架與綠色收藏桌 | `js/standalone/dictionary-journey.js`、`js/components/card-dictionary.js` | `styles/modes/dictionary-studio.css` |
 
 異境冒險等三個討論活動仍由 `js/standalone/discussion-room.js` 負責共用頁面導覽。頁面產生器會先載入該活動的獨立畫面程式，再啟動共用導覽。
 

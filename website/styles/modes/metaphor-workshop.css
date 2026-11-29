@@ -1,148 +1,108 @@
-/* The proposition is the working surface, with its cards filed underneath. */
+/* A working celestial instrument: the drawn cards are its three artifacts. */
 body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .desktop-game .cards-zone {
-  padding: clamp(12px, 2.4vw, 30px);
-  border-radius: 2px 22px 22px 2px;
-  border-left: 8px solid #ba9d63;
-  background-color: #f3efe1;
-  background-image: repeating-linear-gradient(0deg, transparent 0 31px, #8cb6a40d 31px 32px);
+  padding: clamp(10px, 2vw, 24px);
+  border: 1px solid #897044;
+  border-radius: 18px;
+  color: #f8eccd;
+  background: #0c2128;
+  box-shadow: inset 0 0 0 4px #172e31, 0 20px 60px #07191f40;
 }
-
-body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .cards-zone > .section-head h2 { color: #244839; }
-
-body[data-play-mode="metaphor-compass"] .discussion-desk:not([hidden]) {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  margin-bottom: 22px;
-}
-
-body[data-play-mode="metaphor-compass"] .metaphor-reading {
-  border: 1px solid #789e8e;
-  border-bottom: 0;
-  border-radius: 16px 16px 0 0;
-  padding: clamp(16px, 3vw, 36px);
-  background: radial-gradient(ellipse at 50% 0, #386b62, transparent 75%), #153c3d;
-  box-shadow: none;
-}
-
-body[data-play-mode="metaphor-compass"] .metaphor-reading h3 {
-  margin-bottom: 4px;
-  color: #d2dfc5;
-  font-size: .9rem;
-  letter-spacing: .14em;
-}
-
-body[data-play-mode="metaphor-compass"] .metaphor-words {
-  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(8px, 2vw, 24px);
-  margin: 20px 0;
-  background: linear-gradient(transparent calc(50% - 1px), #c8b47f 50%, transparent calc(50% + 1px));
-}
-
-body[data-play-mode="metaphor-compass"] .metaphor-words button {
-  min-height: 92px;
-  padding: 16px 8px;
-  border: 1px solid #c3d3bb;
-  border-radius: 2px;
-  background: #e8eedc;
-  color: #193c39;
-  font-size: clamp(1.1rem, 2.8vw, 2rem);
-  line-height: 1.35;
-  box-shadow: 4px 5px 0 #0a28287a;
-}
-
-body[data-play-mode="metaphor-compass"] .metaphor-words button:nth-child(2) {
-  border-radius: 40px;
-  background: #183b3a;
-  color: #f4dfb0;
-  font-size: clamp(.9rem, 2vw, 1.4rem);
-}
-
-body[data-play-mode="metaphor-compass"] .metaphor-words button[aria-pressed="true"] {
-  outline: 3px solid #e5c374;
-  outline-offset: 3px;
-}
-
-body[data-play-mode="metaphor-compass"] .metaphor-card-note {
-  margin: 0;
-  padding: 12px 14px;
-  border-left: 2px solid #d1b974;
-  background: #0b252b75;
-  font-size: .95rem;
-  line-height: 1.75;
-}
-
-body[data-play-mode="metaphor-compass"] .discussion-play {
+body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .cards-zone > .section-head h2 { color: #f8eccd; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-observatory {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  padding: 18px clamp(16px, 3vw, 36px);
-  border: 1px solid #789e8e;
-  border-top: 1px dashed #789e8e;
-  border-radius: 0 0 16px 16px;
-  background: #f3efdc;
-  color: #25433b;
+  gap: 20px;
+  overflow: hidden;
+  min-width: 0;
+  padding: clamp(28px, 5vw, 68px) clamp(12px, 3vw, 42px) 26px;
+  border: 1px solid #b19559;
+  border-radius: 140px 140px 16px 16px;
+  background: linear-gradient(#0a1e2d42, #061b23c9 90%), url("../../../assets/backgrounds/play-scenes/metaphor.webp") center 43% / cover;
+  box-shadow: inset 0 0 60px #01151bd9;
 }
-
-body[data-play-mode="metaphor-compass"] .discussion-play h3 { color: #25433b; }
-body[data-play-mode="metaphor-compass"] .discussion-play .discussion-choices {
+.metaphor-apparatus { background: url("../../../assets/ui/game/astrolabe.webp") center 46% / contain no-repeat; position: absolute; z-index: -1; inset: 0; pointer-events: none; overflow: hidden; }
+.metaphor-orbit { position: absolute; top: 14px; left: 12%; width: 76%; aspect-ratio: 1; border: 1px solid #e8cc856b; border-radius: 50%; box-shadow: 0 0 0 8px #c7aa4c13, inset 0 0 0 15px #c7aa4c0d; transition: transform 800ms ease, border-color 800ms ease; }
+.metaphor-orbit::before, .metaphor-orbit::after { position: absolute; inset: 7%; border: 1px dashed #eddca866; border-radius: 50%; content: ""; }
+.metaphor-orbit::after { inset: 16%; border-style: solid; border-color: #c7ddce45; }
+.metaphor-orbit.orbit-inner { inset: 70px 25% auto; width: 50%; transform: rotate(35deg); border-radius: 20%; border-color: #e8cc8580; }
+.metaphor-constellation { position: absolute; inset: 36% 8% auto; display: flex; justify-content: space-between; height: 1px; background: #d1bd7959; transform: rotate(-6deg); }
+.metaphor-constellation i { width: 9px; height: 9px; margin-top: -4px; border-radius: 50%; background: #ae9b71; box-shadow: 0 0 0 5px #c3ae6f20; transition: background 400ms ease, box-shadow 400ms ease; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .78fr) minmax(0, 1fr); align-items: end; gap: clamp(10px, 4vw, 58px); min-width: 0; padding-top: 38px; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards > .battle-card {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-rows: auto minmax(100px, 180px) auto;
+  min-width: 0;
+  height: auto;
+  padding: 14px;
+  border: 2px solid #a8c1b4;
+  border-bottom: 8px solid #769a8c;
+  border-radius: 70px 70px 8px 8px;
+  color: #fff3d9;
+  background: linear-gradient(#173a44e8, #0c2530f2);
+  box-shadow: 0 10px 0 #06171e9c, 0 18px 32px #00141b96;
+  transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
 }
-body[data-play-mode="metaphor-compass"] .discussion-play .discussion-choices button {
-  border-radius: 0;
-  border-color: #a0b2a1;
-  background: #e5e7d8;
-  color: #25433b;
-}
-body[data-play-mode="metaphor-compass"] .discussion-play .discussion-choices [aria-pressed="true"] {
-  border-bottom: 4px solid #b28843;
-  background: #244d47;
-  color: #fff6db;
-}
-body[data-play-mode="metaphor-compass"] .discussion-play .discussion-prompt { margin: 0; min-height: 3.5em; }
-
-body[data-play-mode="metaphor-compass"] .metaphor-cards { gap: 12px; }
-body[data-play-mode="metaphor-compass"] .metaphor-cards .battle-card {
-  border-radius: 2px;
-  border-top: 5px solid #86a995;
-  background: #f4f0df;
-}
-body[data-play-mode="metaphor-compass"] .metaphor-cards .relation-card { border-top-color: #c3a05d; }
-
-@media (max-width: 560px) {
-  body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .desktop-game .cards-zone { border-left-width: 4px; border-radius: 2px 12px 12px 2px; }
-  body[data-play-mode="metaphor-compass"] .metaphor-reading { padding: 14px 12px; }
-  body[data-play-mode="metaphor-compass"] .metaphor-words { margin: 16px 0; gap: 9px; }
-  body[data-play-mode="metaphor-compass"] .metaphor-words button { min-height: 80px; padding: 10px 4px; font-size: 1.15rem; }
-  body[data-play-mode="metaphor-compass"] .metaphor-words button:nth-child(2) { font-size: .95rem; }
-  body[data-play-mode="metaphor-compass"] .discussion-play { padding: 14px 12px; }
-  body[data-play-mode="metaphor-compass"] .discussion-play .discussion-choices { gap: 5px; }
-  body[data-play-mode="metaphor-compass"] .discussion-play .discussion-choices button { padding-inline: 3px; font-size: .83rem; }
-  body[data-play-mode="metaphor-compass"] .metaphor-cards { gap: 7px; }
-  body[data-play-mode="metaphor-compass"] .metaphor-cards .battle-card { padding: 7px; }
-}
-
-/* A turn follows the proposition through example, challenge, and refinement. */
-body[data-play-mode="metaphor-compass"] .metaphor-turn { position: relative; text-align: center; }
-body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices { text-align: left; }
-body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices button { position: relative; min-height: 48px; border-radius: 12px 12px 2px 2px; }
-body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices button.is-complete { border-color: #79a181; background: #d8e8d4; }
-body[data-play-mode="metaphor-compass"] .metaphor-phase-art { display: grid; place-items: center; width: min(100%, 240px); height: 100px; margin: 6px auto 0; border: 1px solid #a5b89e; border-radius: 50%; color: #d4b56e; background: radial-gradient(circle, #335f56, #183d38); box-shadow: 0 0 0 5px #d9e1c8, 0 0 0 6px #b3bf9d; }
-body[data-play-mode="metaphor-compass"] .metaphor-phase-art span { font-size: 2.7rem; line-height: 1; }
-body[data-play-mode="metaphor-compass"] .metaphor-phase-title { margin: 10px 0 0; font-size: 1.4rem; }
-body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-prompt { min-height: 0; max-width: 36em; margin-inline: auto; }
-body[data-play-mode="metaphor-compass"] .metaphor-turn-actions { display: flex; justify-content: center; gap: 8px; }
-body[data-play-mode="metaphor-compass"] .metaphor-turn-actions button, body[data-play-mode="metaphor-compass"] .metaphor-finish button { min-height: 48px; padding: 10px 16px; border: 1px solid #3a6958; border-radius: 24px; background: #faf6e7; color: #244d41; font: inherit; font-weight: 750; cursor: pointer; }
-body[data-play-mode="metaphor-compass"] .metaphor-turn-actions [data-metaphor-next] { min-width: min(220px, 75%); background: #285d4c; color: #fff6d7; box-shadow: 0 4px 0 #183d32; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards > .relation-card { align-self: start; margin-top: -30px; border-color: #d7b762; border-bottom-color: #9b7834; background: linear-gradient(#75602de8, #332d1ff2); }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-title { min-width: 0; min-height: 60px; padding: 16px 28px 8px 0; border-bottom: 1px solid #c7d6ba38; text-align: center; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-title h3 { min-width: 0; color: #fff4d2; font-size: clamp(1rem, 2.6vw, 1.8rem); white-space: normal; overflow-wrap: anywhere; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-art { display: grid; place-items: center; width: 100%; height: 180px; min-height: 0; margin-top: 8px; border: 0; background: radial-gradient(ellipse, #b9dbc52b, transparent 70%); }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-art img { position: static; width: 100%; height: 100%; max-height: 170px; object-fit: contain; transform: none; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards :is(.card-type, .card-lore, .card-hooks) { display: none; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .mobile-result-lock { width: 44px; min-width: 44px; height: 44px; border-color: #b6c8b38c; border-radius: 50%; background: #ecedd9; color: #24443d; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-artifact-read { min-height: 44px; margin-top: 8px; padding: 8px; border: 1px solid #d4c18a99; border-radius: 4px 4px 14px 14px; background: #0b222bc9; color: #ead9a7; font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .is-word-in-focus { border-color: #ffe29b; box-shadow: 0 0 0 3px #ebc86a58, 0 0 34px #e6c66069; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .battle-card:hover { transform: translateY(-5px); }
+body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] #cardGrid .metaphor-observatory .metaphor-sentence { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: fit-content; max-width: 100%; margin: 0 auto; padding: 12px 24px; border: 1px solid #ba9d60b3; border-radius: 50px; background: #071b25d9; color: #f2e8ca; font-size: clamp(1rem, 2.3vw, 1.5rem); text-align: center; }
+.metaphor-observatory[data-constellation-phase="1"] .orbit-outer { transform: rotate(40deg); }
+.metaphor-observatory[data-constellation-phase="2"] .orbit-outer { transform: rotate(95deg); }
+.metaphor-observatory[data-constellation-phase="3"] .orbit-outer { transform: rotate(160deg); border-color: #ffdf91; box-shadow: 0 0 30px #f4ce6559, inset 0 0 35px #f4ce651c; }
+.metaphor-observatory[data-constellation-phase="1"] .metaphor-constellation i:first-child,
+.metaphor-observatory[data-constellation-phase="2"] .metaphor-constellation i:nth-child(-n+2),
+.metaphor-observatory[data-constellation-phase="3"] .metaphor-constellation i { background: #ffdf8b; box-shadow: 0 0 18px #ffdf8b, 0 0 0 5px #d2b76e40; }
+body[data-play-mode="metaphor-compass"] .discussion-desk:not([hidden]) { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 0; margin-bottom: 16px; overflow: hidden; border: 1px solid #8c784e; border-radius: 14px; background: #102b31; }
+body[data-play-mode="metaphor-compass"] :is(.metaphor-reading,.metaphor-turn) { min-width: 0; margin: 0; padding: clamp(16px, 2vw, 28px); border: 0; border-radius: 0; background: transparent; color: #e6e6cc; }
+body[data-play-mode="metaphor-compass"] .metaphor-reading { border-right: 1px solid #b2955b55; background: linear-gradient(#294f4a80, #0d252b80); box-shadow: none; }
+body[data-play-mode="metaphor-compass"] .metaphor-reading h3 { color: #c8d6bc; font-size: .85rem; letter-spacing: .15em; }
+body[data-play-mode="metaphor-compass"] .metaphor-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 14px 0; background: none; }
+body[data-play-mode="metaphor-compass"] .metaphor-words button { min-height: 44px; padding: 8px 12px; border: 1px solid #a9bf9c; border-radius: 5px; background: #113039; color: #f2e7c7; font: inherit; font-weight: 800; cursor: pointer; }
+body[data-play-mode="metaphor-compass"] .metaphor-words button[aria-pressed="true"] { border-color: #e4c77c; background: #e4c77c; color: #17363c; }
+body[data-play-mode="metaphor-compass"] .metaphor-card-note { margin: 0; padding: 11px 0 0; border-top: 1px solid #c7ba8152; color: #e6e7d0; font-size: .9rem; line-height: 1.7; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; text-align: center; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; margin: 0; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices button { min-height: 48px; padding: 7px 4px; border: 1px solid #8d9875; border-radius: 18px 18px 3px 3px; background: #0f2930; color: #c4d0bb; font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices .is-complete { border-color: #81ab80; color: #bfddad; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices [aria-current] { border-color: #e4c580; background: #d7b96e; color: #15333b; }
+.metaphor-phase-seal { color: #e4c580; font-size: 2.2rem; line-height: 1; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn .metaphor-phase-title { margin: 0; color: #f8eaca; font-size: 1.3rem; }
+.metaphor-reasoning-hint { text-align: left; font-size: .85rem; }
+.metaphor-reasoning-hint summary { min-height: 44px; padding: 10px 0; color: #bcceb5; cursor: pointer; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-prompt { min-height: 0; color: #dce6d5; font-size: .9rem; line-height: 1.6; }
+.metaphor-turn-actions, .metaphor-finish:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+body[data-play-mode="metaphor-compass"] :is(.metaphor-turn-actions,.metaphor-finish) button { min-height: 48px; padding: 10px 16px; border: 1px solid #bda46b; border-radius: 24px; background: #142f34; color: #f2e6c4; font: inherit; font-weight: 800; cursor: pointer; }
+body[data-play-mode="metaphor-compass"] .metaphor-turn-actions [data-metaphor-next], body[data-play-mode="metaphor-compass"] [data-metaphor-new] { background: linear-gradient(#efd69b,#cba55b); color: #203b37; box-shadow: 0 4px 0 #745d36; }
 body[data-play-mode="metaphor-compass"] [data-metaphor-back]:disabled { opacity: .4; cursor: default; }
-body[data-play-mode="metaphor-compass"] .metaphor-finish:not([hidden]) { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-body[data-play-mode="metaphor-compass"] .metaphor-finish [data-metaphor-new] { background: #285d4c; color: #fff6d7; }
-body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .discussion-desk[data-metaphor-phase="3"] .metaphor-phase-art { background-color: #426c47; }
-@media (max-width: 560px) {
-  body[data-play-mode="metaphor-compass"] .metaphor-phase-art { width: min(100%, 220px); height: 100px; }
-  body[data-play-mode="metaphor-compass"] .metaphor-phase-art span { font-size: 2rem; }
-  body[data-play-mode="metaphor-compass"] .metaphor-phase-title { font-size: 1.2rem; }
-  body[data-play-mode="metaphor-compass"] .metaphor-turn-actions button { padding-inline: 12px; font-size: .9rem; }
+body[data-play-mode="metaphor-compass"] :is(.metaphor-artifact-read,.metaphor-words button,.metaphor-turn button):focus-visible { outline: 3px solid #ffe2a2; outline-offset: 4px; }
+@media (max-width: 760px) {
+  body[data-play-mode="metaphor-compass"] .discussion-desk:not([hidden]) { grid-template-columns: minmax(0,1fr); }
+  body[data-play-mode="metaphor-compass"] .metaphor-reading { border-right: 0; border-bottom: 1px solid #b2955b55; }
 }
+@media (max-width: 560px) {
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-observatory { padding: 28px 7px 16px; gap: 16px; border-radius: 60px 60px 12px 12px; background-image: linear-gradient(#0a1e2d32,#061b23c9 90%),url("../../../assets/backgrounds/play-scenes/metaphor-mobile.webp"); }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards { gap: 6px; padding-top: 18px; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards > .battle-card { grid-template-rows: auto 78px auto; padding: 7px 4px; border-width: 1px; border-bottom-width: 5px; border-radius: 30px 30px 5px 5px; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards > .relation-card { margin-top: -15px; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-title { min-height: 66px; padding: 25px 0 4px; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-title h3 { font-size: .83rem; line-height: 1.35; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-art { height: 78px; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .card-art img { max-height: 78px; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-artifact-read { min-height: 44px; padding: 5px 1px; font-size: .72rem; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .mobile-result-lock { width: 44px; min-width: 44px; height: 44px; }
+  body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-sentence { padding: 9px 12px; font-size: .9rem; }
+  body[data-play-mode="metaphor-compass"] :is(.metaphor-reading,.metaphor-turn) { padding: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .metaphor-orbit,.metaphor-constellation i,body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards > .battle-card { transition: none; } body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-cards .battle-card:hover { transform: none; } }
+
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-sentence :is(span,strong) { display: inline; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; box-shadow: none; font-size: inherit; line-height: 1.6; }
+body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-sentence strong { color: #e7c681; }

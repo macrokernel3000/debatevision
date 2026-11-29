@@ -42,11 +42,12 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" data-activity-template="card-dictionary" href="./styles/modes/dictionary-studio.css?v=cards-first" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
-    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
+    <link rel="stylesheet" data-activity-template="card-dictionary" href="./styles/modes/dictionary-studio.css?v=game-worlds" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=game-worlds" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=game-worlds" />
+    <link rel="stylesheet" href="./styles/components/game-shell.css?v=game-worlds" />
   </head>
-  <body data-play-mode="card-dictionary" data-room-template="card-dictionary">
+  <body data-play-mode="card-dictionary" data-room-template="card-dictionary" data-game-world="card-dictionary">
     <main class="app-shell">
       <header class="top-bar">
         <div class="brand-lockup">
@@ -175,7 +176,7 @@
         </details>
         </div>
       <section class="card-dictionary-panel" id="tabletopDictionary" tabindex="-1" aria-label="卡片字典">
-        <div class="illustrated-cover" aria-hidden="true"><picture><source media="(max-width: 560px)" srcset="../assets/backgrounds/play-scenes/dictionary-mobile.webp" /><img src="../assets/backgrounds/play-scenes/dictionary.webp" width="1440" height="960" alt="" fetchpriority="high" /></picture></div>
+
         <div class="section-head">
           <p class="eyebrow">Card Dictionary</p>
           <h2 data-ui-text="mobile.dictionary.title">卡片字典</h2>
@@ -364,6 +365,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/dictionary-journey.js?v=cards-first"></script>
+    <script src="./js/standalone/dictionary-journey.js?v=game-worlds"></script>
   </body>
 </html>

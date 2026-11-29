@@ -7,17 +7,71 @@
   const draw = launch.querySelector("[data-scene-draw]");
   const settings = document.querySelector("[data-scene-settings]");
   const status = document.querySelector(".scene-draw-status");
+  const dialog = document.querySelector(".scene-deck-dialog");
+  let choosingSide;
+  let renderedMobile = api.isMobileAppView();
+  const nativeDecks = (side) => [...document.querySelectorAll(`#fixedPools [data-importance-${side}]`)];
   const nativeDraw = () => document.querySelector(api.isMobileAppView() ? "[data-mobile-draw]" : "#drawButton");
   function sync() {
+    const mobile = api.isMobileAppView();
+    const desktopDraw = document.querySelector("#drawButton");
+    if (mobile !== renderedMobile && !desktopDraw.disabled) {
+      renderedMobile = mobile;
+      if (dialog?.open) dialog.close();
+      // Each viewport owns different native controls. Rendering during a draw cancels it.
+      api.renderAll();
+    }
     const variant = kind && api[`${kind}Variant`];
     for (const choice of launch.querySelectorAll("[data-scene-variant]")) {
       choice.setAttribute("aria-pressed", String(choice.dataset.sceneVariant === variant));
     }
     const native = nativeDraw();
-    const busy = Boolean(document.querySelector("#drawButton")?.disabled || native?.disabled);
+    const busy = Boolean(desktopDraw.disabled || native?.disabled);
     draw.disabled = !native || busy;
     draw.setAttribute("aria-busy", String(busy));
-    for (const choice of launch.querySelectorAll("[data-scene-variant]")) choice.disabled = busy;
+    for (const choice of launch.querySelectorAll("[data-scene-variant], [data-scene-deck]")) choice.disabled = busy;
+    launch.dataset.drawing = String(busy);
+    if (busy && dialog?.open) dialog.close();
+    const count = mode === "item-survival" && api.survivalVariant === "battle" ? api.survivalGroupCount : Number(api.drawCount.value);
+    const maximum = mode === "item-survival" && api.survivalVariant === "battle" ? 8 : 6;
+    const amount = launch.querySelector("[data-scene-count]");
+    if (amount) {
+      amount.value = String(count);
+      launch.querySelector('[data-scene-count-step="-1"]').disabled = busy || count <= 1;
+      launch.querySelector('[data-scene-count-step="1"]').disabled = busy || count >= maximum;
+      if (mode === "item-survival") launch.querySelector("[data-scene-count-label]").textContent = api.survivalVariant === "battle" ? "探險隊伍" : "隨身裝備";
+    }
+    const mobilePools = launch.querySelector(".scene-duel-mobile-pools");
+    if (mobilePools) {
+      mobilePools.hidden = !mobile;
+      launch.querySelector(".scene-duel-seats").hidden = mobile;
+      const natives = [...document.querySelectorAll("#mobileSurvivalDashboard [data-mobile-generic-deck-toggle]")];
+      const signature = natives.map((item) => item.dataset.mobileGenericDeckToggle + item.getAttribute("aria-pressed")).join("|");
+      if (mobile && mobilePools.dataset.signature !== signature) {
+        mobilePools.replaceChildren(...natives.map((native) => {
+          const card = native.closest(".mobile-deck-card");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.scenePool = native.dataset.mobileGenericDeckToggle;
+          button.setAttribute("aria-pressed", native.getAttribute("aria-pressed"));
+          button.append(card.querySelector(".mobile-deck-visual-art").cloneNode(true), card.querySelector("strong").cloneNode(true));
+          return button;
+        }));
+        mobilePools.dataset.signature = signature;
+      }
+      for (const button of mobilePools.querySelectorAll("button")) button.disabled = busy;
+    }
+    for (const seat of launch.querySelectorAll("[data-scene-deck]")) {
+      const selected = nativeDecks(seat.dataset.sceneDeck).find((option) => option.getAttribute("aria-pressed") === "true");
+      if (!selected) continue;
+      seat.querySelector("strong").textContent = selected.querySelector("strong").textContent;
+      const art = selected.querySelector(".deck-option-art");
+      const current = seat.querySelector(".scene-seat-art");
+      if (current.dataset.deck !== selected.getAttribute(`data-importance-${seat.dataset.sceneDeck}`)) {
+        current.replaceChildren(...[...art.childNodes].map((node) => node.cloneNode(true)));
+        current.dataset.deck = selected.getAttribute(`data-importance-${seat.dataset.sceneDeck}`);
+      }
+    }
   }
   launch.addEventListener("click", (event) => {
     const choice = event.target.closest("[data-scene-variant]");
@@ -26,10 +80,50 @@
       document.querySelector(`[${attribute}="${choice.dataset.sceneVariant}"]`)?.click();
       sync();
     }
+    const step = event.target.closest("[data-scene-count-step]");
+    if (step) {
+      const teams = mode === "item-survival" && api.survivalVariant === "battle";
+      const current = teams ? api.survivalGroupCount : Number(api.drawCount.value);
+      const count = Math.max(1, Math.min(teams ? 8 : 6, current + Number(step.dataset.sceneCountStep)));
+      if (teams) api.survivalGroupCount = count;
+      api.drawCount.value = String(count);
+      api.renderAll();
+      sync();
+    }
+    const pool = event.target.closest("[data-scene-pool]");
+    if (pool) {
+      document.querySelector(`#mobileSurvivalDashboard [data-mobile-generic-deck-toggle="${pool.dataset.scenePool}"]`)?.click();
+      sync();
+      launch.querySelector(`[data-scene-pool="${pool.dataset.scenePool}"]`)?.focus({ preventScroll: true });
+    }
+    const seat = event.target.closest("[data-scene-deck]");
+    if (seat && dialog) {
+      choosingSide = seat.dataset.sceneDeck;
+      dialog.querySelector("h2").textContent = `${choosingSide === "red" ? "紅角" : "藍角"}牌池`;
+      const options = nativeDecks(choosingSide).map((native) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.sceneDeckOption = native.getAttribute(`data-importance-${choosingSide}`);
+        button.setAttribute("aria-pressed", native.getAttribute("aria-pressed"));
+        button.append(native.querySelector(".deck-option-art").cloneNode(true), native.querySelector("strong").cloneNode(true));
+        return button;
+      });
+      dialog.querySelector(".scene-deck-options").replaceChildren(...options);
+      dialog.showModal();
+    }
     if (event.target.closest("[data-scene-draw]")) {
       nativeDraw()?.click();
       sync();
     }
+  });
+  dialog?.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-scene-deck-option]");
+    if (option) {
+      document.querySelector(`#fixedPools [data-importance-${choosingSide}="${option.dataset.sceneDeckOption}"]`)?.click();
+      dialog.close();
+      sync();
+    }
+    if (event.target.closest("[data-scene-deck-close]")) dialog.close();
   });
   settings.addEventListener("click", () => {
     const open = settings.getAttribute("aria-expanded") !== "true";
@@ -47,6 +141,8 @@
   };
   new MutationObserver(syncStatus).observe(grid, { childList: true, subtree: true });
   syncStatus();
-  window.addEventListener("resize", sync);
+  window.addEventListener("resize", () => {
+    if (renderedMobile !== api.isMobileAppView()) sync();
+  });
   sync();
 })();

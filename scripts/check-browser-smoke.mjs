@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { checkPlayJourney, checkSceneFailureRecovery } from "./check-play-journeys.mjs";
+import { checkDuelViewportChange, checkPlayJourney, checkSceneFailureRecovery, checkSceneLoadout } from "./check-play-journeys.mjs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -727,7 +727,7 @@ async function run() {
           return {
             playMode: document.body.dataset.playMode,
             template: document.body.dataset.roomTemplate,
-            painting: Boolean(painting?.naturalWidth && painting.getBoundingClientRect().height),
+            painting: Boolean(painting?.naturalWidth && painting.getBoundingClientRect().height) || Boolean(document.body.dataset.gameWorld && getComputedStyle(document.body).backgroundImage.includes("play-scenes")),
             templateStyle: Boolean(document.querySelector('link[data-activity-template="${mode}"]')?.sheet),
             mode,
             room: Boolean(room && room.getBoundingClientRect().width),
@@ -747,6 +747,8 @@ async function run() {
           ["overflow", loaded.overflow],
           ["broken images", loaded.badImages > 0]
         ]) if (failed) issues.push(`${size.width}x${size.height} ${mode}: ${label}`);
+        const loadoutProblems = await evaluate(`(${checkSceneLoadout.toString()})()`);
+        for (const problem of loadoutProblems || []) issues.push(`${size.width}x${size.height} ${mode}: ${problem}`);
         const intro = await evaluate(`(() => {
           const problems = [];
           const details = document.querySelector(".play-room-guide details");
@@ -921,6 +923,12 @@ async function run() {
     await waitFor(() => evaluate('document.readyState === "complete" && Boolean(document.querySelector("[data-scene-draw]")) && Boolean(window.DebateVisionMobileApi)'));
     const recoveryProblems = await evaluate(`(${checkSceneFailureRecovery.toString()})()`);
     for (const problem of recoveryProblems || []) issues.push(`390x844 ${problem}`);
+    await cdp.call("Page.reload");
+    await waitFor(() => evaluate('document.body?.dataset.discussionScreen === "setup" && Boolean(document.querySelector("[data-scene-pool]"))'));
+    issues.push(...await checkDuelViewportChange({
+      evaluate, waitFor,
+      resize: (width) => cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 })
+    }));
     issues.push(...cdp.exceptions.map((error) => `JavaScript: ${error}`));
     if (issues.length) throw new Error(`瀏覽器 smoke 失敗：\n- ${issues.join("\n- ")}`);
     console.log(`瀏覽器 smoke 通過：${sizes.length} 個尺寸 × ${modes.length} 個活動。`);

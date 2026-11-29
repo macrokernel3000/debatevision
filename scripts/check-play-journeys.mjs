@@ -140,3 +140,82 @@ export async function checkSceneFailureRecovery() {
   const recovered = document.body.dataset.discussionScreen === "round" && document.querySelector(".duel-board .battle-card") && !warning.textContent.trim();
   return [!busy && "graphical draw did not show busy state", !failureVisible && "empty-pool warning or recovery controls were hidden", !unchanged && "failed draw wrote a history record", !settingsOpen && "empty-pool settings did not open", !recovered && "draw did not recover after refilling the pool"].filter(Boolean);
 }
+export function checkSceneLoadout() {
+  const launch = document.querySelector(".illustrated-launch");
+  if (!launch) return [];
+  const problems = [];
+  const amount = launch.querySelector("[data-scene-count]");
+  if (amount) {
+    const before = Number(amount.value);
+    const plus = launch.querySelector('[data-scene-count-step="1"]');
+    const minus = launch.querySelector('[data-scene-count-step="-1"]');
+    if (!plus.disabled) {
+      plus.click();
+      if (Number(amount.value) !== before + 1) problems.push("scene count stepper did not increase actual loadout");
+      minus.click();
+      if (Number(amount.value) !== before) problems.push("scene count stepper did not restore loadout");
+    }
+  }
+  const seat = launch.querySelector('[data-scene-deck="red"]');
+  if (seat && window.DebateVisionMobileApi.isMobileAppView()) {
+    const choices = [...launch.querySelectorAll("[data-scene-pool]")];
+    const natives = [...document.querySelectorAll("#mobileSurvivalDashboard [data-mobile-generic-deck-toggle]")];
+    if (!choices.length || choices.length !== natives.length) return [...problems, "arena mobile pool choices missing"];
+    const before = [...window.DebateVisionMobileApi.selectedImportanceDecks].sort().join("|");
+    const other = choices.find((button) => button.getAttribute("aria-pressed") === "false") || (choices.filter((button) => button.getAttribute("aria-pressed") === "true").length > 1 ? choices[0] : null);
+    if (!other) return [...problems, "arena mobile pool cannot exercise multiple selection"];
+    const deck = other.dataset.scenePool;
+    const wasSelected = other.getAttribute("aria-pressed") === "true";
+    other.click();
+    if (window.DebateVisionMobileApi.selectedImportanceDecks.has(deck) === wasSelected || document.querySelector(`#mobileSurvivalDashboard [data-mobile-generic-deck-toggle="${deck}"]`).getAttribute("aria-pressed") !== String(!wasSelected)) problems.push("arena mobile pool did not update native multiple selection");
+    launch.querySelector(`[data-scene-pool="${deck}"]`).click();
+    if ([...window.DebateVisionMobileApi.selectedImportanceDecks].sort().join("|") !== before) problems.push("arena mobile pools did not restore selection");
+  } else if (seat) {
+    seat.click();
+    const dialog = document.querySelector(".scene-deck-dialog");
+    if (!dialog.open) return [...problems, "arena deck selection did not open"];
+    const selected = dialog.querySelector('[data-scene-deck-option][aria-pressed="true"]').dataset.sceneDeckOption;
+    const other = dialog.querySelector('[data-scene-deck-option][aria-pressed="false"]');
+    const chosen = other.dataset.sceneDeckOption;
+    other.click();
+    if (dialog.open || document.querySelector(`#fixedPools [data-importance-red="${chosen}"]`).getAttribute("aria-pressed") !== "true") problems.push("arena deck selection did not update the real pool");
+    seat.click();
+    dialog.querySelector(`[data-scene-deck-option="${selected}"]`).click();
+    if (dialog.open || document.querySelector(`#fixedPools [data-importance-red="${selected}"]`).getAttribute("aria-pressed") !== "true") problems.push("arena deck selection did not restore the pool");
+  }
+  return problems;
+}
+
+// Start on a freshly loaded mobile duel so desktop controls have never been rendered.
+export async function checkDuelViewportChange({ resize, evaluate, waitFor }) {
+  const problems = [];
+  const history = 'JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")["importance-duel"]?.map(row => row.id) || []';
+  const changeWidth = async (width) => {
+    await resize(width);
+    await waitFor(() => evaluate(`innerWidth === ${width}`));
+    await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+  };
+  await changeWidth(1000);
+  await evaluate('document.querySelector(\'[data-scene-deck="red"]\').click()');
+  if (!await evaluate('document.querySelector(".scene-deck-dialog").open && Boolean(document.querySelector("[data-scene-deck-option]"))')) {
+    problems.push("mobile to desktop opened an empty arena deck dialog");
+  }
+  await changeWidth(390);
+  if (!await evaluate('!document.querySelector(".scene-deck-dialog").open && document.querySelector("[data-scene-pool]")?.checkVisibility()')) {
+    problems.push("desktop dialog did not yield to mobile pools");
+  }
+  const before = await evaluate(history);
+  const busy = await evaluate('(() => { document.querySelector("[data-scene-draw]").click(); return document.querySelector("#drawButton").disabled; })()');
+  if (!busy) problems.push("draw did not start before resizing");
+  await changeWidth(1000);
+  await waitFor(() => evaluate('!document.querySelector("#drawButton").disabled'));
+  // The history writer flushes after the cards have been dealt.
+  try {
+    await waitFor(async () => (await evaluate(history))[0] !== before[0]);
+  } catch { return [...problems, "resizing canceled the pending duel draw"]; }
+  const after = await evaluate(history);
+  if (!await evaluate('Boolean(document.querySelector(".duel-stage"))') || after.filter((id) => !before.includes(id)).length !== 1) {
+    problems.push("resizing a pending draw did not produce exactly one recorded match");
+  }
+  return problems;
+}

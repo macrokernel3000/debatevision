@@ -17,6 +17,7 @@
       <button type="button" data-dictionary-journey-next>開始挑牌 →</button>
     </div>`;
   panel.querySelector(".section-head").after(journey);
+  panel.classList.add("catalogue-room");
   let stage = "pools";
 
   function update() {
@@ -80,9 +81,31 @@
     api.restoreHistoryItem(item, { mobileResult: true });
   });
   new MutationObserver(update).observe(strip, { childList: true, subtree: true });
+  function prepareTable() {
+    for (const card of result.querySelectorAll(".battle-card")) {
+      if (card.querySelector("[data-dictionary-inspect]")) continue;
+      const inspect = document.createElement("button");
+      inspect.type = "button";
+      inspect.dataset.dictionaryInspect = "";
+      inspect.className = "dictionary-inspect";
+      inspect.textContent = "翻看牌義";
+      inspect.setAttribute("aria-expanded", "false");
+      card.append(inspect);
+    }
+  }
+  result.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-dictionary-inspect]");
+    if (!button) return;
+    const card = button.closest(".battle-card");
+    const open = card.classList.toggle("is-study-open");
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "收起牌義" : "翻看牌義";
+  });
   new MutationObserver(() => {
+    prepareTable();
     if (result.querySelector(".battle-card") && stage !== "table") show("table");
     else update();
   }).observe(result, { childList: true });
+  prepareTable();
   update();
 })();
