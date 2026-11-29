@@ -56,6 +56,8 @@ python -m http.server 5178 --bind 127.0.0.1
 
 八個活動的指引另提供人數分工、建議時間及完成一輪的方式，仍可依課堂調整。各活動完成度、測試範圍與後續改善見 [新版活動檢視報告](docs/Activity_Review_2026-11-29.md)。
 
+各活動的獨立模板、程式入口及後續分工見 [活動模板開發表](docs/Activity_Templates_2026-11-29.md)。
+
 介紹、開場提問和分級指引集中在 `data/content/activity-room-intros.json`。更改這份資料或 `website/index.html` 的共用版面後，執行 `node scripts/build-seo.mjs` 重建遊戲頁，再用 `node scripts/check-browser-smoke.mjs` 驗證跳頁與主要操作。
 
 單一活動可點「舊版操作」。需要比較整站舊版時，在工作目錄沒有未提交變更的情況下，用 `git switch --detach before-activity-rooms` 開啟基準版本，再用 `git switch codex/activity-rooms` 回到新版。

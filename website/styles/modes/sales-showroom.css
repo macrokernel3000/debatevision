@@ -1,0 +1,114 @@
+/* A product brief and a conversation counter share the same sales floor. */
+body[data-play-mode="sales-command"][data-sales-screen="round"] .desktop-game .cards-zone {
+  border-radius: 0;
+  border-top: 8px solid #d5a061;
+  padding: clamp(12px, 2.4vw, 28px);
+  background: linear-gradient(90deg, #ffffff04 1px, transparent 1px) 0 0 / 38px 38px, #30231f;
+}
+
+body[data-play-mode="sales-command"] .sales-desk:not([hidden]) {
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 22px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+body[data-play-mode="sales-command"] .sales-brief {
+  position: relative;
+  padding: 24px 20px;
+  border: 1px solid #bf9369;
+  border-radius: 0;
+  background: #e5d2ac;
+  color: #472d25;
+  box-shadow: 6px 6px 0 #0e0a0840;
+}
+
+body[data-play-mode="sales-command"] .sales-brief :is(h3, .sales-product-copy) { color: #472d25; }
+body[data-play-mode="sales-command"] .sales-brief h3 { margin-block: 6px 12px; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+body[data-play-mode="sales-command"] .sales-brief .sales-brief-label { color: #734d34; }
+body[data-play-mode="sales-command"] .sales-brief .sales-variant-name {
+  padding: 5px 12px;
+  border: 1px solid #765039;
+  border-radius: 0;
+  background: transparent;
+  color: #5b3929;
+}
+body[data-play-mode="sales-command"] .sales-brief .sales-product-picker {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed #9c7d56;
+}
+
+body[data-play-mode="sales-command"] .sales-dialogue {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: clamp(16px, 2vw, 28px);
+  border: 1px solid #d8c7a9;
+  border-radius: 18px 18px 18px 2px;
+  background: #fcf8eb;
+  box-shadow: 0 8px 0 #a06b45;
+}
+body[data-play-mode="sales-command"] .sales-phase-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d6c8ae;
+}
+body[data-play-mode="sales-command"] .sales-phase-list li { padding: 7px 3px; border-radius: 0; background: transparent; text-align: center; }
+body[data-play-mode="sales-command"] .sales-phase-list [aria-current="step"] {
+  border-bottom: 3px solid #9e552c;
+  background: #ead4b5;
+  color: #4b2a1d;
+}
+body[data-play-mode="sales-command"] .sales-speaker { align-self: start; border-radius: 16px; padding-inline: 12px; }
+body[data-play-mode="sales-command"] .sales-phase-title { margin-top: 9px; }
+body[data-play-mode="sales-command"] .sales-phase-copy { margin-bottom: 16px; font-size: 1rem; line-height: 1.8; }
+body[data-play-mode="sales-command"] .sales-dialogue-actions { margin-top: auto; padding-top: 16px; }
+body[data-play-mode="sales-command"] .sales-verdict { margin-bottom: 12px; }
+body[data-play-mode="sales-command"] .sales-desk .sales-receipt:not([hidden]) {
+  margin-bottom: 10px;
+  padding: 14px;
+  border: 1px dashed #9f7956;
+  border-radius: 0;
+  background: #eee4cf;
+}
+
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-result-board { gap: 14px; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-result-slot {
+  padding: 16px 12px 22px;
+  border-radius: 14px 14px 0 0;
+  border-bottom: 7px solid #b58252;
+  background: radial-gradient(ellipse at top, #765037, #32231d 80%);
+}
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-result-slot.is-challenge {
+  border-radius: 0;
+  border-style: dashed;
+  border-bottom: 1px dashed #b9a27c;
+  background: #243d35;
+}
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-result-label { letter-spacing: .08em; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-result-link { border-radius: 50%; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .is-featured-product {
+  border-color: #ffd699;
+  box-shadow: 0 0 0 3px #ffd699, 0 10px 22px #10090066;
+}
+body[data-play-mode="sales-command"] .sales-feature-product { border-radius: 0; min-height: 44px; }
+
+@media (max-width: 709px) {
+  body[data-play-mode="sales-command"] .sales-desk:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  body[data-play-mode="sales-command"] .sales-brief { padding: 16px; }
+  body[data-play-mode="sales-command"] .sales-brief h3 { font-size: 1.3rem; }
+  body[data-play-mode="sales-command"] .sales-brief .sales-product-picker { margin-top: 12px; padding-top: 10px; }
+  body[data-play-mode="sales-command"] .sales-dialogue { padding: 16px; }
+}
+
+@media (max-width: 560px) {
+  body[data-play-mode="sales-command"] .sales-phase-list { margin-bottom: 12px; }
+  body[data-play-mode="sales-command"] .sales-phase-list li { font-size: .75rem; }
+  body[data-play-mode="sales-command"] .sales-brief { border-left: 5px solid #c39b64; box-shadow: none; }
+  body[data-play-mode="sales-command"] .sales-dialogue { border-radius: 14px 14px 14px 2px; }
+  body[data-play-mode="sales-command"] .sales-dialogue-actions { margin-top: 6px; }
+}

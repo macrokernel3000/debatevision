@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { access, mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -42,7 +42,11 @@ function serve() {
       const info = await stat(target);
       const file = info.isDirectory() ? join(target, "index.html") : target;
       response.writeHead(200, { "content-type": `${mime[extname(file)] || "application/octet-stream"}; charset=utf-8` });
-      response.end(await readFile(file));
+      let content = await readFile(file);
+      if (extname(file) === ".html" && request.url.includes("smoke-legacy-renderer=1")) {
+        content = content.toString().replace(/<script src="[^"]*standalone\/(?:expedition|metaphor|duel)-table\.js[^"]*"><\/script>/g, "");
+      }
+      response.end(content);
     } catch { response.writeHead(404).end("Not found"); }
   }).listen(port, "127.0.0.1");
 }
@@ -720,6 +724,8 @@ async function run() {
           const badImages = [...document.images].filter((image) => image.complete && !image.naturalWidth).length;
           return {
             playMode: document.body.dataset.playMode,
+            template: document.body.dataset.roomTemplate,
+            templateStyle: Boolean(document.querySelector('link[data-activity-template="${mode}"]')?.sheet),
             mode,
             room: Boolean(room && room.getBoundingClientRect().width),
             loaded: Boolean(window.DEBATE_MODES),
@@ -730,6 +736,8 @@ async function run() {
         for (const [label, failed] of [
           ["play marker", loaded.playMode !== mode],
           ["active mode", loaded.mode !== mode],
+          ["activity template marker", loaded.template !== mode],
+          ["activity template stylesheet", mode !== "reality-summon" && !loaded.templateStyle],
           ["room not visible", !loaded.room],
           ["generated data not loaded", !loaded.loaded],
           ["overflow", loaded.overflow],
@@ -879,6 +887,23 @@ async function run() {
           return document.querySelector("#dictionaryResult .battle-card") ? "" : "dictionary selection did not save";
         })()`);
         if (operation) issues.push(`${size.width}x${size.height} ${mode}: play route ${operation}`);
+        const resultOverflow = await evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth');
+        if (resultOverflow) issues.push(`${size.width}x${size.height} ${mode}: result template overflow`);
+        if (process.argv.includes("--screenshots") && size.width !== 768) {
+          const screenshotTarget = { "debate-board": "#debateBoardPanel", "card-dictionary": "#tabletopDictionary" }[mode] || "#tabletopPlay";
+          const screenshotReady = await evaluate(`(() => {
+            const target = document.querySelector("${screenshotTarget}");
+            if (!target?.getBoundingClientRect().height) return false;
+            target.scrollIntoView({block:"start",behavior:"instant"});
+            return true;
+          })()`);
+          if (!screenshotReady) throw new Error(`${mode}: screenshot target is hidden`);
+          const directory = join(root, "local/qa/activity-templates");
+          await mkdir(directory, { recursive: true });
+          await new Promise((resolve) => setTimeout(resolve, 550));
+          const shot = await cdp.call("Page.captureScreenshot", { format: "png" });
+          await writeFile(join(directory, `${mode}-${size.width}.png`), Buffer.from(shot.data, "base64"));
+        }
         await cdp.call("Page.reload");
         await waitFor(() => evaluate(`location.pathname === "/website/play/${mode}/" && document.readyState === "complete"`));
         const reloaded = await evaluate(`document.body.dataset.playMode === "${mode}" && document.body.dataset.activeMode === "${mode}"`);
@@ -890,6 +915,12 @@ async function run() {
           if (!samePool) issues.push(`${size.width}x${size.height} summon pool changed after reload`);
         }
       }
+    }
+    for (const mode of ["item-survival", "metaphor-compass", "importance-duel"]) {
+      await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/play/${mode}/?smoke-legacy-renderer=1` });
+      await waitFor(() => evaluate(`document.body.dataset.discussionScreen === "setup" && Boolean(window.DebateVisionDiscussionTables?.["${mode}"])`));
+      await evaluate('document.querySelector("#drawButton").click()');
+      await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))'));
     }
     issues.push(...cdp.exceptions.map((error) => `JavaScript: ${error}`));
     if (issues.length) throw new Error(`瀏覽器 smoke 失敗：\n- ${issues.join("\n- ")}`);

@@ -13,6 +13,20 @@ const activitiesDir = path.join(root, "website/activities");
 const playDir = path.join(root, "website/play");
 const roomIntros = JSON.parse(fs.readFileSync(path.join(root, "data/content/activity-room-intros.json"), "utf8"));
 const checkOnly = process.argv.includes("--check");
+const activityStyles = {
+  "item-survival": "expedition-room",
+  "sales-command": "sales-showroom",
+  "metaphor-compass": "metaphor-workshop",
+  "importance-duel": "duel-arena",
+  "where-am-i": "inference-room",
+  "debate-board": "debate-forum",
+  "card-dictionary": "dictionary-studio"
+};
+const discussionTables = {
+  "item-survival": "expedition-table",
+  "metaphor-compass": "metaphor-table",
+  "importance-duel": "duel-table"
+};
 const siteRoot = "https://debatevision.kerneldebate.com";
 const appUrl = `${siteRoot}/website/`;
 
@@ -293,7 +307,7 @@ function playPage(template, mode, seo) {
   html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
   html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />\n  </head>');
   html = html.replace('<h1 id="app-title">辯論世界</h1>', '<p id="app-title" class="play-room-brand-name">辯論世界</p>');
-  html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}">`, "活動頁 body");
+  html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}" data-room-template="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-flow" />\n  </head>');
@@ -324,7 +338,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    html = html.replace("</body>", `  <script src="./js/standalone/discussion-room.js?v=${scene ? "round-usability" : "activity-tables"}"></script>\n  </body>`);
+    html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=activity-template"></script>\n    <script src="./js/standalone/discussion-room.js?v=independent-tables"></script>\n  </body>`);
   }
   if (scene) {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />\n  </head>');
@@ -334,6 +348,9 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false"/, 'data-mobile-nav="history" aria-label="跳到活動紀錄" aria-controls="activity-history"', "手機紀錄捷徑");
     const drawEffect = `<div class="room-draw-effect" aria-hidden="true"><div class="room-draw-emblem room-draw-${scene}"><span></span></div></div>`;
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
+  }
+  if (activityStyles[id]) {
+    html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=activity-template" />\n  </head>`);
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }

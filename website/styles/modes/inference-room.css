@@ -1,0 +1,110 @@
+/* A case desk keeps the keeper's controls distinct from the candidate board. */
+body[data-play-mode="where-am-i"] {
+  --case-ink: #263842;
+  --case-paper: #f7efdb;
+  --case-rule: #a59675;
+  background: #ddd7c7;
+}
+body[data-play-mode="where-am-i"] #tabletopPlay {
+  padding: clamp(12px, 2.5vw, 28px);
+  border: 1px solid #9c8968;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #d4c8aa 1px, transparent 1px), #e5dac0;
+  background-size: 24px 100%;
+}
+body[data-play-mode="where-am-i"] .secret-board {
+  align-items: start;
+  gap: 16px;
+}
+body[data-play-mode="where-am-i"] .secret-banner {
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  border: 1px solid var(--case-rule);
+  border-top: 7px solid var(--case-ink);
+  border-radius: 3px;
+  background: var(--case-paper);
+  color: var(--case-ink);
+  text-align: left;
+  box-shadow: 3px 4px 0 #93846a30;
+}
+body[data-play-mode="where-am-i"] .secret-banner h2 {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.35;
+}
+body[data-play-mode="where-am-i"] .secret-teacher-panel {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  padding: 12px;
+  border-style: dashed;
+  border-color: var(--case-rule);
+  border-radius: 2px;
+  background: #fffcf2;
+}
+body[data-play-mode="where-am-i"] .secret-show-toggle { justify-content: start; }
+body[data-play-mode="where-am-i"] .secret-candidate-tools {
+  min-width: 0;
+  border: 1px solid var(--case-rule);
+  border-radius: 3px;
+  background: #fffaf0;
+}
+body[data-play-mode="where-am-i"] .secret-place-options {
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #9a8d73;
+  border-radius: 3px;
+  background: #c5b495;
+}
+body[data-play-mode="where-am-i"] .secret-place-option {
+  min-width: 0;
+  border: 1px solid #b7a88a;
+  border-radius: 2px;
+  background: #fffcf2;
+  box-shadow: 2px 3px 0 #584f3b28;
+}
+body[data-play-mode="where-am-i"] .secret-place-option strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.4;
+}
+body[data-play-mode="where-am-i"] .secret-place-number {
+  border-radius: 3px;
+  background: var(--case-ink);
+  color: #fffaf0;
+}
+body[data-play-mode="where-am-i"] .secret-place-option.is-wrong {
+  border-style: dashed;
+  background: #d7d2c6;
+  color: #5b5a54;
+  box-shadow: none;
+}
+body[data-play-mode="where-am-i"] .secret-place-option.is-wrong .token-thumb { filter: grayscale(1); }
+body[data-play-mode="where-am-i"] .secret-place-option.is-correct {
+  border: 3px solid #327263;
+  background: #e4f2df;
+}
+body[data-play-mode="where-am-i"] .reveal-action { min-height: 48px; background: var(--case-ink); }
+body[data-play-mode="where-am-i"] .reveal-action:disabled { background: #6e756e; }
+body[data-play-mode="where-am-i"] :is(.secret-board button, .secret-board input):focus-visible {
+  outline: 3px solid #9c4d0f;
+  outline-offset: 3px;
+}
+@media (min-width: 960px) {
+  body[data-play-mode="where-am-i"] .secret-board { grid-template-columns: minmax(230px, .7fr) minmax(0, 2fr); }
+  body[data-play-mode="where-am-i"] .secret-banner { grid-column: 1; grid-row: 1 / span 2; }
+  body[data-play-mode="where-am-i"] :is(.secret-candidate-tools, .secret-place-options) { grid-column: 2; }
+}
+@media (max-width: 560px) {
+  body[data-play-mode="where-am-i"] .secret-board { gap: 10px; }
+  body[data-play-mode="where-am-i"] .secret-banner { padding: 14px; }
+  body[data-play-mode="where-am-i"] .secret-place-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+  body[data-play-mode="where-am-i"] .secret-place-option { min-height: 92px; padding: 9px; grid-template-columns: 24px 24px minmax(0, 1fr); gap: 6px; }
+  body[data-play-mode="where-am-i"] .secret-place-number { width: 24px; height: 28px; font-size: .75rem; }
+  body[data-play-mode="where-am-i"] .secret-candidate-tools { grid-template-columns: minmax(0, 1fr); }
+  body[data-play-mode="where-am-i"] .secret-candidate-count { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-play-mode="where-am-i"] .secret-place-option { transition: none; transform: none; }
+}

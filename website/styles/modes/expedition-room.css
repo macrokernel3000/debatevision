@@ -1,0 +1,123 @@
+/* Expedition field desk. The shared draw controls and cards keep their events. */
+body[data-play-mode="item-survival"] {
+  --expedition-green: #204c3f;
+  --expedition-paper: #f7f0dc;
+  --expedition-rule: #c4b48b;
+  background: #e8eadb;
+}
+
+body[data-play-mode="item-survival"] #tabletopSetup {
+  border: 1px solid var(--expedition-rule);
+  border-top: 7px solid var(--expedition-green);
+  border-radius: 3px 3px 15px 15px;
+  background: var(--expedition-paper);
+  box-shadow: 0 8px 0 #d3cfbb, 0 14px 30px #203c2720;
+}
+
+body[data-play-mode="item-survival"] #tabletopPlay {
+  padding: clamp(12px, 2vw, 26px);
+  border: 1px solid #a9b19a;
+  border-radius: 4px;
+  background-color: #e7ebda;
+  background-image: linear-gradient(#4b715215 1px, transparent 1px), linear-gradient(90deg, #4b715215 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 0;
+  border: 1px solid var(--expedition-rule);
+  border-radius: 3px;
+  background: var(--expedition-paper);
+  box-shadow: 4px 4px 0 #47604726;
+}
+
+body[data-play-mode="item-survival"] .discussion-desk :is(.discussion-brief, .discussion-play) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #233d31;
+}
+
+body[data-play-mode="item-survival"] .discussion-desk .discussion-brief {
+  border-right: 1px dashed var(--expedition-rule);
+  background: #dedfc25c;
+}
+
+body[data-play-mode="item-survival"] .discussion-desk h3 { color: #204c3f; }
+body[data-play-mode="item-survival"] .discussion-choices [aria-pressed="true"] { background: #204c3f; color: #fff8df; }
+
+body[data-play-mode="item-survival"] #cardGrid { min-width: 0; }
+body[data-play-mode="item-survival"] .round-result { gap: 18px; }
+body[data-play-mode="item-survival"] .round-result > .reel {
+  border: 5px solid #faf5e5;
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #b7b99b, 0 8px 20px #1c362c25;
+}
+
+body[data-play-mode="item-survival"] .survival-group-card {
+  border: 1px solid var(--expedition-rule);
+  border-left: 6px solid var(--expedition-green);
+  border-radius: 3px;
+  background: var(--expedition-paper);
+  box-shadow: 3px 3px 0 #52664c25;
+}
+
+body[data-play-mode="item-survival"] .survival-group-head { border-bottom: 1px dashed var(--expedition-rule); }
+body[data-play-mode="item-survival"] .survival-group-index { border-radius: 50%; background: var(--expedition-green); }
+body[data-play-mode="item-survival"] .survival-group-actions button { border-radius: 3px; }
+body[data-play-mode="item-survival"] .battle-card .mobile-result-lock { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+body[data-play-mode="item-survival"] .battle-card.is-mobile-result-locked { outline: 2px solid #9c7621; outline-offset: 2px; }
+
+@media (min-width: 561px) {
+  body[data-play-mode="item-survival"] .round-result:has(> .reel .reel-stage-lock) {
+    grid-template-columns: minmax(210px, .8fr) minmax(0, 1.5fr);
+    align-items: start;
+  }
+
+  body[data-play-mode="item-survival"] .round-result > .reel:is(:has(.reel-stage-lock), .is-spinning) {
+    min-height: 320px;
+  }
+
+  body[data-play-mode="item-survival"] .combo-results,
+  body[data-play-mode="item-survival"] .round-result:has(> .reel .reel-stage-lock) .combo-results {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 14px;
+  }
+
+  body[data-play-mode="item-survival"] .combo-results > .battle-card {
+    min-width: 0;
+    border: 1px solid var(--expedition-rule);
+    border-radius: 4px;
+    background: #fffaf0;
+    color: #233d31;
+    box-shadow: 3px 4px 0 #6b77552b;
+  }
+
+  body[data-play-mode="item-survival"] .combo-results > .battle-card .card-title {
+    min-height: 68px;
+    padding-right: 62px;
+    background: #e6e4c9;
+    color: #233d31;
+  }
+
+  body[data-play-mode="item-survival"] .combo-results > .battle-card .card-title h3 { color: #233d31; }
+  body[data-play-mode="item-survival"] .combo-results > .battle-card .card-art { background: #f4efd9; }
+  body[data-play-mode="item-survival"] .survival-group-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  body[data-play-mode="item-survival"] .discussion-desk .discussion-brief { border-right: 0; border-bottom: 1px dashed var(--expedition-rule); }
+}
+
+@media (max-width: 560px) {
+  body[data-play-mode="item-survival"] #tabletopPlay { padding: 10px; }
+  body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) { margin-bottom: 16px; }
+  body[data-play-mode="item-survival"] .mobile-stage-lane .battle-card { border: 4px solid #fff9e7; border-radius: 3px; }
+  body[data-play-mode="item-survival"] .survival-group-card { padding: 12px; }
+  body[data-play-mode="item-survival"] .survival-group-head { align-items: start; }
+  body[data-play-mode="item-survival"] .survival-group-actions { flex-wrap: wrap; }
+  body[data-play-mode="item-survival"] .combo-results { gap: 12px; }
+  body[data-play-mode="item-survival"] .combo-results > .battle-card { border-radius: 4px; border-color: #bbb38a; }
+}
