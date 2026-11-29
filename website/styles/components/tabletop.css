@@ -368,10 +368,10 @@
   }
 
   .tabletop .scene-preview-image {
-    inset: 0 0 0 auto;
-    width: 78%;
-    height: 100%;
-    object-fit: contain;
+    inset: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    object-fit: cover;
     object-position: right center;
     transform: none;
   }

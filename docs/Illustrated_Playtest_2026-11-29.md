@@ -83,6 +83,8 @@
 
 ## 維護與回復
 
+活動選單的右側預覽圖改為整框 `cover`，並向外延伸 2px，由原有圓角外框遮住溢出部分，移除等比例完整容納造成的上下底色。Chrome 檢查 768px 平板與 1836px 桌機均鋪滿且無整頁橫向溢出；390px 沿用手機選單，沒有桌機右側預覽區。
+
 活動模板與檔案入口見 [活動模板開發表](Activity_Templates_2026-11-29.md)。新的插畫與入口設定在 `data/content/illustrated-activities.json`，`scripts/activity-room-art.mjs` 負責產生場景，不直接修改生成 HTML。修改來源後執行 `node scripts/build-seo.mjs`。
 
 本輪以獨立 Git 提交保存，可透過 revert 回復。資料仍沿用既有瀏覽器紀錄及匯出格式。
