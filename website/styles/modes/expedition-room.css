@@ -23,6 +23,9 @@ body[data-play-mode="item-survival"] #tabletopPlay {
   background-size: 30px 30px;
 }
 
+body[data-play-mode="item-survival"][data-discussion-screen="round"] .cards-zone { border: 1px solid #c4b48b; border-radius: 7px; background: #f3efdc; }
+body[data-play-mode="item-survival"][data-discussion-screen="round"] .cards-zone > .section-head h2 { color: #234630; }
+
 body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   gap: 0;
@@ -120,4 +123,34 @@ body[data-play-mode="item-survival"] .battle-card.is-mobile-result-locked { outl
   body[data-play-mode="item-survival"] .survival-group-actions { flex-wrap: wrap; }
   body[data-play-mode="item-survival"] .combo-results { gap: 12px; }
   body[data-play-mode="item-survival"] .combo-results > .battle-card { border-radius: 4px; border-color: #bbb38a; }
+}
+
+/* The route advances through a picked resource, a challenge and a departure. */
+body[data-play-mode="item-survival"] .expedition-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; list-style: none; margin: 0 0 20px; padding: 0; }
+body[data-play-mode="item-survival"] .expedition-progress li { min-width: 0; padding: 8px 2px; border-bottom: 3px solid #b8bda4; color: #53684e; text-align: center; font-size: .8rem; font-weight: 750; }
+body[data-play-mode="item-survival"] .expedition-progress [aria-current] { border-color: #234d38; color: #173d2c; background: #e2e9c9; }
+body[data-play-mode="item-survival"] .expedition-progress .is-complete { border-color: #729350; }
+body[data-play-mode="item-survival"] .expedition-cargo { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 9px; max-height: 280px; overflow: auto; padding: 5px 5px 12px; margin: 16px -5px 2px; }
+body[data-play-mode="item-survival"] .expedition-kit-choice { display: grid; justify-items: center; gap: 6px; min-width: 0; min-height: 106px; padding: 8px; border: 1px solid #bcb694; border-radius: 9px; background: #fffaf0; color: #234630; cursor: pointer; }
+body[data-play-mode="item-survival"] .expedition-kit-choice :is(img, span) { width: 64px; height: 64px; object-fit: contain; font-size: 2.8rem; }
+body[data-play-mode="item-survival"] .expedition-kit-choice strong { max-width: 100%; overflow-wrap: anywhere; font-size: .9rem; }
+body[data-play-mode="item-survival"] .expedition-kit-choice[aria-pressed="true"] { border: 3px solid #426c37; padding: 6px; background: #edf3d7; box-shadow: 0 3px 0 #6c8150; }
+body[data-play-mode="item-survival"] .expedition-kit-choice:disabled { cursor: default; opacity: .7; }
+body[data-play-mode="item-survival"] .expedition-kit-choice[aria-pressed="true"]:disabled { opacity: 1; }
+body[data-play-mode="item-survival"] .expedition-waypoint { display: grid; place-items: center; width: 72px; height: 72px; margin: 12px auto; border: 2px solid #b59b51; border-radius: 50%; background: #fff4ce; color: #325139; font-size: 2.6rem; box-shadow: 0 4px 0 #b9aa7c55; }
+body[data-play-mode="item-survival"] .expedition-journey .expedition-prompt { text-align: center; font-size: clamp(1.25rem, 2.8vw, 1.8rem); }
+body[data-play-mode="item-survival"] .expedition-current-resource { min-height: 1.4em; text-align: center; color: #325139; font-weight: 800; }
+body[data-play-mode="item-survival"] .expedition-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+body[data-play-mode="item-survival"] .expedition-actions button { min-height: 48px; padding: 10px 16px; border: 1px solid #32553a; border-radius: 8px; background: #fffdf2; color: #284834; font: inherit; font-weight: 750; cursor: pointer; }
+body[data-play-mode="item-survival"] .expedition-actions [data-expedition-next] { flex: 1; background: #28503b; color: #fff9df; }
+body[data-play-mode="item-survival"] .expedition-actions button:disabled { opacity: .5; cursor: default; }
+body[data-play-mode="item-survival"] .expedition-outcome { padding: 12px; border-radius: 6px; background: #dce9c6; color: #274630; text-align: center; font-weight: 850; }
+body[data-play-mode="item-survival"] .battle-card.is-expedition-resource { box-shadow: 0 0 0 3px #618042, 0 5px 0 #264c2825; }
+body[data-play-mode="item-survival"] .expedition-cargo button:focus-visible, body[data-play-mode="item-survival"] .expedition-actions button:focus-visible { outline: 3px solid #8a5c13; outline-offset: 3px; }
+@media (max-width: 560px) {
+  body[data-play-mode="item-survival"] .expedition-cargo { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 240px; }
+  body[data-play-mode="item-survival"] .expedition-kit-choice { padding: 6px 3px; }
+  body[data-play-mode="item-survival"] .expedition-kit-choice[aria-pressed="true"] { padding: 4px 1px; }
+  body[data-play-mode="item-survival"] .expedition-kit-choice :is(img, span) { width: 54px; height: 54px; }
+  body[data-play-mode="item-survival"] .expedition-progress li { font-size: .72rem; }
 }

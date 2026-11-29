@@ -1,0 +1,9 @@
+{
+  "item-survival": {"art":"expedition","action":"出發抽牌","choices":[{"value":"survival","label":"求生","icon":"⌖"},{"value":"battle","label":"組隊探險","icon":"⚑"}]},
+  "importance-duel": {"art":"duel","action":"抽出紅藍對手","choices":[]},
+  "metaphor-compass": {"art":"metaphor","action":"轉動羅盤","choices":[{"value":"concrete","label":"生活比喻","icon":"✦"},{"value":"abstract","label":"概念連線","icon":"∞"}]},
+  "sales-command": {"art":"sales","action":"開張，抽商品","choices":[{"value":"supply","label":"找需求","icon":"◎"},{"value":"story","label":"說故事","icon":"✧"},{"value":"target","label":"遇見顧客","icon":"♟"}]},
+  "where-am-i": {"art":"inference"},
+  "debate-board": {"art":"forum"},
+  "card-dictionary": {"art":"dictionary"}
+}

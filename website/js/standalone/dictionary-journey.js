@@ -1,0 +1,88 @@
+(() => {
+  if (document.body.dataset.playMode !== "card-dictionary") return;
+  const panel = document.querySelector("#tabletopDictionary");
+  const strip = document.querySelector("#cardDictionary");
+  const result = document.querySelector("#dictionaryResult");
+  if (!panel || !strip || !result) return;
+  const journey = document.createElement("section");
+  journey.className = "dictionary-journey";
+  journey.setAttribute("aria-label", "卡片工作室流程");
+  journey.innerHTML = `<nav aria-label="組牌進度">
+    <button type="button" data-dictionary-stage="pools"><span aria-hidden="true">▦</span> 選卡池</button>
+    <button type="button" data-dictionary-stage="cards"><span aria-hidden="true">✦</span> 挑卡片</button>
+    <button type="button" data-dictionary-stage="table"><span aria-hidden="true">▣</span> 本場牌桌</button>
+    </nav><div class="dictionary-stage-actions">
+      <strong role="status" data-dictionary-journey-count>選一個卡池</strong>
+      <button type="button" data-dictionary-library aria-expanded="false">收藏組合</button>
+      <button type="button" data-dictionary-journey-next>開始挑牌 →</button>
+    </div>`;
+  panel.querySelector(".section-head").after(journey);
+  let stage = "pools";
+
+  function update() {
+    const pools = strip.querySelectorAll("[data-dictionary-deck]:checked").length;
+    const cards = strip.querySelectorAll("[data-remove-dictionary-card]").length;
+    const saved = Boolean(result.querySelector(".battle-card"));
+    if (!pools) stage = "pools";
+    else if (stage === "table" && !saved) stage = "cards";
+    document.body.dataset.dictionaryStage = stage;
+    for (const button of journey.querySelectorAll("[data-dictionary-stage]")) {
+      const target = button.dataset.dictionaryStage;
+      button.disabled = target === "cards" ? !pools : target === "table" && !saved;
+      if (target === stage) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    }
+    journey.querySelector("[data-dictionary-journey-count]").textContent = pools ? `${pools} 個卡池 · ${cards} 張已選` : "選一個卡池";
+    const next = journey.querySelector("[data-dictionary-journey-next]");
+    next.disabled = stage === "pools" ? !pools : stage === "cards" && !cards;
+    next.textContent = stage === "pools" ? "開始挑牌 →" : stage === "cards" ? "帶到本場牌桌 →" : "再加幾張 ＋";
+    document.querySelector("#drawDictionaryCards").disabled = !cards;
+  }
+
+  function show(next) {
+    stage = next;
+    update();
+    const target = stage === "table" ? result : stage === "cards" ? strip.querySelector("[data-dictionary-search]") : strip.querySelector("[data-dictionary-deck]");
+    if (target) {
+      if (target === result) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+    journey.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
+  journey.addEventListener("click", (event) => {
+    const tab = event.target.closest("button[data-dictionary-stage]");
+    if (tab) show(tab.dataset.dictionaryStage);
+    else if (event.target.closest("[data-dictionary-library]")) {
+      const button = journey.querySelector("[data-dictionary-library]");
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      document.body.dataset.dictionaryLibrary = String(open);
+    } else if (event.target.closest("[data-dictionary-journey-next]")) {
+      if (stage === "pools") show("cards");
+      else if (stage === "cards") document.querySelector("#drawDictionaryCards").click();
+      else show("cards");
+    }
+  });
+  strip.addEventListener("change", (event) => {
+    if (event.target.matches("[data-dictionary-deck]") && event.target.checked) stage = "cards";
+    update();
+  });
+  document.querySelector("#drawDictionaryCards").addEventListener("click", () => {
+    if (result.querySelector(".battle-card")) show("table");
+  });
+  document.addEventListener("keydown", (event) => {
+    if ((event.key !== "Enter" && event.key !== " ") || event.target.closest("button")) return;
+    const item = event.target.closest("[data-history-index], [data-pinned-history-index]");
+    const api = window.DebateVisionMobileApi;
+    if (!item || !api?.isMobileAppView()) return;
+    event.preventDefault();
+    api.restoreHistoryItem(item, { mobileResult: true });
+  });
+  new MutationObserver(update).observe(strip, { childList: true, subtree: true });
+  new MutationObserver(() => {
+    if (result.querySelector(".battle-card") && stage !== "table") show("table");
+    else update();
+  }).observe(result, { childList: true });
+  update();
+})();

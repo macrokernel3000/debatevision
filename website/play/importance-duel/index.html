@@ -43,7 +43,8 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
-    <link rel="stylesheet" data-activity-template="importance-duel" href="./styles/modes/duel-arena.css?v=activity-template" />
+    <link rel="stylesheet" data-activity-template="importance-duel" href="./styles/modes/duel-arena.css?v=painted-journeys" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />
   </head>
   <body data-play-mode="importance-duel" data-room-template="importance-duel">
     <main class="app-shell">
@@ -197,6 +198,14 @@
       <section class="debate-board-panel" id="debateBoardPanel" tabindex="-1" aria-label="辯論黑板" hidden></section>
 
       <section class="control-band" id="tabletopSetup" tabindex="-1" aria-label="抽卡控制台">
+        <section class="illustrated-launch" aria-label="選擇本局玩法">
+    <picture><source media="(max-width: 560px)" srcset="../assets/backgrounds/play-scenes/duel-mobile.webp" /><img src="../assets/backgrounds/play-scenes/duel.webp" width="1440" height="960" alt="" fetchpriority="high" /></picture>
+    <div class="scene-launch-controls">
+      <div class="scene-contenders" aria-hidden="true"><span>紅角</span><span>VS</span><span>藍角</span></div>
+      <button type="button" class="scene-primary" data-scene-draw>抽出紅藍對手<span aria-hidden="true"> →</span></button>
+    </div>
+  </section>
+  <div class="scene-settings-bar"><button type="button" data-scene-settings aria-expanded="false"><span aria-hidden="true">⚙</span> 卡池與數量</button><span class="scene-draw-status" role="status"></span></div>
         <div class="mobile-mode-banner" id="mobileModeBanner" data-ui-surface="mobile" aria-hidden="true">
           <div class="mobile-mode-banner-media" aria-hidden="true"></div>
           <div class="mobile-mode-emblem" id="mobileModeEmblem">◆</div>
@@ -366,9 +375,10 @@
     <script src="./js/components/survival-result-controller.js?v=20261109-2"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=move"></script>
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
-    <script src="./js/app.js?v=sales-desk"></script>
+    <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/duel-table.js?v=activity-template"></script>
-    <script src="./js/standalone/discussion-room.js?v=independent-tables"></script>
+    <script src="./js/standalone/duel-table.js?v=painted-journeys"></script>
+    <script src="./js/standalone/discussion-room.js?v=painted-journeys"></script>
+    <script src="./js/standalone/illustrated-entry.js?v=painted-journeys"></script>
   </body>
 </html>

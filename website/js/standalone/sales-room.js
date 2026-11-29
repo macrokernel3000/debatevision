@@ -30,10 +30,28 @@
   const next = desk.querySelector("[data-sales-next]");
   const storageKey = "debatevision:sales-desk-v1";
   const roundKeys = new WeakMap();
+  const productGallery = document.createElement("div");
+  productGallery.className = "sales-product-gallery";
+  productGallery.setAttribute("role", "group");
+  productGallery.setAttribute("aria-label", "選擇主推商品");
+  const productLabel = picker.closest("label");
+  productLabel.before(productGallery);
+  const productList = document.createElement("details");
+  productList.className = "sales-product-list";
+  const productSummary = document.createElement("summary");
+  productSummary.textContent = "商品清單";
+  productLabel.before(productList);
+  productList.append(productSummary, productLabel);
+  const hint = document.createElement("details");
+  hint.className = "sales-round-hint";
+  const hintSummary = document.createElement("summary");
+  hintSummary.textContent = "需要靈感？";
+  prompt.before(hint);
+  hint.append(hintSummary, prompt);
   const phases = [
-    { speaker: "推銷者", title: "把商品介紹給顧客", prompt: "pitch", next: "請顧客提出拒買理由" },
-    { speaker: "顧客", title: "說出你為什麼暫時不買", prompt: "question", next: "交給推銷者回應" },
-    { speaker: "推銷者", title: "回應顧客的顧慮", prompt: "reply", next: "請顧客做決定" },
+    { speaker: "推銷者", title: "把商品介紹給顧客", prompt: "pitch", next: "換顧客追問 →" },
+    { speaker: "顧客", title: "說出你為什麼暫時不買", prompt: "question", next: "換推銷者回應 →" },
+    { speaker: "推銷者", title: "回應顧客的顧慮", prompt: "reply", next: "顧客做決定 →" },
     { speaker: "顧客", title: "你願意買嗎？", next: "交換角色，再試一次" }
   ];
   let screen = "setup";
@@ -116,6 +134,8 @@
   function renderPhase(moveFocus = false) {
     const step = phases[phase];
     const decision = phase === phases.length - 1;
+    desk.dataset.salesPhase = String(phase);
+    hint.open = false;
     const product = products[picker.selectedIndex];
     picker.disabled = phase > 0 || products.length === 1;
     viewProducts.hidden = picker.disabled;
@@ -127,6 +147,8 @@
       entry.button.textContent = selected ? "主推商品" : "選為主推";
       entry.button.setAttribute("aria-pressed", String(selected));
       entry.button.disabled = picker.disabled;
+      entry.choice.setAttribute("aria-pressed", String(selected));
+      entry.choice.disabled = picker.disabled;
     }
     speaker.textContent = `${step.speaker}發言`;
     speaker.dataset.role = step.speaker;
@@ -161,6 +183,7 @@
     }
     const challenge = cardFor(board.querySelector('[data-generic-result-lock="challenge"]'));
     products = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(cardFor);
+    productGallery.replaceChildren();
     for (const [index, product] of products.entries()) {
       const button = document.createElement("button");
       button.type = "button";
@@ -173,6 +196,25 @@
       });
       product.button = button;
       product.card.querySelector(".card-title").after(button);
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.className = "sales-product-choice";
+      choice.setAttribute("aria-label", `主推${product.name}`);
+      const art = product.card.querySelector(".card-art").cloneNode(true);
+      art.removeAttribute("style");
+      for (const image of art.querySelectorAll("img")) {
+        image.alt = "";
+        image.removeAttribute("style");
+      }
+      const label = document.createElement("span");
+      label.textContent = product.name;
+      choice.append(art, label);
+      choice.addEventListener("click", () => {
+        picker.selectedIndex = index;
+        renderPhase();
+      });
+      product.choice = choice;
+      productGallery.append(choice);
     }
     guide = guides.get(board.dataset.salesVariant || api.salesVariant);
     desk.querySelector(".sales-variant-name").textContent = guide.title;

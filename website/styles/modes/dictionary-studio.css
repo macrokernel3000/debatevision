@@ -74,3 +74,42 @@ body[data-play-mode="card-dictionary"] #tabletopDictionary :is(button, input, se
   body[data-play-mode="card-dictionary"] .dictionary-result { display: block; }
   body[data-play-mode="card-dictionary"] .dictionary-result-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+body[data-dictionary-stage] .dictionary-journey { margin: 15px 0 22px; scroll-margin-top: 84px; }
+body[data-dictionary-stage] .dictionary-journey nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body[data-dictionary-stage] .dictionary-journey button { min-width: 0; min-height: 46px; padding: 11px 14px; border: 1px solid #a0ac8e; border-radius: 9px; background: #fffdf4; color: #2c4b39; font: inherit; font-weight: 800; cursor: pointer; }
+body[data-dictionary-stage] .dictionary-journey nav button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+body[data-dictionary-stage] .dictionary-journey nav span { font-size: 1.5rem; }
+body[data-dictionary-stage] .dictionary-journey nav button[aria-current] { border-color: #345b43; background: #345b43; color: #fff6d3; box-shadow: 0 4px 0 #1e3929; }
+body[data-dictionary-stage] .dictionary-journey button:disabled { opacity: .45; cursor: default; box-shadow: none; }
+body[data-dictionary-stage] .dictionary-stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 16px; }
+body[data-dictionary-stage] .dictionary-stage-actions strong { margin-right: auto; }
+body[data-dictionary-stage] .dictionary-stage-actions [data-dictionary-journey-next] { border-color: #9e5a2d; background: #a55b2e; color: #fff8df; }
+body[data-dictionary-stage] .dictionary-intro { display: none; }
+body[data-dictionary-stage] .dictionary-token.is-disabled { opacity: 1; filter: none; color: #294b37; border-color: #c1c4a4; }
+body[data-dictionary-stage] .dictionary-token .token-label { align-items: center; gap: 8px; }
+body[data-dictionary-stage] .dictionary-token:hover { border-color: #5c7e4c; background: #f0f5df; }
+body[data-dictionary-stage] .dictionary-token:has(input:checked) { border: 2px solid #47784b; background: #e5f1d7; }
+body[data-dictionary-stage]:not([data-dictionary-library="true"]) .dictionary-preset-toolbar { display: none; }
+body[data-dictionary-stage="pools"] .dictionary-workbench,
+body[data-dictionary-stage="pools"] .dictionary-actions,
+body[data-dictionary-stage="pools"] .dictionary-result { display: none; }
+body[data-dictionary-stage="pools"] .dictionary-layout { grid-template-columns: minmax(0, 1fr); }
+body[data-dictionary-stage="pools"] .dictionary-decks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); padding: 18px; gap: 12px; overflow: visible; }
+body[data-dictionary-stage="pools"] .dictionary-card { min-height: 112px; grid-template-columns: 24px 42px minmax(0, 1fr); border-radius: 9px; box-shadow: 3px 5px 0 #253e2820; }
+body[data-dictionary-stage="pools"] .dictionary-icon { width: 42px; height: 42px; }
+body[data-dictionary-stage="cards"] .dictionary-decks,
+body[data-dictionary-stage="cards"] .dictionary-result { display: none; }
+body[data-dictionary-stage="cards"] .dictionary-layout { grid-template-columns: minmax(0, 1fr); }
+body[data-dictionary-stage="table"] .dictionary-layout,
+body[data-dictionary-stage="table"] .dictionary-actions { display: none; }
+body[data-dictionary-stage="table"] .dictionary-result { display: block; margin-top: 18px; padding: 15px; border: 2px solid #7c956b; border-radius: 12px; background: #eef2df; }
+body[data-dictionary-stage] .dictionary-journey button:focus-visible { outline: 3px solid #b27830; outline-offset: 3px; }
+@media (max-width: 560px) {
+  body[data-dictionary-stage] .dictionary-journey nav { gap: 5px; }
+  body[data-dictionary-stage] .dictionary-journey nav button { flex-direction: column; gap: 2px; font-size: .83rem; padding: 8px 3px; }
+  body[data-dictionary-stage] .dictionary-stage-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  body[data-dictionary-stage] .dictionary-stage-actions strong { grid-column: 1 / -1; }
+  body[data-dictionary-stage="pools"] .dictionary-decks { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 9px; }
+  body[data-dictionary-stage="pools"] .dictionary-card { grid-template-columns: 22px minmax(0, 1fr); min-height: 104px; padding: 10px; }
+}

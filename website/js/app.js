@@ -1252,7 +1252,7 @@ function stopDraw() {
 function finishDraw(selected) {
   const saved = selected.length ? rememberDraw(selected) : undefined;
   stopDraw();
-  if (activeMode.cardMode !== "secretPlace" && activeMode.cardMode !== "cardDictionary" && isMobileAppView()) {
+  if (selected.length && activeMode.cardMode !== "secretPlace" && activeMode.cardMode !== "cardDictionary" && isMobileAppView()) {
     document.body.classList.add("has-mobile-draw-result");
     setMobileHistoryVisible(false);
   }

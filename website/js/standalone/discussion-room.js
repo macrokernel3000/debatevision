@@ -10,7 +10,7 @@
     const table = { "item-survival": "expedition-table", "metaphor-compass": "metaphor-table", "importance-duel": "duel-table" }[mode];
     if (!table) return;
     const script = document.createElement("script");
-    script.src = new URL(`./js/standalone/${table}.js?v=activity-template`, document.baseURI).href;
+    script.src = new URL(`./js/standalone/${table}.js?v=illustrated-journey`, document.baseURI).href;
     script.addEventListener("load", initialize, { once: true });
     document.body.append(script);
     return;
@@ -38,7 +38,24 @@
   let screen = "setup";
   let beforeHistory = "setup";
   let board;
-  let signature;
+  let freshDraw = false;
+  const draftKey = { "item-survival": "debatevision:expedition-turn-v1", "importance-duel": "debatevision:duel-turn-v1" }[mode];
+  function clearTurnDraft() {
+    if (draftKey) {
+      try { sessionStorage.removeItem(draftKey); } catch { /* The new round remains usable in memory. */ }
+    }
+  }
+  const nativeDraw = document.querySelector("#drawButton");
+  function finishDrawIntent() {
+    if (!nativeDraw.disabled) freshDraw = false;
+  }
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#drawButton, [data-mobile-draw]")) return;
+    freshDraw = true;
+    setTimeout(finishDrawIntent, 0);
+  }, true);
+  new MutationObserver(() => queueMicrotask(finishDrawIntent))
+    .observe(nativeDraw, { attributes: true, attributeFilter: ["disabled"] });
 
   function showScreen(requested, moveFocus = true) {
     const page = requested === "round" && !board && !inlineHistory ? "setup" : requested;
@@ -119,16 +136,13 @@
     board = result;
     desk.hidden = !board;
     if (!board) {
-      signature = undefined;
       showScreen(screen, false);
       return;
     }
-    const nextSignature = JSON.stringify([board.className, ...[...board.querySelectorAll(".battle-card")].map((card) => card.dataset.cardKey)]);
-    if (nextSignature !== signature || screen !== "round") {
-      signature = nextSignature;
-      render();
-      if (screen !== "round") showScreen("round");
-    }
+    if (freshDraw) clearTurnDraft();
+    freshDraw = false;
+    render();
+    if (screen !== "round") showScreen("round");
   }
 
   navigation.addEventListener("click", (event) => {
@@ -141,13 +155,13 @@
     if (!item) return;
     event.preventDefault();
     event.stopPropagation();
-    if (api.restoreHistoryItem(item) && inlineHistory) {
-      signature = undefined;
+    if (api.restoreHistoryItem(item)) {
+      clearTurnDraft();
       syncRound();
       showScreen("round");
     }
   }
-  if (inlineHistory) views.history.addEventListener("click", replayRound, true);
+  views.history.addEventListener("click", replayRound, true);
   views.history.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") replayRound(event);
   }, true);

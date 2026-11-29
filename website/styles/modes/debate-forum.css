@@ -64,3 +64,43 @@ body[data-play-mode="debate-board"] :is(.debate-board-editor, .debate-view-toolb
   body[data-play-mode="debate-board"] .debate-name-inputs section { padding: 10px; }
   body[data-play-mode="debate-board"] .debate-view-toolbar button { min-width: 0; }
 }
+
+body[data-forum-stage] .forum-journey { grid-column: 1 / -1; scroll-margin-top: 84px; }
+body[data-forum-stage] .forum-journey nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body[data-forum-stage] .forum-journey button,
+body[data-forum-stage] .forum-closing button { min-width: 0; min-height: 48px; padding: 12px 16px; border: 1px solid #a1a88c; border-radius: 10px; background: #fff9e9; color: #254837; font: inherit; font-weight: 800; cursor: pointer; }
+body[data-forum-stage] .forum-journey nav button { display: flex; justify-content: center; align-items: center; gap: 8px; }
+body[data-forum-stage] .forum-journey nav span { font-size: 1.5rem; }
+body[data-forum-stage] .forum-journey button[aria-current] { background: #284f43; color: #fff6d1; border-color: #284f43; box-shadow: 0 4px 0 #183a30; }
+body[data-forum-stage] .forum-actions { display: flex; flex-wrap: wrap; gap: 9px; padding: 18px 0 12px; }
+body[data-forum-stage] .forum-actions .forum-pro { border-color: #9b4039; background: #9b4039; color: white; }
+body[data-forum-stage] .forum-actions .forum-con { border-color: #2d6688; background: #2d6688; color: white; }
+body[data-forum-stage] .forum-actions [data-forum-next] { margin-left: auto; border-color: #aa7226; background: #b78236; color: #fff7e3; }
+body[data-forum-stage] .debate-board-editor-head > p,
+body[data-forum-stage] .debate-view-toolbar > div > span { display: none; }
+body[data-forum-stage="prepare"] .debate-board-panel:not(.is-projecting) { grid-template-columns: minmax(0, 1fr); }
+body[data-forum-stage="prepare"] .debate-board-panel:not(.is-projecting) .debate-board-editor { grid-column: 1; grid-row: auto; }
+body[data-forum-stage="prepare"] .forum-actions [data-forum-speaker] { display: none; }
+body[data-forum-stage="prepare"] .debate-board-scroll,
+body[data-forum-stage="prepare"] .debate-view-toolbar,
+body[data-forum-stage="prepare"] .debate-mobile-topic { display: none; }
+body[data-forum-stage="closing"] .debate-board-editor,
+body[data-forum-stage="closing"] .debate-view-toolbar,
+body[data-forum-stage="closing"] .debate-board-scroll,
+body[data-forum-stage="closing"] .debate-mobile-topic,
+body[data-forum-stage="closing"] .forum-actions [data-forum-speaker] { display: none; }
+body[data-forum-stage] .forum-closing:not([hidden]) { display: grid; grid-column: 1 / -1; gap: 18px; padding: clamp(20px, 5vw, 50px); border: 1px solid #a8af91; border-radius: 18px; background: #fff9e8; color: #284538; text-align: center; }
+body[data-forum-stage] .forum-closing h2 { font-size: clamp(1.3rem, 3vw, 2rem); }
+body[data-forum-stage] .forum-recap-times { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+body[data-forum-stage] .forum-recap-times > div { display: grid; gap: 8px; padding: 22px; border-radius: 12px; background: #f2ded4; color: #84352f; }
+body[data-forum-stage] .forum-recap-times > div + div { background: #dce9ef; color: #285772; }
+body[data-forum-stage] .forum-recap-times strong { font-size: clamp(1.3rem, 3vw, 2rem); font-variant-numeric: tabular-nums; }
+body[data-forum-stage] .forum-journey button:focus-visible,
+body[data-forum-stage] .forum-closing button:focus-visible { outline: 3px solid #b47b2e; outline-offset: 3px; }
+@media (max-width: 560px) {
+  body[data-forum-stage] .forum-journey nav { gap: 5px; }
+  body[data-forum-stage] .forum-journey nav button { flex-direction: column; gap: 2px; padding: 8px 3px; font-size: .82rem; }
+  body[data-forum-stage] .forum-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  body[data-forum-stage] .forum-actions [data-forum-next] { grid-column: 1 / -1; width: 100%; }
+  body[data-forum-stage] .forum-recap-times > div { padding: 16px 8px; }
+}

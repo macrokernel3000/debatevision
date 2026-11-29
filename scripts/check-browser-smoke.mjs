@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { checkPlayJourney, checkSceneFailureRecovery } from "./check-play-journeys.mjs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -115,7 +116,9 @@ async function run() {
     await cdp.call("Page.enable"); await cdp.call("Runtime.enable");
     const evaluate = async (expression, userGesture = false) => {
       try {
-        return (await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true, userGesture })).result.value;
+        const reply = await cdp.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true, userGesture });
+        if (reply.exceptionDetails) throw new Error(reply.exceptionDetails.exception?.description || reply.exceptionDetails.text);
+        return reply.result.value;
       } catch (error) {
         throw new Error(`${error.message} while evaluating ${expression.slice(0, 120).trim()}`);
       }
@@ -582,7 +585,7 @@ async function run() {
         const opened = await evaluate(`document.querySelector("#tabletopDictionary").offsetWidth > 0
           && document.querySelector(".tabletop.stage-panel").offsetWidth === 0`);
         if (!opened) issues.push(`${size.width}: dictionary route did not open`);
-        await evaluate('document.querySelector(".tabletop-game-menu summary").click()');
+        await evaluate('document.querySelector(".brand-activity-menu summary").click()');
         const boardHref = await evaluate(`document.querySelector('#tabletopGameLinks a[href*="debate-board"]')?.pathname`);
         if (boardHref !== "/website/play/debate-board/") issues.push(`${size.width}: game menu should link to blackboard play route`);
         await cdp.call("Page.navigate", {url: base + "?mode=debate-board"});
@@ -722,9 +725,11 @@ async function run() {
           const room = document.querySelector("#play-room");
           const mode = document.body.dataset.activeMode;
           const badImages = [...document.images].filter((image) => image.complete && !image.naturalWidth).length;
+          const painting = document.querySelector(".illustrated-launch img, .illustrated-cover img");
           return {
             playMode: document.body.dataset.playMode,
             template: document.body.dataset.roomTemplate,
+            painting: Boolean(painting?.naturalWidth && painting.getBoundingClientRect().height),
             templateStyle: Boolean(document.querySelector('link[data-activity-template="${mode}"]')?.sheet),
             mode,
             room: Boolean(room && room.getBoundingClientRect().width),
@@ -737,6 +742,7 @@ async function run() {
           ["play marker", loaded.playMode !== mode],
           ["active mode", loaded.mode !== mode],
           ["activity template marker", loaded.template !== mode],
+          ["illustration missing from live page", mode !== "reality-summon" && !loaded.painting],
           ["activity template stylesheet", mode !== "reality-summon" && !loaded.templateStyle],
           ["room not visible", !loaded.room],
           ["generated data not loaded", !loaded.loaded],
@@ -814,7 +820,7 @@ async function run() {
           const mobile = innerWidth <= 560;
           if ("${mode}" === "reality-summon") return "";
           if (${drawModes.has(mode)}) {
-            const selector = mobile ? "[data-mobile-draw]" : "#drawButton";
+            const selector = document.querySelector("[data-scene-draw]") ? "[data-scene-draw]" : mobile ? "[data-mobile-draw]" : "#drawButton";
             if (!visible(selector)) return "draw control not visible";
             const historyButton = document.querySelector('[data-mobile-nav="history"]');
             const inlineHistory = document.querySelector(".room-inline-history");
@@ -832,7 +838,7 @@ async function run() {
             if ("${mode}" === "sales-command") {
               const next = document.querySelector("[data-sales-next]");
               const phase = () => document.querySelector(".sales-phase-list [aria-current]")?.textContent;
-              if (!visible(".sales-challenge-copy") || phase() !== "推銷") return "sales tabletop did not show the challenge";
+              if (!visible(".sales-challenge-name") || phase() !== "推銷") return "sales tabletop did not show the challenge";
               for (const label of ["拒買理由", "回應", "購買決定"]) {
                 next.click();
                 if (phase() !== label) return "sales tabletop skipped " + label;
@@ -867,26 +873,11 @@ async function run() {
             "card-dictionary": "[data-dictionary-deck]"
           }["${mode}"];
           if (!visible(control)) return "activity control not visible";
-          if (innerWidth === 768) return "";
-          if ("${mode}" === "where-am-i") {
-            const input = document.querySelector(control);
-            input.value = "1";
-            input.dispatchEvent(new Event("input", { bubbles: true }));
-            document.querySelector("[data-reveal-secret]").click();
-            return document.querySelector(".secret-board.is-revealed") ? "" : "secret answer did not reveal";
-          }
-          if ("${mode}" === "debate-board") {
-            const input = document.querySelector(control);
-            input.value = "辯論主題測試";
-            input.dispatchEvent(new Event("input", { bubbles: true }));
-            return document.querySelector(".debate-topic-copy")?.textContent === input.value ? "" : "blackboard topic did not update";
-          }
-          document.querySelector(control).click();
-          document.querySelector("[data-dictionary-card-key]")?.click();
-          document.querySelector("#drawDictionaryCards").click();
-          return document.querySelector("#dictionaryResult .battle-card") ? "" : "dictionary selection did not save";
+          return "";
         })()`);
         if (operation) issues.push(`${size.width}x${size.height} ${mode}: play route ${operation}`);
+        const journeyProblems = await evaluate(`(${checkPlayJourney.toString()})("${mode}")`);
+        for (const problem of journeyProblems || []) issues.push(`${size.width}x${size.height} ${mode}: ${problem}`);
         const resultOverflow = await evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth');
         if (resultOverflow) issues.push(`${size.width}x${size.height} ${mode}: result template overflow`);
         if (process.argv.includes("--screenshots") && size.width !== 768) {
@@ -919,9 +910,14 @@ async function run() {
     for (const mode of ["item-survival", "metaphor-compass", "importance-duel"]) {
       await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/play/${mode}/?smoke-legacy-renderer=1` });
       await waitFor(() => evaluate(`document.body.dataset.discussionScreen === "setup" && Boolean(window.DebateVisionDiscussionTables?.["${mode}"])`));
-      await evaluate('document.querySelector("#drawButton").click()');
+      await evaluate('document.querySelector("[data-scene-draw], #drawButton").click()');
       await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))'));
     }
+    await cdp.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/play/importance-duel/` });
+    await waitFor(() => evaluate('document.readyState === "complete" && Boolean(document.querySelector("[data-scene-draw]")) && Boolean(window.DebateVisionMobileApi)'));
+    const recoveryProblems = await evaluate(`(${checkSceneFailureRecovery.toString()})()`);
+    for (const problem of recoveryProblems || []) issues.push(`390x844 ${problem}`);
     issues.push(...cdp.exceptions.map((error) => `JavaScript: ${error}`));
     if (issues.length) throw new Error(`瀏覽器 smoke 失敗：\n- ${issues.join("\n- ")}`);
     console.log(`瀏覽器 smoke 通過：${sizes.length} 個尺寸 × ${modes.length} 個活動。`);

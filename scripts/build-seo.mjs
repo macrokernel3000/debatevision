@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { activityScenes, sceneMarkup } from "./activity-room-art.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -328,7 +329,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=round-usability"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=painted-journeys"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
@@ -338,7 +339,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=activity-template"></script>\n    <script src="./js/standalone/discussion-room.js?v=independent-tables"></script>\n  </body>`);
+    html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=painted-journeys"></script>\n    <script src="./js/standalone/discussion-room.js?v=painted-journeys"></script>\n  </body>`);
   }
   if (scene) {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />\n  </head>');
@@ -350,7 +351,15 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }
   if (activityStyles[id]) {
-    html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=activity-template" />\n  </head>`);
+    html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=painted-journeys" />\n  </head>`);
+  }
+  if (activityScenes[id]) {
+    const panel = { "where-am-i": "tabletopPlay", "debate-board": "debateBoardPanel", "card-dictionary": "tabletopDictionary" }[id] || "tabletopSetup";
+    const scenePosition = id === "debate-board" ? `${sceneMarkup(id)}\n        $1` : `$1\n        ${sceneMarkup(id)}`;
+    html = replaceRequired(html, new RegExp(`(<section[^>]*id="${panel}"[^>]*>)`), scenePosition, "插畫操作場景");
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />\n  </head>');
+    const journey = { "where-am-i": "inference-journey", "debate-board": "forum-journey", "card-dictionary": "dictionary-journey" }[id] || "illustrated-entry";
+    html = html.replace("</body>", `  <script src="./js/standalone/${journey}.js?v=painted-journeys"></script>\n  </body>`);
   }
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`);
 }

@@ -4,16 +4,26 @@
     const cards = [...board.querySelectorAll(".metaphor-cards .battle-card")];
     const concrete = api.metaphorVariant === "concrete";
     const steps = concrete
-      ? ["說出一件真實發生過的事，讓大家聽懂這兩端哪一點相像。", "另一人舉出一種這個比喻不適用的情況。兩端在哪裡開始不一樣？", "補上一個條件，把比喻改成一句在那個條件下說得通的話。"]
-      : ["先說明兩端的詞在這句話中各指什麼，再用具體情境說明這段關係。", "另一人提出一個兩端都出現、這段關係卻不成立的例子。", "把反例用來改寫這句話，說出關係在什麼條件下成立。"];
+      ? ["說一件生活中的事，讓大家聽懂哪裡相像。", "換一人，找出這個比喻不適用的情況。", "加上一個條件，把這句話說得更準確。"]
+      : ["說明兩端的意思，再舉一個成立的例子。", "換一人，找出兩端都有出現卻不成立的例子。", "加上一個條件，重新說出完整命題。"];
+    let phase = 0;
     desk.innerHTML = `<div class="discussion-brief metaphor-reading"><h3>本輪命題</h3>
-        <p class="metaphor-reading-hint">點詞語看牌義。</p>
         <div class="metaphor-words" role="group" aria-label="命題與卡牌說明"></div>
         <p class="metaphor-card-note" aria-live="polite"></p>
       </div>
-      <div class="discussion-play"><h3>從例子到修正</h3>
+      <div class="discussion-play metaphor-turn">
         <div class="discussion-choices" role="group" aria-label="推敲步驟"></div>
+        <div class="metaphor-phase-art" aria-hidden="true"><span></span></div>
+        <h3 class="metaphor-phase-title" tabindex="-1"></h3>
         <p class="discussion-prompt" aria-live="polite"></p>
+        <div class="metaphor-turn-actions">
+          <button type="button" data-metaphor-back aria-label="回上一步">←</button>
+          <button type="button" data-metaphor-next></button>
+        </div>
+        <div class="metaphor-finish" hidden>
+          <button type="button" data-metaphor-retry>↻ 換人再說一次</button>
+          <button type="button" data-metaphor-new>抽下一句 →</button>
+        </div>
       </div>`;
     const reading = desk.querySelector(".metaphor-words");
     const note = desk.querySelector(".metaphor-card-note");
@@ -23,10 +33,37 @@
       cards.forEach((card, slot) => card.classList.toggle("is-word-in-focus", slot === index));
     });
     reading.children[1].click();
-    const prompt = desk.querySelector(".discussion-prompt");
     const choices = desk.querySelector(".discussion-choices");
-    setChoices(choices, ["舉例", "找反例", "補上條件"], (index) => { prompt.textContent = steps[index]; });
-    choices.firstElementChild.click();
+    const title = desk.querySelector(".metaphor-phase-title");
+    const prompt = desk.querySelector(".discussion-prompt");
+    const next = desk.querySelector("[data-metaphor-next]");
+    const back = desk.querySelector("[data-metaphor-back]");
+    const labels = ["舉例", "找反例", "補上條件"];
+    const icons = ["✦", "↔", "✓", "✧"];
+    function showPhase(index, moveFocus = false) {
+      phase = index;
+      desk.dataset.metaphorPhase = String(phase);
+      title.textContent = phase === 3 ? "這句話更清楚了" : labels[phase];
+      prompt.textContent = phase === 3 ? "換人挑戰同一句，或抽出新的命題。" : steps[phase];
+      desk.querySelector(".metaphor-phase-art span").textContent = icons[phase];
+      [...choices.children].forEach((button, slot) => {
+        button.setAttribute("aria-pressed", String(slot === phase));
+        button.classList.toggle("is-complete", slot < phase);
+        if (slot === phase) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+      back.disabled = phase === 0;
+      next.hidden = phase === 3;
+      next.textContent = ["交給另一人找反例 →", "修正這句話 →", "完成這一輪 ✓"][phase] || "";
+      desk.querySelector(".metaphor-finish").hidden = phase !== 3;
+      if (moveFocus) title.focus({ preventScroll: true });
+    }
+    setChoices(choices, labels, (index) => showPhase(index));
+    back.addEventListener("click", () => showPhase(Math.max(0, phase - 1), true));
+    next.addEventListener("click", () => showPhase(Math.min(3, phase + 1), true));
+    desk.querySelector("[data-metaphor-retry]").addEventListener("click", () => showPhase(0, true));
+    desk.querySelector("[data-metaphor-new]").addEventListener("click", () => document.querySelector('[data-discussion-link="setup"]').click());
+    showPhase(0);
   }
   tables["metaphor-compass"] = render;
 })();
