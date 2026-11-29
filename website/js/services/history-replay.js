@@ -31,7 +31,9 @@
 
     function cardsForEntry(entry) {
       return (entry?.cards || []).map((card) => {
-        const sameName = options.cardsFrom(card.deckId).filter((candidate) => candidate.name === card.name);
+        // Older rounds identify this renamed profession by its original display name.
+        const name = card.deckId === "roles" && card.name === "老師" ? "學習策劃員" : card.name;
+        const sameName = options.cardsFrom(card.deckId).filter((candidate) => candidate.name === name);
         const found = sameName.find((candidate) => candidate.rarity === card.rarity) || sameName[0];
         const base = found || options.normalizeCard({ ...card, lore: "", hooks: [] }, card.deckId);
         return {

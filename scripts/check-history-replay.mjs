@@ -35,7 +35,7 @@ const members = [
 const pools = {
   worlds: [environment],
   items: members.filter((value) => value.deckId === "items"),
-  roles: members.filter((value) => value.deckId === "roles"),
+  roles: [...members.filter((value) => value.deckId === "roles"), card("學習策劃員", "roles")],
   creatures: members.filter((value) => value.deckId === "creatures"),
   summons: members.filter((value) => value.deckId === "summons"),
   missions: [card("治理城市", "missions")],
@@ -116,6 +116,10 @@ assert.equal(incompleteSummonReplay.stage, null);
 const growth = { name: "成長", deckId: "concepts" };
 assert.equal(replay.cardsForEntry({ cards: [{ ...growth, rarity: "需求" }] })[0].rarity, "需求");
 assert.equal(replay.cardsForEntry({ cards: [growth] })[0].rarity, "概念");
+
+const oldProfession = { name: "老師", deckId: "roles", rarity: "A", hooks: ["原本的提問"] };
+const [profession] = replay.cardsForEntry({ cards: [oldProfession] });
+assert.deepEqual([cardKey(profession), profession.lore, profession.hooks[0], oldProfession.name], ["roles::A::學習策劃員", "學習策劃員 lore", "原本的提問", "老師"]);
 
 const saved = new Map();
 let denyWrites = false;

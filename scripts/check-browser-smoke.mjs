@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 
 const root = resolve(import.meta.dirname, "..");
 const port = 5189;
+const siteOrigin = (process.env.DEBATEVISION_TEST_ORIGIN || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const modes = ["item-survival", "reality-summon", "sales-command", "metaphor-compass", "importance-duel", "where-am-i", "debate-board", "card-dictionary"];
 const drawModes = new Set(modes.slice(0, 5));
 const sizes = [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }];
@@ -106,7 +107,7 @@ async function stopChrome(chrome) {
 async function run() {
   const chromePath = await findChrome();
   const profile = await mkdtemp(join(tmpdir(), "debatevision-smoke-"));
-  const server = serve();
+  const server = process.env.DEBATEVISION_TEST_ORIGIN ? null : serve();
   const chrome = spawn(chromePath, ["--headless=new", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`, "--remote-debugging-port=9229", "about:blank"], { stdio: "ignore" });
   let cdp;
   try {
@@ -545,7 +546,7 @@ async function run() {
     };
     for (const size of sizes) {
       await cdp.call("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: size.width <= 560 });
-      const base = `http://127.0.0.1:${port}/website/`;
+      const base = `${siteOrigin}/website/`;
       await cdp.call("Page.navigate", { url: base });
       await waitFor(() => evaluate("document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
       if (size.width <= 560) {
@@ -571,8 +572,11 @@ async function run() {
         const lobby = await evaluate(`(() => {
           const atlas = document.querySelector(".tabletop-atlas").getBoundingClientRect();
           const hero = document.querySelector("#scenePreview").getBoundingClientRect();
+          const art = document.querySelector(".scene-preview-image").getBoundingClientRect();
           return atlas.left < hero.left && document.querySelector(".desktop-game").offsetWidth === 0
-            && getComputedStyle(document.querySelector(".scene-preview-image")).objectFit === "contain";
+            && getComputedStyle(document.querySelector(".scene-preview-image")).objectFit === "cover"
+            && art.width >= hero.width && art.height >= hero.height
+            && getComputedStyle(document.querySelector("#scenePreview")).overflow === "hidden";
         })()`);
         if (!lobby) issues.push(`${size.width}: lobby layout or visibility`);
         await evaluate("document.querySelector('[data-mode=card-dictionary]').click()");
@@ -674,7 +678,7 @@ async function run() {
         })()`);
         if (!pinned) issues.push("1280x800 pinned replay after reload did not restore the round");
       }
-      await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/?edit=1` });
+      await cdp.call("Page.navigate", { url: `${siteOrigin}/website/?edit=1` });
       await waitFor(async () => evaluate("document.readyState === 'complete' && Boolean(window.DEBATE_MODES)") );
       const editor = await evaluate(`(() => {
         const panel = document.querySelector("#imageEditorPanel");
@@ -912,14 +916,14 @@ async function run() {
         }
       }
     }
-    for (const mode of ["item-survival", "metaphor-compass", "importance-duel"]) {
-      await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/play/${mode}/?smoke-legacy-renderer=1` });
+    for (const mode of (process.env.DEBATEVISION_TEST_ORIGIN ? [] : ["item-survival", "metaphor-compass", "importance-duel"])) {
+      await cdp.call("Page.navigate", { url: `${siteOrigin}/website/play/${mode}/?smoke-legacy-renderer=1` });
       await waitFor(() => evaluate(`document.body.dataset.discussionScreen === "setup" && Boolean(window.DebateVisionDiscussionTables?.["${mode}"])`));
       await evaluate('document.querySelector("[data-scene-draw], #drawButton").click()');
       await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))'));
     }
     await cdp.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-    await cdp.call("Page.navigate", { url: `http://127.0.0.1:${port}/website/play/importance-duel/` });
+    await cdp.call("Page.navigate", { url: `${siteOrigin}/website/play/importance-duel/` });
     await waitFor(() => evaluate('document.readyState === "complete" && Boolean(document.querySelector("[data-scene-draw]")) && Boolean(window.DebateVisionMobileApi)'));
     const recoveryProblems = await evaluate(`(${checkSceneFailureRecovery.toString()})()`);
     for (const problem of recoveryProblems || []) issues.push(`390x844 ${problem}`);
@@ -933,7 +937,7 @@ async function run() {
     if (issues.length) throw new Error(`瀏覽器 smoke 失敗：\n- ${issues.join("\n- ")}`);
     console.log(`瀏覽器 smoke 通過：${sizes.length} 個尺寸 × ${modes.length} 個活動。`);
   } finally {
-    cdp?.close(); await stopChrome(chrome); server.close(); await rm(profile, { recursive: true, force: true });
+    cdp?.close(); await stopChrome(chrome); server?.close(); await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }
 
