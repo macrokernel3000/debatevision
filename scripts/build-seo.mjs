@@ -167,38 +167,35 @@ function modePage(mode, seo, allPages) {
 
 function summonRoom() {
   return `<div class="summon-room" id="summon-room" hidden>
-    <section class="summon-missions" data-summon-view="mission" aria-labelledby="summon-missions-title" tabindex="-1">
-      <div class="summon-heading"><span>01 / 現實任務書</span><h2 id="summon-missions-title">你想接下哪個挑戰？</h2><p>左右各有一張任務。選一張前往祭壇，或翻頁看下一組。</p></div>
+    <section class="summon-missions" data-summon-view="mission" aria-label="現實任務書" tabindex="-1">
+      <div class="summon-altar">
+        <div class="summon-altar-art" aria-hidden="true"><span></span></div>
+        <fieldset class="summon-settings">
+          <legend class="sr-only">召喚設定</legend>
+          <div class="summon-types" role="group" aria-label="召喚類型，可複選">
+            <button type="button" data-summon-type="異族" aria-pressed="true"><span aria-hidden="true">◈</span> 異族</button>
+            <button type="button" data-summon-type="超能" aria-pressed="true"><span aria-hidden="true">✦</span> 超能</button>
+            <button type="button" data-summon-type="特職" aria-pressed="true"><span aria-hidden="true">♜</span> 特職</button>
+          </div>
+          <label class="summon-count">張數 <select aria-label="召喚數量">${[1, 2, 3, 4, 5, 6].map((count) => `<option value="${count}">${count} 張</option>`).join("")}</select></label>
+        </fieldset>
+      </div>
       <div class="summon-deck-controls">
         <div class="summon-pagination">
           <button type="button" data-summon-step="-1" aria-label="向左翻到前一頁">←</button>
           <span class="summon-position" aria-live="polite"></span>
           <button type="button" data-summon-step="1" aria-label="向右翻到下一頁">→</button>
         </div>
-        <button class="summon-secondary" type="button" data-summon-random>⤨ 隨機任務</button>
+        <button class="summon-primary" type="button" data-summon-random aria-label="隨機任務並召喚">⤨ 隨機任務</button>
       </div>
       <div class="summon-deck-frame">
         <div class="summon-mission-book" tabindex="0" role="region" aria-label="現實任務書，可左右滑動或使用方向鍵"></div>
       </div>
-    </section>
-    <section class="summon-altar" data-summon-view="altar" aria-labelledby="summon-altar-title" tabindex="-1">
-      <div class="summon-altar-art" aria-hidden="true"><span></span></div>
-      <div class="summon-altar-copy">
-        <div class="summon-heading"><span>02 / 召喚祭壇</span><h2 id="summon-altar-title">選擇召喚陣容</h2></div>
-        <div class="summon-contract"><p><span>本輪任務</span><strong>尚未接受任務</strong></p><button type="button" data-summon-page-link="mission">← 換任務</button></div>
-        <details class="summon-challenges" hidden><summary>查看任務的進階條件</summary><ol></ol></details>
-        <fieldset class="summon-settings">
-          <legend class="sr-only">召喚設定</legend>
-          <label class="summon-count">召喚數量 <select aria-label="召喚數量">${[1, 2, 3, 4, 5, 6].map((count) => `<option value="${count}">${count} 張</option>`).join("")}</select></label>
-          <div class="summon-types" role="group" aria-label="召喚類型">
-            <button type="button" data-summon-type="異族" aria-pressed="true"><span aria-hidden="true">◈</span> 異族<small>奇幻族群</small></button>
-            <button type="button" data-summon-type="超能" aria-pressed="true"><span aria-hidden="true">✦</span> 超能<small>特殊能力</small></button>
-            <button type="button" data-summon-type="特職" aria-pressed="true"><span aria-hidden="true">♜</span> 特職<small>專門職業</small></button>
-          </div>
-          <div class="summon-altar-actions"><button class="summon-primary" type="button" data-summon-draw disabled>✦ 啟動召喚</button><button class="summon-secondary" type="button" data-summon-reset>補回召喚牌</button></div>
-        </fieldset>
-        <p class="summon-status" role="status">先在上方接受一項任務。</p>
+      <div class="summon-pool">
+        <p class="summon-status" role="status"></p>
+        <button type="button" data-summon-reset>補回召喚牌</button>
       </div>
+      <details class="summon-challenges" hidden><summary>查看進階條件</summary><ol></ol></details>
     </section>
   </div>`;
 }
@@ -311,16 +308,15 @@ function playPage(template, mode, seo) {
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}" data-room-template="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-flow" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=mission-draw" />\n  </head>');
     html = html.replace('<div class="play-room-guide">', `<nav class="summon-journey" aria-label="現實召喚進度" hidden>
-        <button type="button" data-summon-page-link="mission"><span>01</span> 任務書</button>
-        <button type="button" data-summon-page-link="altar"><span>02</span> 祭壇</button>
-        <button type="button" data-summon-page-link="result"><span>03</span> 結果與紀錄</button>
+        <button type="button" data-summon-page-link="mission">任務書</button>
+        <button type="button" data-summon-page-link="result">召喚結果</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
     html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
     html = replaceRequired(html, /(<section class="history-panel"[^>]*>)/, '$1\n        <p class="summon-empty-result" hidden>完成召喚後，結果會出現在紀錄上方。</p>', "召喚紀錄");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=cards-first"></script>\n    <script src="./js/standalone/summon-room.js?v=round-flow"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=cards-first"></script>\n    <script src="./js/standalone/summon-room.js?v=mission-draw"></script>\n  </body>');
   }
   if (mode.id === "sales-command") {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=round-history" />\n  </head>');

@@ -17,24 +17,25 @@ body[data-summon-ready] #play-room :is(.play-room-art, .play-room-intro, .play-r
 body[data-summon-ready] #play-room :is(.play-room-back, .play-room-actions) { margin: 0; }
 body[data-summon-ready] #play-room h1 { font-size: clamp(1.23rem, 3.7vw, 2rem); }
 body[data-summon-ready] #tabletopSetup:not([hidden]) { display: block; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body[data-summon-page="mission"] .activity-room-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; width: min(100%, 980px); margin-inline: auto; }
+body[data-summon-ready] .activity-room-tools .play-room-guide { grid-column: 1; grid-row: 1; margin: 0; }
+body[data-summon-ready] .activity-room-tools .floating-timer { grid-column: 2; grid-row: 1; }
 body[data-summon-ready]:not([data-summon-page="mission"]) .play-room-guide,
-body[data-summon-ready]:not([data-summon-page="altar"]) .library-band,
+body[data-summon-ready]:not([data-summon-page="mission"]) .library-band,
 body[data-summon-ready]:not([data-summon-page="result"]) #tabletopPlay,
 body[data-summon-ready]:not([data-summon-page="result"]) .history-panel,
 body[data-summon-page="result"] .activity-room-tools,
 body[data-summon-ready][data-summon-page="result"] #tabletopSetup { display: none; }
 body[data-summon-page="result"] .history-panel:not([hidden]) { display: block; }
-body[data-summon-ready] #tabletopSetup:focus-visible, .summon-altar:focus-visible { outline: 2px solid #a47a45; outline-offset: 4px; }
+body[data-summon-ready] #tabletopSetup:focus-visible, .summon-missions:focus-visible { outline: 2px solid #a47a45; outline-offset: 4px; }
 body[data-summon-ready] #tabletopSetup > :not(.summon-room),
 body[data-summon-ready] :is([data-reel-mission-lock], [data-generic-result-lock="stage"], #mobileResultActions, #reel) { display: none; }
 body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[hidden] { display: none !important; }
 
-.summon-journey { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 10px; padding: 5px; border-radius: 10px; background: #211b2b; }
+.summon-journey { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 10px; padding: 5px; border-radius: 10px; background: #211b2b; }
 .summon-journey[hidden] { display: none; }
 .summon-journey button { min-height: 44px; padding: 3px; border: 1px solid #a784585b; border-radius: 6px; background: #392b41; color: var(--summon-text); font: inherit; font-weight: 800; cursor: pointer; }
 .summon-journey button[aria-current="step"] { background: #f0d397; color: #302024; }
-.summon-journey button:disabled { color: #c9b8cb; opacity: .68; cursor: default; }
-.summon-journey button span { margin-right: 3px; font-size: .7rem; }
 
 .summon-room {
   display: block;
@@ -45,7 +46,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-room[hidden] { display: none; }
 .summon-room :is(button, select):focus-visible,
 .summon-mission-book:focus-visible, .summon-back:focus-visible { outline: 2px solid var(--summon-gold); outline-offset: 3px; }
-.summon-missions, .summon-altar {
+.summon-missions {
   min-width: 0;
   border: 1px solid var(--summon-line);
   border-radius: 16px;
@@ -53,10 +54,6 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
   box-shadow: 0 12px 27px #21122620;
 }
 .summon-missions { padding: clamp(12px, 1.8vw, 23px); scroll-margin-top: 18px; }
-.summon-heading { margin-bottom: 13px; }
-.summon-heading span { display: block; margin-bottom: 5px; color: var(--summon-gold); font-size: .74rem; letter-spacing: .13em; font-weight: 800; }
-.summon-heading h2 { margin: 0; color: var(--summon-text); font-size: clamp(1.22rem, 2.3vw, 1.9rem); line-height: 1.23; }
-.summon-heading p { margin: 6px 0 0; color: var(--summon-muted); font-size: .88rem; line-height: 1.55; }
 .summon-deck-frame {
   padding: 6px 6px 10px;
   overflow: clip;
@@ -123,7 +120,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-page-leaf > .summon-mission-card { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 4px; box-shadow: 0 0 13px #21152042; }
 .summon-page-leaf > :last-child { transform: rotateY(180deg); }
 .summon-mission-id { margin: 0 0 3px; color: #795033; font-size: .73rem; font-weight: 850; letter-spacing: .12em; }
-.summon-mission-card.is-accepted .summon-mission-id::after { content: "已接受"; margin-left: 8px; color: #773632; letter-spacing: 0; }
+.summon-mission-card.is-accepted .summon-mission-id::after { content: "已選"; margin-left: 8px; color: #773632; letter-spacing: 0; }
 .summon-mission-copy h3 { margin: 0 0 5px; font-size: clamp(1.18rem, 2vw, 1.55rem); color: #302024; line-height: 1.25; }
 .summon-mission-description { margin: 0; font-size: .92rem; line-height: 1.62; }
 .summon-mission-tag { margin: 8px 0 0; color: #744b34; font-size: .74rem; font-weight: 800; }
@@ -144,6 +141,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
   cursor: pointer;
 }
 .summon-pagination button { min-width: 44px; }
+.summon-deck-controls [data-summon-random] { min-width: min(148px, 42%); font-size: 1rem; }
 .summon-room button:hover:not(:disabled), .summon-back:hover:not(:disabled), .summon-role-choice:hover:not(:disabled) { background: #554054; }
 .summon-room button:disabled { opacity: .55; cursor: default; }
 :is(.summon-room, .summon-turn) .summon-primary { border-color: #f2c879; background: linear-gradient(180deg, #ffe5ac, #e5aa5b); color: #2c1a17; }
@@ -151,12 +149,11 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-mission-copy button { align-self: start; margin: auto 0 0; }
 .summon-mission-copy > :is(.summon-mission-description, .summon-mission-tag) { padding-bottom: 7px; }
 .summon-mission-card.is-accepted .summon-mission-copy { box-shadow: inset 0 -3px #b57239; }
-.summon-altar { overflow: hidden; scroll-margin-top: 18px; }
+.summon-altar { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 12px; border: 1px solid var(--summon-line); border-radius: 9px; background: #291a21; }
 .summon-altar-art {
-  position: relative;
-  aspect-ratio: 2.4;
-  overflow: hidden;
-  border-bottom: 1px solid var(--summon-line);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background: #291a21 url("../../../assets/backgrounds/banners/reality-summon-altar.webp") 55% 49% / cover no-repeat;
 }
 .summon-altar-art span {
@@ -168,28 +165,22 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 }
 .summon-altar.is-summoning .summon-altar-art span { animation: summon-glow 620ms ease-in-out both; }
 @keyframes summon-glow { 0%, 100% { opacity: 0; } 58% { opacity: 1; } }
-.summon-altar-copy { padding: clamp(12px, 1.8vw, 22px); }
-.summon-contract { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 11px; padding: 5px 6px 5px 10px; border: 1px solid #ba90615c; border-radius: 7px; background: #302237; }
-.summon-contract p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; margin: 0; }
-.summon-contract button { flex: 0 0 auto; }
-.summon-contract span { color: var(--summon-gold); font-size: .78rem; }
-.summon-contract strong { color: var(--summon-text); }
 .summon-challenges { margin-bottom: 11px; border: 1px solid #ba90615c; border-radius: 7px; font-size: .86rem; color: var(--summon-muted); }
 .summon-challenges summary { display: list-item; min-height: 44px; padding: 10px; color: var(--summon-gold); font-weight: 800; cursor: pointer; }
 .summon-challenges ol { margin: 0 10px 11px; padding-left: 24px; line-height: 1.65; }
-.summon-settings { min-width: 0; margin: 0; padding: 0; border: 0; }
-.summon-count { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 10px; font-weight: 800; }
+.summon-settings { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; min-width: 0; margin: 0; padding: clamp(10px, 2vw, 24px); border: 0; background: linear-gradient(100deg, #211728e8 10%, #281b2890 58%, transparent); }
+.summon-count { display: flex; align-items: center; gap: 8px; color: #fff3db; font-weight: 800; text-shadow: 0 1px 4px #170d1c; }
 .summon-count select { min-width: 86px; min-height: 44px; padding: 5px 9px; border: 1px solid var(--summon-line); border-radius: 8px; background: #f6e8cf; color: #312227; font: inherit; }
-.summon-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 11px; }
-.summon-types button { min-width: 0; padding-inline: 5px; color: var(--summon-muted); }
+.summon-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.summon-types button { min-width: 0; padding-inline: clamp(8px, 2vw, 24px); color: var(--summon-muted); }
 .summon-types button[aria-pressed="true"] { border-color: #e6ba76; background: #513647; color: #fff2cf; box-shadow: inset 0 -2px 0 #b67e4b; }
 .summon-types button span { color: var(--summon-gold); }
 .summon-types button[data-summon-type="超能"] span { color: #d7b5ff; }
 .summon-types button[data-summon-type="特職"] span { color: #f6be93; }
-.summon-types small { display: block; margin-top: 2px; font-size: .69rem; font-weight: 600; }
-.summon-altar-actions { display: flex; gap: 7px; flex-wrap: wrap; }
-.summon-altar-actions > .summon-primary { flex: 1 1 140px; }
-.summon-status { min-height: 1.4em; margin: 8px 0 0; color: var(--summon-muted); font-size: .82rem; line-height: 1.5; }
+.summon-pool { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }
+.summon-pool button { flex-shrink: 0; }
+.summon-status, .summon-result-status { margin: 0; color: var(--summon-muted); font-size: .88rem; line-height: 1.5; }
+.summon-result-status:not(:empty) { margin-block: 8px; }
 body[data-summon-ready] .desktop-game .cards-zone { margin-top: 14px; border: 1px solid var(--summon-line); background: linear-gradient(135deg, #261e2e, #16121d); }
 body[data-summon-ready] .cards-zone .section-head :is(h2, .eyebrow) { color: var(--summon-text); }
 .summon-result-links { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
@@ -285,13 +276,6 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   @keyframes summon-card-reveal { from { opacity: .12; translate: 0 11px; } to { opacity: 1; translate: 0; } }
 }
 
-@media (min-width: 901px) {
-  .summon-altar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); }
-  .summon-altar-art { aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--summon-line); }
-}
-@media (max-width: 900px) {
-  .summon-altar-art { max-height: 270px; }
-}
 @media (min-width: 561px) {
   body[data-summon-ready] .combo-board {
     grid-template-columns: minmax(190px, .78fr) minmax(0, 1.22fr);
@@ -303,6 +287,9 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   .summon-turn { grid-area: turn; }
   body[data-summon-ready] .summon-roster .combo-results { flex-wrap: wrap; }
 }
+@media (min-width: 901px) and (max-height: 850px) {
+  .summon-mission-image { height: clamp(130px, 20vh, 170px); }
+}
 @media (max-width: 560px) {
   .summon-journey button { font-size: .82rem; }
   .summon-mission-image { height: clamp(68px, 22vw, 114px); }
@@ -310,34 +297,25 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   .summon-mission-copy h3 { font-size: clamp(.99rem, 4.2vw, 1.2rem); }
   .summon-mission-description { font-size: .85rem; }
   .summon-mission-copy button { align-self: stretch; padding-inline: 3px; }
-  .summon-altar, .summon-missions { scroll-margin-top: 72px; }
-  .summon-altar-art { aspect-ratio: 1.85; background-image: url("../../../assets/backgrounds/banners/reality-summon-altar-mobile.webp"); }
+  .summon-missions { scroll-margin-top: 72px; }
+  .summon-altar-art { background-image: url("../../../assets/backgrounds/banners/reality-summon-altar-mobile.webp"); }
+  .summon-settings { justify-content: space-between; gap: 6px; padding: 8px; }
+  .summon-types { flex: 1; gap: 4px; }
+  .summon-types button { padding-inline: 4px; white-space: nowrap; }
+  .summon-count { flex-wrap: wrap; gap: 4px; font-size: .83rem; }
+  .summon-count select { min-width: 56px; }
+  body[data-summon-page="mission"] .activity-room-tools:has(.floating-timer:not(.is-collapsed)) { grid-template-columns: 1fr; }
+  body[data-summon-page="mission"] .activity-room-tools .floating-timer:not(.is-collapsed) { grid-column: 1; grid-row: 2; }
   body[data-summon-ready] .cards-zone .section-head { flex-wrap: wrap; gap: 8px; }
   body[data-summon-ready] .cards-zone .floating-timer { margin-left: auto; }
   .summon-result-links { flex: 0 0 100%; justify-content: start; margin: 0; }
   body[data-summon-ready] .history-recent-column { order: -2; }
   body[data-summon-ready] .history-panel { scroll-margin-top: 76px; }
+  body[data-summon-ready] .summon-roster { grid-row: 1; }
   body[data-summon-ready] .summon-roster .combo-results > .battle-card { width: clamp(124px, 40vw, 152px); }
 }
-@media (max-width: 560px) and (max-height: 740px) {
-  .summon-altar { position: relative; isolation: isolate; }
-  .summon-altar-art {
-    position: absolute;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 74px;
-    aspect-ratio: auto;
-    border: 0;
-    mask-image: linear-gradient(#000, transparent);
-  }
-  .summon-altar-art::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, #241c2db8, transparent 72%);
-    content: "";
-  }
-  .summon-altar-copy { position: relative; }
-  .summon-altar .summon-heading > span { display: none; }
+@media (max-width: 360px) {
+  .summon-types button span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .summon-altar.is-summoning .summon-altar-art span { animation: none; }

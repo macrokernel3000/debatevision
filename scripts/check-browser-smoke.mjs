@@ -139,149 +139,147 @@ async function run() {
         await cdp.call("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: point.x - 250, y: point.y }] });
         await cdp.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
         await cdp.call("Emulation.setTouchEmulationEnabled", { enabled: false });
-        try { await waitFor(() => evaluate('!document.querySelector(".summon-position").textContent.startsWith("01") && document.querySelector(".summon-mission-book").getAttribute("aria-busy") === "false"')); }
-        catch { return "touch swipe did not turn the mission book"; }
-      } else {
-        await evaluate('document.querySelector(\'[data-summon-step="1"]\').click()');
-        await waitFor(() => evaluate('document.querySelector(".summon-mission-book").getAttribute("aria-busy") === "false"'));
-      }
+      } else await evaluate('document.querySelector(\'[data-summon-step="1"]\').click()');
+      try { await waitFor(() => evaluate('!document.querySelector(".summon-position").textContent.startsWith("01") && document.querySelector(".summon-mission-book").getAttribute("aria-busy") === "false"')); }
+      catch { return "mission book did not turn"; }
       const roundsProblem = await evaluate(`(async () => {
         const q = (selector) => document.querySelector(selector);
-        const chosen = () => q(".summon-contract strong").textContent;
+        const chosen = () => window.DEBATE_SUMMON_ROOM.mission?.name;
         const cards = () => [...document.querySelectorAll("#cardGrid .combo-results .battle-card")];
-        const pause = () => new Promise((resolve) => setTimeout(resolve, 740));
-        const visible = (selector) => Boolean(q(selector)?.getBoundingClientRect().width);
+        const records = () => JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")["reality-summon"] || [];
+        const until = async (test) => {
+          for (let attempt = 0; attempt < 100; attempt++) {
+            if (test()) return;
+            await new Promise((resolve) => setTimeout(resolve, 60));
+          }
+          throw new Error("summon operation timed out");
+        };
         const onPage = (page) => location.hash === "#" + page && document.body.dataset.summonPage === page;
         const navigate = (page) => q('.summon-journey [data-summon-page-link="' + page + '"]').click();
-        const position = q(".summon-position");
-        if (!position || position.textContent.startsWith("01")) return "mission book did not advance";
+        const count = q(".summon-count select");
         const book = q(".summon-mission-book");
         const shown = () => [...book.querySelectorAll(".summon-spread [data-mission]")];
-        if (shown().length !== 2 || shown()[0].dataset.mission === shown()[1].dataset.mission) return "mission spread did not show two distinct cards";
+        if (shown().length !== 2 || chosen() !== shown()[0].dataset.mission) return "turning the book did not preselect the left mission";
+        if (q(".summon-types").getBoundingClientRect().bottom > book.getBoundingClientRect().top) return "summon types are not above the book";
+        if (q(".summon-missions").textContent.includes("你想接下哪個挑戰")) return "conversational task heading remains";
+        if (document.querySelectorAll('.summon-journey [data-summon-page-link]').length !== 2) return "summon still requires three navigation screens";
         const mission = shown()[1].dataset.mission;
-        q('[data-summon-step="-1"]').click();
-        await pause();
-        if (!position.textContent.startsWith("01")) return "backward page turn did not return to the first mission";
-        q('[data-summon-step="1"]').click();
-        await pause();
-        shown()[1].querySelector("[data-summon-accept]").click();
-        if (chosen() !== mission) return "wrong mission accepted";
-        if (!onPage("altar") || visible(".summon-missions") || visible("#tabletopPlay") || scrollY > 2) return "altar did not open as a separate view at the top";
-        const challenges = q(".summon-challenges");
-        challenges.querySelector("summary").click();
-        if (challenges.hidden || !challenges.open || challenges.querySelectorAll("li").length !== 3) return "mission challenge stages did not open";
-        challenges.querySelector("summary").click();
-        const count = q(".summon-count select");
         count.value = "2";
         count.dispatchEvent(new Event("change", { bubbles: true }));
-        q('[data-summon-type="特職"]').click();
-        q('[data-summon-type="超能"]').click();
+        for (const type of ["特職", "超能"]) q('[data-summon-type="' + type + '"]').click();
         q('[data-summon-type="異族"]').click();
-        if (q('[data-summon-type="異族"]').getAttribute("aria-pressed") !== "true") return "summon allowed an empty category selection";
-        q("[data-summon-draw]").click();
-        await pause();
-        if (!onPage("result") || visible("#tabletopSetup") || !visible(".history-panel") || scrollY > 2) return "summon results and history did not open together";
-        if (q(".history-panel").getBoundingClientRect().top < q("#tabletopPlay").getBoundingClientRect().bottom) return "history did not sit below the summon results";
-        const image = q(".mobile-stage-lane .card-art img");
-        const art = image?.parentElement.getBoundingClientRect();
-        const photo = image?.getBoundingClientRect();
-        if (!art?.height || !photo?.height || Math.abs(photo.top - art.top) > 1 || photo.bottom < art.bottom - 1 || getComputedStyle(image).transform !== "none") return "mission artwork did not fill the result banner";
-        if (cards().length !== 2 || cards().some((card) => card.dataset.rarity !== "異族")) return "summon count or category mismatched";
-        const first = cards()[0].dataset.cardKey;
+        if (q('[data-summon-type="異族"]').getAttribute("aria-pressed") !== "true") return "summon allowed no selected type";
+        const before = new Set(records().map((entry) => entry.id));
+        const beforeId = records()[0]?.id;
+        const accept = shown()[1].querySelector("[data-summon-accept]");
+        accept.click();
+        accept.click();
+        await until(() => onPage("result") && cards().length === 2 && records()[0]?.id !== beforeId);
+        if (records().filter((entry) => !before.has(entry.id)).length !== 1 || chosen() !== mission || cards().some((card) => card.dataset.rarity !== "異族")) return "one-click summon chose the wrong mission or type";
+        if (!q("#tabletopSetup").hidden && q("#tabletopSetup").checkVisibility()) return "mission setup remained visible after the draw";
         const lock = '[data-generic-result-lock="card-0"]';
+        const first = cards()[0].dataset.cardKey;
         q(lock).click();
-        q('.summon-result-links [data-summon-page-link="altar"]').click();
-        if (!onPage("altar") || count.value !== "2") return "returning to the altar lost the summon setup";
+        const previousId = records()[0].id;
+        q("[data-summon-again]").click();
+        q("[data-summon-again]").click();
+        await until(() => onPage("result") && records()[0].id !== previousId);
+        if (records().filter((entry) => !before.has(entry.id)).length !== 2 || chosen() !== mission || cards()[0].dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "direct resummon lost its task, lock or duplicate-click guard";
+        navigate("mission");
         count.value = "3";
         count.dispatchEvent(new Event("change", { bubbles: true }));
         q("[data-summon-draw]").click();
-        await pause();
-        if (chosen() !== mission || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "summon did not retain mission and lock";
-        if (cards().length !== 3) return "second summon did not produce three cards";
-        if (!visible(".summon-brief-text") || !q(".summon-brief-text").textContent.trim()) return "mission brief was absent at the table";
-        const speak = q("[data-summon-turn-next]");
-        if (!speak?.disabled) return "the table advanced without a role choice";
+        await until(() => onPage("result") && cards().length === 3);
+        if (chosen() !== mission || cards()[0].dataset.cardKey !== first) return "editing cast size changed the mission or locked role";
         q("[data-summon-role]").click();
-        speak.click();
-        if (q(".summon-turn-steps [aria-current]").textContent !== "追問") return "the table did not pass to the challenger";
-        if (matchMedia("(max-width: 560px)").matches) {
+        q("[data-summon-turn-next]").click();
+        if (q(".summon-turn-steps [aria-current]").textContent !== "追問") return "speaking flow did not advance";
+        if (matchMedia("(max-width:560px)").matches) {
           const entries = history.length;
           q('[data-mobile-nav="history"]').click();
-          if (!onPage("result") || document.activeElement !== q(".history-panel") || history.length !== entries) return "history shortcut did not jump within the results";
+          if (document.activeElement !== q(".history-panel") || history.length !== entries) return "history shortcut changed the round";
         }
+        const pinnedKey = q('[data-history-index="1"]').dataset.historyKey;
         q('[data-history-pin-index="1"]').click();
-        await pause();
+        await until(() => q('[data-pinned-history-index="0"]')?.dataset.historyKey === pinnedKey);
         q('[data-pinned-history-index="0"]').click();
-        if (!onPage("result") || cards().length !== 2 || cards()[0]?.dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "pinned round did not restore its cards and lock";
+        await until(() => onPage("result") && cards().length === 2);
+        if (cards()[0].dataset.cardKey !== first || q(lock).getAttribute("aria-pressed") !== "true") return "pinned replay lost its role or lock";
         return "";
       })()`, true);
       if (roundsProblem) return roundsProblem;
       const { currentIndex, entries } = await cdp.call("Page.getNavigationHistory");
-      for (const [offset, hash, count] of [[-1, "result", 3], [0, "result", 2]]) {
+      for (const [offset, count] of [[-1, 3], [0, 2]]) {
         const target = entries[currentIndex + offset];
-        if (!target?.url.endsWith("#" + hash)) return `summon browser history expected #${hash} at offset ${offset}, found ${target?.url || "no entry"}`;
+        if (!target?.url.endsWith("#result")) return "summon did not create a browser entry for each round";
         await cdp.call("Page.navigateToHistoryEntry", { entryId: target.id });
-        try {
-          await waitFor(() => evaluate(`document.body.dataset.summonPage === "${hash}" && location.hash === "#${hash}"
-            ${count ? '&& document.querySelectorAll("#cardGrid .combo-results .battle-card").length === ' + count : ""}`));
-        } catch { return "summon browser navigation did not restore the requested round"; }
-        if (count && await evaluate('document.querySelector(".summon-turn-steps [aria-current]").textContent') !== (count === 3 ? "追問" : "提案")) {
-          return "summon browser navigation restored the wrong speaking step";
-        }
+        await waitFor(() => evaluate(`location.hash === "#result" && document.querySelectorAll("#cardGrid .combo-results .battle-card").length === ${count}`));
+        if (await evaluate('document.querySelector(".summon-turn-steps [aria-current]").textContent') !== (count === 3 ? "追問" : "提案")) return "browser navigation restored the wrong speaking phase";
       }
       return evaluate(`(async () => {
         const q = (selector) => document.querySelector(selector);
-        const chosen = () => q(".summon-contract strong").textContent;
+        const chosen = () => window.DEBATE_SUMMON_ROOM.mission?.name;
         const cards = () => [...document.querySelectorAll("#cardGrid .combo-results .battle-card")];
+        const records = () => JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")["reality-summon"] || [];
+        const until = async (test) => {
+          for (let attempt = 0; attempt < 100; attempt++) {
+            if (test()) return;
+            await new Promise((resolve) => setTimeout(resolve, 60));
+          }
+          throw new Error("summon operation timed out");
+        };
+        const navigate = (page) => q('.summon-journey [data-summon-page-link="' + page + '"]').click();
         const book = q(".summon-mission-book");
         const count = q(".summon-count select");
-        const navigate = (page) => q('.summon-journey [data-summon-page-link="' + page + '"]').click();
         const previous = chosen();
         navigate("mission");
-        let leaves = 0;
-        const observer = new MutationObserver((changes) => {
-          for (const change of changes) leaves += [...change.addedNodes].filter((node) => node.classList?.contains("summon-page-leaf")).length;
-        });
-        observer.observe(book, { childList: true });
+        const previousId = records()[0].id;
         const random = q("[data-summon-random]");
         random.click();
-        if (previous !== chosen() || !q("[data-summon-accept]").disabled || !random.disabled) return "random mission accepted before the turn finished";
+        if (!random.disabled) return "random draw remained enabled while busy";
         random.click();
-        for (let i = 0; i < 20 && book.getAttribute("aria-busy") === "true"; i++) await new Promise((resolve) => setTimeout(resolve, 100));
-        observer.disconnect();
-        const accepted = [...book.querySelectorAll(".summon-spread .is-accepted")];
-        if (previous === chosen() || accepted.length !== 1 || chosen() !== accepted[0].dataset.mission || leaves !== 6 || q(".summon-page-leaf")) return "random mission did not finish on the selected page";
-        if (location.hash !== "#altar" || document.body.dataset.summonPage !== "altar" || !q(".summon-missions").hidden) return "random mission did not open the altar automatically";
-        navigate("result");
-        if (!q("#tabletopPlay").hidden || q(".summon-empty-result").hidden || !q(".history-panel").getBoundingClientRect().width) return "history was unavailable before the new mission had a result";
-        navigate("altar");
-        q('[data-summon-type="超能"]').click();
-        q('[data-summon-type="異族"]').click();
-        count.value = "6";
-        count.dispatchEvent(new Event("change", { bubbles: true }));
-        q("[data-summon-draw]").click();
-        await new Promise((resolve) => setTimeout(resolve, 740));
-        if (cards().length !== 6 || !cards().every((card) => card.dataset.rarity === "超能")) return "six-card summon did not respect new type";
-        const next = q("[data-summon-turn-next]");
-        q("[data-summon-role]").click();
-        for (const phase of ["追問", "修正", "收尾", "提案"]) {
-          next.click();
-          if (q(".summon-turn-steps [aria-current]").textContent !== phase) return "the table missed " + phase;
+        await until(() => location.hash === "#result" && records()[0].id !== previousId);
+        if (chosen() === previous || book.querySelector(".summon-page-leaf")) return "random mission did not finish and summon directly";
+        navigate("mission");
+        for (const button of document.querySelectorAll("[data-summon-type]")) {
+          const wanted = button.dataset.summonType === "超能";
+          if (wanted && button.getAttribute("aria-pressed") !== "true") button.click();
         }
-        if (!next.disabled || cards().length !== 6) return "the next speaker did not keep the cards and start a fresh proposal";
-        q('[data-generic-result-lock="card-5"]').click();
-        for (const size of ["2", "6"]) {
-          navigate("altar");
+        for (const button of document.querySelectorAll("[data-summon-type]")) {
+          if (button.dataset.summonType !== "超能" && button.getAttribute("aria-pressed") === "true") button.click();
+        }
+        let firstSix = true;
+        for (const size of ["6", "2", "6"]) {
           count.value = size;
           count.dispatchEvent(new Event("change", { bubbles: true }));
+          const id = records()[0].id;
           q("[data-summon-draw]").click();
-          await new Promise((resolve) => setTimeout(resolve, 740));
-          if (cards().length !== Number(size)) return "changing cast size did not draw the requested count";
+          await until(() => location.hash === "#result" && records()[0].id !== id && cards().length === Number(size));
+          if (cards().some((card) => card.dataset.rarity !== "超能")) return "six-card result ignored selected type";
+          if (size === "6") {
+            const lastLock = q('[data-generic-result-lock="card-5"]');
+            if (firstSix) { lastLock.click(); firstSix = false; }
+            else if (lastLock.getAttribute("aria-pressed") === "true") return "a removed sixth-slot lock returned";
+          }
+          navigate("mission");
         }
-        if (q('[data-generic-result-lock="card-5"]').getAttribute("aria-pressed") === "true") return "a lock returned after its card left the table";
+        navigate("result");
+        for (const card of cards()) {
+          const button = card.querySelector("[data-generic-result-lock]");
+          if (button.getAttribute("aria-pressed") !== "true") button.click();
+        }
+        const id = records()[0].id;
+        q("[data-summon-again]").click();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (records()[0].id !== id || !q(".summon-result-status").checkVisibility() || !q(".summon-result-status").textContent.includes("鎖定")) return "all-locked retry was not explained on the result page";
+        for (const card of cards()) {
+          const button = card.querySelector("[data-generic-result-lock]");
+          if (button.getAttribute("aria-pressed") === "true") button.click();
+        }
         return "";
       })()`);
     };
+
     const checkDebateTimer = async (size) => {
       const mobile = size.width <= 560;
       const opener = mobile ? ".mobile-bottom-nav [data-stopwatch-open]" : ".debate-stopwatch-launch";
@@ -766,7 +764,7 @@ async function run() {
             if (details.open !== initial) problems.push("guide did not toggle back");
           }
           if (document.body.dataset.summonPage) {
-            if (location.hash !== "#mission" || document.querySelector(".summon-missions").hidden || !document.querySelector(".summon-altar").hidden) problems.push("summon did not open on the mission page");
+            if (location.hash !== "#mission" || document.querySelector(".summon-missions").hidden || !document.querySelector(".summon-types").checkVisibility()) problems.push("summon did not open on the mission page");
             return problems;
           }
           const link = document.querySelector(".play-room-start");
@@ -789,19 +787,24 @@ async function run() {
           const summonProblem = await checkSummonRoom(size);
           if (summonProblem) issues.push(`${size.width}x${size.height} ${summonProblem}`);
           if (size.width <= 560 && !summonProblem) {
+            const priorRound = await evaluate('history.state.summonDraft.roundId');
             await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
             const quiet = await evaluate(`(async () => {
-              const before = document.querySelector(".summon-contract strong").textContent;
+              const before = window.DEBATE_SUMMON_ROOM.mission?.name;
+              const round = history.state.summonDraft.roundId;
               document.querySelector('.summon-journey [data-summon-page-link="mission"]').click();
               document.querySelector("[data-summon-random]").click();
-              await new Promise((resolve) => setTimeout(resolve, 50));
-              const changed = location.hash === "#altar" && before !== document.querySelector(".summon-contract strong").textContent && !document.querySelector(".summon-page-leaf");
-              return changed;
+              for (let attempt = 0; attempt < 100; attempt++) {
+                if (location.hash === "#result" && history.state?.summonDraft?.roundId !== round) break;
+                await new Promise((resolve) => setTimeout(resolve, 50));
+              }
+              return location.hash === "#result" && history.state.summonDraft.roundId !== round && before !== window.DEBATE_SUMMON_ROOM.mission?.name && !document.querySelector(".summon-page-leaf");
             })()`);
-            await evaluate("setTimeout(() => history.go(-2), 50); true");
-            await waitFor(() => evaluate('location.hash === "#result" && document.body.dataset.summonPage === "result"'));
+            const navigation = await cdp.call("Page.getNavigationHistory");
+            await cdp.call("Page.navigateToHistoryEntry", { entryId: navigation.entries[navigation.currentIndex - 2].id });
+            await waitFor(() => evaluate(`location.hash === "#result" && history.state?.summonDraft?.roundId === ${JSON.stringify(priorRound)}`));
             await cdp.call("Emulation.setEmulatedMedia", { features: [] });
-            if (!quiet) issues.push(`${size.width}x${size.height} reduced-motion mission selection did not complete without a flip`);
+            if (!quiet) issues.push(`${size.width}x${size.height} reduced-motion random summon did not complete without a flip`);
           }
           if (!summonProblem) {
             const saved = await evaluate(`(() => {
