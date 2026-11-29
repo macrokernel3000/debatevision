@@ -43,8 +43,9 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
-    <link rel="stylesheet" data-activity-template="importance-duel" href="./styles/modes/duel-arena.css?v=painted-journeys" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />
+    <link rel="stylesheet" data-activity-template="importance-duel" href="./styles/modes/duel-arena.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
   </head>
   <body data-play-mode="importance-duel" data-room-template="importance-duel">
     <main class="app-shell">
@@ -96,7 +97,7 @@
 
       <section class="play-room" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=importance-duel">← 選擇活動</a>
+          <a class="play-room-back" href="./?pick=importance-duel" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
           <p class="play-room-kicker">卡牌 × 卡牌</p>
           <h1 id="play-room-title">誰更重要</h1>
           <p class="play-room-intro">紅角和藍角各選一個牌池，各抽一張卡。用同一個標準比較兩張牌，說明你支持哪一張，以及另一張在哪裡吃虧。</p>
@@ -377,8 +378,8 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/duel-table.js?v=painted-journeys"></script>
-    <script src="./js/standalone/discussion-room.js?v=painted-journeys"></script>
-    <script src="./js/standalone/illustrated-entry.js?v=painted-journeys"></script>
+    <script src="./js/standalone/duel-table.js?v=cards-first"></script>
+    <script src="./js/standalone/discussion-room.js?v=cards-first"></script>
+    <script src="./js/standalone/illustrated-entry.js?v=cards-first"></script>
   </body>
 </html>

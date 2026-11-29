@@ -11,7 +11,7 @@
     const back = turn.querySelector("[data-summon-turn-back]");
     const roster = document.createElement("section");
     roster.className = "summon-roster";
-    roster.innerHTML = '<h3>召喚陣容</h3><p>選一張卡，看它的能力，再開始提案。</p>';
+    roster.innerHTML = '<h3>召喚陣容</h3>';
     let roles = [];
     let roleKey = "";
     let phase = 0;
@@ -71,11 +71,10 @@
         choice.setAttribute("aria-label", `選用${card.querySelector("h3").textContent}`);
         card.append(choice);
       }
-      lane.append(brief);
       const previousCards = roster.querySelector(".combo-results");
       if (previousCards && previousCards !== cards) previousCards.remove();
       roster.append(cards);
-      board.append(roster, turn);
+      board.append(roster, brief, turn);
       brief.hidden = false;
       turn.hidden = false;
       render();

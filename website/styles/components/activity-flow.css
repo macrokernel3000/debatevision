@@ -1,0 +1,50 @@
+/* Results precede optional facilitation, visually and in the keyboard order. */
+body[data-room-template][data-play-mode] #play-room {
+  padding: 2px 0 10px;
+  border: 0;
+  border-radius: 0;
+  color: #253f37;
+  background: transparent;
+  box-shadow: none;
+}
+body[data-room-template][data-play-mode] #play-room .play-room-copy { gap: 12px; }
+body[data-room-template][data-play-mode] #play-room .play-room-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  margin: 0;
+  padding: 6px 14px 6px 7px;
+  border: 1px solid #b9bba5;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 0 2px 5px #243a2e10;
+  color: #294b3e;
+  font-size: .86rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.play-room-back-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #e4ecdf; font-size: 1.2rem; }
+body[data-room-template][data-play-mode] #play-room .play-room-back:hover { border-color: #315943; background: #315943; color: #fff7df; }
+body[data-room-template][data-play-mode] #play-room .play-room-back:hover .play-room-back-icon { background: #ffffff24; }
+body[data-room-template][data-play-mode] #play-room .play-room-back:focus-visible { outline: 3px solid #b78936; outline-offset: 3px; }
+body[data-room-template] .cards-zone { display: flex; flex-direction: column; }
+body[data-room-template] .cards-zone > .section-head { order: 0; }
+body[data-room-template] .cards-zone > .round-result { order: 1; margin-bottom: 16px; }
+body[data-room-template] .cards-zone > :is(.discussion-desk, .sales-desk) { order: 2; }
+body[data-room-template] .cards-zone > #mobileResultActions { order: 3; }
+body[data-play-mode="importance-duel"] .duel-standards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body[data-play-mode="importance-duel"] .duel-custom-standard:not([hidden]) { display: grid; gap: 6px; margin-top: 12px; font-size: .88rem; font-weight: 750; }
+.duel-custom-standard input { width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; border: 1px solid #a7987b; border-radius: 8px; background: #fffdf5; color: #293e40; font: inherit; }
+.duel-custom-standard input:focus-visible { outline: 3px solid #b58b36; outline-offset: 2px; }
+body[data-summon-ready] .summon-brief { border: 1px solid #a084604f; border-radius: 9px; }
+@media (min-width: 561px) {
+  body[data-summon-ready] .combo-board { grid-template-areas: "mission roster" "brief brief" "turn turn"; }
+  body[data-summon-ready] .summon-brief { grid-area: brief; }
+}
+@media (max-width: 1000px) {
+  body[data-play-mode="importance-duel"] .duel-standards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  body[data-room-template][data-play-mode] #play-room .play-room-back { gap: 7px; padding-right: 12px; font-size: .8rem; }
+}

@@ -43,8 +43,9 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
-    <link rel="stylesheet" data-activity-template="item-survival" href="./styles/modes/expedition-room.css?v=painted-journeys" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />
+    <link rel="stylesheet" data-activity-template="item-survival" href="./styles/modes/expedition-room.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
   </head>
   <body data-play-mode="item-survival" data-room-template="item-survival">
     <main class="app-shell">
@@ -96,7 +97,7 @@
 
       <section class="play-room" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=item-survival">← 選擇活動</a>
+          <a class="play-room-back" href="./?pick=item-survival" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
           <p class="play-room-kicker">異境 × 卡牌</p>
           <h1 id="play-room-title">異境冒險</h1>
           <p class="play-room-intro">從奇想島選一處地點接任務，或用異境卡和抽到的資源規劃行動。先說明你要解決的困難，再讓其他人指出計畫可能卡住的地方。</p>
@@ -377,8 +378,8 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/expedition-table.js?v=painted-journeys"></script>
-    <script src="./js/standalone/discussion-room.js?v=painted-journeys"></script>
-    <script src="./js/standalone/illustrated-entry.js?v=painted-journeys"></script>
+    <script src="./js/standalone/expedition-table.js?v=cards-first"></script>
+    <script src="./js/standalone/discussion-room.js?v=cards-first"></script>
+    <script src="./js/standalone/illustrated-entry.js?v=cards-first"></script>
   </body>
 </html>

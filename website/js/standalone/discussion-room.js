@@ -17,6 +17,7 @@
   }
 
   const grid = document.querySelector("#cardGrid");
+  grid.closest(".round-result").after(desk);
   const navigation = document.querySelector(".discussion-navigation");
   const links = [...navigation.querySelectorAll("button")];
   const views = {

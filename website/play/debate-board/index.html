@@ -42,8 +42,9 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" data-activity-template="debate-board" href="./styles/modes/debate-forum.css?v=painted-journeys" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />
+    <link rel="stylesheet" data-activity-template="debate-board" href="./styles/modes/debate-forum.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
   </head>
   <body data-play-mode="debate-board" data-room-template="debate-board">
     <main class="app-shell">
@@ -95,7 +96,7 @@
 
       <section class="play-room" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=debate-board">← 選擇活動</a>
+          <a class="play-room-back" href="./?pick=debate-board" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
           <p class="play-room-kicker">辯題 × 座位</p>
           <h1 id="play-room-title">辯論黑板</h1>
           <p class="play-room-intro">輸入辯題，設定正反方人數與座位，再用雙方計時器開始辯論。開場時先讓兩方各用一句話說清楚自己的主張。</p>
@@ -363,6 +364,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/forum-journey.js?v=painted-journeys"></script>
+    <script src="./js/standalone/forum-journey.js?v=cards-first"></script>
   </body>
 </html>

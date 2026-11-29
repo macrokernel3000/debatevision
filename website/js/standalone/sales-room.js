@@ -5,6 +5,7 @@
 
   const body = document.body;
   const grid = document.querySelector("#cardGrid");
+  grid.closest(".round-result").after(desk);
   const navigation = document.querySelector(".sales-navigation");
   const historyPanel = document.querySelector(".history-panel");
   const emptyRound = historyPanel.querySelector(".room-empty-round");

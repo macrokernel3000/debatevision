@@ -42,8 +42,9 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" data-activity-template="where-am-i" href="./styles/modes/inference-room.css?v=painted-journeys" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />
+    <link rel="stylesheet" data-activity-template="where-am-i" href="./styles/modes/inference-room.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
   </head>
   <body data-play-mode="where-am-i" data-room-template="where-am-i">
     <main class="app-shell">
@@ -95,7 +96,7 @@
 
       <section class="play-room" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=where-am-i">← 選擇活動</a>
+          <a class="play-room-back" href="./?pick=where-am-i" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
           <p class="play-room-kicker">秘密詞條</p>
           <h1 id="play-room-title">推理解密</h1>
           <p class="play-room-intro">一人秘密選定答案，其他人輪流問能用「是」「不是」等簡短方式回答的問題。根據得到的線索排除候選，再提出猜測。</p>
@@ -363,6 +364,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/inference-journey.js?v=painted-journeys"></script>
+    <script src="./js/standalone/inference-journey.js?v=cards-first"></script>
   </body>
 </html>

@@ -25,13 +25,20 @@ export async function checkPlayJourney(mode) {
     expect(!q(".expedition-outcome").hidden, "expedition did not show departure");
   }
   if (mode === "importance-duel") {
-    click(".duel-standards button");
+    expect(q(".duel-judging-bench h3").textContent === "考慮面向", "duel aspect heading is incorrect");
+    expect(document.querySelectorAll(".duel-standards button").length === 4, "duel fourth aspect missing");
+    click(".duel-standards button:nth-child(4)");
+    const custom = q(".duel-custom-standard input");
+    custom.value = "長期影響";
+    custom.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(custom.checkVisibility(), "custom aspect input is hidden");
     for (let phase = 1; phase <= 3; phase++) {
       click("[data-duel-next]");
       expect(q(".discussion-desk").dataset.duelPhase === String(phase), "duel skipped a phase");
     }
     click(".duel-verdicts button");
     expect(q(".discussion-desk").dataset.duelPhase === "4" && Boolean(q(".is-duel-winner")), "duel verdict did not highlight winner");
+    expect(q(".duel-outcome").textContent.includes("長期影響"), "duel verdict lost the custom aspect");
   }
   if (mode === "metaphor-compass") {
     click('.discussion-play .discussion-choices button');
@@ -89,6 +96,21 @@ export async function checkPlayJourney(mode) {
     click("[data-dictionary-journey-next]");
     expect(document.body.dataset.dictionaryStage === "table" && Boolean(q("#dictionaryResult .battle-card")), "dictionary did not reach saved table");
   }
+  const guidance = q(".cards-zone > .discussion-desk, .cards-zone > .sales-desk");
+  const drawn = q(".cards-zone > .round-result");
+  if (guidance && drawn && guidance.checkVisibility()) {
+    expect(drawn.getBoundingClientRect().bottom <= guidance.getBoundingClientRect().top + 1, "guidance appears before drawn cards");
+    expect(Boolean(drawn.compareDocumentPosition(guidance) & Node.DOCUMENT_POSITION_FOLLOWING), "keyboard order puts guidance before cards");
+  }
+  if (mode === "reality-summon") {
+    const roster = q(".summon-roster");
+    const brief = q(".summon-brief");
+    const turn = q(".summon-turn");
+    expect(roster.getBoundingClientRect().bottom <= brief.getBoundingClientRect().top + 1, "summon advice appears before role cards");
+    expect(roster.getBoundingClientRect().bottom <= turn.getBoundingClientRect().top + 1, "summon speaking stage appears before role cards");
+  }
+  const back = q(".play-room-back");
+  expect(back?.textContent.includes("活動選單") && getComputedStyle(back).textDecorationLine === "none", "activity back button presentation regressed");
   expect(document.documentElement.scrollWidth <= document.documentElement.clientWidth, "journey caused horizontal page overflow");
   return problems;
 }

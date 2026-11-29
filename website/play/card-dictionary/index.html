@@ -42,8 +42,9 @@
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=activity-menu" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
-    <link rel="stylesheet" data-activity-template="card-dictionary" href="./styles/modes/dictionary-studio.css?v=painted-journeys" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />
+    <link rel="stylesheet" data-activity-template="card-dictionary" href="./styles/modes/dictionary-studio.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
   </head>
   <body data-play-mode="card-dictionary" data-room-template="card-dictionary">
     <main class="app-shell">
@@ -95,7 +96,7 @@
 
       <section class="play-room" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=card-dictionary">← 選擇活動</a>
+          <a class="play-room-back" href="./?pick=card-dictionary" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
           <p class="play-room-kicker">自由組合</p>
           <h1 id="play-room-title">卡片字典</h1>
           <p class="play-room-intro">從不同卡池挑出幾張想用的牌，先決定要拿它們來比較、說故事、推理，還是辯護。把玩法說成一句大家都能照做的規則。</p>
@@ -363,6 +364,6 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/dictionary-journey.js?v=painted-journeys"></script>
+    <script src="./js/standalone/dictionary-journey.js?v=cards-first"></script>
   </body>
 </html>

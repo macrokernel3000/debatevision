@@ -44,8 +44,9 @@
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=round-history" />
     <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />
-    <link rel="stylesheet" data-activity-template="metaphor-compass" href="./styles/modes/metaphor-workshop.css?v=painted-journeys" />
-    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=painted-journeys" />
+    <link rel="stylesheet" data-activity-template="metaphor-compass" href="./styles/modes/metaphor-workshop.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=cards-first" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
   </head>
   <body data-play-mode="metaphor-compass" data-room-template="metaphor-compass">
     <main class="app-shell">
@@ -97,7 +98,7 @@
 
       <section class="play-room play-room-cinematic" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=metaphor-compass">← 選擇活動</a>
+          <a class="play-room-back" href="./?pick=metaphor-compass" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
           <p class="play-room-kicker">比喻 × 關係 × 命題</p>
           <h1 id="play-room-title">隱喻羅盤</h1>
           <p class="play-room-intro">具體版從「人生就像」開始找相似點，抽象版則把兩個詞和一張關係卡組成命題。用一個例子說明這句話在什麼情況下成立。</p>
@@ -380,8 +381,8 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/metaphor-table.js?v=painted-journeys"></script>
-    <script src="./js/standalone/discussion-room.js?v=painted-journeys"></script>
-    <script src="./js/standalone/illustrated-entry.js?v=painted-journeys"></script>
+    <script src="./js/standalone/metaphor-table.js?v=cards-first"></script>
+    <script src="./js/standalone/discussion-room.js?v=cards-first"></script>
+    <script src="./js/standalone/illustrated-entry.js?v=cards-first"></script>
   </body>
 </html>

@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=20260719-1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=mobile-guide" />
     <link rel="stylesheet" href="./styles/modes/summon-room.css?v=round-flow" />
+    <link rel="stylesheet" href="./styles/components/activity-flow.css?v=cards-first" />
   </head>
   <body data-play-mode="reality-summon" data-room-template="reality-summon">
     <main class="app-shell">
@@ -94,7 +95,7 @@
 
       <section class="play-room" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=reality-summon">← 選擇活動</a>
+          <a class="play-room-back" href="./?pick=reality-summon" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
           <p class="play-room-kicker">召喚 × 現實任務</p>
           <h1 id="play-room-title">現實召喚</h1>
           <p class="play-room-intro">先抽一個現實任務，再召喚能幫忙的角色。把角色的能力變成現實中合法、做得到的行動，說明需要誰合作。</p>
@@ -429,7 +430,7 @@
     <script src="./js/standalone/debate-board.js?v=activity-tables"></script>
     <script src="./js/app.js?v=painted-pool-check"></script>
     <script src="./js/mobile-app.js?v=round-replay"></script>
-    <script src="./js/standalone/summon-table.js?v=table-play"></script>
+    <script src="./js/standalone/summon-table.js?v=cards-first"></script>
     <script src="./js/standalone/summon-room.js?v=round-flow"></script>
   </body>
 </html>
