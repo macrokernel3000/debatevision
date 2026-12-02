@@ -26,11 +26,18 @@
   const speaker = desk.querySelector(".sales-speaker");
   const prompt = desk.querySelector(".sales-phase-copy");
   const verdicts = desk.querySelector(".sales-verdict");
+  const decisionCodes = ["buy", "consider", "decline"];
   const receipt = desk.querySelector(".sales-receipt");
+  const saveStatus = document.createElement("small");
+  receipt.append(saveStatus);
+  const previousDecision = document.createElement("p");
+  previousDecision.className = "sales-previous-decision";
+  receipt.after(previousDecision);
   const back = desk.querySelector("[data-sales-back]");
   const next = desk.querySelector("[data-sales-next]");
   const storageKey = "debatevision:sales-desk-v1";
-  const roundKeys = new WeakMap();
+  const rounds = new WeakMap();
+  const pendingReceipts = new Map();
   const productGallery = document.createElement("div");
   productGallery.className = "sales-product-gallery";
   productGallery.setAttribute("role", "group");
@@ -70,7 +77,7 @@
 
   function saveDraft() {
     try {
-      const key = board && roundKeys.get(board);
+      const key = board && rounds.get(board)?.key;
       if (key) sessionStorage.setItem(storageKey, JSON.stringify({
         key, phase, screen, product: picker.selectedIndex, verdict: [...verdicts.children].indexOf(verdict)
       }));
@@ -81,9 +88,12 @@
   function pendingRound() {
     const result = renderedBoard();
     if (!result) return;
+    const round = {};
+    rounds.set(result, round);
     const initial = lockedSlots(result).join();
     return (key) => {
-      roundKeys.set(result, key);
+      round.key = key;
+      if (round.receipt) writeReceipt(key, round.receipt);
       const locks = lockedSlots(result);
       if (locks.join() !== initial) api.updateRoundLocks(key, "salesLocks", locks);
       if (result === board) saveDraft();
@@ -92,12 +102,38 @@
 
   function identify(key) {
     const result = renderedBoard();
-    if (result) roundKeys.set(result, key);
+    if (result) rounds.set(result, { key });
   }
 
   function saveLocks() {
-    const key = board && roundKeys.get(board);
+    const key = board && rounds.get(board)?.key;
     if (key) pendingLocks = api.updateRoundLocks(key, "salesLocks", lockedSlots(board));
+  }
+
+  async function writeReceipt(key, ticket) {
+    pendingReceipts.set(key, ticket);
+    try {
+      const saved = await api.updateSessionResult(key, ticket.result);
+      ticket.message = saved.persisted ? "收據已存入本場紀錄。"
+        : saved.changed ? "收據僅保留在這個分頁，關閉前請匯出紀錄。" : "找不到本場紀錄，收據未能儲存。";
+    } catch { ticket.message = "收據未能儲存，請保留這個分頁並檢查瀏覽器儲存空間。"; }
+    if (pendingReceipts.get(key) === ticket) pendingReceipts.delete(key);
+    if (rounds.get(board)?.receipt === ticket) saveStatus.textContent = ticket.message;
+  }
+
+  function readReceipt(showDecision) {
+    const round = rounds.get(board);
+    if (!round?.key) return;
+    const pending = pendingReceipts.get(round.key);
+    const saved = pending?.result || api.getSessionResult(round.key);
+    round.receipt = undefined;
+    if (saved?.kind !== "sales" || !products[saved.productSlot] || !decisionCodes.includes(saved.decision)) return;
+    round.receipt = pending || { result: saved, message: "" };
+    if (showDecision) {
+      phase = phases.length - 1;
+      picker.selectedIndex = saved.productSlot;
+      verdict = verdicts.children[decisionCodes.indexOf(saved.decision)];
+    }
   }
 
   function showScreen(page, moveFocus = true) {
@@ -171,7 +207,16 @@
     for (const button of verdicts.children) button.setAttribute("aria-pressed", String(button === verdict));
     receipt.hidden = !decision || !verdict;
     receipt.dataset.decision = verdict?.textContent || "";
+    receipt.querySelector("span").textContent = product ? product.name + " · 顧客決定" : "顧客決定";
     receipt.querySelector("strong").textContent = verdict?.textContent || "";
+    const previous = rounds.get(board)?.receipt;
+    saveStatus.textContent = previous?.message || "";
+    previousDecision.hidden = !previous || Boolean(verdict);
+    if (previous && !verdict) {
+      const saved = previous.result;
+      const label = verdicts.children[decisionCodes.indexOf(saved.decision)].textContent;
+      previousDecision.textContent = `上次顧客對「${products[saved.productSlot].name}」選擇「${label}」。這次推銷等顧客決定後才更新收據。`;
+    }
     back.hidden = phase === 0;
     next.textContent = step.next;
     next.disabled = decision && !verdict;
@@ -258,13 +303,16 @@
     picker.replaceChildren(...products.map(({ name }) => new Option(name)));
     phase = 0;
     verdict = undefined;
-    const restored = resume?.key === roundKeys.get(board) ? resume : undefined;
+    const round = rounds.get(board);
+    const restored = resume?.key === round?.key ? resume : undefined;
     resume = undefined;
     if (restored) {
       if (Number.isInteger(restored.phase) && phases[restored.phase]) phase = restored.phase;
       if (Number.isInteger(restored.product) && products[restored.product]) picker.selectedIndex = restored.product;
       if (Number.isInteger(restored.verdict)) verdict = verdicts.children[restored.verdict];
     }
+    // A refresh can resume an unfinished role swap. An explicit replay opens the saved receipt.
+    readReceipt(!restored || (phase === phases.length - 1 && verdict));
     desk.hidden = false;
     renderPhase();
     showScreen(Object.hasOwn(views, restored?.screen) ? restored.screen : "round", !restored);
@@ -278,6 +326,7 @@
     product.card.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
   });
   back.addEventListener("click", () => {
+    verdict = undefined;
     phase--;
     renderPhase(true);
   });
@@ -288,9 +337,19 @@
   });
   verdicts.addEventListener("click", (event) => {
     const choice = event.target.closest("button");
-    if (!choice) return;
+    if (!choice || phase !== phases.length - 1 || !products[picker.selectedIndex]) return;
     verdict = choice;
+    const round = rounds.get(board);
+    if (round) {
+      round.receipt = {
+        result: { version: 1, kind: "sales", completedAt: new Date().toISOString(), productSlot: picker.selectedIndex,
+          decision: decisionCodes[[...verdicts.children].indexOf(choice)] },
+        message: "正在儲存收據…"
+      };
+      if (round.key) writeReceipt(round.key, round.receipt);
+    }
     renderPhase();
+    if (!round) saveStatus.textContent = "找不到本場紀錄，收據未能儲存。";
   });
   document.addEventListener("click", (event) => {
     const link = event.target.closest("[data-sales-screen-link]");
@@ -319,6 +378,11 @@
   historyPanel.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") replay(event);
   }, true);
+  window.addEventListener("storage", (event) => {
+    if (!board || (event.key !== null && !["debatevision-draw-history", "debatevision-draw-history-pinned"].includes(event.key))) return;
+    readReceipt(phase === phases.length - 1 && verdict);
+    renderPhase();
+  });
   historyPanel.tabIndex = -1;
   heading.querySelector(".eyebrow")?.remove();
   heading.querySelector("h2").removeAttribute("data-ui-text");

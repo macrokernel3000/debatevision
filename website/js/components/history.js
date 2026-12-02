@@ -23,6 +23,11 @@
     function summary(entry) {
       const result = entry.meta?.sessionResult;
       if (result?.version !== 1) return "";
+      if (result.kind === "sales") {
+        const product = entry.cards.filter((card) => card.deckId === "items")[result.productSlot];
+        const decision = { buy: "會買", consider: "再考慮", decline: "不買" }[result.decision];
+        return product && decision ? `銷售收據 · ${product.name} · ${decision}` : "";
+      }
       if (result.kind === "inference") {
         const outcome = { solved: "成功破案", exhausted: "三猜未破案", revealed: "主持人揭曉" }[result.outcome];
         return outcome ? `${result.challenge ? "挑戰" : "練習"} · ${outcome} · 提問 ${result.questions} 次` : "";

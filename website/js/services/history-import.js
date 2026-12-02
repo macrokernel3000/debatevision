@@ -35,6 +35,10 @@
     const timestamp = result.completedAt.includes(".") ? result.completedAt : result.completedAt.slice(0, -1) + ".000Z";
     if (!Number.isFinite(time) || new Date(time).toISOString() !== timestamp) return false;
     const common = ["version", "kind", "completedAt"];
+    if (scope === "sales-command" && result.kind === "sales") {
+      return fields(result, [...common, "decision", "productSlot"]) && ["buy", "consider", "decline"].includes(result.decision)
+        && integer(result.productSlot, 0, 5);
+    }
     if (scope === "where-am-i" && result.kind === "inference") {
       return fields(result, [...common, "challenge", "outcome", "questions", "guesses"])
         && typeof result.challenge === "boolean" && ["solved", "exhausted", "revealed"].includes(result.outcome)
@@ -99,6 +103,12 @@
       data[key].forEach((entry, i) => {
         const position = label + "紀錄第 " + (i + 1) + " 筆";
         requireValue(validEntry(entry, scope), position + "的欄位、卡牌或設定無法辨識。");
+        const result = entry.meta?.sessionResult;
+        if (result?.kind === "sales") {
+          const products = entry.cards[0].deckId === "items" ? entry.cards : entry.cards.slice(1);
+          requireValue(products.every((card) => card.deckId === "items") && result.productSlot < products.length,
+            position + "的收據指向不存在的商品。");
+        }
         if (scope === "wonder-island") return;
         for (const [index, card] of entry.cards.entries()) {
           // The sales story may start with a generated placeholder when no concept is drawn.

@@ -326,7 +326,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=quality-20261202"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=sales-receipt-20261202"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {

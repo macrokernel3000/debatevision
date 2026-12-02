@@ -101,6 +101,15 @@ await read(tabA.exportScope(duelScope), duelScope);
 const contextual = { ...duel, context: "城市 <em>停電</em>" };
 await tabA.updateSessionResult(duelScope, duelKey, contextual);
 assert.deepEqual(clean((await read(tabA.exportScope(duelScope), duelScope)).recent[0].meta.sessionResult), contextual);
+const salesScope = "sales-command";
+const sales = { version: 1, kind: "sales", completedAt, productSlot: 0, decision: "consider" };
+const sale = { cards: [{ deckId: "items", name: "水壺" }], meta: { sessionResult: sales } };
+const readSale = (result) => read({ scope: salesScope, recent: [{ ...sale, meta: { sessionResult: result } }], pinned: [] }, salesScope);
+assert.deepEqual(clean((await readSale(sales)).recent[0]), sale);
+await assert.rejects(readSale({ ...sales, productSlot: 1 }), /不存在的商品/);
+for (const value of [{ decision: "unknown" }, { productSlot: -1 }, { productSlot: 6 }, { note: "extra" }]) {
+  await assert.rejects(readSale({ ...sales, ...value }), /欄位/);
+}
 const inferenceScope = "where-am-i";
 const inference = { version: 1, kind: "inference", completedAt, challenge: true, outcome: "exhausted", questions: 4, guesses: 3 };
 const caseRound = await tabA.remember(inferenceScope, {cards: [{name:"工地",deckId:"locations"}], meta:{sessionResult:inference}});
