@@ -101,7 +101,7 @@
       if (!picker) return;
       const cards = activeDeck ? [...catalog(activeDeck).exact.values()] : [];
       const query = searchQuery.trim().toLocaleLowerCase();
-      const matches = cards.filter((card) => [card.name, card.description, card.lore, ...(Array.isArray(card.tags) ? card.tags : [])].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
+      const matches = cards.filter((card) => [choiceName(card), card.description, card.lore, ...(Array.isArray(card.tags) ? card.tags : [])].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
       picker.innerHTML = !activeDeck
         ? `<div class="dictionary-empty compact">${uiText("mobile.dictionary.emptyPicker")}</div>`
         : matches.length ? matches.map(tokenMarkup).join("")

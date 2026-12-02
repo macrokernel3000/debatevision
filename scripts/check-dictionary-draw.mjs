@@ -65,7 +65,39 @@ export async function checkDictionaryDraw({ cdp, evaluate, waitFor, origin }) {
     console.log("字典抽牌 " + width + "px通過：Space切卡池後焦點、保留手選、不重複、抽完停用、移除可抽回、跨池保留與正式存場。");
   }
   for (const width of [390, 1280]) await checkIdentityAndDraft({ cdp, evaluate, waitFor, origin, width });
+  await checkLateSave({ cdp, evaluate, waitFor, origin });
   return [];
+}
+
+async function checkLateSave({ cdp, evaluate, waitFor, origin }) {
+  const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
+  await cdp.call("Page.navigate", { url: origin + "/website/play/card-dictionary/?late-writer=1" });
+  await waitFor(() => evaluate('document.readyState === "complete" && document.body.dataset.dictionaryStage === "pools"'));
+  await click('[data-dictionary-deck="items"]');
+  await click("[data-dictionary-card-key]");
+  const rows = () => evaluate('JSON.parse(localStorage.getItem("debatevision-draw-history")||"{}")["card-dictionary"]||[]');
+  const before = (await rows()).length;
+  await evaluate('void navigator.locks.request("debatevision-draw-history",()=>new Promise(resolve=>{window.releaseDictionaryHold=resolve}))');
+  await waitFor(() => evaluate('typeof window.releaseDictionaryHold === "function"'));
+  try {
+    await click("[data-dictionary-journey-next]");
+    await waitFor(() => evaluate('document.body.dataset.dictionaryStage === "table"'));
+    await click("[data-dictionary-journey-next]");
+    await click("[data-dictionary-card-key]:not(:checked)");
+    await evaluate('(()=>{const input=document.querySelector("[data-dictionary-search]"); input.value="新草稿保留";input.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    await evaluate("window.releaseDictionaryHold()");
+    await waitFor(() => evaluate('document.querySelector(".dictionary-result-head strong").textContent === "已儲存本場"'));
+    assert.equal((await rows()).length, before + 1);
+    const draft = await evaluate('JSON.parse(sessionStorage.getItem("debatevision:dictionary-selection-v1"))');
+    assert.equal(draft.cards.length, 2);
+    assert.equal(draft.searchQuery, "新草稿保留");
+    const timeOrigin = await evaluate("performance.timeOrigin");
+    await cdp.call("Page.reload");
+    await waitFor(async () => await evaluate("performance.timeOrigin") !== timeOrigin && await evaluate('document.readyState === "complete" && document.body.dataset.dictionaryStage === "cards"'));
+    assert.equal(await evaluate('document.querySelectorAll("[data-remove-dictionary-card]").length'), 2);
+    assert.equal(await evaluate('document.querySelector("[data-dictionary-search]").value'), "新草稿保留");
+    console.log("字典晚回寫通過：先存場、再續挑，新草稿不被舊回呼清除且重整可接回。");
+  } finally { await evaluate("window.releaseDictionaryHold?.()"); }
 }
 
 async function checkIdentityAndDraft({ cdp, evaluate, waitFor, origin, width }) {
@@ -101,6 +133,10 @@ async function checkIdentityAndDraft({ cdp, evaluate, waitFor, origin, width }) 
   await click('[data-dictionary-deck="items"]');
   await click('button[data-dictionary-stage="pools"]');
   await click('[data-dictionary-deck="concepts"]');
+  await value(search, "成長");
+  await value(search, "成長（需求）");
+  assert.equal(await evaluate('document.querySelectorAll("[data-dictionary-card-key]").length'), 1);
+  assert.equal(await evaluate('document.querySelector("[data-dictionary-card-key]").dataset.dictionaryCardKey'), need);
   await value(search, "成長");
   assert.deepEqual(await evaluate(`[${JSON.stringify(idea)},${JSON.stringify(need)}].map(key=>[...document.querySelectorAll("[data-dictionary-card-key]")].find(el=>el.dataset.dictionaryCardKey===key).closest("label").querySelector(".token-label > span:last-child").textContent)`), ["成長（概念）","成長（需求）"]);
   await click(checkbox(need));

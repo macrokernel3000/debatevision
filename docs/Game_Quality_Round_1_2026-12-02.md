@@ -149,3 +149,13 @@ node scripts/check-browser-smoke.mjs --screenshots
 主agent已通過 --dictionary-draw、--discussion-resume、--inference-questions、--classroom-storage 的受影響驗證；正式站結果另記。新callback/快取與對應派生頁一併更新，不提高app.js上限。
 
 第八輪af6dc4d已部署，17公開資源一致；正式站字典四寬度抽牌與焦點、兩尺寸討論續玩／推理焦點全部通過。整體目標仍持續，未上桌字典選牌暫存、其餘冷開恢復及實際多人試玩仍需後續檢查。
+
+## 網頁版第九輪：字典資料識別與觸控
+
+390px實際重現兩種成長共用concepts::成長、選需求卻帶成概念，以及未上桌重整選牌清空。02031fc改字典內部識別為牌組／rarity／名稱，只有同名牌加類別標籤；新收藏version2，舊收藏依原第一匹配語義在記憶體載入，不改寫原檔，老師別名沿既有resolver。最近／釘選摘要也分辨類別，其他模式標籤不變。主agent另補以可見名稱搜尋，成長（需求）能精確查到一張。
+
+字典同分頁選池／挑牌階段保存卡池、活躍牌組、搜尋、已選及步驟，以history-entry識別隔離新分頁，壞資料／儲存異常明示。存場callback檢查revision、節點及階段，主agent補held-lock回歸：存場待寫時續挑第二張並改搜尋，舊寫入完成不清新草稿，重整仍是新選牌，實測通過。新舊收藏、同名單雙選、釘選、耗盡／分別抽回、quota恢復皆通過。
+
+觸控helper 2c25d1c在390／768以CDP touchStart/touchEnd操作八活動，共16個開始、核心操作及返回流程通過；每次先scroll並以elementFromPoint確認可命中，沒有用DOM.click取代觸控。初輪768銷售需要先處理正常的舊場續玩，再回設定抽牌，修的是測試前置，不當產品缺陷。這不是手機實機測試。
+
+獨立低成本只讀QA未發現確證阻擋，指出未特測晚到callback的覆蓋限制後，主agent已補上述真實held-lock回歸；未將只讀QA冒稱runtime。主agent標準字典專測320／390／768／1280、同名／草稿390／1280與classroom-storage通過，架構1797/1800及4/4，20HTML／169資源連結通過。正式站結果另記。
