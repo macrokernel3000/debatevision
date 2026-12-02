@@ -94,5 +94,6 @@ body[data-dictionary-stage] :is(.dictionary-token,.dictionary-card):focus-within
 @media (prefers-reduced-motion:reduce) { body[data-dictionary-stage] :is(.dictionary-token,.dictionary-card) { transition:none; } body[data-dictionary-stage] :is(.dictionary-token,.dictionary-card):hover { transform:none; } }
 
 body[data-dictionary-stage] .dictionary-result-head { background:transparent; padding:0 0 14px; }
+body[data-dictionary-stage] .dictionary-result-head > span { color:#f7e7bd; }
 body[data-dictionary-stage] .dictionary-result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),280px)); justify-content:center; min-height:320px; padding-top:20px; }
 body[data-dictionary-stage] .dictionary-result-grid .battle-card { width:100%; }
