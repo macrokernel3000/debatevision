@@ -140,7 +140,7 @@
       if (resumable) bindDraft(round);
       expedition?.clearActive?.();
       return (id, persisted) => {
-        historyStored = persisted !== false;
+        if (round === activeRound) historyStored = persisted === true;
         round.id = id; identify(id); round.identified?.(); round.checkpoint?.();
       };
     } });
@@ -148,7 +148,14 @@
   async function saveRoundResult(round, result) {
     const id = round.id || await round.key;
     writing.set(id, result);
-    try { return await api.updateSessionResult(id, result); }
+    try {
+      const saved = await api.updateSessionResult(id, result);
+      if (resumable && round === activeRound && round.result === result && saved?.persisted === true) {
+        historyStored = true;
+        checkpoint(round);
+      }
+      return saved;
+    }
     finally { if (writing.get(id) === result) writing.delete(id); }
   }
   window.addEventListener("storage", (event) => {

@@ -123,9 +123,21 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
       await draw();
       await waitFor(async () => (await read(notice)).includes("重新整理可能無法接回"));
       await evaluate("Storage.prototype.setItem=window.historyWrite");
-      await reload();
-      assert.ok((await read(notice)).includes("未能還原"));
-      assert.equal(await evaluate("document.body.dataset.discussionScreen"), "setup");
+      if (width === 390) {
+        const id = (await snapshot()).id;
+        await enter("儲存空間已恢復");
+        await click(next);
+        if (duel) await click(".duel-verdicts button:nth-child(1)");
+        await waitFor(async () => Boolean((await rows()).find(row => encodeURIComponent(row.id) === id)?.meta?.sessionResult));
+        assert.equal(await read(notice), "", "a durable completion should clear the pending draw warning in " + scope);
+        await reload();
+        assert.equal(await phase(), duel ? "4" : "3");
+        assert.ok((await read(duel ? ".duel-outcome" : ".metaphor-kept-condition")).includes("儲存空間已恢復"));
+      } else {
+        await reload();
+        assert.ok((await read(notice)).includes("未能還原"));
+        assert.equal(await evaluate("document.body.dataset.discussionScreen"), "setup");
+      }
     }
   }
   await cdp.call("Emulation.setEmulatedMedia", { features: [] });
