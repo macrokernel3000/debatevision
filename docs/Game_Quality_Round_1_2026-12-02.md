@@ -109,3 +109,13 @@ node scripts/check-browser-smoke.mjs --screenshots
 合併後主agent以標準 `node scripts/check-browser-smoke.mjs --screenshots` 執行，handle11002 exit0：390×844、768×1024、1280×800各八活動與跨斷點／舊renderer fallback全部通過。另檢視手機異境、手機黑板、桌機字典及桌機隱喻實際截圖，沒有發現遮擋或爆框。截圖不含紀錄卡小標籤區，因此不以此冒稱獨立紀錄色彩雙尺寸複驗完成。
 
 本輪網頁改善已發布e4a5276，正式Pages建置／部署成功、51資源逐檔一致，正式站三尺寸八活動smoke全部通過。發布與回復方式見Release_2026-12-02.md。目標保持進行，不能以增量發布代替其餘品質條件驗收。
+
+## 網頁版第六輪：碼錶續用與完場備份
+
+碼錶提交8e5e667：同分頁同歷史項目重整可接續模式、舞台、雙方時間及運行／暫停；狀態變更與pagehide保存，不逐動畫frame寫storage。新分頁／新場隔離，時間倒退或超過12小時保留原秒數並暫停。390／1280px可控3秒重整、pagehide、隱藏續計、損毀、quota及恢復測試通過。
+
+新增board-archive service與board-backup元件：完場20筆JSON備份、嚴格格式及256KB上限、預覽與取消、ID去重、保留現有場次、容量略過。匯入與原生完場共用Web Lock，無鎖瀏覽器僅可匯出；匯入後刷新回顧清單。備份不含設定或計時草稿。
+
+獨立審查重現並修正：未來日期20場擠掉剛完成紀錄、完場／匯入競爭超容量、部分rollback失敗中斷，以及等待保存時選舊場卻被回呼跳回新場。新增unit與held-lock瀏覽器案例。舊cache頁缺新依賴時可動態載入archive服務；不存在此依賴也不誤報保存成功。
+
+主agent最終標準入口 --board-backup、--classroom-storage、--board-clock均通過；backup畫面390／1280px已檢視無溢出，JSON Blob產生、預覽／合併／回顧同步、XSS純文字、部分寫入故障與重試均測。測試攔截瀏覽器下載以檢查JSON內容，沒有以此宣稱各實體裝置檔案管理器已驗證。架構已納入check-board-archive，20HTML／169資源連結通過。此輪只改黑板相關及其載入，未無原因重跑已通過的全部八活動。

@@ -1,0 +1,8 @@
+.board-backup { padding: 8px 12px; color: #f5e7c8; }
+.board-backup summary { cursor: pointer; min-height: 36px; align-content: center; }
+.board-backup button { margin: 6px 6px 0 0; min-height: 44px; padding: 8px 15px; border: 1px solid #bda267; border-radius: 999px; background: linear-gradient(#f4dfa7, #d9bb74); color: #123436; font: inherit; font-weight: 750; cursor: pointer; }
+.board-backup [data-board-import], .board-backup [data-board-cancel] { background: #15393a; color: #f5e7c8; }
+.board-backup[open] { border-top: 1px solid #bda26755; margin-top: 10px; }
+.board-backup p { margin: 8px 0; overflow-wrap: anywhere; }
+.board-backup :focus-visible { outline: 3px solid #e9c575; outline-offset: 3px; }
+body[data-forum-stage="debate"] .board-backup { display: none; }

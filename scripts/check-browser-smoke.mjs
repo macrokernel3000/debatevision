@@ -1,5 +1,7 @@
+import { checkBoardBackup } from "./check-board-backup-browser.mjs";
 import { createServer } from "node:http";
 import { checkClassroomStorage } from "./check-classroom-storage.mjs";
+import { checkBoardClock } from "./check-board-clock.mjs";
 import { checkDuelViewportChange, checkPlayJourney, checkSceneFailureRecovery, checkSceneLoadout } from "./check-play-journeys.mjs";
 import { checkRoundResize } from "./check-round-resize.mjs";
 import { checkStartupRecovery } from "./check-startup-recovery.mjs";
@@ -139,6 +141,12 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--board-backup")) {
+      issues.push(...await checkBoardBackup({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
     if (process.argv.includes("--expedition-results") || process.argv.includes("--session-results")) {
       issues.push(...await checkExpeditionResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
       if (process.argv.includes("--expedition-results")) {
@@ -198,6 +206,11 @@ async function run() {
     if (process.argv.includes("--classroom-storage")) {
       issues.push(...await checkClassroomStorage({ cdp, evaluate, waitFor, origin: siteOrigin }), ...cdp.exceptions);
       if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
+    if (process.argv.includes("--board-clock")) {
+      await checkBoardClock({ cdp, evaluate, waitFor, origin: siteOrigin });
+      if (cdp.exceptions.length) throw new Error(cdp.exceptions.join("\n"));
       return;
     }
     if (process.argv.includes("--home-returns")) {

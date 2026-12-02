@@ -358,8 +358,12 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, new RegExp(`(<section[^>]*id="${panel}"[^>]*>)`), scenePosition, "插畫操作場景");
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=quality-20261202" />\n  </head>');
     const journey = { "where-am-i": "inference-journey", "debate-board": "forum-journey", "card-dictionary": "dictionary-journey" }[id] || "illustrated-entry";
-    const journeyVersion = ["debate-board", "card-dictionary"].includes(id) ? "classroom-save-20261202" : "quality-20261202";
+    const journeyVersion = id === "debate-board" ? "board-clock-resume-20261202" : id === "card-dictionary" ? "classroom-save-20261202" : "quality-20261202";
     html = html.replace("</body>", `  <script src="./js/standalone/${journey}.js?v=${journeyVersion}"></script>\n  </body>`);
+  }
+  if (id === "debate-board") {
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/board-backup.css?v=20261202" />\n  </head>');
+    html = html.replace("</body>", '  <script src="./js/services/board-archive.js?v=20261202"></script>\n  <script src="./js/components/board-backup.js?v=20261202"></script>\n  </body>');
   }
   html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/activity-flow.css?v=quality-20261202" />\n  </head>');
   if (activityScenes[id]) {

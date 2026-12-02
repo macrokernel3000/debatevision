@@ -110,18 +110,25 @@
     journey.querySelector("[data-forum-next]").textContent = stage === "prepare" ? "上場辯論 →" : stage === "debate" ? "結束本場 ✓" : "調整下一場 →";
   }
 
-  function saveResult() {
+  async function saveResult() {
     const retry = summary.querySelector("[data-forum-save-again]");
+    const record = currentResult;
+    displayRecord(record, "正在儲存本場…");
     try {
-      localStorage.setItem(archivePrefix + currentResult.id, JSON.stringify(currentResult));
-      retry.hidden = true;
-      displayRecord(currentResult, "已儲存本場。");
+      // Old cached pages can receive this script before the new archive dependency.
+      if (!window.DEBATE_BOARD_ARCHIVE) await import(new URL("./js/services/board-archive.js?v=20261202", document.baseURI).href);
+      const result = await window.DEBATE_BOARD_ARCHIVE.create().save(record);
+      if (currentResult === record && !reviewing) {
+        retry.hidden = true;
+        displayRecord(record, result.cleanupFailed ? "本場已儲存，舊紀錄清理未完成，請保留這個分頁。" : "已儲存本場。");
+      }
     } catch {
-      retry.hidden = false;
-      displayRecord(currentResult, "完場紀錄暫留在此頁，請檢查儲存空間後重試。");
+      if (currentResult === record && !reviewing) {
+        retry.hidden = false;
+        displayRecord(record, "完場紀錄暫留在此頁，請檢查儲存空間後重試。");
+      }
       return;
     }
-    try { for (const [key] of readArchive().slice(20)) localStorage.removeItem(key); } catch { /* The new result was saved. */ }
     refreshArchive();
   }
 

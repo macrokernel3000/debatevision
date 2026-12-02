@@ -50,11 +50,13 @@ export async function checkClassroomStorage({ cdp, evaluate, waitFor, origin }) 
       await waitFor(async () => await read('[data-forum-clock="con"]') > "00:00.1");
       await quota("debatevision:debate-board:match:");
       await click(next);
+      await waitFor(async () => (await read("[data-forum-saved]")).includes("暫留"));
       assert.ok((await read("[data-forum-saved]")).includes("暫留"));
       const times = await Promise.all(["pro", "con"].map(side => read('[data-forum-time="' + side + '"]')));
       assert.ok(times.every(t => t > "00:00.1"));
       await restore();
       await click("[data-forum-save-again]");
+      await waitFor(async () => await read("[data-forum-saved]") === "已儲存本場。");
       assert.equal(await read("[data-forum-saved]"), "已儲存本場。");
       const count = await evaluate("document.querySelector('[data-forum-archive] select').options.length");
       const savedKey = await evaluate("document.querySelector('[data-forum-archive] select').options[1].value");

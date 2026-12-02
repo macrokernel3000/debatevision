@@ -268,7 +268,7 @@ if (seoFreshnessCheck.status !== 0) {
   notes.push("首頁 SEO、sitemap 與獨立活動頁: 通過");
 }
 
-for (const [script, label] of [["check-history-replay.mjs", "歷史回放"], ["check-history-import.mjs", "歷史匯入與結算資料"]]) {
+for (const [script, label] of [["check-history-replay.mjs", "歷史回放"], ["check-history-import.mjs", "歷史匯入與結算資料"], ["check-board-archive.mjs", "黑板完場備份"]]) {
   const result = spawnSync(process.execPath, [path.join(root, "scripts", script)], { encoding: "utf8" });
   if (result.status !== 0) failures.push(`${label}檢查失敗：\n${result.stderr || result.stdout}`.trim());
   else notes.push(`${label}檢查: 通過`);
