@@ -107,3 +107,5 @@ node scripts/check-browser-smoke.mjs --screenshots
 獨立色彩複驗的新Chrome手動啟動遭自動政策以blocked by policy拒絕；該分工已停止新啟動與關閉誤開session，含紀錄畫面之雙尺寸色彩複驗仍未完成。專案既有整合smoke另按原測試入口正常啟動，未收到拒絕；不是將被拒的手動啟動命令換寫後重試。
 
 合併後主agent以標準 `node scripts/check-browser-smoke.mjs --screenshots` 執行，handle11002 exit0：390×844、768×1024、1280×800各八活動與跨斷點／舊renderer fallback全部通過。另檢視手機異境、手機黑板、桌機字典及桌機隱喻實際截圖，沒有發現遮擋或爆框。截圖不含紀錄卡小標籤區，因此不以此冒稱獨立紀錄色彩雙尺寸複驗完成。
+
+本輪網頁改善已發布e4a5276，正式Pages建置／部署成功、51資源逐檔一致，正式站三尺寸八活動smoke全部通過。發布與回復方式見Release_2026-12-02.md。目標保持進行，不能以增量發布代替其餘品質條件驗收。
