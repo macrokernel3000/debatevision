@@ -601,6 +601,7 @@ function restoreStoredHistoryEntry(entry, options = {}) {
   } else if (kind === "secretPlace") {
     activeLibrary = activePreview = first.deckId;
     window.DEBATE_INFERENCE_ROOM?.restore(historyService.entryKey(entry), entry.meta?.sessionResult, !historyService.storageUnavailable);
+    secretPlace.clear();
     secretPlace.render(first, true, false);
   } else resultsView.cards(cards);
   renderAll();
@@ -1022,11 +1023,6 @@ const survivalResults = window.DebateVisionSurvivalResultController.create({
   service: survivalResultService,
   state: survivalResultState
 });
-const secretPlaceView = window.DebateVisionSecretPlaceView.create({
-  cardKey,
-  tokenIconMarkup,
-  uiText
-});
 const secretPlace = window.DebateVisionSecretPlace.create({
   cardKey,
   cardsFrom: selectedCardsFrom,
@@ -1036,7 +1032,7 @@ const secretPlace = window.DebateVisionSecretPlace.create({
   getDeckLabel: () => decks[activeLibrary]?.label || activeMode.primaryLabel || "詞庫",
   rememberAnswer: (card) => { if (card) rememberDraw([card], { includeSecret: true }); },
   uiText,
-  view: secretPlaceView
+  view: window.DebateVisionSecretPlaceView.create({ cardKey, tokenIconMarkup, uiText })
 });
 const {
   cardFromIndex: secretCardFromIndex,
@@ -1407,6 +1403,7 @@ drawCount.addEventListener("input", () => {
 });
 
 window.DebateVisionMobileApi = {
+  secretDraft: secretPlace.draft,
   elements: {
     dashboard: mobileSurvivalDashboard,
     resultActions: mobileResultActions,

@@ -40,7 +40,18 @@
 
       state.answerIndex = input.value.replace(/[^\d]/g, "");
       if (input.value !== state.answerIndex) input.value = state.answerIndex;
-      state.lastCard = cardFromIndex(state.answerIndex);
+      const chosen = cardFromIndex(state.answerIndex);
+      if (state.lastCard && (!chosen || cardKey(chosen) !== cardKey(state.lastCard)) &&
+          (state.markMode || state.excludedKeys.size)) {
+        state.excludedKeys.clear();
+        state.wrongKeys.clear();
+        state.markMode = false;
+        const editing = document.activeElement === input;
+        render(chosen, false, false);
+        if (editing) container.querySelector("#secretAnswerIndex")?.focus();
+        return;
+      }
+      state.lastCard = chosen;
       state.revealed = false;
 
       if (state.lastCard) {
@@ -179,9 +190,40 @@
       if (getActiveMode().cardMode === "secretPlace") render(state.lastCard, state.revealed, false);
     }
 
+    // Store only a position for the host's selection. The ordered public candidate
+    // list guards against restoring that position against a different deck version.
+    function snapshot() {
+      if (state.revealed) return null;
+      const pool = places().map(cardKey);
+      const positions = keys => pool.flatMap((key, index) => keys.has(key) ? [index + 1] : []);
+      return { deck:getActiveDeck(), pool, answer:state.lastCard ? Number(state.answerIndex) : 0,
+        marking:state.markMode, excluded:positions(state.excludedKeys), wrong:positions(state.wrongKeys) };
+    }
+
+    function restore(board, selectDeck) {
+      if (!board || typeof board.deck !== "string" || !/^[a-z][\w-]{0,63}$/i.test(board.deck) ||
+          !Array.isArray(board.pool) || typeof board.marking !== "boolean") return false;
+      const pool = cardsFrom(board.deck).map(cardKey);
+      if (!pool.length || pool.length !== board.pool.length || !pool.every((key, i) => key === board.pool[i])) return false;
+      const position = n => Number.isInteger(n) && n >= 1 && n <= pool.length;
+      const positions = list => Array.isArray(list) && list.length <= pool.length &&
+        list.every(position) && new Set(list).size === list.length;
+      if (!(board.answer === 0 || position(board.answer)) || !positions(board.excluded) || !positions(board.wrong) ||
+          board.wrong.some(n => n === board.answer || !board.excluded.includes(n))) return false;
+      selectDeck(board.deck);
+      clear();
+      state.answerIndex = board.answer ? String(board.answer) : "";
+      state.markMode = board.marking;
+      state.excludedKeys = new Set(board.excluded.map(n => pool[n - 1]));
+      state.wrongKeys = new Set(board.wrong.map(n => pool[n - 1]));
+      render(null, false, false);
+      return true;
+    }
+
     return Object.freeze({
       cardFromIndex,
       clear,
+      draft: Object.freeze({ snapshot, restore }),
       get answerIndex() { return state.answerIndex; },
       get lastCard() { return state.lastCard; },
       set lastCard(value) { state.lastCard = value; },
