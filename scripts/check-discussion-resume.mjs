@@ -12,6 +12,25 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
     await waitFor(async () => await ready() && await evaluate("performance.timeOrigin") !== origin, 12000);
   }
   await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const layoutIssues = [];
+  for (const width of [390, 560, 561, 1280]) {
+    await cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 });
+    for (const mode of ["item-survival", "metaphor-compass", "importance-duel"]) {
+      await cdp.call("Page.navigate", { url: `${origin}/website/play/${mode}/` });
+      await waitFor(ready, 12000);
+      await click('[data-discussion-link="setup"]');
+      await click("[data-scene-draw]");
+      await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))'));
+      const layout = await evaluate(`(() => {
+        const result = document.querySelector(".round-result"), desk = document.querySelector(".discussion-desk");
+        return {resultBottom:result.getBoundingClientRect().bottom, deskTop:desk.getBoundingClientRect().top,
+          visible:result.checkVisibility() && desk.checkVisibility()};
+      })()`);
+      console.log(`結果先於建議 ${mode} ${width}px：${JSON.stringify(layout)}`);
+      if (!layout.visible || layout.resultBottom > layout.deskTop + 1) layoutIssues.push(`${mode} ${width}px: result must precede discussion suggestions`);
+    }
+  }
+  assert.deepEqual(layoutIssues, []);
   for (const width of [390, 1280]) {
     await cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width === 390 });
     for (const scope of ["importance-duel", "metaphor-compass"]) {
