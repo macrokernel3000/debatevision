@@ -18,7 +18,7 @@
     </div>`;
   panel.querySelector(".section-head").after(journey);
   panel.classList.add("catalogue-room");
-  let stage = "pools";
+  let stage = strip.dataset.dictionaryDraftStage || "pools";
 
   function update() {
     const pools = strip.querySelectorAll("[data-dictionary-deck]:checked").length;
@@ -27,6 +27,10 @@
     if (!pools) stage = "pools";
     else if (stage === "table" && !saved) stage = "cards";
     document.body.dataset.dictionaryStage = stage;
+    if (strip.dataset.dictionaryDraftStage !== stage) {
+      strip.dataset.dictionaryDraftStage = stage;
+      strip.dispatchEvent(new Event("dictionary-stage-change"));
+    }
     for (const button of journey.querySelectorAll("[data-dictionary-stage]")) {
       const target = button.dataset.dictionaryStage;
       button.disabled = target === "cards" ? !pools : target === "table" && !saved;

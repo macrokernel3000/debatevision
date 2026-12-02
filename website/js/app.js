@@ -510,7 +510,7 @@ function importanceSideDeckIds(mode = activeMode) {
 
 function cardHistoryLabel(card) {
   const deckLabel = card.deckLabel || decks[card.deckId]?.label || "卡牌";
-  return `${deckLabel}：${card.name}`;
+  return `${deckLabel}：${activeMode.cardMode === "cardDictionary" ? dictionaryView.choiceName?.(card) || card.name : card.name}`;
 }
 
 const historyView = window.DebateVisionHistory.create({

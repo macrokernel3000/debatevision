@@ -19,15 +19,87 @@
 
     const selectedDecks = new Set();
     const selectedCards = new Set();
+    const catalogs = new Map();
     const presetStorageKey = "debatevision-card-dictionary-presets";
     let activeDeck = "";
     let searchQuery = "";
     let lastDrawKey = "";
+    const draftKey = "debatevision:dictionary-selection-v1";
+    const keepDraft = container && document.body.dataset.playMode === "card-dictionary";
+    const draftStatus = document.createElement("p");
+    draftStatus.setAttribute("role", "status");
+    draftStatus.hidden = true;
+    if (keepDraft) container.before(draftStatus);
+    let entryId;
+    let draftRevision = 0;
+    function draftMessage(message) {
+      draftStatus.hidden = !message;
+      if (draftStatus.textContent !== message) draftStatus.textContent = message;
+    }
+    function discardDraft() {
+      if (!keepDraft) return;
+      try { sessionStorage.removeItem(draftKey); }
+      catch {
+        try { history.replaceState({ ...history.state, dictionaryEntry: null }, ""); } catch {}
+        entryId = null;
+      }
+    }
+    function checkpoint() {
+      if (!keepDraft || container.dataset.dictionaryDraftStage === "table") return;
+      draftRevision++;
+      if (!selectedDecks.size) { discardDraft(); draftMessage(""); return; }
+      try {
+        if (!entryId) {
+          const id = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
+          history.replaceState({ ...history.state, dictionaryEntry: id }, "");
+          entryId = id;
+        }
+        sessionStorage.setItem(draftKey, JSON.stringify({ version: 1, entryId,
+          stage: container.dataset.dictionaryDraftStage, activeDeck, searchQuery, decks: [...selectedDecks],
+          cards: [...selectedCards], lastDrawKey: selectedCards.has(lastDrawKey) ? lastDrawKey : "" }));
+        draftMessage("");
+      } catch {
+        discardDraft();
+        draftMessage("選牌仍在本頁，但無法保存挑牌進度。重新整理前請先儲存收藏或記下卡名。");
+      }
+    }
+    function resume() {
+      if (!keepDraft) return;
+      container.dataset.dictionaryDraftStage = "pools";
+      try {
+        if (performance.getEntriesByType("navigation")[0]?.type !== "reload" || !history.state?.dictionaryEntry) {
+          discardDraft();
+          return;
+        }
+        entryId = history.state.dictionaryEntry;
+        const raw = sessionStorage.getItem(draftKey);
+        if (raw === null) return;
+        const s = raw.length <= 524288 && JSON.parse(raw);
+        if (s?.version !== 1 || Object.keys(s).length !== 8 || typeof entryId !== "string" || entryId.length > 80 || s.entryId !== entryId || !["pools", "cards"].includes(s.stage)
+          || typeof s.searchQuery !== "string" || s.searchQuery.length > 256 || !Array.isArray(s.decks) || !s.decks.length
+          || s.decks.length > Object.keys(decks).length || new Set(s.decks).size !== s.decks.length
+          || !s.decks.every(id => typeof id === "string" && Object.hasOwn(decks, id)) || !s.decks.includes(s.activeDeck)
+          || !Array.isArray(s.cards) || s.cards.length > s.decks.reduce((n, id) => n + decks[id].cards.length, 0)
+          || new Set(s.cards).size !== s.cards.length || !s.cards.every(key => s.decks.includes(cardFromKey(key)?.deckId))
+          || !(s.lastDrawKey === "" || s.cards.includes(s.lastDrawKey))) throw new Error();
+        s.decks.forEach(id => selectedDecks.add(id));
+        s.cards.forEach(key => selectedCards.add(key));
+        activeDeck = s.activeDeck;
+        searchQuery = s.searchQuery;
+        lastDrawKey = s.lastDrawKey;
+        container.dataset.dictionaryDraftStage = s.stage;
+      } catch {
+        discardDraft();
+        draftMessage("上次選牌草稿無法讀回，請重新挑牌，或從收藏和活動紀錄載入。");
+      }
+    }
+    resume();
+    container?.addEventListener("dictionary-stage-change", checkpoint);
 
     function renderPicker() {
       const picker = container?.querySelector(".dictionary-card-picker");
       if (!picker) return;
-      const cards = activeDeck ? cardsFrom(activeDeck).map((card) => normalize(card, activeDeck)) : [];
+      const cards = activeDeck ? [...catalog(activeDeck).exact.values()] : [];
       const query = searchQuery.trim().toLocaleLowerCase();
       const matches = cards.filter((card) => [card.name, card.description, card.lore, ...(Array.isArray(card.tags) ? card.tags : [])].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
       picker.innerHTML = !activeDeck
@@ -84,8 +156,8 @@
       return descriptions[deckId] || `${decks[deckId]?.label || deckId} 詞庫，可用來自行組合臨時活動。`;
     }
 
-    function cardKey(deckId, cardName) {
-      return `${deckId}::${cardName}`;
+    function cardKey(card) {
+      return `${card.deckId}::${card.rarity || "C"}::${card.name}`;
     }
 
     function normalize(raw, deckId) {
@@ -95,15 +167,38 @@
       };
     }
 
-    function cardFromKey(key) {
-      const [deckId, ...nameParts] = String(key).split("::");
-      const name = nameParts.join("::");
-      const rawCard = cardsFrom(deckId).find((card) => card.name === name);
-      return rawCard ? normalize(rawCard, deckId) : null;
+    function catalog(deckId) {
+      if (!catalogs.has(deckId)) {
+        const exact = new Map(), first = new Map(), duplicates = new Set();
+        for (const raw of cardsFrom(deckId)) {
+          const card = normalize(raw, deckId);
+          exact.set(cardKey(card), card);
+          if (first.has(card.name)) duplicates.add(card.name);
+          else first.set(card.name, card);
+        }
+        catalogs.set(deckId, { exact, first, duplicates });
+      }
+      return catalogs.get(deckId);
+    }
+
+    function cardFromKey(key, legacy = false) {
+      if (typeof key !== "string") return null;
+      const [deckId, ...parts] = key.split("::");
+      if (!Object.hasOwn(decks, deckId)) return null;
+      const { exact, first } = catalog(deckId);
+      if (!legacy) return exact.get(key) || null;
+      const name = parts.join("::");
+      return first.get(name) || window.DEBATE_HISTORY_REPLAY?.findCatalogCard({ deckId, name }, [...first.values()]) || null;
+    }
+
+    function choiceName(card) {
+      if (!Object.hasOwn(decks, card.deckId)) return card.name;
+      const { duplicates, first } = catalog(card.deckId);
+      return duplicates.has(card.name) ? card.name + "（" + (card.rarity || first.get(card.name).rarity) + "）" : card.name;
     }
 
     function selectedCardList() {
-      return [...selectedCards].map(cardFromKey).filter(Boolean);
+      return [...selectedCards].map(key => cardFromKey(key)).filter(Boolean);
     }
 
     function ensureActiveDeck() {
@@ -130,12 +225,12 @@
     }
 
     function tokenMarkup(card) {
-      const key = cardKey(card.deckId, card.name);
+      const key = cardKey(card);
       const checked = selectedCards.has(key);
       return `
         <label class="token dictionary-token ${checked ? "" : "is-disabled"}">
-          <input type="checkbox" data-dictionary-card-key="${key}" ${checked ? "checked" : ""} />
-          <span class="token-label">${tokenIconMarkup(card)}<span>${card.name}</span></span>
+          <input type="checkbox" data-dictionary-card-key="${escapeHtml(key)}" ${checked ? "checked" : ""} />
+          <span class="token-label">${tokenIconMarkup(card)}<span>${escapeHtml(choiceName(card))}</span></span>
         </label>
       `;
     }
@@ -144,7 +239,7 @@
       if (!container) return;
       const available = ensureActiveDeck();
       const chosenCards = selectedCardList();
-      const canDraw = activeDeck && cardsFrom(activeDeck).some(card => !selectedCards.has(cardKey(activeDeck, card.name)));
+      const canDraw = activeDeck && [...catalog(activeDeck).exact.keys()].some(key => !selectedCards.has(key));
       const draftName = container.querySelector("[data-dictionary-preset-name]")?.value || "";
       const draftPreset = container.querySelector("[data-dictionary-preset-select]")?.value || "";
 
@@ -172,7 +267,7 @@
                 : `<span>${uiText("mobile.dictionary.deckHeading")}</span>`}
             </div>
             <div class="dictionary-search">
-              <label><span>搜尋目前牌組</span><input type="search" data-dictionary-search value="${escapeHtml(searchQuery)}" placeholder="輸入卡名或特色" ${activeDeck ? "" : "disabled"} /></label>
+              <label><span>搜尋目前牌組</span><input type="search" data-dictionary-search maxlength="256" value="${escapeHtml(searchQuery)}" placeholder="輸入卡名或特色" ${activeDeck ? "" : "disabled"} /></label>
               <button type="button" data-dictionary-search-clear>清除搜尋</button>
               <button type="button" data-dictionary-random ${canDraw ? "" : "disabled"} aria-label="從目前牌組抽一張未選卡">✦ 抽一張</button>
               <span data-dictionary-search-count role="status" aria-live="polite"></span>
@@ -187,8 +282,8 @@
               <div class="dictionary-selected-list">
                 ${chosenCards.length
                   ? chosenCards.map((card) => `
-                    <button type="button" data-remove-dictionary-card="${cardKey(card.deckId, card.name)}" ${cardKey(card.deckId, card.name) === lastDrawKey ? "data-dictionary-last-draw" : ""}>
-                      ${tokenIconMarkup(card)}<span>${card.deckLabel}：${card.name}</span><strong>×</strong>
+                    <button type="button" data-remove-dictionary-card="${escapeHtml(cardKey(card))}" ${cardKey(card) === lastDrawKey ? "data-dictionary-last-draw" : ""}>
+                      ${tokenIconMarkup(card)}<span>${card.deckLabel}：${escapeHtml(choiceName(card))}</span><strong>×</strong>
                     </button>
                   `).join("")
                   : `<span class="dictionary-selected-empty">${uiText("mobile.dictionary.selectedEmpty")}</span>`}
@@ -221,8 +316,9 @@
 
     container?.addEventListener("input", (event) => {
       if (!event.target.matches("[data-dictionary-search]")) return;
-      searchQuery = event.target.value;
+      searchQuery = event.target.value.slice(0, 256);
       renderPicker();
+      checkpoint();
     });
 
     container?.addEventListener("change", (event) => {
@@ -239,6 +335,7 @@
           }
         }
         render();
+        checkpoint();
         [...container.querySelectorAll("[data-dictionary-deck]")]
           .find(input => input.dataset.dictionaryDeck === deckId)?.focus({ preventScroll: true });
         return;
@@ -250,21 +347,23 @@
       else selectedCards.delete(cardCheckbox.dataset.dictionaryCardKey);
       const key = cardCheckbox.dataset.dictionaryCardKey;
       render();
+      checkpoint();
       [...container.querySelectorAll("[data-dictionary-card-key]")].find((input) => input.dataset.dictionaryCardKey === key)?.focus({ preventScroll: true });
     });
 
     container?.addEventListener("click", (event) => {
       if (event.target.closest("[data-dictionary-random]")) {
-        const remaining = activeDeck ? cardsFrom(activeDeck).filter(card => !selectedCards.has(cardKey(activeDeck, card.name))) : [];
+        const remaining = activeDeck ? [...catalog(activeDeck).exact.values()].filter(card => !selectedCards.has(cardKey(card))) : [];
         if (!remaining.length) return;
         const card = remaining[Math.floor(Math.random() * remaining.length)];
-        lastDrawKey = cardKey(activeDeck, card.name);
+        lastDrawKey = cardKey(card);
         selectedCards.add(lastDrawKey);
         searchQuery = "";
         render();
+        checkpoint();
         const notice = container.querySelector(".dictionary-discovery");
         notice.hidden = false;
-        notice.textContent = "抽到「" + card.name + "」";
+        notice.textContent = "抽到「" + choiceName(card) + "」";
         const draw = container.querySelector("[data-dictionary-random]");
         if (draw.disabled) notice.tabIndex = -1;
         (draw.disabled ? notice : draw).focus({ preventScroll: true });
@@ -276,6 +375,7 @@
         const input = container.querySelector("[data-dictionary-search]");
         input.value = "";
         renderPicker();
+        checkpoint();
         input.focus();
         return;
       }
@@ -284,17 +384,27 @@
       const presetSelect = container.querySelector("[data-dictionary-preset-select]");
       if (event.target.closest("[data-dictionary-preset-save]")) {
         if (!presetName || !selectedCards.size) { if (status) status.textContent = "請輸入名稱並先選擇卡牌。"; return; }
-        changePreset(presetName, { decks: [...selectedDecks], cards: [...selectedCards] });
+        changePreset(presetName, { version: 2, decks: [...selectedDecks], cards: [...selectedCards] });
         return;
       }
       if (event.target.closest("[data-dictionary-preset-load]")) {
         const selected = presets()[presetSelect?.value];
         if (!selected) { if (status) status.textContent = "請先選擇預設組合。"; return; }
+        if ((selected.version !== undefined && selected.version !== 2) || !Array.isArray(selected.decks) || !Array.isArray(selected.cards)) {
+          if (status) status.textContent = "無法讀取這份收藏的格式。";
+          return;
+        }
         selectedDecks.clear(); selectedCards.clear();
-        (selected.decks || []).filter((deckId) => decks[deckId]).forEach((deckId) => selectedDecks.add(deckId));
-        (selected.cards || []).filter((key) => cardFromKey(key)).forEach((key) => selectedCards.add(key));
+        selected.decks.filter(id => typeof id === "string" && Object.hasOwn(decks, id)).forEach(id => selectedDecks.add(id));
+        for (const key of selected.cards || []) {
+          const card = cardFromKey(key, selected.version === undefined);
+          if (card && selectedDecks.has(card.deckId)) selectedCards.add(cardKey(card));
+        }
         activeDeck = [...selectedDecks][0] || "";
         searchQuery = "";
+        lastDrawKey = "";
+        discardDraft();
+        draftMessage("");
         render(); renderResult(selectedCardList());
         return;
       }
@@ -307,12 +417,14 @@
       if (preview) {
         activeDeck = preview.dataset.dictionaryPreview;
         render();
+        checkpoint();
         return;
       }
       const remove = event.target.closest("[data-remove-dictionary-card]");
       if (!remove) return;
       selectedCards.delete(remove.dataset.removeDictionaryCard);
       render();
+      checkpoint();
     });
 
     function tableStatus() {
@@ -322,9 +434,17 @@
     drawButton?.addEventListener("click", async () => {
       const cards = selectedCardList();
       if (!cards.length) return;
+      const revision = draftRevision;
       renderResult(cards, "正在儲存本場…");
       const status = resultContainer.querySelector(".dictionary-result-head strong");
-      try { status.textContent = await rememberDraw(cards) ? tableStatus() : "本場未能儲存，請保留此頁。"; }
+      try {
+        const saved = await rememberDraw(cards);
+        status.textContent = saved ? tableStatus() : "本場未能儲存，請保留此頁。";
+        if (saved && isHistoryStored?.() && status.isConnected && revision === draftRevision && container.dataset.dictionaryDraftStage === "table") {
+          discardDraft();
+          draftMessage("");
+        }
+      }
       catch { status.textContent = "本場未能儲存，請保留此頁。"; }
     });
     clearButton?.addEventListener("click", () => {
@@ -332,6 +452,9 @@
       selectedCards.clear();
       activeDeck = "";
       searchQuery = "";
+      lastDrawKey = "";
+      discardDraft();
+      draftMessage("");
       render();
       renderResult([]);
     });
@@ -341,15 +464,18 @@
       selectedDecks.clear();
       for (const card of cards) {
         selectedDecks.add(card.deckId);
-        selectedCards.add(cardKey(card.deckId, card.name));
+        selectedCards.add(cardKey(card));
       }
       activeDeck = cards[0]?.deckId || "";
       searchQuery = "";
+      lastDrawKey = "";
+      discardDraft();
+      draftMessage("");
       render();
       renderResult(cards, tableStatus());
     }
 
-    return Object.freeze({ render, renderResult, restore, selectedCards: selectedCardList });
+    return Object.freeze({ render, renderResult, restore, choiceName, selectedCards: selectedCardList });
   }
 
   window.DebateVisionCardDictionary = Object.freeze({ create });
