@@ -64,6 +64,103 @@
     let frame = 0;
     let bellPlayback = null;
     let bellHoldTimer = 0;
+    const draftKey = "debatevision:debate-board:clock-v1";
+    const maxGap = 12 * 60 * 60 * 1000;
+    const maxElapsed = 7 * 24 * 60 * 60 * 1000;
+    let entryId;
+    let stage = "prepare";
+    let started = false;
+    let report;
+    function identifyEntry() {
+      const nextId = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
+      history.replaceState({ ...history.state, boardClockEntry: nextId }, "");
+      entryId = nextId;
+    }
+    function checkpoint() {
+      if (!entryId || !state.active) return;
+      try {
+        if (stage === "closing") {
+          sessionStorage.removeItem(draftKey);
+          return;
+        }
+        const now = performance.now();
+        const snapshot = { version: 1, entryId, savedAt: Date.now(), stage, started, mode: state.mode,
+          lastSide: state.lastSide, collapsed: state.collapsed, visible: !root.hidden, podium: root.classList.contains("is-podium-clock") };
+        for (const side of ["pro", "con"]) snapshot[side] = { elapsed: Math.floor(elapsed(side, now)), running: state[side].running };
+        sessionStorage.setItem(draftKey, JSON.stringify(snapshot));
+        report("");
+      } catch {
+        try { sessionStorage.removeItem(draftKey); } catch { /* Storage is unavailable. */ }
+        report("本頁仍可計時。瀏覽器無法保留進度，重新整理前請記下雙方時間。");
+      }
+    }
+
+    function validDraft(draft) {
+      return draft?.version === 1 && draft.entryId === entryId && Number.isSafeInteger(draft.savedAt) && draft.savedAt > 0
+        && ["prepare", "debate"].includes(draft.stage) && ["independent", "debate"].includes(draft.mode)
+        && (draft.stage !== "debate" || draft.started)
+        && ["pro", "con"].includes(draft.lastSide)
+        && ["started", "collapsed", "visible", "podium"].every(key => typeof draft[key] === "boolean")
+        && ["pro", "con"].every(side => Number.isSafeInteger(draft[side]?.elapsed) && draft[side].elapsed >= 0
+          && draft[side].elapsed <= maxElapsed && typeof draft[side].running === "boolean")
+        && !(draft.mode === "debate" && draft.pro.running && draft.con.running);
+    }
+
+    function resume(announce) {
+      report = announce;
+      try {
+        // A new tab can inherit its opener's sessionStorage. Only reload this exact history entry.
+        const reload = performance.getEntriesByType("navigation")[0]?.type === "reload";
+        entryId = reload && typeof history.state?.boardClockEntry === "string" && history.state.boardClockEntry;
+        if (!entryId) {
+          identifyEntry();
+          sessionStorage.removeItem(draftKey);
+          return;
+        }
+        const raw = sessionStorage.getItem(draftKey);
+        if (!raw) return;
+        if (raw.length > 2048) throw new Error("invalid clock draft");
+        const saved = JSON.parse(raw);
+        if (!validDraft(saved)) throw new Error("invalid clock draft");
+        const gap = Date.now() - saved.savedAt;
+        const safeGap = gap >= 0 && gap <= maxGap;
+        stage = saved.stage;
+        started = saved.started;
+        state.mode = saved.mode;
+        state.lastSide = saved.lastSide;
+        state.collapsed = saved.collapsed;
+        for (const side of ["pro", "con"]) {
+          const running = saved[side].running && safeGap;
+          state[side] = { elapsed: Math.min(maxElapsed, saved[side].elapsed + (running ? gap : 0)), running, startedAt: performance.now() };
+        }
+        root.classList.toggle("is-podium-clock", saved.podium);
+        setVisible(saved.visible, false);
+        render();
+        schedule();
+        if (!safeGap && (saved.pro.running || saved.con.running)) report("離開已超過 12 小時或裝置時間已調整。雙方已暫停，保留上次記下的時間。");
+        return { stage, started };
+      } catch {
+        try { sessionStorage.removeItem(draftKey); } catch { /* Keep the timer usable. */ }
+        report("無法讀回本場計時，請核對時間後重新開始。");
+      }
+    }
+
+    function setStage(next, hasStarted) {
+      if (stage === next && started === hasStarted) return;
+      stage = next;
+      started = hasStarted;
+      if (stage === "closing" && entryId) {
+        // Retire the old clock even if sessionStorage can no longer remove its draft.
+        try { identifyEntry(); } catch { /* checkpoint still clears the old snapshot. */ }
+      }
+      checkpoint();
+      if (stage === "debate") schedule();
+    }
+    window.addEventListener("pagehide", checkpoint);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) checkpoint();
+      else if (state.active) { render(); schedule(); }
+    });
 
     function place(x, y) {
       const { width, height } = root.getBoundingClientRect();
@@ -83,14 +180,14 @@
       if (position && !root.hidden) place(position.x, position.y);
     }
 
-    function setVisible(visible) {
+    function setVisible(visible, focus = true) {
       root.hidden = !visible;
       launchers.forEach((button) => button.setAttribute("aria-expanded", String(visible)));
       if (visible) {
         render();
         if (state.pro.running || state.con.running) schedule();
         keepOnScreen();
-        handle.focus({ preventScroll: true });
+        if (focus) handle.focus({ preventScroll: true });
       }
     }
 
@@ -98,6 +195,7 @@
       if (!state.active) return;
       opener = button;
       setVisible(root.hidden);
+      checkpoint();
     }));
     handle.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || drag) return;
@@ -269,7 +367,7 @@
 
     function tick() {
       frame = 0;
-      if (!state.active || root.hidden || (!state.pro.running && !state.con.running)) return;
+      if (!state.active || (root.hidden && stage !== "debate") || (!state.pro.running && !state.con.running)) return;
       render();
       schedule();
     }
@@ -293,12 +391,14 @@
       } else if (event.target.closest("[data-stopwatch-hide]")) {
         setVisible(false);
         opener?.focus({ preventScroll: true });
-      }
+      } else return;
+      checkpoint();
     });
     root.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       setVisible(false);
       opener?.focus({ preventScroll: true });
+      checkpoint();
     });
 
     const bellButton = root.querySelector("[data-stopwatch-bell]");
@@ -332,7 +432,7 @@
     }
 
     setActive(false);
-    return Object.freeze({ setActive });
+    return Object.freeze({ setActive, resume, setStage });
   }
 
   window.DEBATE_DUAL_STOPWATCH = Object.freeze({ create });

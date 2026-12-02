@@ -282,5 +282,5 @@
 
   renderStructure();
   render();
-  window.DEBATE_BOARD = Object.freeze({ setActive, matchLineup });
+  window.DEBATE_BOARD = Object.freeze({ setActive, matchLineup, clock: dualStopwatch });
 })();

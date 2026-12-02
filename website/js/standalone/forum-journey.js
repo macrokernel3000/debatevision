@@ -21,6 +21,11 @@
   summary.innerHTML = `<h2>本場落幕</h2><div class="forum-recap-times"><div>正方 <strong data-forum-time="pro"></strong><small data-forum-lineup="pro"></small></div><div>反方 <strong data-forum-time="con"></strong><small data-forum-lineup="con"></small></div></div><p data-forum-topic></p><small data-forum-saved role="status"></small><button type="button" data-forum-save-again hidden>重試儲存</button><button type="button" data-forum-rematch>同一題，再辯一場 ↻</button>`;
   panel.prepend(summary);
   panel.prepend(journey);
+  const clock = window.DEBATE_BOARD?.clock;
+  const clockStatus = document.createElement("p");
+  clockStatus.setAttribute("role", "status");
+  clockStatus.hidden = true;
+  journey.append(clockStatus);
   let stage = "prepare";
   let started = false;
   let reviewing = false;
@@ -94,6 +99,7 @@
 
   function update() {
     document.body.dataset.forumStage = stage;
+    clock?.setStage(stage, started);
     summary.hidden = stage !== "closing";
     archive.hidden = select.options.length < 2 || (started && stage !== "closing");
     for (const button of journey.querySelectorAll("[data-forum-stage]")) {
@@ -159,6 +165,7 @@
   window.addEventListener("storage", (event) => {
     if (event.key === null || event.key.startsWith(archivePrefix)) { refreshArchive(); update(); }
   });
+  window.addEventListener("debatevision:board-archive-changed", () => { refreshArchive(); update(); });
 
   panel.addEventListener("click", (event) => {
     if (event.target.closest("[data-stopwatch-open]") && timer?.classList.contains("is-podium-clock")) {
@@ -200,6 +207,15 @@
       update();
     }
   });
+  const saved = clock?.resume(message => {
+    clockStatus.hidden = !message;
+    clockStatus.textContent = message;
+  });
+  if (saved) {
+    stage = saved.stage;
+    started = saved.started;
+    if (stage === "debate" && !panel.classList.contains("is-projecting")) project.click();
+  }
   refreshArchive();
   update();
 })();
