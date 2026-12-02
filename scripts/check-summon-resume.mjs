@@ -1,5 +1,6 @@
 export async function checkSummonResume({ connect, waitFor, origin, debugOrigin }) {
   const key = "debatevision:summon-resume-v1";
+  const skippedKey = key + ":skipped";
   const route = `${origin}/website/play/reality-summon/`;
   const problems = [];
   const open = new Set();
@@ -45,7 +46,8 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.visit();
     return page;
   }
-  const snapshot = (page) => page.evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(key)}))`);
+  const snapshot = (page) => page.evaluate(`(() => { const raw = localStorage.getItem(${JSON.stringify(key)});
+    return raw === localStorage.getItem(${JSON.stringify(skippedKey)}) ? null : JSON.parse(raw); })()`);
   const records = (page) => page.evaluate(`({ history: localStorage.getItem('debatevision-draw-history'), pins: localStorage.getItem('debatevision-draw-history-pinned') })`);
   const scene = (page) => page.evaluate(`({
     mission: document.querySelector('.summon-brief-text')?.textContent,
@@ -124,7 +126,10 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.close();
     page = await target();
     await page.click("[data-summon-new]");
-    check(await page.evaluate(`localStorage.getItem(${JSON.stringify(key)}) === null && document.body.dataset.summonPage === 'mission'`), "new game did not discard only the current resume snapshot");
+    check(await snapshot(page) === null && await page.evaluate('document.body.dataset.summonPage === "mission"'), "new game did not dismiss only the current resume snapshot");
+    await page.close();
+    page = await target();
+    check(await page.evaluate('!document.querySelector(".summon-resume").open'), "dismissed game was offered again");
     check(JSON.stringify(await records(page)) === JSON.stringify(storedRecords), "new game erased or rewrote history/pins");
     const invalid = [
       { ...saved, version: 99 }, { ...saved, pool: ["unknown-card"] },
@@ -166,13 +171,34 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.close();
     page = await target();
     const rawKey = JSON.stringify(key);
+    const lateWrite = { ...newer, draft: { ...newer.draft, table: { ...newer.draft.table, phase: 3 } } };
+    await page.evaluate(`{
+      const get = Storage.prototype.getItem;
+      Storage.prototype.getItem = function(k) {
+        const previous = get.call(this,k);
+        if (this === localStorage && k === ${rawKey}) {
+          Storage.prototype.getItem = get;
+          localStorage.setItem(k,${JSON.stringify(JSON.stringify(lateWrite))});
+        }
+        return previous;
+      };
+    }`);
+    await page.click("[data-summon-new]");
+    check(JSON.stringify(await snapshot(page)) === JSON.stringify(lateWrite), "dismissal erased a snapshot written between the comparison and the write");
+    check(await page.evaluate('document.querySelector(".summon-resume").open && document.querySelector("[data-summon-resume-status]").textContent.includes("已更新")'), "concurrent save did not ask for confirmation");
+    await page.close();
+    page = await target();
+    await continueCold(page, lateWrite);
+    check((await scene(page)).draft.table.phase === 3, "new target could not resume the concurrent save");
+    await page.close();
+    page = await target();
     await page.evaluate(`localStorage.setItem(${rawKey},"壞資料 A")`);
     await page.click("[data-summon-new]");
     await page.evaluate(`localStorage.setItem(${rawKey},"壞資料 B")`);
     await page.click("[data-summon-new]");
     check(await page.evaluate(`document.querySelector(".summon-resume").open && localStorage.getItem(${rawKey})==="壞資料 B"`), "changed invalid snapshot was discarded without confirmation");
-    for (const operation of ["getItem", "removeItem"]) {
-      await page.evaluate(`window.originalResumeOp=Storage.prototype.${operation}; Storage.prototype.${operation}=function(k){if(k===${rawKey})throw new DOMException("blocked","SecurityError");return window.originalResumeOp.call(this,k);}`);
+    for (const [operation, blockedKey] of [["getItem",key], ["setItem",skippedKey]]) {
+      await page.evaluate(`window.originalResumeOp=Storage.prototype.${operation}; Storage.prototype.${operation}=function(k,...args){if(k===${JSON.stringify(blockedKey)})throw new DOMException("blocked","SecurityError");return window.originalResumeOp.call(this,k,...args);}`);
       await page.click("[data-summon-new]");
       await page.evaluate(`Storage.prototype.${operation}=window.originalResumeOp`);
       check(await page.evaluate(`!document.querySelector(".summon-resume").open && document.querySelector(".summon-resume-warning").textContent.includes("可能仍看到舊進度") && localStorage.getItem(${rawKey})==="壞資料 B"`), operation + " failure silently discarded or claimed to remove the snapshot");
@@ -180,7 +206,7 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
       page = await target();
     }
     await page.click("[data-summon-new]");
-    check(await page.evaluate(`localStorage.getItem(${rawKey})===null`), "confirmed current invalid snapshot was not cleared");
+    check(await snapshot(page) === null, "confirmed current invalid snapshot was not dismissed");
     const injection = await page.cdp.call("Page.addScriptToEvaluateOnNewDocument", { source: `
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = function(key, value) { if (key === '${key}') throw new DOMException('blocked', 'QuotaExceededError'); return original.call(this, key, value); };
@@ -190,7 +216,7 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.click("[data-summon-random]");
     await waitFor(() => page.evaluate('document.body.dataset.summonPage === "result" && document.querySelector(".summon-resume-warning")?.checkVisibility()'));
     check(await page.evaluate('document.querySelector(".summon-resume-warning").textContent.includes("關閉後不能接續")'), "resume storage failure was not visible");
-    check(await page.evaluate(`localStorage.getItem(${JSON.stringify(key)}) === null && Boolean(document.querySelector('.combo-results .battle-card'))`), "failed resume save claimed persistence or hid the playable round");
+    check(await snapshot(page) === null && await page.evaluate("Boolean(document.querySelector('.combo-results .battle-card'))"), "failed resume save claimed persistence or hid the playable round");
     await page.cdp.call("Page.removeScriptToEvaluateOnNewDocument", { identifier: injection.identifier });
     await page.close();
   } finally { for (const page of [...open]) await page.close(); }

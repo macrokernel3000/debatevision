@@ -1,5 +1,6 @@
 (() => {
   const storageKey = "debatevision:summon-resume-v1";
+  const skippedKey = storageKey + ":skipped";
   const maximumLength = 32768;
   function create({ room, results, api, restore, fresh }) {
     const history = window.DEBATE_HISTORY_SERVICE.create();
@@ -47,7 +48,7 @@
       let raw;
       try {
         raw = localStorage.getItem(storageKey);
-        if (raw === null) return { raw };
+        if (raw === null || localStorage.getItem(skippedKey) === raw) return { raw: null };
         if (raw.length > maximumLength) throw new Error("上局續玩資料過大，請新開一局。");
         return { raw, snapshot: validate(JSON.parse(raw)) };
       } catch (error) { return { raw, error: /^(上局|找不到)/.test(error.message) ? error.message : "無法讀取上局續玩資料，請新開一局。" }; }
@@ -70,7 +71,7 @@
       offered = latest;
       if (offered.raw === null && !dialog.open) return;
       dialog.querySelector("#summon-resume-title").textContent = offered.snapshot ? "繼續上局" : "上局無法續玩";
-      dialog.querySelector("#summon-resume-copy").textContent = offered.snapshot?.draft.mission || offered.error || "上局續玩資料已移除。";
+      dialog.querySelector("#summon-resume-copy").textContent = offered.snapshot?.draft.mission || offered.error || "目前沒有待接續的進度。";
       dialog.querySelector("[data-summon-resume-status]").textContent = message;
       continueButton.hidden = !offered.snapshot;
       if (!dialog.open) dialog.showModal();
@@ -89,10 +90,20 @@
     newButton.addEventListener("click", () => {
       let message = "";
       try {
-        const current = localStorage.getItem(storageKey);
-        if (current !== null && current !== offered.raw) { offer(read(), changedMessage); return; }
-        if (current !== null) localStorage.removeItem(storageKey);
-      } catch { message = "無法確認或移除上局續玩資料。本頁可新開，關閉後可能仍看到舊進度。"; }
+        const latest = read();
+        if (latest.raw === undefined) throw new Error();
+        if (latest.raw !== null) {
+          if (latest.raw !== offered.raw) { offer(latest, changedMessage); return; }
+          // The active tab may save between this read and write. Only dismiss the exact offer.
+          localStorage.setItem(skippedKey, latest.raw);
+          const remaining = read();
+          if (remaining.raw !== null) {
+            if (remaining.raw === undefined || remaining.raw === latest.raw) throw new Error();
+            offer(remaining, changedMessage);
+            return;
+          }
+        }
+      } catch { message = "無法確認已略過上局。本頁可新開，關閉後可能仍看到舊進度。"; }
       dialog.close();
       fresh();
       warn(message);
