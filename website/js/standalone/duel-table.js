@@ -171,7 +171,10 @@
       back.hidden = phase === 0 || phase === 4;
       next.hidden = phase === 3;
       next.textContent = ["紅角開始 →", "換藍角 →", "一起判定 →", "", verdict === 2 ? "繼續交鋒 ↻" : "同卡再辯 ↻"][phase];
-      if (round) round.draft = { phase, standard, verdict, customStandard, context, customContext };
+      if (round) {
+        round.draft = { phase, standard, verdict, customStandard, context, customContext };
+        round.checkpoint?.();
+      }
     }
     next.addEventListener("click", () => {
       if (phase === 4) {

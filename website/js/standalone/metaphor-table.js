@@ -68,9 +68,12 @@
     const condition = field.querySelector("input");
     const kept = desk.querySelector(".metaphor-kept-condition");
     const status = desk.querySelector(".metaphor-save-status");
-    condition.value = round?.metaphorDraft?.condition || "";
+    condition.value = round?.draft?.condition || "";
     function updateDraft() {
-      if (round) round.metaphorDraft = { phase, condition: condition.value };
+      if (round) {
+        round.draft = { phase, condition: condition.value };
+        round.checkpoint?.();
+      }
     }
     condition.addEventListener("input", updateDraft);
     function showCondition() {
@@ -122,7 +125,8 @@
       if (condition.value.trim()) result.condition = condition.value.trim();
       if (round) {
         round.result = result;
-        delete round.metaphorDraft;
+        delete round.draft;
+        round.checkpoint?.();
         round.metaphorStatus = "正在儲存成果…";
       }
       showPhase(3, true);
@@ -141,13 +145,13 @@
     });
     desk.querySelector("[data-metaphor-retry]").addEventListener("click", () => { condition.value = ""; editPhase(0); });
     desk.querySelector("[data-metaphor-new]").addEventListener("click", () => document.querySelector('[data-discussion-link="setup"]').click());
-    showPhase(round?.metaphorDraft?.phase ?? (round?.result?.kind === "metaphor" ? 3 : 0));
+    showPhase(round?.draft?.phase ?? (round?.result?.kind === "metaphor" ? 3 : 0));
     showStatus(round?.metaphorStatus);
     return (saved) => {
       if (!round || JSON.stringify(round.result) === JSON.stringify(saved)) return;
       round.result = saved;
       delete round.metaphorStatus;
-      if (round.metaphorDraft) showCondition();
+      if (round.draft) showCondition();
       else showPhase(saved?.kind === "metaphor" ? 3 : 0);
       showStatus();
     };

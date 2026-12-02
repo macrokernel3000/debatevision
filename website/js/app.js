@@ -534,7 +534,7 @@ async function rememberDraw(cards, options = {}) {
   });
   return window.DEBATE_ROUND_WRITER.remember(historyService, historyScope(), entry, {
     completion: options.includeSecret ? window.DEBATE_INFERENCE_ROOM?.finishRound() : null,
-    onSaved(key) { renderDrawHistory(); confirmRound?.(key); }
+    onSaved(key) { renderDrawHistory(); confirmRound?.(key, !historyService.storageUnavailable); }
   });
 }
 

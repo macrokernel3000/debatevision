@@ -43,15 +43,106 @@
   let refreshResult;
   const writing = new Map();
   const expedition = mode === "item-survival" && window.DebateVisionDiscussionTables[mode];
-  const recordsResult = expedition || ["importance-duel", "metaphor-compass"].includes(mode);
+  const resumable = ["importance-duel", "metaphor-compass"].includes(mode);
+  const recordsResult = expedition || resumable;
+  const draftKey = "debatevision:discussion-draft:" + mode;
+  let historyStored = true;
+  const notice = document.createElement("p");
+  notice.setAttribute("role", "status");
+  notice.hidden = true;
+  if (resumable) navigation.after(notice);
+  function announce(message) {
+    notice.hidden = !message;
+    if (notice.textContent !== message) notice.textContent = message;
+  }
+  function setPointer(pointer) {
+    history.replaceState({ ...history.state, discussionTurn: pointer }, "");
+  }
+  function bindDraft(round) {
+    round.token = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
+    round.checkpoint = () => checkpoint(round);
+    try {
+      setPointer({ mode, token: round.token, id: round.id || null });
+      sessionStorage.removeItem(draftKey);
+      announce(round.id ? "" : "正在建立本場紀錄，請稍候再重新整理。");
+    } catch { announce("瀏覽器無法保存本場進度，重新整理前請保留此頁。"); }
+  }
+  function faces(table) {
+    return [...table.querySelectorAll(".battle-card")].map(card => card.dataset.cardKey);
+  }
+  function lockButtons(table) {
+    return [...table.querySelectorAll("[data-generic-result-lock]:not(:disabled)")];
+  }
+  function checkpoint(round) {
+    if (!resumable || !round?.id || round !== activeRound || !board || round.board !== board) return;
+    try {
+      if (history.state?.discussionTurn?.token !== round.token || history.state.discussionTurn.id !== round.id) {
+        setPointer({ mode, token: round.token, id: round.id });
+      }
+      if (screen !== "round") { sessionStorage.removeItem(draftKey); return; }
+      const draft = round.draft?.phase === 4 ? null : round.draft || null;
+      const snapshot = { version: 1, mode, id: round.id, token: round.token, cards: faces(board),
+        variant: mode === "metaphor-compass" ? api.metaphorVariant : null, draft,
+        locks: lockButtons(board).filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.genericResultLock),
+        resultAt: round.result?.completedAt || null };
+      sessionStorage.setItem(draftKey, JSON.stringify(snapshot));
+      announce(historyStored ? "" : "本場牌組尚未確認儲存，重新整理可能無法接回。請保留此頁並匯出活動紀錄。");
+    } catch {
+      try { setPointer(null); } catch { /* Storage cleanup can still retire the old draft. */ }
+      try { sessionStorage.removeItem(draftKey); } catch { /* Keep the in-memory turn usable. */ }
+      announce("瀏覽器無法保存本場進度，重新整理前請保留此頁。");
+    }
+  }
+  function validDraft(draft) {
+    if (draft === null) return true;
+    if (!draft || typeof draft !== "object" || Array.isArray(draft)) return false;
+    const index = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
+    const short = (value, max) => typeof value === "string" && value.length <= max && !/[\u0000-\u001f\u007f]/u.test(value);
+    if (mode === "metaphor-compass") return Object.keys(draft).length === 2 && index(draft.phase, 2) && short(draft.condition, 80);
+    return Object.keys(draft).length === 6 && index(draft.phase, 3) && index(draft.standard, 3) && index(draft.context, 2)
+      && draft.verdict === -1 && short(draft.customStandard, 40) && short(draft.customContext, 40);
+  }
+  function resumeTurn() {
+    const pointer = history.state?.discussionTurn;
+    if (!pointer || pointer.mode !== mode) return;
+    try {
+      const raw = sessionStorage.getItem(draftKey);
+      if (!raw && pointer.id) return;
+      const saved = raw && raw.length <= 4096 && JSON.parse(raw);
+      if (!saved || Object.keys(saved).length !== 9 || saved.version !== 1 || typeof saved.token !== "string" || !saved.token || saved.token.length > 80
+        || saved.token !== pointer.token || saved.mode !== mode || saved.id !== pointer.id
+        || typeof saved.id !== "string" || !saved.id || saved.id.length > 2048 || !validDraft(saved.draft)
+        || !Array.isArray(saved.locks) || !Array.isArray(saved.cards) || !(saved.resultAt === null || typeof saved.resultAt === "string")
+        || !api.restoreRound(saved.id)) throw new Error();
+      const table = grid.querySelector(boardSelector);
+      if (!table || saved.variant !== (mode === "metaphor-compass" ? api.metaphorVariant : null)
+        || JSON.stringify(saved.cards) !== JSON.stringify(faces(table))) throw new Error();
+      const buttons = lockButtons(table);
+      if (new Set(saved.locks).size !== saved.locks.length || saved.locks.length > buttons.length
+        || !saved.locks.every(slot => buttons.some(b => b.dataset.genericResultLock === slot))) throw new Error();
+      const result = api.getSessionResult(saved.id);
+      const round = activeRound = { id: saved.id, token: pointer.token, result };
+      round.checkpoint = () => checkpoint(round);
+      round.draft = saved.resultAt === (result?.completedAt || null) ? saved.draft : null;
+      for (const button of buttons) if (saved.locks.includes(button.dataset.genericResultLock) && button.getAttribute("aria-pressed") !== "true") button.click();
+    } catch {
+      try { setPointer(null); sessionStorage.removeItem(draftKey); } catch { /* Storage may be disabled. */ }
+      if (grid.querySelector(boardSelector) && typeof pointer.id === "string") activeRound = { id: pointer.id, result: api.getSessionResult(pointer.id) };
+      announce("未能還原上次的討論進度，請從活動紀錄核對本場牌組。");
+    }
+  }
   if (recordsResult) {
     // Capture the promise for this draw before the shared history writer acquires its lock.
     window.DEBATE_DISCUSSION_ROOM = Object.freeze({ pendingRound() {
       let identify;
       const key = new Promise((resolve) => { identify = resolve; });
       const round = activeRound = { key };
+      if (resumable) bindDraft(round);
       expedition?.clearActive?.();
-      return (id) => { round.id = id; identify(id); round.identified?.(); };
+      return (id, persisted) => {
+        historyStored = persisted !== false;
+        round.id = id; identify(id); round.identified?.(); round.checkpoint?.();
+      };
     } });
   }
   async function saveRoundResult(round, result) {
@@ -93,6 +184,7 @@
       target.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     }
+    activeRound?.checkpoint?.();
   }
 
   const cardName = (card) => card?.querySelector("h3")?.textContent.trim() || "";
@@ -148,6 +240,7 @@
       showScreen(screen, false);
       return;
     }
+    if (activeRound) activeRound.board = board;
     refreshResult = render();
     if (screen !== "round") showScreen("round");
   }
@@ -166,6 +259,7 @@
       if (recordsResult) {
         const key = item.dataset.historyKey;
         activeRound = { id: key, result: writing.get(key) || api.getSessionResult(key) };
+        if (resumable) bindDraft(activeRound);
       }
       syncRound();
       showScreen("round");
@@ -194,6 +288,16 @@
   navigation.hidden = false;
   showScreen("setup", false);
   new MutationObserver(syncRound).observe(grid, { childList: true });
+  if (resumable) {
+    grid.addEventListener("click", event => {
+      const round = activeRound;
+      if (event.target.closest("[data-generic-result-lock]")) queueMicrotask(() => round?.checkpoint?.());
+    });
+    if (performance.getEntriesByType("navigation")[0]?.type === "reload") resumeTurn();
+    else if (history.state?.discussionTurn) {
+      try { setPointer(null); sessionStorage.removeItem(draftKey); } catch { /* A fresh page starts at setup. */ }
+    }
+  }
   if (expedition && performance.getEntriesByType("navigation")[0]?.type === "reload") {
     const id = expedition.activeId?.();
     if (id && api.restoreRound(id)) activeRound = { id, result: api.getSessionResult(id), resumeDraft: true };
