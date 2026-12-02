@@ -147,3 +147,5 @@ node scripts/check-browser-smoke.mjs --screenshots
 字典新增「抽一張」探索目前牌組，保留已選、不重複，抽完禁用、移除可再抽回，顯示卡名與金框標記；僅上桌才存場。新專測以真Space在320／390／768／1280檢查選池焦點、手選保留、整池耗盡、跨池、不誤刪、保存及不溢出。兩組新增邏輯均另有低成本只讀QA，無確證阻擋；該QA未自行重跑runtime，也未聲稱窮舉所有損壞資料。
 
 主agent已通過 --dictionary-draw、--discussion-resume、--inference-questions、--classroom-storage 的受影響驗證；正式站結果另記。新callback/快取與對應派生頁一併更新，不提高app.js上限。
+
+第八輪af6dc4d已部署，17公開資源一致；正式站字典四寬度抽牌與焦點、兩尺寸討論續玩／推理焦點全部通過。整體目標仍持續，未上桌字典選牌暫存、其餘冷開恢復及實際多人試玩仍需後續檢查。
