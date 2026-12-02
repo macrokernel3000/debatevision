@@ -102,6 +102,18 @@ const contextual = { ...duel, context: "城市 <em>停電</em>" };
 await tabA.updateSessionResult(duelScope, duelKey, contextual);
 assert.deepEqual(clean((await read(tabA.exportScope(duelScope), duelScope)).recent[0].meta.sessionResult), contextual);
 const metaphorScope = "metaphor-compass";
+const expeditionScope = "item-survival";
+const expedition = { version:1, kind:"expedition", completedAt, variant:"battle", equipmentSlot:1, team:2 };
+const world = {deckId:"worlds", name:window.DEBATE_DECKS.worlds.cards[0].name};
+const kit = window.DEBATE_DECKS.items.cards.slice(0, 2).map(card => ({deckId:"items", name:card.name}));
+const trip = {cards:[world, ...kit], meta:{survivalVariant:"battle", groupCount:2}};
+const readTrip = (result, row = trip) => read({scope:expeditionScope, recent:[{...row,meta:{...row.meta,sessionResult:result}}], pinned:[]}, expeditionScope);
+assert.equal((await readTrip(expedition)).recent[0].meta.sessionResult.team, 2);
+assert.equal((await readTrip({...expedition, variant:"survival", team:null}, {cards:kit})).recent[0].meta.sessionResult.equipmentSlot, 1);
+for (const change of [{team:1}, {equipmentSlot:2}, {variant:"survival",team:null}, {equipmentSlot:-1}, {team:9}, {other:"extra"}]) {
+  await assert.rejects(readTrip({...expedition,...change}), /欄位|裝備/);
+}
+await assert.rejects(tabA.updateSessionResult(scope, roundKey, expedition), /欄位/);
 const phrase = [{ deckId: "concepts", name: "人生" }, { deckId: "relations", name: "就像" }, { deckId: "items", name: "水壺" }];
 const metaphor = { version: 1, kind: "metaphor", completedAt };
 const readPhrase = (result, cards = phrase) => read({ scope: metaphorScope, recent: [{ cards, meta: { sessionResult: result } }], pinned: [] }, metaphorScope);
@@ -159,4 +171,4 @@ await tabB.remember(scope, entry("pending"));
 assert.throws(() => tabB.previewImport(scope, backup), /尚未儲存/);
 delete window.navigator.locks;
 assert.throws(() => tabA.previewImport(scope, backup), /分頁鎖定/);
-console.log("歷史匯入通過：新舊格式、隱喻／銷售／對決／召喚／推理結算、資料驗證、預覽容量、去重、跨分頁、損壞資料與失敗回復。");
+console.log("歷史匯入通過：新舊格式、探險／隱喻／銷售／對決／召喚／推理結算、資料驗證、預覽容量、去重、跨分頁、損壞資料與失敗回復。");

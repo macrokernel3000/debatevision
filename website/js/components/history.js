@@ -23,6 +23,10 @@
     function summary(entry) {
       const result = entry.meta?.sessionResult;
       if (result?.version !== 1) return "";
+      if (result.kind === "expedition") {
+        const item = window.DEBATE_HISTORY_REPLAY.expeditionEquipment(entry, result);
+        return item ? `${result.team === null ? "求生出發" : "第 " + result.team + " 組出發"} · ${item.name}` : "";
+      }
       if (result.kind === "metaphor") return result.condition ? "命題完成 · " + result.condition : "命題完成";
       if (result.kind === "sales") {
         const product = entry.cards.filter((card) => card.deckId === "items")[result.productSlot];

@@ -39,18 +39,19 @@
   let screen = "setup";
   let beforeHistory = "setup";
   let board;
-  let freshDraw = false;
   let activeRound;
   let refreshResult;
   const writing = new Map();
-  const recordsResult = ["importance-duel", "metaphor-compass"].includes(mode);
+  const expedition = mode === "item-survival" && window.DebateVisionDiscussionTables[mode];
+  const recordsResult = expedition || ["importance-duel", "metaphor-compass"].includes(mode);
   if (recordsResult) {
     // Capture the promise for this draw before the shared history writer acquires its lock.
     window.DEBATE_DISCUSSION_ROOM = Object.freeze({ pendingRound() {
       let identify;
       const key = new Promise((resolve) => { identify = resolve; });
       const round = activeRound = { key };
-      return (id) => { round.id = id; identify(id); };
+      expedition?.clearActive?.();
+      return (id) => { round.id = id; identify(id); round.identified?.(); };
     } });
   }
   async function saveRoundResult(round, result) {
@@ -63,23 +64,6 @@
     if (!refreshResult || !activeRound?.id || (event.key !== null && !["debatevision-draw-history", "debatevision-draw-history-pinned"].includes(event.key))) return;
     refreshResult(writing.get(activeRound.id) || api.getSessionResult(activeRound.id));
   });
-  const draftKey = mode === "item-survival" ? "debatevision:expedition-turn-v1" : null;
-  function clearTurnDraft() {
-    if (draftKey) {
-      try { sessionStorage.removeItem(draftKey); } catch { /* The new round remains usable in memory. */ }
-    }
-  }
-  const nativeDraw = document.querySelector("#drawButton");
-  function finishDrawIntent() {
-    if (!nativeDraw.disabled) freshDraw = false;
-  }
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest("#drawButton, [data-mobile-draw]")) return;
-    freshDraw = true;
-    setTimeout(finishDrawIntent, 0);
-  }, true);
-  new MutationObserver(() => queueMicrotask(finishDrawIntent))
-    .observe(nativeDraw, { attributes: true, attributeFilter: ["disabled"] });
 
   function showScreen(requested, moveFocus = true) {
     const page = requested === "round" && !board && !inlineHistory ? "setup" : requested;
@@ -164,8 +148,6 @@
       showScreen(screen, false);
       return;
     }
-    if (freshDraw) clearTurnDraft();
-    freshDraw = false;
     refreshResult = render();
     if (screen !== "round") showScreen("round");
   }
@@ -185,7 +167,6 @@
         const key = item.dataset.historyKey;
         activeRound = { id: key, result: writing.get(key) || api.getSessionResult(key) };
       }
-      clearTurnDraft();
       syncRound();
       showScreen("round");
     }
@@ -213,5 +194,10 @@
   navigation.hidden = false;
   showScreen("setup", false);
   new MutationObserver(syncRound).observe(grid, { childList: true });
+  if (expedition && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    const id = expedition.activeId?.();
+    if (id && api.restoreRound(id)) activeRound = { id, result: api.getSessionResult(id), resumeDraft: true };
+    else if (id) expedition.clearActive();
+  }
   syncRound();
 })();

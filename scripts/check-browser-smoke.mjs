@@ -7,6 +7,7 @@ import { checkHistoryImport } from "./check-history-import-browser.mjs";
 import { checkDuelResults } from "./check-duel-results.mjs";
 import { checkSalesResults } from "./check-sales-results.mjs";
 import { checkMetaphorResults } from "./check-metaphor-results.mjs";
+import { checkExpeditionResults } from "./check-expedition-results.mjs";
 import { checkSummonResults } from "./check-summon-results.mjs";
 import { checkInferenceQuestions } from "./check-inference-questions.mjs";
 import { checkSummonResume } from "./check-summon-resume.mjs";
@@ -137,6 +138,14 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--expedition-results") || process.argv.includes("--session-results")) {
+      issues.push(...await checkExpeditionResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      if (process.argv.includes("--expedition-results")) {
+        issues.push(...cdp.exceptions);
+        if (issues.length) throw new Error(issues.join("\n"));
+        return;
+      }
+    }
     if (process.argv.includes("--metaphor-results") || process.argv.includes("--session-results")) {
       issues.push(...await checkMetaphorResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
       if (process.argv.includes("--metaphor-results")) {

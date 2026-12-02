@@ -35,6 +35,10 @@
     const timestamp = result.completedAt.includes(".") ? result.completedAt : result.completedAt.slice(0, -1) + ".000Z";
     if (!Number.isFinite(time) || new Date(time).toISOString() !== timestamp) return false;
     const common = ["version", "kind", "completedAt"];
+    if (scope === "item-survival" && result.kind === "expedition") {
+      return fields(result, [...common, "variant", "equipmentSlot", "team"]) && integer(result.equipmentSlot, 0, 2047)
+        && ((result.variant === "survival" && result.team === null) || (result.variant === "battle" && integer(result.team, 1, 8)));
+    }
     if (scope === "metaphor-compass" && result.kind === "metaphor") {
       return fields(result, [...common, "condition"]) && (!("condition" in result) || shortResultText(result.condition, 80));
     }
@@ -107,6 +111,8 @@
         const position = label + "紀錄第 " + (i + 1) + " 筆";
         requireValue(validEntry(entry, scope), position + "的欄位、卡牌或設定無法辨識。");
         const result = entry.meta?.sessionResult;
+        if (result?.kind === "expedition") requireValue(window.DEBATE_HISTORY_REPLAY.expeditionEquipment(entry, result),
+          position + "的出發裝備、隊伍與原始牌組不符。");
         if (result?.kind === "metaphor") {
           requireValue(entry.cards.length === 3 && entry.cards[1].deckId === "relations", position + "的命題缺少兩端的詞或中間的關係。");
         }
