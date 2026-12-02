@@ -119,3 +119,5 @@ node scripts/check-browser-smoke.mjs --screenshots
 獨立審查重現並修正：未來日期20場擠掉剛完成紀錄、完場／匯入競爭超容量、部分rollback失敗中斷，以及等待保存時選舊場卻被回呼跳回新場。新增unit與held-lock瀏覽器案例。舊cache頁缺新依賴時可動態載入archive服務；不存在此依賴也不誤報保存成功。
 
 主agent最終標準入口 --board-backup、--classroom-storage、--board-clock均通過；backup畫面390／1280px已檢視無溢出，JSON Blob產生、預覽／合併／回顧同步、XSS純文字、部分寫入故障與重試均測。測試攔截瀏覽器下載以檢查JSON內容，沒有以此宣稱各實體裝置檔案管理器已驗證。架構已納入check-board-archive，20HTML／169資源連結通過。此輪只改黑板相關及其載入，未無原因重跑已通過的全部八活動。
+
+第六輪已發布6396878，Pages建置／部署成功，15公開資源相符，正式站備份與碼錶兩尺寸專測通過。計時專測曾讀取尚無body的新頁，僅修測試optional chain後原入口重跑通過。回復標籤與詳細限制見Release_2026-12-02.md。

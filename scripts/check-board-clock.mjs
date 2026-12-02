@@ -69,7 +69,7 @@ export async function checkBoardClock({ cdp, evaluate, waitFor, origin }) {
 
     await evaluate('void (window.clockPeer = window.open(location.pathname, "_blank"))', true);
     try {
-      await waitFor(() => evaluate("Boolean(window.clockPeer?.document.body.dataset.forumStage)"));
+      await waitFor(() => evaluate("Boolean(window.clockPeer?.document?.body?.dataset?.forumStage)"));
       assert.equal(await evaluate('clockPeer.document.querySelector(\'[data-stopwatch-display="con"]\').textContent'), "00:00.0");
       assert.notEqual(await evaluate("clockPeer.history.state.boardClockEntry"), await evaluate("history.state.boardClockEntry"));
     } finally { await evaluate("window.clockPeer?.close()"); }
