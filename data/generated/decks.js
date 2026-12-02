@@ -2441,11 +2441,11 @@ window.DEBATE_DECKS = {
       {
         "name": "選擇",
         "lore": "在多種可能之間承擔方向與後果。",
-        "imageId": "↔️",
+        "imageId": "選擇-手繪",
         "icon": "↔️",
         "iconAsset": "",
         "tokenIcon": "↔️",
-        "image": "",
+        "image": "../assets/cards/概念卡/選擇-手繪.webp?v=6597d26034",
         "rarity": "概念",
         "tags": [
           "判斷",
@@ -2681,11 +2681,11 @@ window.DEBATE_DECKS = {
       {
         "name": "勇氣",
         "lore": "知道有風險仍願意面對或行動。",
-        "imageId": "🛡️",
+        "imageId": "勇氣-手繪",
         "icon": "🛡️",
         "iconAsset": "",
         "tokenIcon": "🛡️",
-        "image": "",
+        "image": "../assets/cards/概念卡/勇氣-手繪.webp?v=d6da309edb",
         "rarity": "概念",
         "tags": [
           "風險",
