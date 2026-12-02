@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { checkDuelViewportChange, checkPlayJourney, checkSceneFailureRecovery, checkSceneLoadout } from "./check-play-journeys.mjs";
+import { checkRoundResize } from "./check-round-resize.mjs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -11,7 +12,9 @@ const port = 5189;
 const siteOrigin = (process.env.DEBATEVISION_TEST_ORIGIN || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const modes = ["item-survival", "reality-summon", "sales-command", "metaphor-compass", "importance-duel", "where-am-i", "debate-board", "card-dictionary"];
 const drawModes = new Set(modes.slice(0, 5));
-const sizes = [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }];
+const sizes = process.argv.includes("--edges")
+  ? [{ width: 320, height: 568 }, { width: 560, height: 780 }, { width: 561, height: 780 }, { width: 844, height: 390 }]
+  : [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }];
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml" };
 
 async function findChrome() {
@@ -573,7 +576,8 @@ async function run() {
           const atlas = document.querySelector(".tabletop-atlas").getBoundingClientRect();
           const hero = document.querySelector("#scenePreview").getBoundingClientRect();
           const art = document.querySelector(".scene-preview-image").getBoundingClientRect();
-          return atlas.left < hero.left && document.querySelector(".desktop-game").offsetWidth === 0
+          const ordered = innerWidth >= 740 ? atlas.right <= hero.left + 1 : atlas.bottom <= hero.top + 1;
+          return ordered && document.querySelector(".desktop-game").offsetWidth === 0
             && getComputedStyle(document.querySelector(".scene-preview-image")).objectFit === "cover"
             && art.width >= hero.width && art.height >= hero.height
             && getComputedStyle(document.querySelector("#scenePreview")).overflow === "hidden";
@@ -619,9 +623,17 @@ async function run() {
         if (size.width > 560) {
           await cdp.call("Page.navigate", {url: base + "?mode=" + mode});
           await waitFor(() => evaluate(`location.search === '?mode=${mode}' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)`));
-          if (["reality-summon", "importance-duel"].includes(mode) &&
-              !await evaluate('document.querySelector("#drawButton").getBoundingClientRect().bottom <= innerHeight')) {
-            issues.push(`${size.width}: ${mode} draw button falls below the first screen`);
+          if (["reality-summon", "importance-duel"].includes(mode) && !await evaluate(`(() => {
+            const button = document.querySelector("#drawButton");
+            if (innerWidth >= 740 && innerHeight >= 600) return button.getBoundingClientRect().bottom <= innerHeight;
+            button.scrollIntoView({ block: "center", behavior: "instant" });
+            const rect = button.getBoundingClientRect();
+            const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            const reachable = rect.top >= 0 && rect.bottom <= innerHeight && Boolean(hit?.closest("#drawButton")) && !button.disabled;
+            window.scrollTo({ top: 0, behavior: "instant" });
+            return reachable;
+          })()`)) {
+            issues.push(`${size.width}x${size.height}: ${mode} draw button is not reachable in the viewport`);
           }
         }
         const result = await evaluate(`(async () => {
@@ -915,12 +927,13 @@ async function run() {
           if (!samePool) issues.push(`${size.width}x${size.height} summon pool changed after reload`);
         }
       }
+      console.log(`已完成 ${size.width}x${size.height} 的 ${modes.length} 個活動；目前累計 ${issues.length} 項問題。`);
     }
     for (const mode of (process.env.DEBATEVISION_TEST_ORIGIN ? [] : ["item-survival", "metaphor-compass", "importance-duel"])) {
       await cdp.call("Page.navigate", { url: `${siteOrigin}/website/play/${mode}/?smoke-legacy-renderer=1` });
-      await waitFor(() => evaluate(`document.body.dataset.discussionScreen === "setup" && Boolean(window.DebateVisionDiscussionTables?.["${mode}"])`));
+      await waitFor(() => evaluate(`document.readyState === "complete" && document.body?.dataset.discussionScreen === "setup" && Boolean(window.DebateVisionDiscussionTables?.["${mode}"])`));
       await evaluate('document.querySelector("[data-scene-draw], #drawButton").click()');
-      await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))'));
+      await waitFor(() => evaluate('document.body?.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))'));
     }
     await cdp.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await cdp.call("Page.navigate", { url: `${siteOrigin}/website/play/importance-duel/` });
@@ -932,6 +945,11 @@ async function run() {
     issues.push(...await checkDuelViewportChange({
       evaluate, waitFor,
       resize: (width) => cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 })
+    }));
+    issues.push(...await checkRoundResize({
+      navigate: (mode) => cdp.call("Page.navigate", { url: `${siteOrigin}/website/play/${mode}/` }),
+      resize: (width, height) => cdp.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width <= 560 }),
+      evaluate, waitFor
     }));
     issues.push(...cdp.exceptions.map((error) => `JavaScript: ${error}`));
     if (issues.length) throw new Error(`瀏覽器 smoke 失敗：\n- ${issues.join("\n- ")}`);
