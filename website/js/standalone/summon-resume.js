@@ -44,12 +44,13 @@
       } };
     }
     function read() {
+      let raw;
       try {
-        const raw = localStorage.getItem(storageKey);
-        if (!raw) return {};
+        raw = localStorage.getItem(storageKey);
+        if (raw === null) return { raw };
         if (raw.length > maximumLength) throw new Error("上局續玩資料過大，請新開一局。");
         return { raw, snapshot: validate(JSON.parse(raw)) };
-      } catch (error) { return { error: /^(上局|找不到)/.test(error.message) ? error.message : "無法讀取上局續玩資料，請新開一局。" }; }
+      } catch (error) { return { raw, error: /^(上局|找不到)/.test(error.message) ? error.message : "無法讀取上局續玩資料，請新開一局。" }; }
     }
     function warn(message) {
       warning.textContent = message;
@@ -65,19 +66,21 @@
         warn("");
       } catch { warn("無法保存續玩進度，關閉後不能接續。請先匯出活動紀錄。"); }
     }
-    function offer() {
-      offered = read();
-      if (!offered.raw && !offered.error) return;
+    function offer(latest = read(), message = "") {
+      offered = latest;
+      if (offered.raw === null && !dialog.open) return;
       dialog.querySelector("#summon-resume-title").textContent = offered.snapshot ? "繼續上局" : "上局無法續玩";
-      dialog.querySelector("#summon-resume-copy").textContent = offered.snapshot?.draft.mission || offered.error;
+      dialog.querySelector("#summon-resume-copy").textContent = offered.snapshot?.draft.mission || offered.error || "上局續玩資料已移除。";
+      dialog.querySelector("[data-summon-resume-status]").textContent = message;
       continueButton.hidden = !offered.snapshot;
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       (offered.snapshot ? continueButton : newButton).focus();
     }
+    const changedMessage = "上局資料已更新，請確認目前顯示的任務，再選擇繼續或新開。";
     continueButton.addEventListener("click", () => {
       const latest = read();
       if (!latest.snapshot || latest.raw !== offered.raw) {
-        dialog.querySelector("[data-summon-resume-status]").textContent = "上局資料已更新，請重新開啟本頁後再確認。";
+        offer(latest, latest.error || changedMessage);
         return;
       }
       if (restore(latest.snapshot)) dialog.close();
@@ -85,8 +88,11 @@
     });
     newButton.addEventListener("click", () => {
       let message = "";
-      try { localStorage.removeItem(storageKey); }
-      catch { message = "無法移除上局續玩資料。本頁可新開，關閉後可能仍看到舊進度。"; }
+      try {
+        const current = localStorage.getItem(storageKey);
+        if (current !== null && current !== offered.raw) { offer(read(), changedMessage); return; }
+        if (current !== null) localStorage.removeItem(storageKey);
+      } catch { message = "無法確認或移除上局續玩資料。本頁可新開，關閉後可能仍看到舊進度。"; }
       dialog.close();
       fresh();
       warn(message);

@@ -142,6 +142,45 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
       await page.click("[data-summon-new]");
     }
     check(JSON.stringify(await records(page)) === JSON.stringify(storedRecords), "invalid snapshot handling changed history/pins");
+    // An old new-game prompt must not discard another tab's newer mission.
+    await page.click("[data-summon-random]");
+    await waitFor(async () => Boolean((await snapshot(page))?.draft.roundId));
+    const firstMission = (await snapshot(page)).draft.mission;
+    const waiting = await target(1280);
+    await page.click('[data-summon-page-link="mission"]');
+    await page.click("[data-summon-random]");
+    await waitFor(async () => (await snapshot(page))?.draft.mission !== firstMission && await page.evaluate('document.body.dataset.summonPage === "result"'));
+    await page.click(".combo-results [data-summon-role]");
+    await page.click("[data-summon-turn-next]");
+    await page.click("[data-summon-turn-next]");
+    const newer = await snapshot(page);
+    check(newer.draft.table.phase === 2, "newer mission did not reach the second discussion step");
+    await page.close();
+    await waiting.click("[data-summon-new]");
+    check(await waiting.evaluate('document.querySelector(".summon-resume").open && document.querySelector("[data-summon-resume-status]").textContent.includes("已更新")')
+      && await waiting.evaluate('document.querySelector("#summon-resume-copy").textContent') === newer.draft.mission, "stale new-game prompt did not present the updated mission");
+    await waiting.close();
+    page = await target();
+    await continueCold(page, newer);
+    check((await scene(page)).draft.table.phase === 2, "third tab lost the newer discussion step");
+    await page.close();
+    page = await target();
+    const rawKey = JSON.stringify(key);
+    await page.evaluate(`localStorage.setItem(${rawKey},"壞資料 A")`);
+    await page.click("[data-summon-new]");
+    await page.evaluate(`localStorage.setItem(${rawKey},"壞資料 B")`);
+    await page.click("[data-summon-new]");
+    check(await page.evaluate(`document.querySelector(".summon-resume").open && localStorage.getItem(${rawKey})==="壞資料 B"`), "changed invalid snapshot was discarded without confirmation");
+    for (const operation of ["getItem", "removeItem"]) {
+      await page.evaluate(`window.originalResumeOp=Storage.prototype.${operation}; Storage.prototype.${operation}=function(k){if(k===${rawKey})throw new DOMException("blocked","SecurityError");return window.originalResumeOp.call(this,k);}`);
+      await page.click("[data-summon-new]");
+      await page.evaluate(`Storage.prototype.${operation}=window.originalResumeOp`);
+      check(await page.evaluate(`!document.querySelector(".summon-resume").open && document.querySelector(".summon-resume-warning").textContent.includes("可能仍看到舊進度") && localStorage.getItem(${rawKey})==="壞資料 B"`), operation + " failure silently discarded or claimed to remove the snapshot");
+      await page.close();
+      page = await target();
+    }
+    await page.click("[data-summon-new]");
+    check(await page.evaluate(`localStorage.getItem(${rawKey})===null`), "confirmed current invalid snapshot was not cleared");
     const injection = await page.cdp.call("Page.addScriptToEvaluateOnNewDocument", { source: `
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = function(key, value) { if (key === '${key}') throw new DOMException('blocked', 'QuotaExceededError'); return original.call(this, key, value); };
