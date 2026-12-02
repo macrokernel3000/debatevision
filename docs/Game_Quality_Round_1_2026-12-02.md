@@ -47,7 +47,7 @@ node scripts/check-browser-smoke.mjs --screenshots
 
 `node scripts/report-card-art.mjs` 會列出目前各卡池的大卡圖覆蓋與缺口。關係牌的刻意符號不算缺圖；有圖片也不等於畫風已通過。第一輪新增三張後，仍有143張卡沒有專屬大卡圖，整體美術不應標成完成。不能以替每張放同一徽章或多加背景來假裝補完。
 
-## Windows 整合候選包
+## Windows 整合候選包（歷史實驗，停止擴充）
 
 - 程式版本：`9eee3d6`，建置時工作區乾淨。
 - 產物：`local/outputs/windows/20261202-152752-261/DebateVision-Windows.zip`，39,453,482 bytes。
@@ -61,3 +61,7 @@ node scripts/check-browser-smoke.mjs --screenshots
 整套卡圖一致性、其他活動的完整對局成果／冷開續玩、跨輪決策的變化、真人多人樂趣與新玩家理解、乾淨 Windows／Safari／實體手機及 Steam Deck 仍待驗收。本輪沒有把遊戲送到 Steam，也沒有替換正式站。
 
 使用者已確認既有圖全為 AI 生成，來源紀錄見 `Asset_Provenance.md`。早期匯入測試曾留下系統 Temp 的 `downloads.htm`；Windows 先回 EBUSY，後續清理被自動審核以「blocked by policy」拒絕，已停止重試。它不在專案或玩家存檔中，後續完整測試的暫存清理正常。
+
+## 正式交付方向修正
+
+使用者澄清正式版仍是 GitHub Pages；「像 Steam 遊戲」是品質要求。下載包是開發時過度延伸的實驗，不取代網頁，不再作為驗收或發布條件。後續改善沿用網站原始碼，依既有網頁流程驗證及發布。新 EXE 的手動驗收不再是等待事項。
