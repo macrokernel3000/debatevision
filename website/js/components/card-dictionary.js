@@ -22,6 +22,7 @@
     const presetStorageKey = "debatevision-card-dictionary-presets";
     let activeDeck = "";
     let searchQuery = "";
+    let lastDrawKey = "";
 
     function renderPicker() {
       const picker = container?.querySelector(".dictionary-card-picker");
@@ -143,6 +144,7 @@
       if (!container) return;
       const available = ensureActiveDeck();
       const chosenCards = selectedCardList();
+      const canDraw = activeDeck && cardsFrom(activeDeck).some(card => !selectedCards.has(cardKey(activeDeck, card.name)));
       const draftName = container.querySelector("[data-dictionary-preset-name]")?.value || "";
       const draftPreset = container.querySelector("[data-dictionary-preset-select]")?.value || "";
 
@@ -172,7 +174,9 @@
             <div class="dictionary-search">
               <label><span>搜尋目前牌組</span><input type="search" data-dictionary-search value="${escapeHtml(searchQuery)}" placeholder="輸入卡名或特色" ${activeDeck ? "" : "disabled"} /></label>
               <button type="button" data-dictionary-search-clear>清除搜尋</button>
+              <button type="button" data-dictionary-random ${canDraw ? "" : "disabled"} aria-label="從目前牌組抽一張未選卡">✦ 抽一張</button>
               <span data-dictionary-search-count role="status" aria-live="polite"></span>
+              <p class="dictionary-discovery" role="status" hidden></p>
             </div>
             <div class="dictionary-card-picker"></div>
             <div class="dictionary-tray">
@@ -183,7 +187,7 @@
               <div class="dictionary-selected-list">
                 ${chosenCards.length
                   ? chosenCards.map((card) => `
-                    <button type="button" data-remove-dictionary-card="${cardKey(card.deckId, card.name)}">
+                    <button type="button" data-remove-dictionary-card="${cardKey(card.deckId, card.name)}" ${cardKey(card.deckId, card.name) === lastDrawKey ? "data-dictionary-last-draw" : ""}>
                       ${tokenIconMarkup(card)}<span>${card.deckLabel}：${card.name}</span><strong>×</strong>
                     </button>
                   `).join("")
@@ -235,6 +239,8 @@
           }
         }
         render();
+        [...container.querySelectorAll("[data-dictionary-deck]")]
+          .find(input => input.dataset.dictionaryDeck === deckId)?.focus({ preventScroll: true });
         return;
       }
 
@@ -248,6 +254,23 @@
     });
 
     container?.addEventListener("click", (event) => {
+      if (event.target.closest("[data-dictionary-random]")) {
+        const remaining = activeDeck ? cardsFrom(activeDeck).filter(card => !selectedCards.has(cardKey(activeDeck, card.name))) : [];
+        if (!remaining.length) return;
+        const card = remaining[Math.floor(Math.random() * remaining.length)];
+        lastDrawKey = cardKey(activeDeck, card.name);
+        selectedCards.add(lastDrawKey);
+        searchQuery = "";
+        render();
+        const notice = container.querySelector(".dictionary-discovery");
+        notice.hidden = false;
+        notice.textContent = "抽到「" + card.name + "」";
+        const draw = container.querySelector("[data-dictionary-random]");
+        if (draw.disabled) notice.tabIndex = -1;
+        (draw.disabled ? notice : draw).focus({ preventScroll: true });
+        notice.scrollIntoView({ block: "nearest", behavior: "instant" });
+        return;
+      }
       if (event.target.closest("[data-dictionary-search-clear]")) {
         searchQuery = "";
         const input = container.querySelector("[data-dictionary-search]");

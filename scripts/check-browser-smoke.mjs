@@ -1,3 +1,5 @@
+import { checkDiscussionResume } from "./check-discussion-resume.mjs";
+import { checkDictionaryDraw } from "./check-dictionary-draw.mjs";
 import { checkBoardBackup } from "./check-board-backup-browser.mjs";
 import { createServer } from "node:http";
 import { checkClassroomStorage } from "./check-classroom-storage.mjs";
@@ -141,6 +143,18 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--discussion-resume")) {
+      issues.push(...await checkDiscussionResume({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
+    if (process.argv.includes("--dictionary-draw")) {
+      issues.push(...await checkDictionaryDraw({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
     if (process.argv.includes("--board-backup")) {
       issues.push(...await checkBoardBackup({ cdp, evaluate, waitFor, origin: siteOrigin }));
       issues.push(...cdp.exceptions);

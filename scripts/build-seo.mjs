@@ -336,8 +336,8 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    const tableVersion = { "item-survival": "expedition-result", "metaphor-compass": "metaphor-result" }[id] || "quality-20261202";
-    html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=${tableVersion}"></script>\n    <script src="./js/standalone/discussion-room.js?v=expedition-result"></script>\n  </body>`);
+    const tableVersion = { "item-survival": "expedition-result", "metaphor-compass": "discussion-resume-20261202", "importance-duel": "discussion-resume-20261202" }[id] || "quality-20261202";
+    html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=${tableVersion}"></script>\n    <script src="./js/standalone/discussion-room.js?v=discussion-resume-20261202"></script>\n  </body>`);
   }
   if (scene) {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />\n  </head>');
@@ -349,7 +349,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }
   if (activityStyles[id]) {
-    const styleVersion = { "debate-board": "classroom-save-20261202", "metaphor-compass": "metaphor-result", "card-dictionary": "dictionary-contrast-20261202" }[id] || "quality-20261202";
+    const styleVersion = { "debate-board": "classroom-save-20261202", "metaphor-compass": "metaphor-result", "card-dictionary": "dictionary-draw-20261202" }[id] || "quality-20261202";
     html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=${styleVersion}" />\n  </head>`);
   }
   if (activityScenes[id]) {
@@ -358,7 +358,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, new RegExp(`(<section[^>]*id="${panel}"[^>]*>)`), scenePosition, "插畫操作場景");
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=quality-20261202" />\n  </head>');
     const journey = { "where-am-i": "inference-journey", "debate-board": "forum-journey", "card-dictionary": "dictionary-journey" }[id] || "illustrated-entry";
-    const journeyVersion = { "debate-board": "board-clock-resume-20261202", "card-dictionary": "classroom-save-20261202", "where-am-i": "inference-resume-20261202" }[id] || "quality-20261202";
+    const journeyVersion = { "debate-board": "board-clock-resume-20261202", "card-dictionary": "dictionary-draw-20261202", "where-am-i": "inference-resume-20261202" }[id] || "quality-20261202";
     html = html.replace("</body>", `  <script src="./js/standalone/${journey}.js?v=${journeyVersion}"></script>\n  </body>`);
   }
   if (id === "debate-board") {

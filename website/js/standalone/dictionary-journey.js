@@ -66,8 +66,8 @@
     }
   });
   strip.addEventListener("change", (event) => {
-    if (event.target.matches("[data-dictionary-deck]") && event.target.checked) stage = "cards";
-    update();
+    if (event.target.matches("[data-dictionary-deck]") && event.target.checked) show("cards");
+    else update();
   });
   document.querySelector("#drawDictionaryCards").addEventListener("click", () => {
     if (result.querySelector(".battle-card")) show("table");
