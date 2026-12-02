@@ -139,6 +139,12 @@ for (const { relativePath, value } of modes) {
   }
   if (modeOrders.has(value.order)) failures.push(`${relativePath} 的 order ${value.order} 與其他玩法重複`);
   modeOrders.add(value.order);
+  const session = value.playSession;
+  for (const key of ["players", "duration"]) {
+    if (typeof session?.[key] !== "string" || !session[key].trim() || session[key].length > 12 || /[<>&"]/.test(session[key])) failures.push(`${relativePath} 的 playSession.${key} 必須是 1–12 字的純文字`);
+  }
+  for (const key of ["host", "solo"]) if (typeof session?.[key] !== "boolean") failures.push(`${relativePath} 的 playSession.${key} 必須是布林值`);
+  if (session?.host && session?.solo) failures.push(`${relativePath} 不可同時標示需主持與可獨練`);
   const referencedDecks = [
     value.primaryDeck,
     value.secondaryDeck,

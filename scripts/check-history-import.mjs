@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+const record = new Map();
+const key = "debatevision-draw-history";
+let failWrite = "";
+let queue = Promise.resolve();
+const window = {
+  navigator: { locks: { request(_name, fn) {
+    const task = queue.then(fn);
+    queue = task.catch(() => {});
+    return task;
+  } } },
+  localStorage: {
+    getItem: (k) => record.get(k) ?? null,
+    setItem(k, v) {
+      if (k === failWrite) throw new Error("Storage unavailable");
+      record.set(k, v);
+    },
+    removeItem: (k) => record.delete(k)
+  }
+};
+const context = vm.createContext({ window });
+for (const file of ["data/generated/decks.js", "website/js/services/history-import.js", "website/js/services/history-replay.js", "website/js/services/history-service.js"]) {
+  vm.runInContext(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"), context, { filename: file });
+}
+const scope = "reality-summon";
+const entry = (id, name = "史萊姆") => ({ id, modeId: scope, cards: [{ name, deckId: "summons" }] });
+const legacy = { scope, recent: [entry("one")], pinned: [entry("one")] };
+const read = (data, target = scope) => window.DEBATE_HISTORY_IMPORT.readFile(new Blob([JSON.stringify(data)]), target);
+const clean = (value) => JSON.parse(JSON.stringify(value));
+const parsed = await read(legacy);
+assert.deepEqual(clean(parsed), { recent: legacy.recent, pinned: legacy.pinned });
+assert.deepEqual(clean(await read({ ...legacy, schemaVersion: 1 })), clean(parsed));
+for (const [data, message] of [
+  [{ ...legacy, schemaVersion: 2 }, /版本/], [{ ...legacy, scope: "elsewhere" }, /其他活動/],
+  [{ ...legacy, pinned: Array(101).fill(entry("x")) }, /100/],
+  [{ ...legacy, recent: [{ ...entry("one"), modeId: "elsewhere" }] }, /第 1 筆/],
+  [{ ...legacy, recent: [entry("one", "<b>不是純文字</b>")] }, /第 1 筆/],
+  [{ ...legacy, recent: [{ ...entry("one"), variant: "冒險版：100 組" }] }, /第 1 筆/],
+  [{ ...legacy, recent: [{ ...entry("one"), meta: { groupCount: 90 } }] }, /第 1 筆/],
+  [{ ...legacy, recent: [{ cards: [{ name: "牌", deckId: "unknown" }] }] }, /第 1 筆/]
+]) await assert.rejects(read(data), message);
+await assert.rejects(window.DEBATE_HISTORY_IMPORT.readFile(new Blob(["{"]), scope), /JSON/);
+await assert.rejects(window.DEBATE_HISTORY_IMPORT.readFile({ size: 5 * 1024 * 1024 }, scope), /4 MB/);
+const readCard = (mode, card) => read({ scope: mode, recent: [{ cards: [card] }], pinned: [] }, mode);
+await assert.rejects(readCard("item-survival", { deckId: "items", name: "已停用的教材道具" }), /第 1 筆.+已停用的教材道具.+遊戲版本/);
+await assert.rejects(readCard("item-survival", { deckId: "roles", name: "已停用的教材角色" }), /已停用的教材角色/);
+for (const card of [
+  { deckId: "roles", name: "老師" }, { deckId: "items", name: "水壺", rarity: "舊版分類" },
+  { deckId: "concepts", name: "成長", rarity: "概念" }, { deckId: "concepts", name: "成長", rarity: "需求" }
+]) assert.deepEqual(clean((await readCard("card-dictionary", card)).recent[0].cards[0]), card);
+await readCard("sales-command", { deckId: "concepts", name: "無概念" });
+const island = { id: "legacy-0", cards: [{ name: "海港" }], drawCount: 3, meta: { islandLocks: [] } };
+assert.equal((await read({ scope: "wonder-island", recent: [island], pinned: [] }, "wonder-island")).recent[0].id, island.id);
+
+const create = () => window.DEBATE_HISTORY_SERVICE.create({ limit: 3, pinnedLimit: 2 });
+const tabA = create(), tabB = create();
+const keep = await tabA.remember(scope, entry("keep", "狼人"));
+await tabB.remember("other", entry("other"));
+const backup = await read({
+  ...legacy,
+  recent: [entry("keep", "殭屍"), entry("one"), entry("one"), entry("two"), entry("three")],
+  pinned: [entry("keep", "獸人"), entry("one"), entry("two")]
+});
+const before = [...record];
+const preview = tabA.previewImport(scope, backup);
+assert.deepEqual([...record], before);
+assert.deepEqual(clean(preview.plan.map(({ add, duplicates, full }) => [add.length, duplicates, full])), [[2, 2, 1], [2, 0, 1]]);
+failWrite = key + "-pinned";
+await assert.rejects(tabA.mergeImport(scope, backup, preview.revision), /匯入已取消/);
+assert.deepEqual([...record], before);
+assert.equal(tabA.storageUnavailable, false);
+failWrite = "";
+const writes = await Promise.allSettled([
+  tabA.mergeImport(scope, backup, preview.revision),
+  tabB.mergeImport(scope, backup, preview.revision)
+]);
+assert.equal(writes[0].status, "fulfilled");
+assert.match(writes[1].reason.message, /預覽後/);
+assert.deepEqual(clean(tabB.entries(scope)[0]), clean(keep));
+assert.deepEqual(clean(tabB.pinnedEntries(scope)[0]), clean(keep));
+assert.equal(tabA.entries("other").length, 1);
+assert.equal(tabA.exportScope(scope).schemaVersion, 1);
+const completedAt = "2026-12-02T09:30:00.000Z";
+const summon = { version: 1, kind: "summon", completedAt, proposalSlot: 0, turns: 2 };
+const roundKey = tabA.entryKey(keep);
+await Promise.all([tabA.updateRoundLocks(scope, roundKey, "summonLocks", ["card-0"]), tabB.updateSessionResult(scope, roundKey, summon)]);
+for (const item of [tabA.entry(scope, roundKey), tabB.pinnedEntry(scope, roundKey)]) {
+  assert.deepEqual(clean(item.meta), { summonLocks: ["card-0"], sessionResult: summon });
+}
+assert.deepEqual(clean(await tabA.updateSessionResult(scope, "missing", summon)), { changed: false, persisted: false });
+await read(tabA.exportScope(scope));
+const duelScope = "importance-duel";
+const duel = { version: 1, kind: "duel", completedAt, aspect: "公平", verdict: "more-reasons" };
+const duelRound = await tabA.remember(duelScope, { cards: [entry("one").cards[0]] });
+const duelKey = tabA.entryKey(duelRound);
+assert.deepEqual(clean(await tabA.updateSessionResult(duelScope, duelKey, duel)), { changed: true, persisted: true });
+await read(tabA.exportScope(duelScope), duelScope);
+const contextual = { ...duel, context: "城市 <em>停電</em>" };
+await tabA.updateSessionResult(duelScope, duelKey, contextual);
+assert.deepEqual(clean((await read(tabA.exportScope(duelScope), duelScope)).recent[0].meta.sessionResult), contextual);
+const inferenceScope = "where-am-i";
+const inference = { version: 1, kind: "inference", completedAt, challenge: true, outcome: "exhausted", questions: 4, guesses: 3 };
+const caseRound = await tabA.remember(inferenceScope, {cards: [{name:"工地",deckId:"locations"}], meta:{sessionResult:inference}});
+assert.deepEqual(clean((await read(tabA.exportScope(inferenceScope), inferenceScope)).recent[0].meta.sessionResult), inference);
+for (const invalid of [{guesses:2}, {challenge:false}, {outcome:"solved"}, {questions:6}, {outcome:"unknown"}, {secret:"不可匯入"}]) {
+  const row = {...caseRound, meta:{sessionResult:{...inference, ...invalid}}};
+  await assert.rejects(read({scope:inferenceScope,recent:[row],pinned:[]}, inferenceScope), /欄位/);
+}
+for (const [s, value] of [
+  [scope, { ...summon, turns: 1000 }], [scope, { ...summon, proposalSlot: 8 }],
+  [scope, { ...summon, version: 2 }], [scope, { ...summon, completedAt: "2026-02-30T09:00:00Z" }],
+  [scope, { ...summon, other: 0 }], [scope, duel], [scope, inference], [inferenceScope, duel], [duelScope, { ...duel, verdict: 0 }],
+  [duelScope, { ...duel, aspect: " " }], [duelScope, { ...duel, context: " " }],
+  [duelScope, { ...duel, context: "字".repeat(41) }], [duelScope, { ...duel, context: 1 }]
+]) await assert.rejects(tabA.updateSessionResult(s, roundKey, value), /欄位/);
+failWrite = key;
+assert.deepEqual(clean(await tabB.updateSessionResult(duelScope, duelKey, duel)), { changed: true, persisted: false });
+failWrite = "";
+await tabB.updateSessionResult(duelScope, duelKey, duel);
+assert.deepEqual(clean(tabB.previewImport(scope, backup).plan.map((p) => p.add.length)), [0, 0]);
+const old = { cards: [{ name: "殭屍", deckId: "summons" }], roundNumber: 8 };
+const oldBackup = await read({ scope, pinned: [], recent: [old, old] });
+assert.equal(tabA.previewImport(scope, oldBackup).plan[0].duplicates, 1);
+record.set(key, "damaged");
+assert.throws(() => tabB.previewImport(scope, backup), /無法讀取原有/);
+assert.equal(record.get(key), "damaged");
+record.delete(key);
+failWrite = key;
+await tabB.remember(scope, entry("pending"));
+assert.throws(() => tabB.previewImport(scope, backup), /尚未儲存/);
+delete window.navigator.locks;
+assert.throws(() => tabA.previewImport(scope, backup), /分頁鎖定/);
+console.log("歷史匯入通過：新舊格式、對決／召喚／推理結算、資料驗證、預覽容量、去重、跨分頁、損壞資料與失敗回復。");

@@ -2,6 +2,7 @@
   "id": "card-dictionary",
   "order": 999,
   "title": "卡片字典",
+  "playSession": { "players": "1 人以上", "duration": "自由組牌", "host": false, "solo": true },
   "icon": "□",
   "tone": "sky",
   "track": "自由組合",

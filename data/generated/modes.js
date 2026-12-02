@@ -3,6 +3,12 @@ window.DEBATE_MODES = [
     "id": "item-survival",
     "order": 1,
     "title": "異境冒險",
+    "playSession": {
+      "players": "2–6 人",
+      "duration": "3–5 分",
+      "host": false,
+      "solo": false
+    },
     "icon": "◆",
     "tone": "danger",
     "track": "異境 × 卡牌",
@@ -73,6 +79,12 @@ window.DEBATE_MODES = [
     "id": "reality-summon",
     "order": 2,
     "title": "現實召喚",
+    "playSession": {
+      "players": "2–6 人",
+      "duration": "每人 2 分",
+      "host": false,
+      "solo": false
+    },
     "icon": "✦",
     "tone": "violet",
     "track": "召喚 × 現實任務",
@@ -115,6 +127,12 @@ window.DEBATE_MODES = [
     "id": "sales-command",
     "order": 3,
     "title": "銷售密令",
+    "playSession": {
+      "players": "2 人",
+      "duration": "3 分",
+      "host": false,
+      "solo": false
+    },
     "icon": "$",
     "tone": "gold",
     "track": "供需 × 故事 × 目標",
@@ -182,6 +200,12 @@ window.DEBATE_MODES = [
     "id": "metaphor-compass",
     "order": 4,
     "title": "隱喻羅盤",
+    "playSession": {
+      "players": "1–6 人",
+      "duration": "3 分",
+      "host": false,
+      "solo": true
+    },
     "icon": "◇",
     "tone": "cosmos",
     "track": "比喻 × 關係 × 命題",
@@ -236,6 +260,12 @@ window.DEBATE_MODES = [
     "id": "importance-duel",
     "order": 5,
     "title": "誰更重要",
+    "playSession": {
+      "players": "2–3 人",
+      "duration": "3 分",
+      "host": false,
+      "solo": false
+    },
     "icon": "VS",
     "tone": "gold",
     "track": "卡牌 × 卡牌",
@@ -293,6 +323,12 @@ window.DEBATE_MODES = [
     "id": "where-am-i",
     "order": 6,
     "title": "推理解密",
+    "playSession": {
+      "players": "2 人以上",
+      "duration": "5 次提問",
+      "host": true,
+      "solo": false
+    },
     "icon": "?",
     "tone": "cosmos",
     "track": "秘密詞條",
@@ -343,6 +379,12 @@ window.DEBATE_MODES = [
     "id": "debate-board",
     "order": 7,
     "title": "辯論黑板",
+    "playSession": {
+      "players": "2 人以上",
+      "duration": "2 分起",
+      "host": false,
+      "solo": false
+    },
     "icon": "辯",
     "tone": "ink",
     "track": "辯題 × 座位",
@@ -372,6 +414,12 @@ window.DEBATE_MODES = [
     "id": "card-dictionary",
     "order": 999,
     "title": "卡片字典",
+    "playSession": {
+      "players": "1 人以上",
+      "duration": "自由組牌",
+      "host": false,
+      "solo": true
+    },
     "icon": "□",
     "tone": "sky",
     "track": "自由組合",

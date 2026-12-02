@@ -1,0 +1,16 @@
+.activity-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  color: #ffefcf;
+  font: 650 .74rem/1.5 system-ui, sans-serif;
+  text-shadow: 0 1px 4px #071719;
+}
+.activity-session-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.activity-session-icon { color: #e4c384; font-size: 1.1em; line-height: 1; }
+.mode-card .activity-session { gap: 3px 9px; margin-top: 2px; font-size: .64rem; }
+.mobile-home-card .activity-session { gap: 3px 10px; margin-top: 3px; font-size: .68rem; }
+[data-activity-session-preview] { margin: 4px 0 2px; }
+[data-activity-session-preview] .activity-session { font-size: .88rem; gap: 6px 18px; }

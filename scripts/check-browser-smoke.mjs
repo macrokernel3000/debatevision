@@ -1,6 +1,13 @@
 import { createServer } from "node:http";
 import { checkDuelViewportChange, checkPlayJourney, checkSceneFailureRecovery, checkSceneLoadout } from "./check-play-journeys.mjs";
 import { checkRoundResize } from "./check-round-resize.mjs";
+import { checkStartupRecovery } from "./check-startup-recovery.mjs";
+import { checkHomeReturns } from "./check-home-returns.mjs";
+import { checkHistoryImport } from "./check-history-import-browser.mjs";
+import { checkDuelResults } from "./check-duel-results.mjs";
+import { checkSummonResults } from "./check-summon-results.mjs";
+import { checkInferenceQuestions } from "./check-inference-questions.mjs";
+import { checkSummonResume } from "./check-summon-resume.mjs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -128,6 +135,45 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--summon-resume")) {
+      issues.push(...await checkSummonResume({ connect, waitFor, origin: siteOrigin, debugOrigin: "http://127.0.0.1:9229" }));
+      if (issues.length) throw new Error(issues.join("\n"));
+      console.log("召喚續玩通過：冷啟動、跨尺寸、任務角色與牌池、完局方案、明確新開、損毀拒絕及儲存故障。");
+      return;
+    }
+    if (process.argv.includes("--inference-questions")) {
+      issues.push(...await checkInferenceQuestions({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
+    if (process.argv.includes("--session-results") || process.argv.includes("--summon-results")) {
+      if (!process.argv.includes("--summon-results")) issues.push(...await checkDuelResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...await checkSummonResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
+    if (process.argv.includes("--history-import")) {
+      issues.push(...await checkHistoryImport({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
+    if (process.argv.includes("--startup-recovery")) {
+      issues.push(...await checkStartupRecovery({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      console.log("啟動復原通過：手機、桌機必要資源失敗、奇想島、延遲裝飾圖，重試後可抽牌，原紀錄保留。");
+      return;
+    }
+    if (process.argv.includes("--home-returns")) {
+      issues.push(...await checkHomeReturns({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      console.log("返回選單通過：手機、桌機 × 八活動，回到八張活動卡且沒有舊黑板外漏。");
+      return;
+    }
     const checkSummonRoom = async (size) => {
       const mobile = size.width <= 560;
       if (mobile) {
@@ -729,6 +775,8 @@ async function run() {
           await evaluate('sessionStorage.removeItem("debatevision:summon-journey-v1"); sessionStorage.removeItem("debatevision:summon-pool-v1"); history.replaceState(null, "", location.pathname)');
           await cdp.call("Page.reload");
           await waitFor(() => evaluate('document.readyState === "complete" && document.body.dataset.summonPage === "mission"'));
+          await evaluate('document.querySelector(".summon-resume[open] [data-summon-new]")?.click()');
+          await waitFor(() => evaluate('!document.querySelector(".summon-resume")?.open'));
         }
         if (mode === "sales-command") {
           await evaluate('sessionStorage.removeItem("debatevision:sales-desk-v1")');

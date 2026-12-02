@@ -1,4 +1,10 @@
 (() => {
+  function sessionMarkup(mode) {
+    const session = mode.playSession;
+    if (!session) return "";
+    const items = [["♟", session.players], ["◷", session.duration], ...(session.host ? [["⚑", "需主持"]] : []), ...(session.solo ? [["✦", "可獨練"]] : [])];
+    return `<span class="activity-session">${items.map(([icon, label]) => `<span class="activity-session-item"><span class="activity-session-icon" aria-hidden="true">${icon}</span>${label}</span>`).join("")}</span>`;
+  }
   function create(options) {
     const {
       banner,
@@ -77,6 +83,7 @@
           <span class="mobile-home-card-copy">
             <strong>${mode.title}</strong>
             <small>${mode.menuLabel || mode.track}</small>
+            ${sessionMarkup(mode)}
           </span>
           <b aria-hidden="true">›</b>
         </button>

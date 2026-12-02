@@ -2,6 +2,7 @@
   "id": "reality-summon",
   "order": 2,
   "title": "現實召喚",
+  "playSession": { "players": "2–6 人", "duration": "每人 2 分", "host": false, "solo": false },
   "icon": "✦",
   "tone": "violet",
   "track": "召喚 × 現實任務",

@@ -2,6 +2,7 @@
   "id": "metaphor-compass",
   "order": 4,
   "title": "隱喻羅盤",
+  "playSession": { "players": "1–6 人", "duration": "3 分", "host": false, "solo": true },
   "icon": "◇",
   "tone": "cosmos",
   "track": "比喻 × 關係 × 命題",

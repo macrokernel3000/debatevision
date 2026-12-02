@@ -3,6 +3,7 @@
 **/.DS_Store
 
 # Local preview / editor noise
+.playwright-cli/
 *.log
 *.tmp
 *.temp

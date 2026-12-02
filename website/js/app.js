@@ -4,7 +4,6 @@ const modeLifecycle = window.DEBATE_MODE_LIFECYCLE || {};
 const modeControllers = window.DEBATE_MODE_CONTROLLERS || {};
 const { iconFor } = window;
 const { text: uiText, renderStatic: renderStaticUiText } = window.DEBATE_UI_TEXT;
-
 if (!decks.needs && decks.concepts) {
   decks.needs = {
     label: "需求卡",
@@ -12,7 +11,6 @@ if (!decks.needs && decks.concepts) {
     cards: (decks.concepts.cards || []).filter((card) => (card.rarity || "") === "需求")
   };
 }
-
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const EDIT_MODE = URL_PARAMS.get("edit") === "1";
 const REQUESTED_MODE_ID = document.body.dataset.playMode || URL_PARAMS.get("mode") || "";
@@ -521,9 +519,7 @@ const historyView = window.DebateVisionHistory.create({
   cardLabel: cardHistoryLabel
 });
 
-function renderDrawHistory() {
-  historyView.render(historyScope());
-}
+const renderDrawHistory = () => historyView.render(historyScope());
 async function rememberDraw(cards, options = {}) {
   if (!Array.isArray(cards) || !cards.length || (activeMode.cardMode === "secretPlace" && !options.includeSecret)) return;
   const meta = historyReplay.entryMeta(activeMode, survivalState) || {
@@ -532,13 +528,14 @@ async function rememberDraw(cards, options = {}) {
     summonLocks: activeMode.cardMode === "summonMission" ? [...genericLockBucket().locks] : undefined,
     salesLocks: window.DEBATE_SALES_ROOM ? [...genericLockBucket().locks] : undefined
   };
-  const confirmSalesRound = window.DEBATE_SALES_ROOM?.pendingRound();
-  const saved = await historyService.remember(historyScope(), historyReplay.describeRound({
+  const confirmRound = (window.DEBATE_SALES_ROOM || window.DEBATE_DISCUSSION_ROOM)?.pendingRound();
+  const entry = historyReplay.describeRound({
     mode: activeMode, variant: historyVariantLabel(), meta, cards, deckLabel: (id) => decks[id]?.label
-  }));
-  renderDrawHistory();
-  confirmSalesRound?.(historyService.entryKey(saved));
-  return saved;
+  });
+  return window.DEBATE_ROUND_WRITER.remember(historyService, historyScope(), entry, {
+    completion: options.includeSecret ? window.DEBATE_INFERENCE_ROOM?.finishRound() : null,
+    onSaved(key) { renderDrawHistory(); confirmRound?.(key); }
+  });
 }
 
 function restoreStoredHistoryEntry(entry, options = {}) {
@@ -603,6 +600,7 @@ function restoreStoredHistoryEntry(entry, options = {}) {
     dictionaryView.restore(cards);
   } else if (kind === "secretPlace") {
     activeLibrary = activePreview = first.deckId;
+    window.DEBATE_INFERENCE_ROOM?.restore(historyService.entryKey(entry), entry.meta?.sessionResult, !historyService.storageUnavailable);
     secretPlace.render(first, true, false);
   } else resultsView.cards(cards);
   renderAll();
@@ -1463,6 +1461,8 @@ window.DebateVisionMobileApi = {
     return restoreStoredHistoryEntry(historyService.entry(scope, key) || historyService.pinnedEntry(scope, key), { locks });
   },
   updateRoundLocks(key, field, locks) { return historyService.updateRoundLocks(historyScope(), key, field, locks); },
+  getSessionResult(key) { return (historyService.entry(historyScope(), key) || historyService.pinnedEntry(historyScope(), key))?.meta?.sessionResult; },
+  updateSessionResult(key, result) { return historyService.updateSessionResult(historyScope(), key, result); },
   clearSummonResult() {
     delete genericLockState.byMode[activeMode.id];
     drawState.stageCard = null;
@@ -1675,8 +1675,8 @@ cardGrid.addEventListener("click", (event) => {
   const cardElement = event.target.closest(".battle-card[data-card-key]");
   if (!cardElement) return;
   const card = findCardByKey(cardElement.dataset.cardKey);
-  if (EDIT_MODE) {
-    if (card?.imageId) selectEditCard(card);
+  if (EDIT_MODE || !card) {
+    if (EDIT_MODE && card?.imageId) selectEditCard(card);
     return;
   }
   if (!isMobileAppView() && !event.target.closest("button, input, label, a")) {

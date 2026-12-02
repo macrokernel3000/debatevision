@@ -75,7 +75,8 @@
   body.has-mobile-home .play-area,
   body.has-mobile-home .history-panel,
   body.has-mobile-home .library-band,
-  body.has-mobile-home .card-dictionary-panel {
+  body.has-mobile-home .card-dictionary-panel,
+  body.has-mobile-home .debate-board-panel {
     display: none !important;
   }
 

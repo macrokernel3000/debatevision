@@ -1,16 +1,16 @@
 (() => {
   const tables = window.DebateVisionDiscussionTables ||= {};
-  function render({ board, desk, addCardNotes, setChoices }) {
+  function render({ board, desk, round, saveDuelResult, addCardNotes, setChoices }) {
     const cards = [...board.querySelectorAll(".battle-card")];
-    const key = JSON.stringify(cards.map((card) => card.dataset.cardKey));
-    const storageKey = "debatevision:duel-turn-v1";
     const standards = [
-      { icon: "◎", name: "影響範圍", prompt: "誰幫得到更多人？" },
-      { icon: "◷", name: "迫切程度", prompt: "現在最不能少了誰？" },
-      { icon: "↔", name: "替代難度", prompt: "誰最難被取代？" },
+      { icon: "◎", name: "影響範圍", prompt: "哪一方影響的人更多？" },
+      { icon: "◷", name: "迫切程度", prompt: "眼前更不能少了哪一方？" },
+      { icon: "↔", name: "替代難度", prompt: "哪一方更難被取代？" },
       { icon: "✧", name: "自行發想", prompt: "這次想從哪個面向比較？" }
     ];
     const labels = ["選面向", "紅角", "藍角", "判定", "結果"];
+    const contexts = ["城市生活", "救援現場", "自行設定"];
+    const verdictIds = ["red", "blue", "more-reasons"];
     const names = cards.map((card) => card.querySelector("h3")?.textContent.trim() || "");
     board.classList.add("duel-stage");
     cards.forEach((card, index) => {
@@ -29,24 +29,26 @@
     balance.setAttribute("aria-hidden", "true");
     balance.innerHTML = '<div class="duel-beam"><i></i><i></i></div><span></span>';
     board.insertAdjacentHTML("beforeend", '<div class="duel-marquee"><strong></strong></div>');
-    let phase = 0;
-    let standard = 0;
-    let verdict = -1;
-    let customStandard = "";
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
-      if (saved?.key === key) {
-        customStandard = typeof saved.customStandard === "string" ? saved.customStandard.slice(0, 40) : "";
-        standard = Number.isInteger(saved.standard) && standards[saved.standard] ? saved.standard : 0;
-        verdict = Number.isInteger(saved.verdict) && saved.verdict >= 0 && saved.verdict < 3 ? saved.verdict : -1;
-        phase = Number.isInteger(saved.phase) && labels[saved.phase] ? saved.phase : 0;
-        if (phase === 4 && verdict < 0) phase = 3;
+    let { phase = 0, standard = 0, verdict = -1, customStandard = "", context = 0, customContext = "" } = round?.draft || {};
+    if (!round?.draft && round?.result?.kind === "duel") {
+      verdict = verdictIds.indexOf(round.result.verdict);
+      if (verdict >= 0) {
+        phase = 4;
+        standard = standards.findIndex((item) => item.name === round.result.aspect);
+        if (standard === -1) { standard = 3; customStandard = round.result.aspect; }
+        context = contexts.slice(0, 2).indexOf(round.result.context);
+        if (context === -1 && round.result.context) {
+          context = 2;
+          customContext = round.result.context === "口頭約定" ? "" : round.result.context;
+        }
       }
-    } catch { /* Keep the current match usable if storage is unavailable. */ }
-    function save() {
-      try { sessionStorage.setItem(storageKey, JSON.stringify({ key, phase, standard, verdict, customStandard })); } catch { /* Keep this match in memory. */ }
     }
+    const aspectName = () => standard === 3 && customStandard.trim() ? customStandard.trim() : standards[standard].name;
+    const contextName = () => context === 2 ? customContext.trim() || "口頭約定" : contexts[context] || "自由比較";
     desk.innerHTML = `<div class="discussion-brief duel-judging-bench">
+        <fieldset class="duel-context-field"><legend>共同情境</legend><div class="duel-contexts"></div>
+          <label class="duel-custom-context" hidden>口頭約定，或寫下情境（選填）<input maxlength="40" placeholder="例如：地震後的第一晚"></label>
+        </fieldset>
         <h3>考慮面向</h3>
         <div class="duel-standards" role="group" aria-label="考慮面向"></div>
         <label class="discussion-standard duel-standard-fallback" hidden>考慮面向 <select></select></label>
@@ -60,8 +62,27 @@
         <p class="duel-turn-card"></p>
         <div class="discussion-choices duel-verdicts" role="group" aria-label="本輪判定" hidden></div>
         <p class="duel-outcome" role="status" hidden></p>
+        <p class="duel-save-status" role="status" hidden></p>
         <div class="duel-turn-actions"><button type="button" data-duel-back>← 上一步</button><button type="button" data-duel-next></button></div>
       </div>`;
+    const contextChoices = desk.querySelector(".duel-contexts");
+    const contextField = desk.querySelector(".duel-custom-context");
+    const contextInput = contextField.querySelector("input");
+    contextInput.value = customContext;
+    function reviseComparison() {
+      phase = 0;
+      verdict = -1;
+      update();
+    }
+    setChoices(contextChoices, contexts, (index) => {
+      if (index === context || phase === 4) return;
+      context = index;
+      reviseComparison();
+    });
+    contextInput.addEventListener("input", () => {
+      customContext = contextInput.value.slice(0, 40);
+      reviseComparison();
+    });
     const standardButtons = standards.map((entry, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -71,35 +92,64 @@
       const label = document.createElement("strong");
       label.textContent = entry.name;
       button.append(icon, label);
-      button.addEventListener("click", () => { standard = index; phase = 0; verdict = -1; update(); });
+      button.addEventListener("click", () => { standard = index; reviseComparison(); });
       desk.querySelector(".duel-standards").append(button);
       return button;
     });
     const picker = desk.querySelector("select");
     picker.replaceChildren(...standards.map((entry) => new Option(entry.name)));
-    picker.addEventListener("change", () => { standard = picker.selectedIndex; phase = 0; verdict = -1; update(); });
+    picker.addEventListener("change", () => { standard = picker.selectedIndex; reviseComparison(); });
     const customField = desk.querySelector(".duel-custom-standard");
     const customInput = customField.querySelector("input");
     customInput.value = customStandard;
     customInput.addEventListener("input", () => {
       customStandard = customInput.value.slice(0, 40);
-      phase = 0;
-      verdict = -1;
-      update();
+      reviseComparison();
     });
     const choices = desk.querySelector(".duel-verdicts");
-    setChoices(choices, ["紅角", "藍角", "還需更多理由"], (index) => { verdict = index; phase = 4; update(); desk.querySelector(".duel-turn-title").focus({ preventScroll: true }); });
+    const saveStatus = desk.querySelector(".duel-save-status");
+    setChoices(choices, ["紅角", "藍角", "還需更多理由"], async (index) => {
+      if (phase !== 3) return;
+      verdict = index;
+      phase = 4;
+      const result = { version: 1, kind: "duel", completedAt: new Date().toISOString(), context: contextName(), aspect: aspectName(), verdict: verdictIds[index] };
+      if (round) round.result = result;
+      update();
+      desk.querySelector(".duel-turn-title").focus({ preventScroll: true });
+      saveStatus.textContent = "正在儲存判定…";
+      saveStatus.hidden = false;
+      let message;
+      try {
+        const saved = round && await saveDuelResult(round, result);
+        message = saved?.persisted ? "判定已存入本場活動紀錄。"
+          : saved?.changed ? "判定僅保留在這個分頁，請在關閉前匯出紀錄。" : "找不到本場紀錄，判定僅顯示在本頁。";
+      } catch { message = "判定未能儲存，請保留這個分頁並檢查瀏覽器儲存空間。"; }
+      if (phase === 4 && round?.result === result) saveStatus.textContent = message;
+      else if (!round) saveStatus.textContent = message;
+    });
     const back = desk.querySelector("[data-duel-back]");
     const next = desk.querySelector("[data-duel-next]");
     function update() {
       desk.dataset.duelPhase = phase;
       board.dataset.duelPhase = phase;
+      [...contextChoices.children].forEach((button, index) => {
+        button.setAttribute("aria-pressed", String(index === context));
+        button.disabled = phase === 4;
+      });
+      contextField.hidden = context !== 2;
+      contextInput.readOnly = phase === 4;
       picker.selectedIndex = standard;
-      standardButtons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === standard)));
+      standardButtons.forEach((button, index) => {
+        button.setAttribute("aria-pressed", String(index === standard));
+        button.disabled = phase === 4;
+      });
+      picker.disabled = phase === 4;
+      customInput.readOnly = phase === 4;
       customField.hidden = standard !== 3;
-      const aspect = standard === 3 && customStandard.trim() ? customStandard.trim() : standards[standard].name;
-      desk.querySelector(".discussion-prompt").textContent = standard === 3 && customStandard.trim()
-        ? `一起比較「${aspect}」。` : standards[standard].prompt;
+      const aspect = aspectName();
+      const premise = context < 0 ? "自由比較" : `在「${contextName()}」的情境下`;
+      const question = standard === 3 && customStandard.trim() ? `哪一方更符合「${aspect}」？` : standards[standard].prompt;
+      desk.querySelector(".discussion-prompt").textContent = `${premise}，${question}`;
       [...desk.querySelectorAll(".duel-progress li")].forEach((step, index) => {
         if (index === phase) step.setAttribute("aria-current", "step"); else step.removeAttribute("aria-current");
         step.classList.toggle("is-complete", index < phase);
@@ -116,14 +166,19 @@
       [...choices.children].forEach((button, index) => button.setAttribute("aria-pressed", String(index === verdict)));
       const outcome = desk.querySelector(".duel-outcome");
       outcome.hidden = phase !== 4;
-      outcome.textContent = verdict === 2 ? "同一組牌，再辯一次。" : `依「${aspect}」判定。`;
-      back.hidden = phase === 0;
+      outcome.textContent = `${contextName()} · 依「${aspect}」判定${verdict === 2 ? "，兩方都還需要更多理由。" : "。"}`;
+      if (phase !== 4) saveStatus.hidden = true;
+      back.hidden = phase === 0 || phase === 4;
       next.hidden = phase === 3;
-      next.textContent = ["紅角開始 →", "換藍角 →", "一起判定 →", "", verdict === 2 ? "繼續交鋒 ↻" : "換面向，再比一次 ↻"][phase];
-      save();
+      next.textContent = ["紅角開始 →", "換藍角 →", "一起判定 →", "", verdict === 2 ? "繼續交鋒 ↻" : "同卡再辯 ↻"][phase];
+      if (round) round.draft = { phase, standard, verdict, customStandard, context, customContext };
     }
     next.addEventListener("click", () => {
-      if (phase === 4) { phase = verdict === 2 ? 1 : 0; verdict = -1; } else phase++;
+      if (phase === 4) {
+        if (context < 0) context = 0;
+        phase = verdict === 2 ? 1 : 0;
+        verdict = -1;
+      } else phase++;
       update();
       desk.querySelector(".duel-turn-title").focus({ preventScroll: true });
     });

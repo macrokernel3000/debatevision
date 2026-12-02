@@ -20,7 +20,13 @@
   const emptyResult = rounds.querySelector(".summon-empty-result");
   const library = document.querySelector(".library-band");
   const mobileHistory = document.querySelector('[data-mobile-nav="history"]');
-  const table = window.DebateVisionSummonTable.create(results, saveDraft);
+  const table = window.DebateVisionSummonTable.create(results, saveDraft, {
+    roundKey: () => roundId,
+    readResult: (key) => api.getSessionResult(key),
+    complete: (key, value) => api.updateSessionResult(key, value),
+    again: () => again.click(),
+    newChallenge: () => goTo("mission")
+  });
   const timerDock = document.querySelector(".activity-room-tools");
   const classTimer = timerDock?.querySelector("#floatingTimer");
   room.closest("#tabletopSetup").after(timerDock);
@@ -41,6 +47,8 @@
   let summonSaving = false;
   let pendingLockWrite;
   let currentPage;
+  let resume;
+  let initializing = true;
 
   function readDraft() {
     try { return JSON.parse(sessionStorage.getItem(storageKey)) || {}; }
@@ -78,6 +86,7 @@
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(draft));
     } catch { /* The current round remains available in this tab. */ }
+    if (!initializing && hasResult()) resume?.save(draft, [...api.selectedKeysForDeck("summons")]);
   }
 
   function saveLocks() {
@@ -100,7 +109,10 @@
     summonTimer = undefined;
     altar.classList.remove("is-summoning");
     // Drawing updates the cards before the history write finishes.
-    if (summonSaving && restorePrevious) restoreDraft(history.state?.summonDraft || readDraft());
+    if (restorePrevious) {
+      if (summonSaving) restoreDraft(history.state?.summonDraft || readDraft());
+      else table.restore(table.snapshot());
+    }
     summonSaving = false;
   }
 
@@ -366,6 +378,7 @@
   reset.addEventListener("click", () => {
     api.resetSummonPool();
     status.textContent = `已補回召喚牌。所選類型有 ${api.availableSummons} 張可抽。`;
+    saveDraft();
   });
   function summon() {
     if (!mission || summonTimer || pageTurn) return;
@@ -379,6 +392,7 @@
       return;
     }
     const previous = history.state?.summonDraft || readDraft();
+    table.invalidate();
     altar.classList.add("is-summoning");
     feedback.textContent = "召喚中……";
     const timer = window.setTimeout(async () => {
@@ -444,7 +458,7 @@
       fallbackLocks: sameRoundLocks
     });
     if (restored) {
-      table.restore();
+      table.restore({ completed: table.resultFor(roundId) });
       goTo("result", { replay: true });
     }
   }
@@ -457,7 +471,8 @@
     mission = undefined;
     roundId = undefined;
     resultMission = undefined;
-    table.restore(draft.table);
+    const savedResult = draft.roundId && table.resultFor(draft.roundId);
+    table.restore(savedResult ? { ...draft.table, completed: savedResult } : draft.table);
     if (!draft.roundId || !api.restoreRound(draft.roundId, draft.locks)) api.clearSummonResult();
     const selected = missions.find((card) => card.name === draft.mission) || mission
       || missions.find((card) => card.name === draft.browsed) || missions[0];
@@ -481,8 +496,25 @@
   document.body.dataset.summonReady = "true";
   room.hidden = false;
   journey.hidden = false;
+  const initialDraft = history.state?.summonDraft || readDraft();
+  resume = window.DebateVisionSummonResume?.create({ room, results, api,
+    restore(snapshot) {
+      const pool = api.selectedKeysForDeck("summons");
+      pool.clear();
+      snapshot.pool.forEach((key) => pool.add(key));
+      savePool();
+      api.renderAll();
+      restoreDraft(snapshot.draft);
+      if (!hasResult()) return false;
+      goTo("result", { replace: true });
+      return true;
+    },
+    fresh() { goTo("mission", { replace: true }); }
+  });
   if (restorePool()) api.renderAll();
   else sync();
-  restoreDraft(history.state?.summonDraft || readDraft());
+  restoreDraft(initialDraft);
   goTo(location.hash.slice(1), { replace: true });
+  initializing = false;
+  if (!initialDraft.roundId) resume?.offer();
 })();

@@ -7,6 +7,7 @@
     const pinnedStorageKey = `${storageKey}-pinned`;
     const cached = new Map();
     const pending = new Map();
+    const listeners = new Set();
 
     function read(key) {
       try {
@@ -114,26 +115,91 @@
       });
     }
 
-    function updateRoundLocks(scope, key, field, locks) {
+    function updateMeta(scope, key, field, value) {
       return transact(() => {
+        let changed = false;
+        let persisted = true;
         for (const storage of [storageKey, pinnedStorageKey]) {
           if (!(read(storage)[scope] || []).some((item) => entryKey(item) === key)) continue;
           change(storage, (data) => {
             if (data[scope]) data[scope] = data[scope].map((item) => (
-              entryKey(item) === key ? { ...item, meta: { ...item.meta, [field]: locks } } : item
+              entryKey(item) === key ? { ...item, meta: { ...item.meta, [field]: value } } : item
             ));
           });
+          changed = true;
+          if (pending.has(storage)) persisted = false;
         }
+        return { changed, persisted: changed && persisted };
       });
+    }
+
+    async function updateSessionResult(scope, key, result) {
+      if (!window.DEBATE_HISTORY_IMPORT.validSessionResult(scope, result)) throw new Error("這份結算結果的欄位與活動不符。");
+      const status = await updateMeta(scope, key, "sessionResult", { ...result });
+      if (status.changed) for (const listener of listeners) listener();
+      return status;
     }
 
     function exportScope(scope) {
       return {
+        schemaVersion: 1,
         exportedAt: new Date().toISOString(),
         scope,
         recent: entries(scope),
         pinned: pinnedEntries(scope)
       };
+    }
+
+    function importBuckets(scope) {
+      if (!window.navigator?.locks) throw new Error("請用支援分頁鎖定的瀏覽器，從 HTTPS 網站或本機啟動器開啟後再匯入。");
+      if (pending.size) throw new Error("這個分頁仍有尚未儲存的紀錄。請先匯出備份，待瀏覽器可儲存後再匯入。");
+      return [[storageKey, "recent", limit], [pinnedStorageKey, "pinned", pinnedLimit]].map(([key, name, limit]) => {
+        try {
+          const raw = window.localStorage.getItem(key);
+          const stored = raw === null ? {} : JSON.parse(raw);
+          if (!stored || Array.isArray(stored) || typeof stored !== "object") throw new Error();
+          const current = Object.hasOwn(stored, scope) ? stored[scope] : [];
+          if (!Array.isArray(current) || !current.every((item) => item && Array.isArray(item.cards))) throw new Error();
+          return { key, name, limit, raw, stored, current };
+        } catch { throw new Error("無法讀取原有紀錄，已停止匯入。請先檢查瀏覽器儲存空間。"); }
+      });
+    }
+
+    function previewImport(scope, data) {
+      const buckets = importBuckets(scope);
+      const plan = window.DEBATE_HISTORY_IMPORT.plan(data, buckets, entryKey);
+      const revision = JSON.stringify(buckets.map((bucket) => bucket.current));
+      return { plan, revision };
+    }
+
+    function mergeImport(scope, data, revision) {
+      return transact(() => {
+        const buckets = importBuckets(scope);
+        if (revision !== JSON.stringify(buckets.map((bucket) => bucket.current))) {
+          throw new Error("預覽後，這個活動的紀錄已經變更。請再選一次檔案，確認最新的合併筆數。");
+        }
+        const plan = window.DEBATE_HISTORY_IMPORT.plan(data, buckets, entryKey);
+        const written = [];
+        try {
+          for (const [i, bucket] of buckets.entries()) {
+            if (!plan[i].add.length) continue;
+            bucket.stored[scope] = [...bucket.current, ...plan[i].add];
+            window.localStorage.setItem(bucket.key, JSON.stringify(bucket.stored));
+            written.push(bucket);
+          }
+        } catch {
+          try {
+            // Both legacy keys are covered by the same cross-tab lock.
+            for (const { key, raw } of written) {
+              if (raw === null) window.localStorage.removeItem(key);
+              else window.localStorage.setItem(key, raw);
+            }
+          } catch { throw new Error("只有部分清單寫入成功。請重新開啟紀錄區核對，再用同一備份補齊。"); }
+          throw new Error("瀏覽器無法儲存，這次匯入已取消。請確認儲存權限與可用空間後再試。");
+        }
+        for (const bucket of written) cached.set(bucket.key, bucket.stored);
+        return plan;
+      });
     }
 
     function clearScope(scope) {
@@ -145,6 +211,7 @@
     }
 
     function watch(listener) {
+      listeners.add(listener);
       window.addEventListener("storage", (event) => {
         if (event.key === storageKey || event.key === pinnedStorageKey || event.key === null) listener();
       });
@@ -159,8 +226,11 @@
       pinnedEntry,
       togglePin,
       unpin,
-      updateRoundLocks,
+      updateRoundLocks: updateMeta,
+      updateSessionResult,
       exportScope,
+      previewImport,
+      mergeImport,
       clearScope,
       watch,
       pinnedLimit,

@@ -1,0 +1,15 @@
+/* The existing phone menu remains the single activity switcher. */
+@media (max-width: 560px) {
+  .top-bar .brand-activity-menu,
+  .top-bar #activityMenuToggle,
+  .top-bar .brand-meta { display: none; }
+  .top-bar .brand-lockup { gap: 8px; }
+  .top-bar .brand-copy { min-width: 0; }
+  .top-bar .brand-identity { display: grid; gap: 4px; }
+  .top-bar .brand-identity h1 { margin: 0; font-size: 1.12rem; line-height: 1.15; white-space: nowrap; }
+  .top-bar .brand-identity .eyebrow { display: block; margin: 0; font-size: .63rem; line-height: 1.1; letter-spacing: .04em; }
+  body.has-mobile-home .mobile-bottom-nav :is([data-mobile-nav="home"], [data-mobile-nav="history"], [data-stopwatch-open]) { display: none; }
+  body.has-mobile-home .mobile-bottom-nav button { width: 44px; height: 44px; }
+}
+body.has-mobile-home #floatingTimer,
+body[data-desktop-view="choose"] #floatingTimer { display: none; }

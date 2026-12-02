@@ -1,0 +1,22 @@
+.startup-recovery {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid #cdb379;
+  border-radius: 18px;
+  background: #142d2b;
+  color: #fff1cc;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 20px 80px #0008;
+}
+.startup-recovery::backdrop { background: #071210d9; }
+.startup-recovery > span { font-size: 3rem; color: #e5bf73; }
+.startup-recovery h1 { margin: 12px 0; font-size: 1.5rem; }
+.startup-recovery p { line-height: 1.6; color: #e4dbc8; }
+.startup-recovery button, .startup-recovery a { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 12px; padding: 12px; border: 1px solid #ba9d62; border-radius: 9px; font: 750 1rem system-ui; text-decoration: none; }
+.startup-recovery button { background: #f2d28e; color: #172d27; cursor: pointer; }
+.startup-recovery a { color: #f2d28e; background: transparent; }
+.startup-recovery :focus-visible { outline: 3px solid #fff0b1; outline-offset: 3px; }

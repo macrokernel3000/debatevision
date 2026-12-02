@@ -2,6 +2,7 @@
   "id": "sales-command",
   "order": 3,
   "title": "銷售密令",
+  "playSession": { "players": "2 人", "duration": "3 分", "host": false, "solo": false },
   "icon": "$",
   "tone": "gold",
   "track": "供需 × 故事 × 目標",

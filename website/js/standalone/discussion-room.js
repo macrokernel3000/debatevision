@@ -40,7 +40,24 @@
   let beforeHistory = "setup";
   let board;
   let freshDraw = false;
-  const draftKey = { "item-survival": "debatevision:expedition-turn-v1", "importance-duel": "debatevision:duel-turn-v1" }[mode];
+  let duelRound;
+  const writing = new Map();
+  if (mode === "importance-duel") {
+    // Capture the promise for this draw before the shared history writer acquires its lock.
+    window.DEBATE_DISCUSSION_ROOM = Object.freeze({ pendingRound() {
+      let identify;
+      const key = new Promise((resolve) => { identify = resolve; });
+      const round = duelRound = { key };
+      return (id) => { round.id = id; identify(id); };
+    } });
+  }
+  async function saveDuelResult(round, result) {
+    const id = round.id || await round.key;
+    writing.set(id, result);
+    try { return await api.updateSessionResult(id, result); }
+    finally { if (writing.get(id) === result) writing.delete(id); }
+  }
+  const draftKey = mode === "item-survival" ? "debatevision:expedition-turn-v1" : null;
   function clearTurnDraft() {
     if (draftKey) {
       try { sessionStorage.removeItem(draftKey); } catch { /* The new round remains usable in memory. */ }
@@ -127,7 +144,7 @@
   }
 
   const render = () => window.DebateVisionDiscussionTables[mode]({
-    board, desk, api, cardName, cardLore, addCardNotes, setChoices
+    board, desk, api, cardName, cardLore, addCardNotes, setChoices, round: duelRound, saveDuelResult
   });
   function syncRound() {
     const again = inlineHistory && views.round.querySelector("[data-mobile-again]");
@@ -157,6 +174,10 @@
     event.preventDefault();
     event.stopPropagation();
     if (api.restoreHistoryItem(item)) {
+      if (mode === "importance-duel") {
+        const key = item.dataset.historyKey;
+        duelRound = { id: key, result: writing.get(key) || api.getSessionResult(key) };
+      }
       clearTurnDraft();
       syncRound();
       showScreen("round");

@@ -2,6 +2,7 @@
   "id": "where-am-i",
   "order": 6,
   "title": "推理解密",
+  "playSession": { "players": "2 人以上", "duration": "5 次提問", "host": true, "solo": false },
   "icon": "?",
   "tone": "cosmos",
   "track": "秘密詞條",

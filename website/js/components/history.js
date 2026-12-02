@@ -1,6 +1,9 @@
 (() => {
   function create({ container, historyService, cardLabel, replay = true }) {
     let renderedScope;
+    let importMessage = "";
+    let preview = null;
+    let fileRequest = 0;
     if (container) historyService.watch(() => {
       if (renderedScope) render(renderedScope);
     });
@@ -13,8 +16,33 @@
       return String(value || "").replace(/^人生版/, "具體版");
     }
 
+    function textMarkup(value) {
+      return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    function summary(entry) {
+      const result = entry.meta?.sessionResult;
+      if (result?.version !== 1) return "";
+      if (result.kind === "inference") {
+        const outcome = { solved: "成功破案", exhausted: "三猜未破案", revealed: "主持人揭曉" }[result.outcome];
+        return outcome ? `${result.challenge ? "挑戰" : "練習"} · ${outcome} · 提問 ${result.questions} 次` : "";
+      }
+      if (result.kind === "duel") {
+        const winner = { red: "紅角勝出", blue: "藍角勝出", "more-reasons": "還需更多理由" }[result.verdict];
+        return winner ? `對決完成 · ${winner} · ${result.context || "自由比較"} · ${result.aspect}` : "";
+      }
+      if (result.kind !== "summon") return "";
+      const role = Number.isInteger(result.proposalSlot) && entry.cards.filter((card) => card.deckId !== "missions")[result.proposalSlot];
+      return role ? `召喚完成 · 採用${role.name}的提案` : "召喚完成";
+    }
+
     function render(scope) {
       if (!container) return;
+      if (renderedScope !== scope) {
+        importMessage = "";
+        preview = null;
+        fileRequest++;
+      }
       renderedScope = scope;
       const entries = historyService.entries(scope);
       const pinnedEntries = historyService.pinnedEntries(scope);
@@ -28,12 +56,12 @@
             <div class="history-item-head">
               <strong>${roundTitle(roundNumber)}</strong>
               <div class="history-item-meta">
-                ${entry.variant ? `<span>${variantLabel(entry.variant)}</span>` : ""}
+                ${entry.variant ? `<span>${textMarkup(variantLabel(entry.variant))}</span>` : ""}
                 ${pinned ? `<button class="history-pin is-selected" type="button" data-pinned-unpin-index="${index}" aria-label="取消釘選${roundTitle(roundNumber)}" title="取消釘選">📌</button>` : `<button class="history-pin${isPinned ? " is-selected" : ""}" type="button" data-history-pin-index="${index}" aria-label="${isPinned ? "取消釘選" : "釘選"}${roundTitle(roundNumber)}" title="${isPinned ? "取消釘選" : "釘選"}">📌</button>`}
               </div>
             </div>
             <div class="history-card-list">
-              ${entry.cards.map((card) => `<span>${cardLabel(card)}</span>`).join("")}
+              ${entry.cards.map((card) => `<span>${textMarkup(cardLabel(card))}</span>`).join("")}
             </div>
           </article>
         `;
@@ -42,8 +70,14 @@
       container.innerHTML = `
         <div class="history-toolbar">
           <button type="button" data-history-export>匯出目前活動紀錄</button>
+          <button type="button" data-history-import>匯入紀錄</button>
+          <input type="file" accept=".json,application/json" data-history-file hidden>
           <button type="button" data-history-clear>清除目前活動紀錄</button>
           <span class="history-toolbar-hint" role="status">${historyService.storageUnavailable ? "瀏覽器無法儲存紀錄。這個分頁仍可繼續玩，關閉前請匯出 JSON。" : "匯出會下載 JSON；清除會同時移除最近與釘選紀錄。"}</span>
+          <div class="history-import-preview" data-history-preview hidden>
+            <span data-history-import-message role="status" aria-live="polite"></span>
+            <span data-history-import-actions hidden><button type="button" data-history-confirm>確認合併</button> <button type="button" data-history-cancel>取消</button></span>
+          </div>
         </div>
         <div class="history-column history-recent-column">
           <div class="history-column-head"><h3>最近 20 場</h3><span>${entries.length} / 20</span></div>
@@ -58,6 +92,73 @@
           </div>
         </div>
       `;
+      const displayedEntries = [...entries, ...pinnedEntries];
+      container.querySelectorAll(".history-item").forEach((item, index) => {
+        const label = summary(displayedEntries[index]);
+        if (!label) return;
+        const line = document.createElement("p");
+        line.className = "history-outcome";
+        line.textContent = label;
+        item.append(line);
+        if (replay) item.setAttribute("aria-label", item.getAttribute("aria-label") + "，" + label);
+      });
+      const fileInput = container.querySelector("[data-history-file]");
+      const importButton = container.querySelector("[data-history-import]");
+      function showPreview() {
+        container.querySelector("[data-history-preview]").hidden = !importMessage;
+        container.querySelector("[data-history-import-message]").textContent = importMessage;
+        container.querySelector("[data-history-import-actions]").hidden = !preview;
+      }
+      showPreview();
+      importButton.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        const request = ++fileRequest;
+        fileInput.value = "";
+        preview = null;
+        importMessage = "正在讀取備份…";
+        showPreview();
+        try {
+          const data = await window.DEBATE_HISTORY_IMPORT.readFile(file, scope);
+          if (fileRequest !== request) return;
+          const { plan, revision } = historyService.previewImport(scope, data);
+          const counts = plan.map(({ add, duplicates, full, limit }, i) => {
+            return `${i ? "釘選" : "最近"}（上限 ${limit}）新增 ${add.length} 筆、重複 ${duplicates} 筆、容量不足略過 ${full} 筆。`;
+          });
+          preview = plan.some((part) => part.add.length) ? { data, revision } : null;
+          importMessage = [`備份「${file.name}」。`, ...counts, preview ? "合併會將新紀錄加在原有清單後方。" : "沒有可新增的紀錄。"].join(" ");
+        } catch (error) {
+          if (fileRequest !== request) return;
+          importMessage = error.message;
+        }
+        showPreview();
+        if (preview) container.querySelector("[data-history-confirm]").focus();
+      });
+      container.querySelector("[data-history-cancel]").addEventListener("click", () => {
+        preview = null;
+        importMessage = "已取消匯入。";
+        showPreview();
+        importButton.focus();
+      });
+      container.querySelector("[data-history-confirm]").addEventListener("click", async () => {
+        if (!preview) return;
+        const { data, revision } = preview;
+        const request = ++fileRequest;
+        preview = null;
+        importMessage = "正在儲存…";
+        showPreview();
+        try {
+          const [recent, pinned] = await historyService.mergeImport(scope, data, revision);
+          if (fileRequest !== request) return;
+          importMessage = `已儲存最近 ${recent.add.length} 筆、釘選 ${pinned.add.length} 筆。`;
+        } catch (error) {
+          if (fileRequest !== request) return;
+          importMessage = error.message;
+        }
+        render(scope);
+        container.querySelector("[data-history-import]").focus();
+      });
       container.querySelector("[data-history-export]")?.addEventListener("click", () => {
         const data = historyService.exportScope(scope);
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

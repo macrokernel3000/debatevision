@@ -68,6 +68,12 @@
   border-color: rgba(167, 109, 24, 0.42);
 }
 
+.history-outcome {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 561px) {
   .draw-history {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -100,7 +106,25 @@
 .history-toolbar {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-end;
+}
+
+.history-import-preview {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff9e8;
+  color: #332915;
+  overflow-wrap: anywhere;
+}
+
+.history-import-preview [data-history-import-actions]:not([hidden]) {
+  display: block;
+  margin-top: 8px;
 }
 
 .history-toolbar-hint {

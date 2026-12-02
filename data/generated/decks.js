@@ -2345,11 +2345,11 @@ window.DEBATE_DECKS = {
       {
         "name": "人生",
         "lore": "由經驗、選擇、關係與時間共同形成的一段生命歷程。",
-        "imageId": "人生",
+        "imageId": "人生-手繪-v2",
         "icon": "🧭",
         "iconAsset": "",
         "tokenIcon": "🧭",
-        "image": "../assets/cards/概念卡/人生.webp?v=4a677b99e5",
+        "image": "../assets/cards/概念卡/人生-手繪-v2.webp?v=e6acb212b6",
         "rarity": "人生",
         "tags": [
           "生命",
@@ -2361,11 +2361,11 @@ window.DEBATE_DECKS = {
       {
         "name": "孤獨",
         "lore": "一個人面對世界，也可能因此更了解自己。",
-        "imageId": "🚶",
+        "imageId": "孤獨-手繪",
         "icon": "🚶",
         "iconAsset": "",
         "tokenIcon": "🚶",
-        "image": "",
+        "image": "../assets/cards/概念卡/孤獨-手繪.webp?v=d14faf5f38",
         "rarity": "概念",
         "tags": [
           "關係",
@@ -2377,11 +2377,11 @@ window.DEBATE_DECKS = {
       {
         "name": "團結",
         "lore": "彼此理解、擁有一致的目標。",
-        "imageId": "🫂",
+        "imageId": "團結-手繪",
         "icon": "🫂",
         "iconAsset": "",
         "tokenIcon": "🫂",
-        "image": "",
+        "image": "../assets/cards/概念卡/團結-手繪.webp?v=0d241a7c2b",
         "rarity": "概念",
         "tags": [
           "關係",

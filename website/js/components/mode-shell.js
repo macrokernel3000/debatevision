@@ -1,4 +1,10 @@
 (() => {
+  function sessionMarkup(mode) {
+    const session = mode.playSession;
+    if (!session) return "";
+    const items = [["♟", session.players], ["◷", session.duration], ...(session.host ? [["⚑", "需主持"]] : []), ...(session.solo ? [["✦", "可獨練"]] : [])];
+    return `<span class="activity-session">${items.map(([icon, label]) => `<span class="activity-session-item"><span class="activity-session-icon" aria-hidden="true">${icon}</span>${label}</span>`).join("")}</span>`;
+  }
   function create(options) {
     const {
       editTargetForMode,
@@ -123,6 +129,7 @@
           </span>
           <span class="mode-card-body">
             <strong>${mode.title}</strong>
+            ${sessionMarkup(mode)}
           </span>
         </button>
       `).join("");
@@ -136,8 +143,12 @@
 
     function setMenu(open) {
       menuOpen = Boolean(open);
+      if (menuOpen) renderMenu();
       if (activityMenu) activityMenu.hidden = !menuOpen;
       activityMenuToggle?.setAttribute("aria-expanded", menuOpen ? "true" : "false");
+      const mobileMenuButton = document.querySelector('.mobile-bottom-nav [data-mobile-nav="menu"]');
+      mobileMenuButton?.setAttribute("aria-expanded", String(menuOpen));
+      mobileMenuButton?.setAttribute("aria-controls", "activityMenu");
     }
 
     function toggleMenu() {
@@ -197,6 +208,13 @@
         sceneBadge.textContent = activeMode.track;
         sceneTitle.textContent = activeMode.title;
         sceneDescription.textContent = activeMode.description;
+        let session = scenePreview.querySelector("[data-activity-session-preview]");
+        if (!session) {
+          session = document.createElement("div");
+          session.dataset.activitySessionPreview = "";
+          sceneDescription.after(session);
+        }
+        session.innerHTML = sessionMarkup(activeMode);
         renderGuide(activeMode);
       }
 

@@ -268,15 +268,10 @@ if (seoFreshnessCheck.status !== 0) {
   notes.push("首頁 SEO、sitemap 與獨立活動頁: 通過");
 }
 
-const historyReplayCheck = spawnSync(
-  process.execPath,
-  [path.join(root, "scripts/check-history-replay.mjs")],
-  { encoding: "utf8" }
-);
-if (historyReplayCheck.status !== 0) {
-  failures.push(`歷史回放檢查失敗：\n${historyReplayCheck.stderr || historyReplayCheck.stdout}`.trim());
-} else {
-  notes.push("歷史回放檢查: 通過");
+for (const [script, label] of [["check-history-replay.mjs", "歷史回放"], ["check-history-import.mjs", "歷史匯入與結算資料"]]) {
+  const result = spawnSync(process.execPath, [path.join(root, "scripts", script)], { encoding: "utf8" });
+  if (result.status !== 0) failures.push(`${label}檢查失敗：\n${result.stderr || result.stdout}`.trim());
+  else notes.push(`${label}檢查: 通過`);
 }
 
 const survivalResultCheck = spawnSync(

@@ -1,4 +1,11 @@
 (() => {
+  function findCatalogCard(card, candidates) {
+    // Both imports and replay recognize the historic profession name and prefer the saved rarity.
+    const name = card.deckId === "roles" && card.name === "老師" ? "學習策劃員" : card.name;
+    return candidates.find((candidate) => candidate.name === name && candidate.rarity === card.rarity)
+      || candidates.find((candidate) => candidate.name === name);
+  }
+
   function create(options) {
     const groupKeys = ["items", "roles", "creatures", "aliens", "powers", "specialists"];
 
@@ -31,10 +38,7 @@
 
     function cardsForEntry(entry) {
       return (entry?.cards || []).map((card) => {
-        // Older rounds identify this renamed profession by its original display name.
-        const name = card.deckId === "roles" && card.name === "老師" ? "學習策劃員" : card.name;
-        const sameName = options.cardsFrom(card.deckId).filter((candidate) => candidate.name === name);
-        const found = sameName.find((candidate) => candidate.rarity === card.rarity) || sameName[0];
+        const found = findCatalogCard(card, options.cardsFrom(card.deckId));
         const base = found || options.normalizeCard({ ...card, lore: "", hooks: [] }, card.deckId);
         return {
           ...base,
@@ -138,5 +142,5 @@
     });
   }
 
-  window.DEBATE_HISTORY_REPLAY = Object.freeze({ create });
+  window.DEBATE_HISTORY_REPLAY = Object.freeze({ create, findCatalogCard });
 })();

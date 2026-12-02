@@ -2,6 +2,7 @@
   "id": "debate-board",
   "order": 7,
   "title": "辯論黑板",
+  "playSession": { "players": "2 人以上", "duration": "2 分起", "host": false, "solo": false },
   "icon": "辯",
   "tone": "ink",
   "track": "辯題 × 座位",

@@ -109,6 +109,13 @@ body[data-play-mode="importance-duel"] .discussion-desk :is(.discussion-brief,.d
 }
 body[data-play-mode="importance-duel"] .discussion-desk h3 { color: #f8e3b4; font-family: Georgia,"PMingLiU",serif; }
 .duel-judging-bench { box-shadow: 1px 0 0 #ac8d5963; }
+.duel-context-field { min-width: 0; margin: 0 0 16px; border: 0; padding: 0; }
+.duel-context-field legend { margin-bottom: 6px; padding: 0; font-weight: 750; color: #f8e3b4; }
+.duel-contexts { display: grid; gap: 5px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.duel-contexts button { min-height: 44px; padding: 4px; border: 1px solid #938067; border-radius: 3px; background: #3d3430; color: #f4e5c1; font: inherit; cursor: pointer; }
+.duel-custom-context:not([hidden]) { display: grid; gap: 5px; margin-top: 8px; font-size: .88rem; }
+.duel-custom-context input { width: 100%; min-width: 0; min-height: 44px; border-radius: 5px; padding: 6px 9px; font: inherit; }
+.duel-judging-bench .discussion-prompt, .duel-speaking-desk .duel-outcome { overflow-wrap: anywhere; }
 body[data-play-mode="importance-duel"] .discussion-desk .duel-standards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin: 12px 0 0; }
 .duel-standards button {
   display: grid; justify-items: center; align-content: center; gap: 6px; padding: 6px 2px; min-height: 65px; min-width: 0;
@@ -116,7 +123,7 @@ body[data-play-mode="importance-duel"] .discussion-desk .duel-standards { displa
 }
 .duel-standards button span { font: 700 1.52rem/1 Georgia,serif; color: #dbbd83; }
 .duel-standards button strong { font-size: clamp(.71rem,1.16vw,.91rem); }
-.duel-standards button[aria-pressed="true"] { border-color: #efd593; background: linear-gradient(150deg,#e6cd99,#c4a36c); color: #352b24; box-shadow: inset 0 0 0 2px #ae895c; }
+:is(.duel-contexts,.duel-standards) button[aria-pressed="true"] { border-color: #efd593; background: linear-gradient(150deg,#e6cd99,#c4a36c); color: #352b24; box-shadow: inset 0 0 0 2px #ae895c; }
 .duel-standards button[aria-pressed="true"] span { color: #624c2d; }
 .duel-standard-fallback[hidden] { display: none; }
 .duel-judging-bench .discussion-notes { color: #e5d7b6; }

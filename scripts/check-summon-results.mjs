@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+
+export async function checkSummonResults({ cdp, evaluate, waitFor, origin }) {
+  const click = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`, true);
+  const rows = () => evaluate('JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")["reality-summon"] || []');
+  const key = () => evaluate('history.state.summonDraft.roundId');
+  const completed = () => evaluate('document.querySelector(".summon-conclusion").checkVisibility()');
+  const resultFor = (id) => evaluate(`window.DebateVisionMobileApi.getSessionResult(${JSON.stringify(id)})`);
+  await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  try {
+    for (const width of [390, 1280]) {
+      await cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 });
+      await cdp.call("Page.navigate", { url: `${origin}/website/play/reality-summon/#mission` });
+      await waitFor(() => evaluate('document.readyState === "complete" && document.body?.dataset.summonReady === "true"'));
+      await evaluate('const select = document.querySelector(".summon-count select"); select.value = "2"; select.dispatchEvent(new Event("change", { bubbles: true }))');
+      const previous = (await rows()).map((row) => row.id);
+      await click("[data-summon-random]");
+      await waitFor(async () => (await rows()).some((row) => !previous.includes(row.id)) && await evaluate('location.hash === "#result" && document.querySelectorAll(".summon-role-choice").length === 2'));
+      const id = await key();
+      const count = (await rows()).length;
+      await click('[data-generic-result-lock="card-0"]');
+      await click("[data-summon-role]");
+      for (let step = 0; step < 3; step++) await click("[data-summon-turn-next]");
+      assert.equal(await evaluate('document.querySelector("[data-summon-complete]").checkVisibility()'), true);
+      await click("[data-summon-turn-next]");
+      assert.equal(await completed(), false);
+      await evaluate('document.querySelectorAll("[data-summon-role]")[1].click()');
+      for (let step = 0; step < 3; step++) await click("[data-summon-turn-next]");
+      await click("[data-summon-complete]");
+      await click("[data-summon-complete]");
+      await waitFor(async () => (await resultFor(id))?.kind === "summon" && await completed());
+      assert.equal((await resultFor(id)).proposalSlot, null);
+      assert.equal((await resultFor(id)).turns, 2);
+      await waitFor(() => evaluate(`!document.querySelector('[data-summon-proposal="0"]').disabled`));
+      await click('[data-summon-proposal="0"]');
+      await waitFor(async () => (await resultFor(id))?.proposalSlot === 0);
+      await click(`[data-history-key="${id}"] [data-history-pin-index]`);
+      await waitFor(() => evaluate(`Boolean(document.querySelector('[data-pinned-history-index][data-history-key="${id}"]'))`));
+      assert.equal((await rows()).length, count);
+      await evaluate('void (window.summonPeer = window.open(location.pathname, "_blank"))', true);
+      await waitFor(() => evaluate('window.summonPeer?.document.body?.dataset.summonReady === "true"'));
+      await evaluate(`window.summonPeer.document.querySelector('[data-pinned-history-index][data-history-key="${id}"]').click(); window.summonPeer.document.querySelector('[data-summon-proposal="1"]').click()`);
+      await waitFor(async () => (await resultFor(id))?.proposalSlot === 1);
+      await evaluate("window.summonPeer.close()");
+      await click(`[data-pinned-history-index][data-history-key="${id}"]`);
+      assert.equal(await evaluate('document.querySelector("[data-summon-proposal]").getAttribute("aria-pressed")'), "false", "另一分頁更新後，回放仍使用舊提案");
+      await evaluate('void navigator.locks.request("debatevision-draw-history", () => new Promise(resolve => { window.releaseSummonTestLock = resolve; }))');
+      await waitFor(() => evaluate('typeof window.releaseSummonTestLock === "function"'));
+      await click('[data-summon-proposal="0"]');
+      await click(`[data-history-index][data-history-key="${id}"]`);
+      assert.equal(await evaluate('document.querySelector("[data-summon-proposal]").getAttribute("aria-pressed")'), "true", "寫入等待中回放，應顯示剛選的提案");
+      await evaluate('window.releaseSummonTestLock(); delete window.releaseSummonTestLock');
+      await waitFor(async () => (await resultFor(id))?.proposalSlot === 0);
+      await click('[data-summon-proposal="1"]');
+      await waitFor(async () => (await resultFor(id))?.proposalSlot === 1);
+      await evaluate('new Promise(resolve => { addEventListener("popstate", () => resolve(true), {once:true}); history.back(); })');
+      assert.equal(await evaluate('document.querySelector(\'[data-summon-proposal="1"]\').getAttribute("aria-pressed")'), "true", "瀏覽器返回後應讀取該場最後保存的提案");
+      await click('[data-summon-proposal="0"]');
+      await waitFor(async () => (await resultFor(id))?.proposalSlot === 0);
+      await evaluate('sessionStorage.removeItem("debatevision:summon-journey-v1")');
+      await cdp.call("Page.navigate", { url: `${origin}/website/play/reality-summon/` });
+      await waitFor(() => evaluate('document.readyState === "complete" && document.body?.dataset.summonReady === "true"'));
+      await evaluate('document.querySelector(".summon-resume[open] [data-summon-resume]")?.click()');
+      await waitFor(() => evaluate('!document.querySelector(".summon-resume")?.open'));
+      await click(`[data-pinned-history-index][data-history-key="${id}"]`);
+      await waitFor(completed);
+      assert.equal(await key(), id);
+      assert.equal(await evaluate(`document.querySelector('[data-summon-proposal="0"]').getAttribute('aria-pressed')`), "true");
+      assert.equal(await evaluate(`document.querySelector('[data-generic-result-lock="card-0"]').getAttribute('aria-pressed')`), "true");
+      await click('[data-generic-result-lock="card-0"]');
+      await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+      await evaluate(`(() => {
+        document.querySelector("[data-summon-finish-again]").click();
+        document.querySelector('[data-summon-page-link="mission"]').click();
+        document.querySelector('[data-summon-page-link="result"]').click();
+      })()`);
+      assert.equal(await key(), id);
+      assert.ok(await evaluate('!document.querySelector("[data-summon-finish-again]").disabled'), "取消召喚後上一局的按鈕仍被鎖住");
+      await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      await click('[data-summon-page-link="mission"]');
+      await evaluate('const count = document.querySelector(".summon-count select"); count.value = "1"; count.dispatchEvent(new Event("change",{bubbles:true}))');
+      await click('[data-summon-page-link="result"]');
+      await click("[data-summon-finish-again]");
+      await waitFor(async () => await key() !== id);
+      assert.equal(await completed(), false);
+      assert.equal((await resultFor(id)).kind, "summon");
+      const newId = await key();
+      assert.equal(await evaluate('document.querySelector(".summon-role-choice").getAttribute("aria-pressed")'), "true", "單角色新一局應預選該角色");
+      await evaluate('window.originalSummonResultSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(k,v) { if (k === "debatevision-draw-history") throw new DOMException("測試儲存額度", "QuotaExceededError"); return window.originalSummonResultSetItem.call(this,k,v) }');
+      for (let step = 0; step < 3; step++) await click("[data-summon-turn-next]");
+      await click("[data-summon-complete]");
+      await waitFor(() => evaluate('document.querySelector("[data-summon-save-status]").textContent.includes("未能保存")'));
+      assert.equal((await rows()).find((row) => encodeURIComponent(row.id) === newId).meta?.sessionResult, undefined);
+      await evaluate('Storage.prototype.setItem = window.originalSummonResultSetItem; delete window.originalSummonResultSetItem');
+    }
+    console.log("召喚結算通過：390/1280、完局與重玩、跨分頁更改提案、延遲寫入時回放、上一頁與取消召喚、釘選與鎖定、儲存失敗提示。");
+    return [];
+  } finally {
+    await evaluate('window.releaseSummonTestLock?.(); window.summonPeer?.close()');
+    await evaluate('if (window.originalSummonResultSetItem) Storage.prototype.setItem = window.originalSummonResultSetItem');
+    await cdp.call("Emulation.setEmulatedMedia", { features: [] });
+  }
+}

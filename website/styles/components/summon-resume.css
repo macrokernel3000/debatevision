@@ -1,0 +1,24 @@
+.summon-resume {
+  box-sizing: border-box;
+  width: min(430px, calc(100% - 32px));
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  padding: 26px;
+  border: 1px solid #c9aa72;
+  border-radius: 16px;
+  background: #282030;
+  color: #fff0cd;
+  font: 1rem/1.5 system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 18px 70px #0008;
+}
+.summon-resume::backdrop { background: #16111bd9; }
+.summon-resume > span { color: #eccb8a; font-size: 2.6rem; }
+.summon-resume h2 { margin: 8px 0; font-size: 1.5rem; }
+.summon-resume > div { display: grid; gap: 10px; margin-top: 22px; }
+.summon-resume button { min-height: 48px; padding: 10px 16px; border: 1px solid #c6aa79; border-radius: 8px; background: #eccb8a; color: #302034; font: 800 1rem system-ui; cursor: pointer; }
+.summon-resume [data-summon-new] { background: transparent; color: #f1dbb5; }
+.summon-resume :focus-visible { outline: 3px solid #fff2b9; outline-offset: 3px; }
+.summon-resume-warning, .summon-resume [role="status"] { padding: 8px; color: #ffe1ad; font-size: .9rem; }
+.summon-resume-warning { border-left: 3px solid #dcaa61; background: #382a30; }
+.summon-resume-warning:empty, .summon-resume [role="status"]:empty { display: none; }
