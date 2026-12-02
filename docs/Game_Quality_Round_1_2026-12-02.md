@@ -159,3 +159,5 @@ node scripts/check-browser-smoke.mjs --screenshots
 觸控helper 2c25d1c在390／768以CDP touchStart/touchEnd操作八活動，共16個開始、核心操作及返回流程通過；每次先scroll並以elementFromPoint確認可命中，沒有用DOM.click取代觸控。初輪768銷售需要先處理正常的舊場續玩，再回設定抽牌，修的是測試前置，不當產品缺陷。這不是手機實機測試。
 
 獨立低成本只讀QA未發現確證阻擋，指出未特測晚到callback的覆蓋限制後，主agent已補上述真實held-lock回歸；未將只讀QA冒稱runtime。主agent標準字典專測320／390／768／1280、同名／草稿390／1280與classroom-storage通過，架構1797/1800及4/4，20HTML／169資源連結通過。正式站結果另記。
+
+第九輪957a040已部署，12公開資源相符；正式站字典四寬度、同名／草稿雙尺寸及晚回寫、八活動390／768觸控模擬均通過。未修改公開程式後重複無關測試。實機／多人及其餘冷開行為仍待後續檢查，目標保持進行。
