@@ -18,6 +18,23 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     }
   };
   const candidate = (n) => `.secret-place-option:nth-child(${n})`;
+  const pressEnter = async selector => {
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+    for (const type of ["keyDown", "keyUp"]) {
+      await cdp.call("Input.dispatchKeyEvent", { type, key:"Enter", code:"Enter", windowsVirtualKeyCode:13,
+        text:type === "keyDown" ? "\r" : "" });
+    }
+  };
+  const assertResultFocus = async () => {
+    const focused = await evaluate(`(() => {
+      const heading = document.querySelector(".is-revealed .secret-banner h2");
+      if (document.activeElement !== heading) return document.activeElement.tagName;
+      const rect = heading.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return hit === heading || [rect.x, rect.y, rect.height, window.scrollY, hit?.tagName, hit?.className];
+    })()`);
+    assert.equal(focused, true, "主動揭曉後，焦點應落在畫面可見的答案標題");
+  };
   const reload = async () => {
     await evaluate("window.inferenceBeforeReload = true");
     await cdp.call("Page.reload");
@@ -65,7 +82,8 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     assert.equal(await phase(), "clues", "提問用完後自動揭曉");
     await click("[data-clue-undo]");
     await click('[data-clue-reply="是"]');
-    await click(candidate(1));
+    await pressEnter(candidate(1));
+    assert.ok(await evaluate('document.activeElement.matches(".secret-place-option.is-wrong:nth-child(1)")'));
     assert.equal(await phase(), "clues", "猜錯後不應自動結案");
     for (const n of [3,4,5]) await click(candidate(n));
     assert.equal(await phase(), "clues", "練習模式不限制猜測額度");
@@ -85,10 +103,17 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
           window.secondInferenceTab.document.querySelector("#secretAnswerIndex").value,
           window.secondInferenceTab.sessionStorage.getItem(${JSON.stringify(draftKey)})]`), ["keeper","",null]);
         assert.deepEqual(await draft(), practiceDraft);
+        assert.equal(await evaluate('window.secondInferenceTab.document.activeElement.closest(".secret-board") !== null'), false);
       } finally { await evaluate("window.secondInferenceTab?.close(); delete window.secondInferenceTab"); }
+      await cdp.call("Page.bringToFront");
     }
-    await click(candidate(2));
-    await waitFor(async () => await phase() === "result");
+    await pressEnter(candidate(2));
+    assert.equal(await phase(), "result");
+    await assertResultFocus();
+    for (const type of ["keyDown","keyUp"]) {
+      await cdp.call("Input.dispatchKeyEvent", { type, key:"Tab", code:"Tab", windowsVirtualKeyCode:9 });
+    }
+    assert.ok(await evaluate('document.activeElement.matches("[data-restart-secret]")'), "從答案標題按 Tab 應到再開案按鈕");
     await waitFor(() => evaluate('Boolean(document.querySelector("[data-history-index]"))'));
     await click("[data-inference-next]");
     await click(candidate(2));
@@ -110,7 +135,7 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     assert.ok(await evaluate('document.querySelector(".secret-place-option:nth-child(2)").classList.contains("is-correct") && document.querySelector(".case-questions").hidden'));
     assert.equal(await draft(), null, "歷史回放沒有關閉未完成案件");
     assert.equal(await evaluate('document.querySelector(".secret-place-option.is-wrong") !== null'), false, "歷史回放混入未結案件的排除標記");
-    await checkChallenge({ click, evaluate, waitFor, mobile, reload, draft });
+    await checkChallenge({ click, evaluate, waitFor, mobile, reload, draft, pressEnter, assertResultFocus });
     await checkDraftFailures({ click, evaluate, reload, draft, draftKey });
     if (!mobile) {
       // New standalone script paired with a previously cached app.js.
@@ -129,12 +154,12 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
         assert.equal(await phase(), "result");
       } finally { await cdp.call("Page.removeScriptToEvaluateOnNewDocument", {identifier}); }
     }
-    console.log(`推理解密 ${width}px：兩種規則、封存與調查階段重整、答案保密、同答案新案、指定場次回放、牌池變更與暫存故障通過。`);
+    console.log(`推理解密 ${width}px：兩種規則、階段重整、揭曉鍵盤焦點、答案保密、同答案新案、指定場次回放、牌池變更與暫存故障通過。`);
   }
   return [];
 }
 
-async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft}) {
+async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, pressEnter, assertResultFocus}) {
   const savedKey = () => evaluate('document.querySelector(".inference-journey").dataset.caseRound');
   const value = (key) => evaluate(`window.DebateVisionMobileApi.getSessionResult(${JSON.stringify(key)})`);
   const remaining = (n) => evaluate(`document.querySelector(".secret-candidate-hint").textContent.includes("剩 ${n} 次猜測")`);
@@ -157,6 +182,7 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft})
     if (mobile) await click('[data-mobile-nav="history"]');
     await click(`[data-history-index][data-history-key="${id}"]`);
     assert.equal(await savedKey(),id);
+    assert.equal(await evaluate('document.activeElement.closest(".is-revealed .secret-banner") !== null'), false);
   }
   const practice = await result();
   assert.equal(practice.challenge,false);
@@ -179,8 +205,9 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft})
   assert.ok(await remaining(2), "撤回回答不可補回猜測");
   await click(card(3));
   assert.ok(await remaining(1));
-  await click(card(4));
+  await pressEnter(card(4));
   const loss = await result();
+  await assertResultFocus();
   assert.deepEqual([loss.challenge,loss.outcome,loss.questions,loss.guesses],[true,"exhausted",0,3]);
   assert.ok(await evaluate('document.querySelector(".inference-state").textContent.includes("未破案") && document.querySelector(".is-revealed .is-correct") !== null'));
   await begin();
@@ -222,6 +249,7 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft})
   try {
     await click('[data-inference-stage="result"]');
     const manual = await result();
+    await assertResultFocus();
     assert.deepEqual([manual.outcome,manual.guesses],["revealed",0]);
     assert.ok(await evaluate('document.querySelector("[data-case-save]").checkVisibility() && document.querySelector(".inference-state").textContent.includes("主持人揭曉")'));
     assert.ok(await evaluate(`!JSON.parse(localStorage.getItem("debatevision-draw-history"))["where-am-i"].some(row => encodeURIComponent(row.id) === ${JSON.stringify(manual.id)})`));

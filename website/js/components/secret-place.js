@@ -139,6 +139,15 @@
         if (save) rememberAnswer(card);
         container.innerHTML = view.revealed({ card, places: availablePlaces, excludedKeys: state.excludedKeys, wrongKeys: state.wrongKeys });
         bindOptions();
+        if (save) {
+          const heading = container.querySelector(".secret-banner h2");
+          heading.tabIndex = -1;
+          // The journey's board observer makes the result banner visible first.
+          queueMicrotask(() => {
+            heading.focus({ preventScroll:true });
+            heading.scrollIntoView({ block:"center", behavior:"instant" });
+          });
+        }
         return;
       }
 
