@@ -1412,11 +1412,11 @@ window.DEBATE_DECKS = {
       {
         "name": "老蘑菇人",
         "lore": "懂得辨認真菌生長的變化，也會用簡單工具測量和修補。遇到陌生植物時，會先觀察再下判斷。",
-        "imageId": "🍄",
+        "imageId": "老蘑菇人-手繪",
         "icon": "🍄",
         "iconAsset": "",
         "tokenIcon": "🍄",
-        "image": "",
+        "image": "../assets/cards/召喚卡/老蘑菇人-手繪.webp?v=6614bdf6d7",
         "rarity": "異族",
         "tags": [
           "異族類",
