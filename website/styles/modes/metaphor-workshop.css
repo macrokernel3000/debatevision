@@ -77,6 +77,10 @@ body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-choices [aria
 .metaphor-phase-seal { color: #e4c580; font-size: 2.2rem; line-height: 1; }
 body[data-play-mode="metaphor-compass"] .metaphor-turn .metaphor-phase-title { margin: 0; color: #f8eaca; font-size: 1.3rem; }
 .metaphor-reasoning-hint { text-align: left; font-size: .85rem; }
+.metaphor-condition:not([hidden]) { display: grid; gap: 6px; text-align: left; font-size: .9rem; }
+.metaphor-condition input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #bda46b; border-radius: 6px; background: #f7edd6; color: #16383c; font: inherit; }
+.metaphor-condition input:focus-visible { outline: 3px solid #ffe2a2; outline-offset: 2px; }
+.metaphor-kept-condition { overflow-wrap: anywhere; }
 .metaphor-reasoning-hint summary { min-height: 44px; padding: 10px 0; color: #bcceb5; cursor: pointer; }
 body[data-play-mode="metaphor-compass"] .metaphor-turn .discussion-prompt { min-height: 0; color: #dce6d5; font-size: .9rem; line-height: 1.6; }
 .metaphor-turn-actions, .metaphor-finish:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

@@ -336,7 +336,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=quality-20261202"></script>\n    <script src="./js/standalone/discussion-room.js?v=quality-20261202"></script>\n  </body>`);
+    html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=${id === "metaphor-compass" ? "metaphor-result" : "quality-20261202"}"></script>\n    <script src="./js/standalone/discussion-room.js?v=metaphor-result"></script>\n  </body>`);
   }
   if (scene) {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />\n  </head>');
@@ -348,7 +348,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }
   if (activityStyles[id]) {
-    html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=quality-20261202" />\n  </head>`);
+    html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=${id === "metaphor-compass" ? "metaphor-result" : "quality-20261202"}" />\n  </head>`);
   }
   if (activityScenes[id]) {
     const panel = { "where-am-i": "tabletopPlay", "debate-board": "debateBoardPanel", "card-dictionary": "tabletopDictionary" }[id] || "tabletopSetup";

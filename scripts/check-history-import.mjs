@@ -101,6 +101,23 @@ await read(tabA.exportScope(duelScope), duelScope);
 const contextual = { ...duel, context: "城市 <em>停電</em>" };
 await tabA.updateSessionResult(duelScope, duelKey, contextual);
 assert.deepEqual(clean((await read(tabA.exportScope(duelScope), duelScope)).recent[0].meta.sessionResult), contextual);
+const metaphorScope = "metaphor-compass";
+const phrase = [{ deckId: "concepts", name: "人生" }, { deckId: "relations", name: "就像" }, { deckId: "items", name: "水壺" }];
+const metaphor = { version: 1, kind: "metaphor", completedAt };
+const readPhrase = (result, cards = phrase) => read({ scope: metaphorScope, recent: [{ cards, meta: { sessionResult: result } }], pinned: [] }, metaphorScope);
+for (const value of [metaphor, { ...metaphor, condition: "資源 <足夠> 時" }]) {
+  assert.deepEqual(clean((await readPhrase(value)).recent[0].meta.sessionResult), value);
+}
+for (const value of [{ condition: " " }, { condition: "字".repeat(81) }, { other: 0 }]) {
+  await assert.rejects(readPhrase({ ...metaphor, ...value }), /欄位/);
+}
+await assert.rejects(readPhrase(metaphor, phrase.slice(0, 2)), /命題缺少/);
+const phraseRow = { id: "phrase-one", cards: phrase, meta: { sessionResult: { ...metaphor, condition: "互相回應時" } } };
+const phraseBackup = await read({ scope: metaphorScope, recent: [phraseRow], pinned: [phraseRow] }, metaphorScope);
+await tabA.mergeImport(metaphorScope, phraseBackup, tabA.previewImport(metaphorScope, phraseBackup).revision);
+for (const restored of [tabB.entry(metaphorScope, phraseRow.id), tabB.pinnedEntry(metaphorScope, phraseRow.id)]) {
+  assert.deepEqual(clean(restored), phraseRow);
+}
 const salesScope = "sales-command";
 const sales = { version: 1, kind: "sales", completedAt, productSlot: 0, decision: "consider" };
 const sale = { cards: [{ deckId: "items", name: "水壺" }], meta: { sessionResult: sales } };
@@ -142,4 +159,4 @@ await tabB.remember(scope, entry("pending"));
 assert.throws(() => tabB.previewImport(scope, backup), /尚未儲存/);
 delete window.navigator.locks;
 assert.throws(() => tabA.previewImport(scope, backup), /分頁鎖定/);
-console.log("歷史匯入通過：新舊格式、對決／召喚／推理結算、資料驗證、預覽容量、去重、跨分頁、損壞資料與失敗回復。");
+console.log("歷史匯入通過：新舊格式、隱喻／銷售／對決／召喚／推理結算、資料驗證、預覽容量、去重、跨分頁、損壞資料與失敗回復。");

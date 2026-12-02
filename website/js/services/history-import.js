@@ -23,8 +23,8 @@
     return Number.isSafeInteger(value) && value >= min && value <= max;
   }
 
-  function shortResultText(value) {
-    return typeof value === "string" && value.length <= 40 && Boolean(value.trim())
+  function shortResultText(value, max = 40) {
+    return typeof value === "string" && value.length <= max && Boolean(value.trim())
       && !/[\u0000-\u001f\u007f]/u.test(value);
   }
 
@@ -35,6 +35,9 @@
     const timestamp = result.completedAt.includes(".") ? result.completedAt : result.completedAt.slice(0, -1) + ".000Z";
     if (!Number.isFinite(time) || new Date(time).toISOString() !== timestamp) return false;
     const common = ["version", "kind", "completedAt"];
+    if (scope === "metaphor-compass" && result.kind === "metaphor") {
+      return fields(result, [...common, "condition"]) && (!("condition" in result) || shortResultText(result.condition, 80));
+    }
     if (scope === "sales-command" && result.kind === "sales") {
       return fields(result, [...common, "decision", "productSlot"]) && ["buy", "consider", "decline"].includes(result.decision)
         && integer(result.productSlot, 0, 5);
@@ -104,6 +107,9 @@
         const position = label + "紀錄第 " + (i + 1) + " 筆";
         requireValue(validEntry(entry, scope), position + "的欄位、卡牌或設定無法辨識。");
         const result = entry.meta?.sessionResult;
+        if (result?.kind === "metaphor") {
+          requireValue(entry.cards.length === 3 && entry.cards[1].deckId === "relations", position + "的命題缺少兩端的詞或中間的關係。");
+        }
         if (result?.kind === "sales") {
           const products = entry.cards[0].deckId === "items" ? entry.cards : entry.cards.slice(1);
           requireValue(products.every((card) => card.deckId === "items") && result.productSlot < products.length,
