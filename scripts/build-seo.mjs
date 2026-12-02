@@ -317,7 +317,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
     html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
     html = replaceRequired(html, /(<section class="history-panel"[^>]*>)/, '$1\n        <p class="summon-empty-result" hidden>完成召喚後，結果會出現在紀錄上方。</p>', "召喚紀錄");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=20261202"></script>\n    <script src="./js/standalone/summon-resume.js?v=20261202"></script>\n    <script src="./js/standalone/summon-room.js?v=20261202"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=20261202"></script>\n    <script src="./js/standalone/summon-resume.js?v=summon-resume-guard-20261202"></script>\n    <script src="./js/standalone/summon-room.js?v=20261202"></script>\n  </body>');
   }
   if (mode.id === "sales-command") {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=round-history" />\n  </head>');

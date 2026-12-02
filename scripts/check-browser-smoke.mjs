@@ -1,3 +1,4 @@
+import { checkIslandTouch } from "./check-island-touch.mjs";
 import { checkTouchPlay } from "./check-touch-play.mjs";
 import { checkDiscussionResume } from "./check-discussion-resume.mjs";
 import { checkDictionaryDraw } from "./check-dictionary-draw.mjs";
@@ -144,6 +145,12 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--island-touch")) {
+      issues.push(...await checkIslandTouch({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      issues.push(...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
+      return;
+    }
     if (process.argv.includes("--touch-play")) {
       issues.push(...await checkTouchPlay({ cdp, evaluate, waitFor, origin: siteOrigin }));
       issues.push(...cdp.exceptions);
