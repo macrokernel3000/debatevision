@@ -94,3 +94,7 @@ body[data-forum-stage] :is(.forum-journey button,.forum-podiums button,.forum-cl
 }
 
 body[data-forum-stage] #debate-stopwatch.is-podium-clock { display:none; }
+body[data-forum-stage] .forum-actions { flex-wrap:wrap; align-items:center; gap:10px; }
+body[data-forum-stage] [data-forum-archive]:not([hidden]) { display:flex; align-items:center; gap:6px; min-width:0; max-width:100%; margin-right:auto; }
+body[data-forum-stage] [data-forum-archive] select { min-width:0; max-width:min(60vw,28rem); min-height:44px; font:inherit; }
+body[data-forum-stage] [data-forum-lineup] { overflow-wrap:anywhere; }

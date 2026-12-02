@@ -976,7 +976,7 @@ const dictionaryView = window.DebateVisionCardDictionary.create({
   drawButton: drawDictionaryCards,
   normalizeCard,
   orderedDeckIds,
-  rememberDraw,
+  rememberDraw, isHistoryStored: () => !historyService.storageUnavailable,
   resultContainer: dictionaryResult,
   tokenIconMarkup,
   uiText

@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { checkClassroomStorage } from "./check-classroom-storage.mjs";
 import { checkDuelViewportChange, checkPlayJourney, checkSceneFailureRecovery, checkSceneLoadout } from "./check-play-journeys.mjs";
 import { checkRoundResize } from "./check-round-resize.mjs";
 import { checkStartupRecovery } from "./check-startup-recovery.mjs";
@@ -192,6 +193,11 @@ async function run() {
       issues.push(...cdp.exceptions);
       if (issues.length) throw new Error(issues.join("\n"));
       console.log("啟動復原通過：手機、桌機必要資源失敗、奇想島、延遲裝飾圖，重試後可抽牌，原紀錄保留。");
+      return;
+    }
+    if (process.argv.includes("--classroom-storage")) {
+      issues.push(...await checkClassroomStorage({ cdp, evaluate, waitFor, origin: siteOrigin }), ...cdp.exceptions);
+      if (issues.length) throw new Error(issues.join("\n"));
       return;
     }
     if (process.argv.includes("--home-returns")) {

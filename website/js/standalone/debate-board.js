@@ -3,6 +3,7 @@
   if (!panel) return;
 
   const storageKey = "debatevision:debate-board";
+  const fieldPrefix = storageKey + ":field:";
   // 黑板正式排版規格：每欄 12 字、由上往下讀；整欄貼底並隨輸入向上增長。
   const topicColumnCapacity = 12;
   const defaults = {
@@ -27,25 +28,33 @@
   };
 
   function loadState() {
+    const loaded = { ...defaults };
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey) || "{}");
-      return {
-        ...defaults,
-        ...stored,
-        proCount: stored.proCount ?? stored.speakerCount ?? defaults.proCount,
-        conCount: stored.conCount ?? stored.speakerCount ?? defaults.conCount
-      };
-    } catch {
-      return { ...defaults };
+      for (const key of Object.keys(defaults)) {
+        const legacy = stored?.[key] ?? (key.endsWith("Count") ? stored?.speakerCount : undefined);
+        if (legacy !== undefined) loaded[key] = legacy;
+      }
+    } catch { /* A damaged legacy record does not prevent reading newer fields. */ }
+    for (const key of Object.keys(defaults)) {
+      try {
+        const value = localStorage.getItem(fieldPrefix + key);
+        if (value !== null) loaded[key] = JSON.parse(value);
+      } catch { /* Keep the legacy value for this field. */ }
+      if (typeof defaults[key] === "string" && typeof loaded[key] !== "string") loaded[key] = defaults[key];
     }
+    for (const side of ["pro", "con"]) {
+      const count = side + "Count", closing = side + "Closing";
+      loaded[count] = Math.min(5, Math.max(1, Math.trunc(Number(loaded[count])) || 3));
+      const seat = Number(loaded[closing]);
+      loaded[closing] = Number.isInteger(seat) && seat > 0 && seat <= loaded[count] ? seat : 0;
+    }
+    loaded.hideNames = Boolean(loaded.hideNames);
+    return loaded;
   }
 
   const state = loadState();
-  state.proCount = Math.min(5, Math.max(1, Number(state.proCount) || 3));
-  state.conCount = Math.min(5, Math.max(1, Number(state.conCount) || 3));
-  state.hideNames = Boolean(state.hideNames);
-  state.proClosing = Math.min(state.proCount, Math.max(0, Number(state.proClosing) || 0));
-  state.conClosing = Math.min(state.conCount, Math.max(0, Number(state.conClosing) || 0));
+  const unsaved = new Set();
   const speakerFields = [
     ["pro1", "正方一辯", "pro", 1], ["pro2", "正方二辯", "pro", 2], ["pro3", "正方三辯", "pro", 3],
     ["pro4", "正方四辯", "pro", 4], ["pro5", "正方五辯", "pro", 5],
@@ -173,10 +182,15 @@
     }
   });
 
-  function saveState() {
+  function saveState(keys) {
+    for (const key of keys) unsaved.add(key);
     const status = panel.querySelector(".debate-save-status");
     try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
+      // Independent keys let two tabs synchronously edit different fields without replacing each other's work.
+      for (const key of unsaved) {
+        localStorage.setItem(fieldPrefix + key, JSON.stringify(state[key]));
+        unsaved.delete(key);
+      }
       status.textContent = "";
     } catch {
       status.textContent = "本場仍可使用，但目前無法儲存設定；重新整理前請保留辯題與名單。";
@@ -201,17 +215,23 @@
     const hideNames = event.target.closest("[data-hide-names]");
     const closing = event.target.closest("[data-closing-side]");
     if (!sideSelect && !hideNames && !closing) return;
+    const changed = [];
     if (sideSelect) {
       const side = sideSelect.dataset.sideCount;
+      changed.push(`${side}Count`);
       state[`${side}Count`] = Number(sideSelect.value);
-      if (state[`${side}Closing`] > state[`${side}Count`]) state[`${side}Closing`] = 0;
+      if (state[`${side}Closing`] > state[`${side}Count`]) {
+        state[`${side}Closing`] = 0;
+        changed.push(`${side}Closing`);
+      }
     }
-    if (hideNames) state.hideNames = hideNames.checked;
+    if (hideNames) { state.hideNames = hideNames.checked; changed.push("hideNames"); }
     if (closing) {
       const key = `${closing.dataset.closingSide}Closing`;
       state[key] = closing.checked ? Number(closing.dataset.closingNumber) : 0;
+      changed.push(key);
     }
-    saveState();
+    saveState(changed);
     renderStructure();
     render();
   });
@@ -220,9 +240,38 @@
     const input = event.target.closest("[data-debate-field]");
     if (!input) return;
     state[input.dataset.debateField] = input.value.trimStart();
-    saveState();
+    saveState([input.dataset.debateField]);
     render();
   });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== null && event.key !== storageKey && !event.key.startsWith(fieldPrefix)) return;
+    const latest = loadState();
+    const changed = Object.keys(defaults).filter(key => !unsaved.has(key) && state[key] !== latest[key]);
+    if (!changed.length) return;
+    for (const key of changed) state[key] = latest[key];
+    if (changed.some(key => key.endsWith("Count") || key.endsWith("Closing"))) renderStructure();
+    for (const input of panel.querySelectorAll("[data-debate-field]")) {
+      if (changed.includes(input.dataset.debateField)) input.value = state[input.dataset.debateField];
+    }
+    for (const select of panel.querySelectorAll("[data-side-count]")) select.value = state[select.dataset.sideCount + "Count"];
+    panel.querySelector("[data-hide-names]").checked = state.hideNames;
+    render();
+  });
+
+  function matchLineup() {
+    const lineup = { topic: state.topic };
+    for (const side of ["pro", "con"]) {
+      lineup[side] = {
+        team: state.hideNames ? "" : state[side + "Team"],
+        seats: activeSpeakerFields(side).map(([key, label,, number]) => {
+          const name = state.hideNames ? label : state[key] || label;
+          return name + (state[side + "Closing"] === number ? "（結辯）" : "");
+        })
+      };
+    }
+    return lineup;
+  }
 
   function setActive(active) {
     panel.hidden = !active;
@@ -233,5 +282,5 @@
 
   renderStructure();
   render();
-  window.DEBATE_BOARD = Object.freeze({ setActive });
+  window.DEBATE_BOARD = Object.freeze({ setActive, matchLineup });
 })();

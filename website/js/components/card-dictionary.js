@@ -8,6 +8,7 @@
       decks,
       dictionaryHooks,
       drawButton,
+      isHistoryStored,
       normalizeCard,
       orderedDeckIds,
       rememberDraw,
@@ -39,15 +40,30 @@
       return String(value || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
-    function presets() {
+    function presets(strict = false) {
       try {
         const stored = JSON.parse(window.localStorage.getItem(presetStorageKey) || "{}");
-        return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
-      } catch { return {}; }
+        if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw new Error();
+        return stored;
+      } catch (error) {
+        if (strict) throw error;
+        return {};
+      }
     }
 
-    function savePresets(value) {
-      window.localStorage.setItem(presetStorageKey, JSON.stringify(value));
+    function changePreset(name, value) {
+      let message;
+      try {
+        const existing = new Map(Object.entries(presets(true)));
+        if (value) existing.set(name, value);
+        else existing.delete(name);
+        window.localStorage.setItem(presetStorageKey, JSON.stringify(Object.fromEntries(existing)));
+        render();
+        message = value ? "已儲存收藏組合。" : "已刪除收藏組合。";
+      } catch {
+        message = "無法更新收藏。選牌仍在本頁，請檢查瀏覽器儲存空間或權限後重試。";
+      }
+      container.querySelector("[data-dictionary-preset-status]").textContent = message;
     }
 
     function description(deckId) {
@@ -182,7 +198,7 @@
       renderPicker();
     }
 
-    function renderResult(cards = [], saved = false) {
+    function renderResult(cards = [], heading = "本場組合") {
       if (!resultContainer) return;
       if (!cards.length) {
         resultContainer.innerHTML = `<div class="dictionary-empty">請先在上方勾選卡片類型，並選出本場要使用的卡。</div>`;
@@ -190,7 +206,7 @@
       }
       resultContainer.innerHTML = `
         <div class="dictionary-result-head">
-          <strong>${saved ? "已儲存本場" : "本場組合"}</strong>
+          <strong role="status">${heading}</strong>
           <span>${cards.map((card) => card.deckLabel).join(" × ")}</span>
         </div>
         <div class="dictionary-result-grid">
@@ -245,10 +261,7 @@
       const presetSelect = container.querySelector("[data-dictionary-preset-select]");
       if (event.target.closest("[data-dictionary-preset-save]")) {
         if (!presetName || !selectedCards.size) { if (status) status.textContent = "請輸入名稱並先選擇卡牌。"; return; }
-        const next = presets();
-        next[presetName] = { decks: [...selectedDecks], cards: [...selectedCards] };
-        savePresets(next);
-        render();
+        changePreset(presetName, { decks: [...selectedDecks], cards: [...selectedCards] });
         return;
       }
       if (event.target.closest("[data-dictionary-preset-load]")) {
@@ -264,7 +277,7 @@
       }
       if (event.target.closest("[data-dictionary-preset-delete]")) {
         if (!presetSelect?.value) { if (status) status.textContent = "請先選擇要刪除的預設。"; return; }
-        const next = presets(); delete next[presetSelect.value]; savePresets(next); render();
+        changePreset(presetSelect.value, null);
         return;
       }
       const preview = event.target.closest("[data-dictionary-preview]");
@@ -279,10 +292,17 @@
       render();
     });
 
-    drawButton?.addEventListener("click", () => {
+    function tableStatus() {
+      if (!isHistoryStored) return "本場組合";
+      return isHistoryStored() ? "已儲存本場" : "紀錄暫留本頁，關閉前請匯出 JSON。";
+    }
+    drawButton?.addEventListener("click", async () => {
       const cards = selectedCardList();
-      renderResult(cards, true);
-      rememberDraw(cards);
+      if (!cards.length) return;
+      renderResult(cards, "正在儲存本場…");
+      const status = resultContainer.querySelector(".dictionary-result-head strong");
+      try { status.textContent = await rememberDraw(cards) ? tableStatus() : "本場未能儲存，請保留此頁。"; }
+      catch { status.textContent = "本場未能儲存，請保留此頁。"; }
     });
     clearButton?.addEventListener("click", () => {
       selectedDecks.clear();
@@ -303,7 +323,7 @@
       activeDeck = cards[0]?.deckId || "";
       searchQuery = "";
       render();
-      renderResult(cards, true);
+      renderResult(cards, tableStatus());
     }
 
     return Object.freeze({ render, renderResult, restore, selectedCards: selectedCardList });

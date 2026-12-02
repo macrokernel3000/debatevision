@@ -54,7 +54,7 @@
   journey.addEventListener("click", (event) => {
     const tab = event.target.closest("button[data-dictionary-stage]");
     if (tab) show(tab.dataset.dictionaryStage);
-    else if (event.target.closest("[data-dictionary-library]")) {
+    else if (event.target.closest("button[data-dictionary-library]")) {
       const button = journey.querySelector("[data-dictionary-library]");
       const open = button.getAttribute("aria-expanded") !== "true";
       button.setAttribute("aria-expanded", String(open));
