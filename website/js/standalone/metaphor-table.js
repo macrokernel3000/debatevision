@@ -144,7 +144,10 @@
       }
     });
     desk.querySelector("[data-metaphor-retry]").addEventListener("click", () => { condition.value = ""; editPhase(0); });
-    desk.querySelector("[data-metaphor-new]").addEventListener("click", () => document.querySelector('[data-discussion-link="setup"]').click());
+    desk.querySelector("[data-metaphor-new]").addEventListener("click", () => {
+      document.querySelector('[data-discussion-link="setup"]').click();
+      document.querySelector("[data-scene-draw]").click();
+    });
     showPhase(round?.draft?.phase ?? (round?.result?.kind === "metaphor" ? 3 : 0));
     showStatus(round?.metaphorStatus);
     return (saved) => {

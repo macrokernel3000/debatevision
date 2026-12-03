@@ -96,6 +96,17 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       await click('[data-history-index][data-history-key="' + encodeURIComponent(second.id) + '"]');
       assert.equal(await phase(), "3");
       assert.ok(await evaluate('document.querySelector(".metaphor-kept-condition").hidden'));
+      const replayBeforeNew = (await rows()).map(row => row.id);
+      await click("[data-metaphor-new]");
+      await waitFor(async () => await phase() === "0" && await evaluate('document.body.dataset.discussionScreen === "round" && document.querySelector("#tabletopPlay").checkVisibility()') && (await rows()).length === replayBeforeNew.length + 1);
+      const afterNew = await rows();
+      assert.ok(!replayBeforeNew.includes(afterNew[0].id));
+      assert.deepEqual(afterNew.slice(1).map(row => row.id), replayBeforeNew);
+      assert.deepEqual(afterNew[0].cards, second.cards);
+      assert.equal(afterNew[0].meta.metaphorVariant, variant);
+      assert.ok(!afterNew[0].meta.sessionResult);
+      assert.equal(await evaluate('document.querySelector(".metaphor-condition input").value'), "");
+      console.log(`隱喻抽下一句 ${width}px：單擊開新局、沿用牌型、舊紀錄保留通過。`);
     }
     await draw();
     await waitFor(async () => !(await rows())[0]?.meta?.sessionResult);
