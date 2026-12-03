@@ -502,10 +502,14 @@ async function run() {
         const check = (ok, message) => { if (!ok) problems.push(message); };
         const pause = () => new Promise((resolve) => setTimeout(resolve, 560));
         const history = (id) => JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")[id] || [];
-        const waitForRecord = async (id, previous) => {
-          for (let tries = 0; tries < 25 && history(id)[0]?.id === previous; tries++) {
+        const waitForRecord = async (id, previous, expectedKeys = []) => {
+          for (let tries = 0; tries < 125; tries++) {
+            const latest = history(id)[0];
+            const recordedKeys = latest?.cards.map(card => window.DebateVisionMobileApi.cardKey(card)) || [];
+            if (latest?.id && latest.id !== previous && expectedKeys.every(key => recordedKeys.includes(key))) return;
             await new Promise((resolve) => setTimeout(resolve, 40));
           }
+          throw new Error(id + ": timed out waiting for this round's recorded cards");
         };
         const keys = (selector) => [...document.querySelectorAll(selector)].map((card) => card.dataset.cardKey);
         const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -513,12 +517,15 @@ async function run() {
           if (mobile) window.DebateVisionMobileApi.setMode(id);
           else click('[data-mode="' + id + '"]');
         };
-        const draw = async () => {
+        const draw = async (expectRecord = true) => {
+          const scope = document.body.dataset.activeMode;
+          const previous = history(scope)[0]?.id;
           const button = !mobile ? "#drawButton" : document.body.classList.contains("has-mobile-draw-result")
             ? "[data-mobile-partial-redraw]" : "[data-mobile-draw]";
           check(q(button)?.getBoundingClientRect().width > 0, "draw button not visible: " + document.body.dataset.activeMode);
           click(button);
           await pause();
+          if (expectRecord) await waitForRecord(scope, previous, resultKeys());
         };
         const replay = (index = 0) => {
           if (mobile) click('[data-mobile-nav="history"]');
@@ -572,7 +579,7 @@ async function run() {
         const rerolled = groupCards();
         check(teams.length > 1 && !same(teams[0], rerolled[0]) && same(teams.slice(1), rerolled.slice(1)), "adventure: reroll changed wrong teams");
         check(q(".survival-battle-board .environment-card")?.dataset.cardKey === environment, "adventure: reroll changed environment");
-        await waitForRecord("item-survival", beforeReroll);
+        await waitForRecord("item-survival", beforeReroll, rerolled.flat());
         select("item-survival");
         replay(1);
         check(same(teams, groupCards()), "adventure: teams did not replay");
@@ -646,7 +653,7 @@ async function run() {
           const duel = resultKeys();
           const oldDuel = history("importance-duel")[0]?.id;
           window.DebateVisionMobileApi.selectedKeysForDeck("items").clear();
-          await draw();
+          await draw(false);
           check(has(".round-warning") && same(duel, resultKeys()), "empty pool: previous round was lost");
           check(history("importance-duel")[0]?.id === oldDuel && q('[data-generic-result-lock="blue"]')?.getAttribute("aria-pressed") === "true", "empty pool: history or lock changed");
           click("#quickResetActivePool");
@@ -1062,8 +1069,17 @@ async function run() {
     await waitFor(() => evaluate('document.readyState === "complete" && Boolean(document.querySelector("[data-scene-draw]")) && Boolean(window.DebateVisionMobileApi)'));
     const recoveryProblems = await evaluate(`(${checkSceneFailureRecovery.toString()})()`);
     for (const problem of recoveryProblems || []) issues.push(`390x844 ${problem}`);
+    const recoveryTimeOrigin = await evaluate("performance.timeOrigin");
+    const recoveryRound = await evaluate('JSON.stringify({phase:document.querySelector(".discussion-desk").dataset.duelPhase,cards:[...document.querySelectorAll("#cardGrid .battle-card")].map(card=>card.dataset.cardKey)})');
     await cdp.call("Page.reload");
+    await waitFor(async () => await evaluate('document.readyState === "complete" && Boolean(window.DEBATE_DISCUSSION_ROOM) && document.body?.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))') && await evaluate("performance.timeOrigin") !== recoveryTimeOrigin);
+    const restoredRecoveryRound = await evaluate('JSON.stringify({phase:document.querySelector(".discussion-desk").dataset.duelPhase,cards:[...document.querySelectorAll("#cardGrid .battle-card")].map(card=>card.dataset.cardKey)})');
+    if (restoredRecoveryRound !== recoveryRound) issues.push("duel failure recovery round did not survive reload");
+    const setupVisible = await evaluate('document.querySelector(\'[data-discussion-link="setup"]\').checkVisibility()');
+    if (!setupVisible) issues.push("duel failure recovery setup navigation is hidden");
+    await evaluate('document.querySelector(\'[data-discussion-link="setup"]\').click()');
     await waitFor(() => evaluate('document.body?.dataset.discussionScreen === "setup" && Boolean(document.querySelector("[data-scene-pool]"))'));
+    console.log("對決故障恢復後重整保留同局，再從可見返回按鈕開啟設定。");
     issues.push(...await checkDuelViewportChange({
       evaluate, waitFor,
       resize: (width) => cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 })
