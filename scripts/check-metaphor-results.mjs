@@ -96,6 +96,7 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       await click('[data-history-index][data-history-key="' + encodeURIComponent(second.id) + '"]');
       assert.equal(await phase(), "3");
       assert.ok(await evaluate('document.querySelector(".metaphor-kept-condition").hidden'));
+      await evaluate('document.querySelectorAll(\'#cardGrid [data-generic-result-lock][aria-pressed="false"]:not(:disabled)\').forEach(button => button.click())');
       const replayBeforeNew = (await rows()).map(row => row.id);
       await click("[data-metaphor-new]");
       await waitFor(async () => await phase() === "0" && await evaluate('document.body.dataset.discussionScreen === "round" && document.querySelector("#tabletopPlay").checkVisibility()') && (await rows()).length === replayBeforeNew.length + 1);
