@@ -32,7 +32,7 @@
       const coverKey = getActiveMode().cardMode === "salesPitch" && String(deckId) === "items" ? "sales:items" : String(deckId);
       const explicitCover = coverAssets[coverKey];
       if (explicitCover) {
-        const image = isMobileView() ? explicitCover.replace("../assets/ui/deck-covers/", "../assets/ui/deck-covers/mobile/").replace(/\.jpg$/i, ".webp") : explicitCover;
+        const image = explicitCover.replace("../assets/ui/deck-covers/", "../assets/ui/deck-covers/mobile/").replace(/\.jpg$/i, ".webp");
         return { image, name: "", symbol: "", isDeckCover: true };
       }
       const { baseDeck } = target(deckId);

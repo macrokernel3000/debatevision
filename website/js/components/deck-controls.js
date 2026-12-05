@@ -95,7 +95,7 @@
       return `
         <div class="metaphor-fixed-card" aria-label="${label}（固定）">
           <span class="metaphor-fixed-card-art">
-            ${image ? `<img src="${image}" alt="" aria-hidden="true" />` : `<b>${card?.tokenIcon || card?.icon || "◇"}</b>`}
+            ${image ? `<img src="${image}" loading="lazy" decoding="async" alt="" aria-hidden="true" />` : `<b>${card?.tokenIcon || card?.icon || "◇"}</b>`}
           </span>
           <strong>${label}</strong>
         </div>

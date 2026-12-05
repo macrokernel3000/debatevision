@@ -1,4 +1,5 @@
 import { checkIslandTouch } from "./check-island-touch.mjs";
+import { checkColdStart } from "./check-cold-start.mjs";
 import { checkTouchPlay } from "./check-touch-play.mjs";
 import { checkDiscussionResume } from "./check-discussion-resume.mjs";
 import { checkDictionaryDraw } from "./check-dictionary-draw.mjs";
@@ -145,6 +146,11 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--cold-start")) {
+      await checkColdStart({ cdp, evaluate, waitFor, origin: siteOrigin });
+      if (cdp.exceptions.length) throw new Error(cdp.exceptions.join("\n"));
+      return;
+    }
     if (process.argv.includes("--island-touch")) {
       issues.push(...await checkIslandTouch({ cdp, evaluate, waitFor, origin: siteOrigin }));
       issues.push(...cdp.exceptions);

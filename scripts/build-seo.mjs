@@ -139,7 +139,7 @@ function modePage(mode, seo, allPages) {
     <meta property="og:url" content="${canonical}" />
     <meta property="og:image" content="${escapeHtml(absoluteImage(image))}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/png" href="../../../assets/ui/logo/debatevision-logo.png" />
+    <link rel="icon" type="image/png" href="../../../assets/ui/logo/debatevision-icon.png" />
     <script type="application/ld+json">${JSON.stringify(structured)}</script>
     <link rel="stylesheet" href="../../styles/seo-landing.css" />
   </head>

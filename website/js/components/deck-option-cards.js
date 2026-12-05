@@ -1,7 +1,7 @@
 (() => {
   function artMarkup(cover = {}) {
     const art = cover.image
-      ? `<img src="${cover.image}" alt="" aria-hidden="true" />`
+      ? `<img src="${cover.image}" loading="lazy" decoding="async" alt="" aria-hidden="true" />`
       : `<span aria-hidden="true">${cover.symbol || "□"}</span>`;
     return `<span class="deck-option-art ${cover.isDeckCover ? "is-cover-art" : ""}">${art}</span>`;
   }
