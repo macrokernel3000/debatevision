@@ -11,7 +11,7 @@ export function sceneMarkup(id) {
   const picture = `<picture><source media="(max-width: 560px)" srcset="${image}-mobile.webp" /><img src="${image}.webp" width="1440" height="960" alt="" fetchpriority="high" /></picture>`;
   if (!scene.action) return "";
   const salesArt = { supply: "needs", story: "concepts", target: "roles" };
-  const choices = scene.choices.map(({ value, label, icon }, index) => `<button type="button" data-scene-variant="${value}" aria-pressed="false">${id === "sales-command" ? `<span class="sales-contract-number" aria-hidden="true">0${index + 1}</span><span class="sales-contract-art" aria-hidden="true"><img src="../assets/ui/deck-covers/mobile/${salesArt[value]}.webp" alt="" loading="lazy" decoding="async" /></span><strong>${label}</strong><span class="sales-contract-seal" aria-hidden="true">✓</span>` : `<span aria-hidden="true">${icon}</span>${label}`}</button>`).join("");
+  const choices = scene.choices.map(({ value, label, icon }) => `<button type="button" data-scene-variant="${value}" aria-pressed="false">${id === "sales-command" ? `<span class="sales-contract-art" aria-hidden="true"><img src="../assets/ui/deck-covers/mobile/${salesArt[value]}.webp" alt="" loading="lazy" decoding="async" /></span><strong>${label}</strong><span class="sales-contract-seal" aria-hidden="true">✓</span>` : `<span aria-hidden="true">${icon}</span>${label}`}</button>`).join("");
   const action = id === "sales-command" ? `<span class="sales-open-bell" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 24h22M8 22v-3a8 8 0 0 1 16 0v3M16 11V7m-3 0h6M4 28h24" /></svg></span><span>${scene.action}</span>` : scene.action;
   const loadout = id === "importance-duel"
     ? `<div class="scene-duel-mobile-pools" role="group" aria-label="抽選牌池，可複選"></div><div class="scene-duel-seats"><button type="button" data-scene-deck="red" aria-haspopup="dialog"><span>紅角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button><button type="button" data-scene-deck="blue" aria-haspopup="dialog"><span>藍角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button></div>`
@@ -22,7 +22,7 @@ export function sceneMarkup(id) {
     ${loadout}
     <div class="scene-launch-controls">
       ${choices ? `<div class="scene-choices" role="group" aria-label="玩法版本">${choices}</div>` : ""}
-      <button type="button" class="scene-primary" data-scene-draw>${action}<span aria-hidden="true"> →</span></button>
+      <button type="button" class="scene-primary" data-scene-draw>${action}${id === "sales-command" ? "" : '<span aria-hidden="true"> →</span>'}</button>
     </div>
   </section>
   ${id === "importance-duel" ? '<dialog class="scene-deck-dialog" aria-labelledby="scene-deck-title"><header><h2 id="scene-deck-title"></h2><button type="button" data-scene-deck-close aria-label="關閉牌池選擇">×</button></header><div class="scene-deck-options"></div></dialog>' : ""}
