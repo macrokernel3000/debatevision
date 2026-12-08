@@ -347,7 +347,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }
   if (activityStyles[id]) {
-    const styleVersion = { "sales-command": "shop-orders-20261208", "debate-board": "classroom-save-20261202", "metaphor-compass": "metaphor-result", "card-dictionary": "dictionary-draw-20261202" }[id] || "quality-20261202";
+    const styleVersion = { "sales-command": "shop-orders-v2-20261208", "debate-board": "classroom-save-20261202", "metaphor-compass": "metaphor-result", "card-dictionary": "dictionary-draw-20261202" }[id] || "quality-20261202";
     html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=${styleVersion}" />\n  </head>`);
   }
   if (activityScenes[id]) {
