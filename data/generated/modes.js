@@ -37,7 +37,7 @@ window.DEBATE_MODES = [
     },
     "drawLabel": "抽出求生組合",
     "cardMode": "itemEnvironment",
-    "description": "用抽到的道具或職業盡力生存，或選出最適格的探險隊前往異境。",
+    "description": "抽取異境與資源，想辦法求生或組隊冒險。",
     "prompts": [
       [
         "環境限制",
@@ -94,7 +94,7 @@ window.DEBATE_MODES = [
     "secondaryLabel": "任務卡",
     "drawLabel": "抽出召喚任務",
     "cardMode": "summonMission",
-    "description": "召喚角色來現實世界，想出最合理又特別的方式完成專屬任務。",
+    "description": "抽取現實任務，召喚角色提出行動方案。",
     "prompts": [
       [
         "現實化",
@@ -153,7 +153,7 @@ window.DEBATE_MODES = [
       "celebrities",
       "summons"
     ],
-    "description": "向我賣出一支筆？把產品加諸故事或價值，讓他人意識到內在的需求。",
+    "description": "抽取商品，從需求、故事或顧客角度推銷。",
     "prompts": [
       [
         "需求洞察",
@@ -224,7 +224,7 @@ window.DEBATE_MODES = [
     "drawLabel": "抽出隱喻命題",
     "cardMode": "metaphorCompass",
     "fixedCount": 2,
-    "description": "論述語言關聯性，具體、抽象及自由版可供挑戰。",
+    "description": "抽卡組成比喻或命題，找出連結並舉例。",
     "prompts": [
       [
         "入門比喻",
@@ -283,7 +283,7 @@ window.DEBATE_MODES = [
     "drawLabel": "抽出對決卡牌",
     "cardMode": "importanceDuel",
     "fixedCount": 2,
-    "description": "紅角與藍角各選一個牌池，抽出兩張卡牌跨類別比較誰更重要。",
+    "description": "雙方各抽一張卡，訂出標準比較誰更重要。",
     "prompts": [
       [
         "建立標準",
@@ -340,7 +340,7 @@ window.DEBATE_MODES = [
     "drawLabel": "開啟秘密選號",
     "cardMode": "secretPlace",
     "fixedCount": 1,
-    "description": "所有卡片都被編號，請靠是非題推理出關鍵機密。",
+    "description": "一人設定秘密答案，其他人提問推理並猜測。",
     "prompts": [
       [
         "是非提問",
@@ -394,7 +394,7 @@ window.DEBATE_MODES = [
     "secondaryLabel": "",
     "drawLabel": "顯示辯論黑板",
     "cardMode": "debateBoard",
-    "description": "輸入辯題並分別設定正反方人數，快速排出正式辯論座位黑板，再用雙方辯論計時器進行獨立計時或對辯。",
+    "description": "輸入辯題與辯士，安排座位並計時辯論。",
     "prompts": [],
     "flow": [
       "輸入本場辯題",
@@ -429,7 +429,7 @@ window.DEBATE_MODES = [
     "secondaryLabel": "",
     "drawLabel": "儲存成這場",
     "cardMode": "cardDictionary",
-    "description": "瀏覽目前所有卡片類型，勾選卡池後直接挑選本場要用的卡。",
+    "description": "瀏覽不同卡池，自由挑選卡牌組成這場。",
     "prompts": [
       [
         "自由組合",

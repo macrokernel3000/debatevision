@@ -57,6 +57,7 @@
     <link rel="stylesheet" href="./styles/components/tabletop.css?v=preview-bleed-20261208" />
     <link rel="stylesheet" href="./styles/components/activity-room.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/activity-navigation.css?v=entry-polish-20261208" />
   </head>
   <body>
     <main class="app-shell">
@@ -138,7 +139,7 @@
 
       <div class="desktop-game">
         <header class="tabletop-game-header" data-ui-surface="desktop">
-          <a class="tabletop-back" id="tabletopBack" href="./">← 選擇活動</a>
+          <a class="tabletop-back" id="tabletopBack" href="./" aria-label="返回活動選單"><span class="activity-back-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 7-5 5 5 5M4 12h10"/><path d="M15 5h5v5h-5zM15 14h5v5h-5z"/></svg></span><span>活動選單</span></a>
           <div class="activity-room-title">
             <p id="activityRoomTrack" class="tabletop-kicker">生存 × 冒險</p>
             <h2 id="tabletopGameTitle">異境冒險</h2>
@@ -297,10 +298,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=37f154db70"></script>
-    <script src="../data/generated/modes.js?v=37f154db70"></script>
-    <script src="../data/generated/image-layouts.js?v=37f154db70"></script>
-    <script src="../data/generated/ui-texts.js?v=37f154db70"></script>
+    <script src="../data/generated/decks.js?v=59e93c8e7e"></script>
+    <script src="../data/generated/modes.js?v=59e93c8e7e"></script>
+    <script src="../data/generated/image-layouts.js?v=59e93c8e7e"></script>
+    <script src="../data/generated/ui-texts.js?v=59e93c8e7e"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>

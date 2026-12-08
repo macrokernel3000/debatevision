@@ -12,7 +12,7 @@
   "secondaryLabel": "任務卡",
   "drawLabel": "抽出召喚任務",
   "cardMode": "summonMission",
-  "description": "先抽一張現實任務，再召喚角色。把超現實能力轉成合法、可執行、能被質疑也能辯護的現實方案。",
+  "description": "抽取現實任務，召喚角色提出行動方案。",
   "prompts": [
     [
       "現實化",

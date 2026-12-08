@@ -1,0 +1,28 @@
+/* Navigation is a tactile game control, including the inline activity fallback. */
+body[data-room-template][data-play-mode] #play-room a.play-room-back,
+body a.tabletop-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 5px 17px 5px 6px;
+  border: 1px solid #c3a76b;
+  border-radius: 8px 18px 8px 8px;
+  background: linear-gradient(145deg,#314c47,#142f34);
+  box-shadow: inset 0 0 0 3px #ddc39112,0 3px 0 #0b2028,0 6px 16px #0003;
+  color: #f6e5bd;
+  font: 800 .85rem/1.2 system-ui,sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 160ms,box-shadow 160ms;
+}
+.activity-back-symbol { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #c3a76b59; border-radius: 5px 11px 5px 5px; color: #f2d792; background: #071e274d; }
+.activity-back-symbol svg { display: block; width: 24px; height: 24px; }
+body[data-room-template][data-play-mode] #play-room a.play-room-back:hover,body a.tabletop-back:hover { background: linear-gradient(145deg,#48695a,#244548); border-color: #ffe0a0; color: #fff4d5; box-shadow: inset 0 0 0 3px #ddc39120,0 3px 0 #0b2028,0 0 20px #e7c78224; text-decoration: none; }
+body[data-room-template][data-play-mode] #play-room a.play-room-back:focus-visible,body a.tabletop-back:focus-visible { outline: 3px solid #efbf65; outline-offset: 4px; }
+@media (prefers-reduced-motion:reduce) { body[data-room-template][data-play-mode] #play-room a.play-room-back,body a.tabletop-back { transition: none; } }
+

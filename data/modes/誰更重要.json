@@ -20,7 +20,7 @@
   "drawLabel": "抽出對決卡牌",
   "cardMode": "importanceDuel",
   "fixedCount": 2,
-  "description": "紅角與藍角各選一個牌池，再抽出兩張卡牌跨類別比較誰更重要。",
+  "description": "雙方各抽一張卡，訂出標準比較誰更重要。",
   "prompts": [
     [
       "建立標準",

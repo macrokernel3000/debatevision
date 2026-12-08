@@ -14,7 +14,7 @@
   "drawLabel": "開啟秘密選號",
   "cardMode": "secretPlace",
   "fixedCount": 1,
-  "description": "選定任一詞庫後，系統列出本局啟用的候選編號，用隱藏輸入設定答案。參與者只能提問推理，最後公布結果。",
+  "description": "一人設定秘密答案，其他人提問推理並猜測。",
   "prompts": [
     [
       "只能提問",

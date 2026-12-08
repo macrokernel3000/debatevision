@@ -15,7 +15,7 @@
   "drawLabel": "抽出隱喻命題",
   "cardMode": "metaphorCompass",
   "fixedCount": 2,
-  "description": "先用具體版的「人生就像……」練習比喻，再進階到抽象概念之間的關係命題。",
+  "description": "抽卡組成比喻或命題，找出連結並舉例。",
   "prompts": [
     [
       "重新定義",

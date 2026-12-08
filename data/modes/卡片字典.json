@@ -12,7 +12,7 @@
   "secondaryLabel": "",
   "drawLabel": "儲存成這場",
   "cardMode": "cardDictionary",
-  "description": "瀏覽目前所有卡片類型，勾選卡池後直接挑選本場要用的卡。",
+  "description": "瀏覽不同卡池，自由挑選卡牌組成這場。",
   "prompts": [
     [
       "自由組合",

@@ -12,7 +12,7 @@
   "secondaryLabel": "",
   "drawLabel": "顯示辯論黑板",
   "cardMode": "debateBoard",
-  "description": "輸入辯題與正反方辯士姓名，快速排出正式辯論座位黑板。",
+  "description": "輸入辯題與辯士，安排座位並計時辯論。",
   "prompts": [],
   "flow": [
     "輸入本場辯題",
