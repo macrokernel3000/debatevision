@@ -3,6 +3,7 @@ import { checkColdStart } from "./check-cold-start.mjs";
 import { checkBrandPreview } from "./check-brand-preview.mjs";
 import { checkSalesSetup } from "./check-sales-setup.mjs";
 import { checkMissionPreload } from "./check-mission-preload.mjs";
+import { checkCompassScene } from "./check-compass-scene.mjs";
 import { checkTouchPlay } from "./check-touch-play.mjs";
 import { checkDiscussionResume } from "./check-discussion-resume.mjs";
 import { checkDictionaryDraw } from "./check-dictionary-draw.mjs";
@@ -149,6 +150,11 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--compass-scene")) {
+      await checkCompassScene({cdp,evaluate,waitFor,origin:siteOrigin});
+      if(cdp.exceptions.length) throw new Error(cdp.exceptions.join("\n"));
+      return;
+    }
     if (process.argv.includes("--mission-preload")) {
       await checkMissionPreload({cdp,evaluate,waitFor,origin:siteOrigin});
       if(cdp.exceptions.length) throw new Error(cdp.exceptions.join("\n"));

@@ -334,7 +334,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    const tableVersion = { "item-survival": "expedition-result", "metaphor-compass": "next-metaphor-20261203", "importance-duel": "discussion-resume-20261202" }[id] || "quality-20261202";
+    const tableVersion = { "item-survival": "expedition-result", "metaphor-compass": "compass-world-20261208", "importance-duel": "discussion-resume-20261202" }[id] || "quality-20261202";
     html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=${tableVersion}"></script>\n    <script src="./js/standalone/discussion-room.js?v=discussion-resume-20261202"></script>\n  </body>`);
   }
   if (scene) {
@@ -347,7 +347,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }
   if (activityStyles[id]) {
-    const styleVersion = { "sales-command": "shop-orders-v2-20261208", "debate-board": "classroom-save-20261202", "metaphor-compass": "metaphor-result", "card-dictionary": "dictionary-draw-20261202" }[id] || "quality-20261202";
+    const styleVersion = { "sales-command": "shop-orders-v2-20261208", "debate-board": "classroom-save-20261202", "metaphor-compass": "compass-world-20261208", "card-dictionary": "dictionary-draw-20261202" }[id] || "quality-20261202";
     html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=${styleVersion}" />\n  </head>`);
   }
   if (activityScenes[id]) {
@@ -368,6 +368,7 @@ function playPage(template, mode, seo) {
     html = html.replace(`data-room-template="${id}"`, `data-room-template="${id}" data-game-world="${id}"`);
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/game-shell.css?v=quality-20261202" />\n  </head>');
   }
+  if (id === "metaphor-compass") html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/compass-entry.css?v=compass-world-20261208" />\n  </head>');
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

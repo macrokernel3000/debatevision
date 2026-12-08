@@ -11,18 +11,18 @@ export function sceneMarkup(id) {
   const picture = `<picture><source media="(max-width: 560px)" srcset="${image}-mobile.webp" /><img src="${image}.webp" width="1440" height="960" alt="" fetchpriority="high" /></picture>`;
   if (!scene.action) return "";
   const salesArt = { supply: "needs", story: "concepts", target: "roles" };
-  const choices = scene.choices.map(({ value, label, icon }) => `<button type="button" data-scene-variant="${value}" aria-pressed="false">${id === "sales-command" ? `<span class="sales-contract-art" aria-hidden="true"><img src="../assets/ui/deck-covers/mobile/${salesArt[value]}.webp" alt="" loading="lazy" decoding="async" /></span><strong>${label}</strong><span class="sales-contract-seal" aria-hidden="true">✓</span>` : `<span aria-hidden="true">${icon}</span>${label}`}</button>`).join("");
+  const choices = scene.choices.map(({ value, label, icon }) => `<button type="button" data-scene-variant="${value}" aria-pressed="false">${id === "sales-command" ? `<span class="sales-contract-art" aria-hidden="true"><img src="../assets/ui/deck-covers/mobile/${salesArt[value]}.webp" alt="" loading="lazy" decoding="async" /></span><strong>${label}</strong><span class="sales-contract-seal" aria-hidden="true">✓</span>` : id === "metaphor-compass" ? `<span class="compass-route-art" aria-hidden="true"><img src="../assets/ui/deck-covers/mobile/${value === "concrete" ? "items" : "concepts"}.webp" alt="" decoding="async" /></span><strong>${label}</strong><span class="compass-route-seal" aria-hidden="true">✓</span>` : `<span aria-hidden="true">${icon}</span>${label}`}</button>`).join("");
   const action = id === "sales-command" ? `<span class="sales-open-bell" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 24h22M8 22v-3a8 8 0 0 1 16 0v3M16 11V7m-3 0h6M4 28h24" /></svg></span><span>${scene.action}</span>` : scene.action;
   const loadout = id === "importance-duel"
     ? `<div class="scene-duel-mobile-pools" role="group" aria-label="抽選牌池，可複選"></div><div class="scene-duel-seats"><button type="button" data-scene-deck="red" aria-haspopup="dialog"><span>紅角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button><button type="button" data-scene-deck="blue" aria-haspopup="dialog"><span>藍角</span><span class="scene-seat-art" aria-hidden="true"></span><strong></strong><small>換牌池 ↗</small></button></div>`
-    : id === "metaphor-compass" ? '<div class="scene-astrolabe" aria-hidden="true"><span></span></div>'
+    : id === "metaphor-compass" ? ''
       : `<div class="scene-count-control"><strong data-scene-count-label>${id === "sales-command" ? "展示商品" : "隨身裝備"}</strong><div><button type="button" data-scene-count-step="-1" aria-label="減少數量">−</button><output data-scene-count></output><button type="button" data-scene-count-step="1" aria-label="增加數量">＋</button></div></div>`;
   return `<section class="illustrated-launch" aria-label="選擇本局玩法">
     ${picture}
     ${loadout}
     <div class="scene-launch-controls">
       ${choices ? `<div class="scene-choices" role="group" aria-label="玩法版本">${choices}</div>` : ""}
-      <button type="button" class="scene-primary" data-scene-draw>${action}${id === "sales-command" ? "" : '<span aria-hidden="true"> →</span>'}</button>
+      <button type="button" class="scene-primary" data-scene-draw>${id === "metaphor-compass" ? `<span class="compass-launch-rose" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M100 22 118 100 100 178 82 100Z" fill="#eed6a0"/><path d="M100 22 100 178 82 100Z" fill="#407a77"/><circle cx="100" cy="100" r="10" fill="#f8e8bb"/></svg></span><span class="compass-launch-label">${action}<span aria-hidden="true"> ↗</span></span>` : `${action}${id === "sales-command" ? "" : '<span aria-hidden="true"> →</span>'}`}</button>
     </div>
   </section>
   ${id === "importance-duel" ? '<dialog class="scene-deck-dialog" aria-labelledby="scene-deck-title"><header><h2 id="scene-deck-title"></h2><button type="button" data-scene-deck-close aria-label="關閉牌池選擇">×</button></header><div class="scene-deck-options"></div></dialog>' : ""}

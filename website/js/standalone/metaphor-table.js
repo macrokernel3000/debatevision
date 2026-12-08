@@ -1,5 +1,24 @@
 (() => {
   const tables = window.DebateVisionDiscussionTables ||= {};
+  // The three bearings match the positions of the actual buttons around the dial.
+  const bearings = [
+    { label: "舉例", icon: '<circle cx="10" cy="10" r="5.6"/><path d="m14.3 14.3 6 6"/>' },
+    { label: "找反例", icon: '<path d="m13.8 2-9 11h6.4L9.8 22l9.4-13H13z"/>' },
+    { label: "補上條件", icon: '<path d="m12 3 9 5-9 5-9-5zM4 12l8 4.6 8-4.6M4 16l8 4.6 8-4.6"/>' }
+  ];
+  const glyph = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const dial = `<div class="metaphor-dial">
+    <div class="metaphor-dial-face" aria-hidden="true">
+      <svg class="metaphor-dial-chart" viewBox="0 0 200 200" fill="none">
+        <g stroke="#dec28a" opacity=".46"><circle cx="100" cy="100" r="71"/><circle cx="100" cy="100" r="51"/>
+          <path d="M100 26v148M26 100h148M48 48l104 104m0-104L48 152M100 30l60.6 105H39.4z"/>
+        </g>
+        <g stroke="#d5bd87" fill="#a68b60"><path d="m100 57 6 37 37 6-37 6-6 37-6-37-37-6 37-6z"/><path fill="#3d6770" d="m100 57 6 37-6 6zm43 43-37 6-6-6zm-43 43-6-37 6-6zm-43-43 37-6 6 6z"/></g>
+        <g class="metaphor-needle"><path d="m100 44 8 56-8 34-8-34z" fill="#724b3e" stroke="#fae9ad"/><path d="m100 44 8 56-8-3z" fill="#fff1b9"/><path d="m100 44-8 56 8-3z" fill="#bd8c4d"/><circle cx="100" cy="100" r="6" fill="#f6de9d" stroke="#493826" stroke-width="2"/></g>
+      </svg>
+    </div>
+    <div class="discussion-choices" role="group" aria-label="選擇羅盤方位與推敲步驟"></div>
+  </div>`;
   function render({ board, desk, api, round, saveRoundResult, cardName, cardLore, setChoices }) {
     const cards = [...board.querySelectorAll(".metaphor-cards .battle-card")];
     const concrete = api.metaphorVariant === "concrete";
@@ -8,23 +27,24 @@
       : ["說明兩端的意思，再舉一個成立的例子。", "找出兩端都有出現卻不成立的例子。", "加上一個條件，重新說出完整命題。"];
     let phase = 0;
     board.classList.add("metaphor-observatory");
-    const apparatus = document.createElement("div");
-    apparatus.className = "metaphor-apparatus";
-    apparatus.setAttribute("aria-hidden", "true");
-    apparatus.innerHTML = '<div class="metaphor-orbit orbit-outer"></div><div class="metaphor-orbit orbit-inner"></div><div class="metaphor-constellation"><i></i><i></i><i></i></div>';
-    board.prepend(apparatus);
+    const cardGroup = board.querySelector(".metaphor-cards");
     const sentence = board.querySelector(".metaphor-sentence");
-    board.querySelector(".metaphor-cards").after(sentence);
-    desk.innerHTML = `<div class="discussion-brief metaphor-reading"><h3>本輪命題</h3>
-        <div class="metaphor-words" role="group" aria-label="命題與卡牌說明"></div>
-        <p class="metaphor-card-note" aria-live="polite"></p>
-      </div>
-      <div class="discussion-play metaphor-turn">
-        <div class="discussion-choices" role="group" aria-label="推敲步驟"></div>
-        <div class="metaphor-phase-seal" aria-hidden="true"></div>
+    sentence.classList.add("metaphor-words");
+    sentence.setAttribute("role", "group");
+    sentence.setAttribute("aria-label", "本輪命題，選取詞語查看牌義");
+    const reading = document.createElement("div");
+    reading.className = "metaphor-reading";
+    reading.hidden = true;
+    reading.id = "metaphor-reading";
+    reading.innerHTML = '<strong></strong><p class="metaphor-card-note" aria-live="polite"></p>';
+    cardGroup.after(reading);
+    const note = reading.querySelector("p");
+    desk.innerHTML = `<div class="discussion-play metaphor-turn">
+        ${dial}
+        <div class="metaphor-course">
         <h3 class="metaphor-phase-title" tabindex="-1"></h3>
-        <details class="metaphor-reasoning-hint"><summary>提示</summary><p class="discussion-prompt" aria-live="polite"></p></details>
-        <label class="metaphor-condition" hidden>留下成立條件（選填）<input maxlength="80" placeholder="也可以只用口頭說明"></label>
+        <p class="discussion-prompt" aria-live="polite"></p>
+        <label class="metaphor-condition" hidden>成立條件（選填）<input maxlength="80" placeholder="在什麼情況下成立？"></label>
         <p class="metaphor-kept-condition" hidden></p>
         <div class="metaphor-turn-actions">
           <button type="button" data-metaphor-back aria-label="回上一步">←</button>
@@ -34,36 +54,44 @@
           <button type="button" data-metaphor-retry>↻ 再挑戰同一句</button>
           <button type="button" data-metaphor-new>抽下一句 →</button>
         </div>
-        <p class="metaphor-save-status" role="status" hidden></p>
+        <p class="metaphor-save-status" role="status" hidden></p></div>
       </div>`;
-    const reading = desk.querySelector(".metaphor-words");
-    const note = desk.querySelector(".metaphor-card-note");
-    setChoices(reading, cards.map(cardName), (index) => {
+    let openWord = -1;
+    setChoices(sentence, cards.map(cardName), (index) => {
+      openWord = openWord === index ? -1 : index;
+      reading.hidden = openWord < 0;
+      cards.forEach((card, slot) => {
+        const active = slot === openWord;
+        card.classList.toggle("is-word-in-focus", active);
+        card.querySelector(".metaphor-artifact-read").setAttribute("aria-expanded", String(active));
+        sentence.children[slot].setAttribute("aria-pressed", String(active));
+      });
+      if (reading.hidden) return;
+      reading.querySelector("strong").textContent = cardName(cards[index]);
       const lore = cardLore(cards[index]);
       note.textContent = index === 1 ? lore.replace(/\b[AC]\b/g, (slot) => `「${cardName(cards[slot === "A" ? 0 : 2])}」`) : lore;
-      cards.forEach((card, slot) => card.classList.toggle("is-word-in-focus", slot === index));
     });
     cards.forEach((card, index) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "metaphor-artifact-read";
-      button.textContent = "讀牌義";
+      button.innerHTML = `${glyph('<path d="M3 5.5q4-1.6 9 1.2 5-2.8 9-1.2v13q-4-1.6-9 1.2-5-2.8-9-1.2zM12 7v12"/>')}<span>牌義</span>`;
       button.setAttribute("aria-label", `讀取${cardName(card)}的牌義`);
+      sentence.children[index].setAttribute("aria-controls", reading.id);
+      button.setAttribute("aria-controls", reading.id);
+      button.setAttribute("aria-expanded", "false");
       button.addEventListener("click", (event) => {
         event.stopPropagation();
-        reading.children[index].click();
-        note.scrollIntoView({ block: "nearest", behavior: "instant" });
+        sentence.children[index].click();
       });
       card.append(button);
     });
-    reading.children[1].click();
     const choices = desk.querySelector(".discussion-choices");
     const title = desk.querySelector(".metaphor-phase-title");
     const prompt = desk.querySelector(".discussion-prompt");
     const next = desk.querySelector("[data-metaphor-next]");
     const back = desk.querySelector("[data-metaphor-back]");
-    const labels = ["舉例", "找反例", "補上條件"];
-    const icons = ["✦", "↔", "✓", "✧"];
+    const labels = bearings.map(bearing => bearing.label);
     const field = desk.querySelector(".metaphor-condition");
     const condition = field.querySelector("input");
     const kept = desk.querySelector(".metaphor-kept-condition");
@@ -88,9 +116,8 @@
       desk.dataset.metaphorPhase = String(phase);
       board.dataset.constellationPhase = String(phase);
       title.textContent = phase === 3 ? "命題完成" : labels[phase];
-      prompt.textContent = phase === 3 ? "挑戰同一句，或抽出新的命題。" : steps[phase];
-      desk.querySelector(".metaphor-phase-seal").textContent = icons[phase];
-      desk.querySelector(".metaphor-reasoning-hint").open = false;
+      prompt.hidden = phase === 3;
+      prompt.textContent = steps[phase] || "";
       [...choices.children].forEach((button, slot) => {
         button.disabled = phase === 3;
         button.setAttribute("aria-pressed", String(slot === phase));
@@ -99,6 +126,7 @@
         else button.removeAttribute("aria-current");
       });
       back.disabled = phase === 0 || phase === 3;
+      back.parentElement.hidden = phase === 3;
       field.hidden = phase !== 2;
       if (phase !== 3) status.hidden = true;
       showCondition();
@@ -117,6 +145,9 @@
     }
     if (round) round.showMetaphorStatus = showStatus;
     setChoices(choices, labels, (index) => editPhase(index, false));
+    [...choices.children].forEach((button, index) => {
+      button.innerHTML = `${glyph(bearings[index].icon)}<span>${labels[index]}</span>`;
+    });
     back.addEventListener("click", () => editPhase(Math.max(0, phase - 1)));
     next.addEventListener("click", async () => {
       if (phase < 2) { editPhase(phase + 1); return; }

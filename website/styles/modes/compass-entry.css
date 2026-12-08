@@ -1,0 +1,31 @@
+/* The whole instrument is the draw control; routes stay separate from its hit area. */
+body[data-game-world="metaphor-compass"] .illustrated-launch { min-height: 560px; border: 1px solid #a38a59; border-radius: 32px 32px 8px 8px; background: #102b35; box-shadow: inset 0 0 0 8px #cfb77b14, 0 24px 70px #0006; }
+body[data-game-world="metaphor-compass"] .illustrated-launch > picture { inset: 0; }
+body[data-game-world="metaphor-compass"] .illustrated-launch > picture img { object-position: center 40%; filter: brightness(.75); }
+body[data-game-world="metaphor-compass"] .illustrated-launch::after { background: radial-gradient(ellipse at 50% 45%,#0a24201a,#031823b0 85%),linear-gradient(transparent 65%,#061c28); box-shadow: inset 0 0 0 9px #e7cb8b0b; }
+body[data-game-world="metaphor-compass"] .scene-launch-controls { position: relative; inset: auto; display: grid; place-items: center; min-height: 560px; padding: 32px; }
+body[data-game-world="metaphor-compass"] .scene-choices { position: absolute; inset: 80px 6% 110px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+body[data-game-world="metaphor-compass"] .scene-choices button { position: relative; display: grid; justify-items: center; align-content: center; gap: 14px; width: 22%; min-width: 0; min-height: 230px; padding: 20px 8px; border: 1px solid #8da89c85; border-radius: 90px 90px 12px 12px; background: linear-gradient(#173c4ad9,#071d2be8); color: #d6e3d1; box-shadow: inset 0 0 0 5px #a6baad0d,0 15px 35px #0005; pointer-events: auto; }
+body[data-game-world="metaphor-compass"] .scene-choices button[aria-pressed="true"] { background: linear-gradient(#496e65ed,#193c44f5); border-color: #f6d28f; color: #fff0c8; box-shadow: inset 0 0 0 5px #f5d99c16,0 0 32px #cdb26938; }
+body[data-game-world="metaphor-compass"] .compass-route-art { display: block; width: 100%; height: 120px; }
+body[data-game-world="metaphor-compass"] .compass-route-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 8px #0008); }
+body[data-game-world="metaphor-compass"] .compass-route-seal { position: absolute; top: 20px; right: 12px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; border: 1px solid #e9d095; background: #e9d095; color: #183b3b; opacity: 0; font-size: .8rem; }
+body[data-game-world="metaphor-compass"] [aria-pressed="true"] .compass-route-seal { opacity: 1; }
+body[data-game-world="metaphor-compass"] .scene-primary { position: relative; display: grid; place-items: center; gap: 12px; width: min(38vw,360px); min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: #fbe9bd; }
+.compass-launch-rose { display: block; width: 100%; aspect-ratio: 1; padding: 14%; border-radius: 50%; background: url("../../../assets/ui/game/astrolabe.webp") center/contain no-repeat,radial-gradient(circle,#183c46a6 40%,transparent 60%); filter: drop-shadow(0 14px 24px #000b); }
+.compass-launch-rose svg { display: block; width: 100%; height: 100%; rotate: 28deg; filter: drop-shadow(0 0 14px #e8da9a77); transition: rotate 800ms cubic-bezier(.22,.8,.2,1); }
+body[data-game-world="metaphor-compass"] .scene-primary:hover { transform: none; background: transparent; }
+.scene-primary:hover .compass-launch-rose svg { rotate: 65deg; }
+.compass-launch-label { padding: 13px 28px; border: 1px solid #e3c685; border-radius: 5px 18px; background: linear-gradient(#f4dc9f,#c6a263); color: #17373b; box-shadow: inset 0 0 0 3px #fbefcc33,0 5px 0 #614c2e; white-space: nowrap; }
+body[data-game-world="metaphor-compass"] .illustrated-launch[data-drawing="true"] .compass-launch-rose svg { rotate: 748deg; }
+@media (max-width:760px) {
+  body[data-game-world="metaphor-compass"] .illustrated-launch,body[data-game-world="metaphor-compass"] .scene-launch-controls { min-height: 580px; }
+  body[data-game-world="metaphor-compass"] .scene-launch-controls { padding: 24px 10px 190px; }
+  body[data-game-world="metaphor-compass"] .scene-primary { width: min(72vw,290px); }
+  body[data-game-world="metaphor-compass"] .scene-choices { inset: auto 14px 22px; gap: 14px; }
+  body[data-game-world="metaphor-compass"] .scene-choices button { flex: 1; width: auto; min-height: 136px; padding: 12px 6px; gap: 6px; border-radius: 55px 55px 8px 8px; font-size: .9rem; }
+  body[data-game-world="metaphor-compass"] .compass-route-art { height: 75px; }
+  body[data-game-world="metaphor-compass"] .compass-route-seal { top: 12px; right: 9px; width: 22px; height: 22px; }
+  .compass-launch-label { padding: 12px 22px; }
+}
+@media (prefers-reduced-motion:reduce) { .compass-launch-rose svg { transition: none; } }
