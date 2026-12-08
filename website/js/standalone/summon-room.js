@@ -1,7 +1,15 @@
-(() => {
+(function initializeSummon() {
   const room = document.querySelector("#summon-room");
   const api = window.DebateVisionMobileApi;
   if (!room || !api || api.activeMode.id !== "reality-summon") return;
+  if (!window.DebateVisionMissionImages) {
+    const script = document.createElement("script");
+    script.src = new URL("./js/services/mission-images.js?v=20261208", document.baseURI).href;
+    script.addEventListener("load", initializeSummon, { once: true });
+    document.body.append(script);
+    return;
+  }
+  const missionImages = window.DebateVisionMissionImages.create(api.summonCardImage);
 
   const book = room.querySelector(".summon-mission-book");
   const altar = room.querySelector(".summon-altar");
@@ -169,16 +177,8 @@
       </div>`;
     const photo = article.querySelector(".summon-mission-image");
     photo.querySelector("span").textContent = card.icon;
-    const imageUrl = api.summonCardImage(card);
-    if (imageUrl) {
-      const image = new Image();
-      image.alt = "";
-      image.draggable = false;
-      image.decoding = "async";
-      image.addEventListener("error", () => image.remove(), { once: true });
-      image.src = imageUrl;
-      photo.append(image);
-    }
+    const image = missionImages.image(card);
+    if (image) photo.append(image);
     article.querySelector(".summon-mission-id").textContent = `任務 ${String(ordinal + 1).padStart(2, "0")}`;
     article.querySelector("h3").textContent = card.name;
     article.querySelector(".summon-mission-description").textContent = card.lore;
@@ -236,6 +236,8 @@
     if (!pageTurn) return;
     pageTurn.abort();
     pageTurn = undefined;
+    delete random.dataset.preparing;
+    random.removeAttribute("aria-busy");
     show(missions.indexOf(mission));
   }
 
@@ -273,20 +275,30 @@
     const { signal } = controller;
     updateControls();
     try {
+      random.dataset.preparing = "true";
+      random.setAttribute("aria-busy", "true");
+      const prepared = await missionImages.prepare(picked && !motion.matches ? missions : missions.slice(next, next + 2));
+      if (signal.aborted) return;
+      delete random.dataset.preparing;
+      random.removeAttribute("aria-busy");
       const spreadEnd = Math.ceil(missions.length / 2) * 2;
-      if (picked && !motion.matches && spreadEnd > 4) {
+      if (prepared && picked && !motion.matches && spreadEnd > 4) {
         for (const duration of [100, 104, 113, 132, 164]) {
           const following = (index + 2) % spreadEnd;
           await flipTo(following === next ? (following + 2) % spreadEnd : following, 1, duration, signal);
           if (signal.aborted) return;
         }
       }
-      await flipTo(next, direction, picked ? 230 : 320, signal);
+      if (prepared) await flipTo(next, direction, picked ? 230 : 320, signal);
       if (signal.aborted) return;
       restore(picked || missions[next]);
       saveDraft();
     } finally {
-      if (pageTurn === controller) pageTurn = undefined;
+      if (pageTurn === controller) {
+        delete random.dataset.preparing;
+        random.removeAttribute("aria-busy");
+        pageTurn = undefined;
+      }
       updateControls();
     }
     if (picked && !signal.aborted) summon();
@@ -308,6 +320,7 @@
         || missions.find((card) => card.name === previous) || missions[0];
       show(missions.indexOf(selection));
       if (selection) restore(selection);
+      if (document.readyState === "complete") missionImages.warm(missions);
     }
     updateControls();
   }
@@ -516,5 +529,7 @@
   restoreDraft(initialDraft);
   goTo(location.hash.slice(1), { replace: true });
   initializing = false;
+  if (document.readyState === "complete") missionImages.warm(missions);
+  else window.addEventListener("load", () => { missionImages.warm(missions); }, { once: true });
   if (!initialDraft.roundId) resume?.offer();
 })();

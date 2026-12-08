@@ -2,6 +2,7 @@
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_DIRS = [
@@ -66,6 +67,17 @@ def build_mobile_variants(source: Path) -> int:
 
 
 def main() -> None:
+    if "--mission-book" in sys.argv:
+        folder = ROOT / "assets" / "icons" / "missions"
+        output = folder / "book"
+        output.mkdir(exist_ok=True)
+        sources = sorted(folder.glob("*.webp"))
+        for source in sources:
+            with Image.open(source) as image:
+                image.thumbnail((960, 540), Image.Resampling.LANCZOS)
+                image.save(output / source.name, "WEBP", quality=82, method=4)
+        print(f"Mission book: {len(sources)} images, {sum(p.stat().st_size for p in sources)} -> {sum((output / p.name).stat().st_size for p in sources)} bytes.")
+        return
     total_before = 0
     total_after = 0
     converted = 0

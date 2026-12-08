@@ -142,6 +142,8 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 }
 .summon-pagination button { min-width: 44px; }
 .summon-deck-controls [data-summon-random] { min-width: min(148px, 42%); font-size: 1rem; }
+.summon-deck-controls [data-preparing="true"]::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 7px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) { .summon-deck-controls [data-preparing="true"]::after { animation: mission-warm-spin .7s linear infinite; } @keyframes mission-warm-spin { to { transform: rotate(360deg); } } }
 .summon-room button:hover:not(:disabled), .summon-back:hover:not(:disabled), .summon-role-choice:hover:not(:disabled) { background: #554054; }
 .summon-room button:disabled { opacity: .55; cursor: default; }
 :is(.summon-room, .summon-turn) .summon-primary { border-color: #f2c879; background: linear-gradient(180deg, #ffe5ac, #e5aa5b); color: #2c1a17; }

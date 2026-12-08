@@ -306,7 +306,7 @@ function playPage(template, mode, seo) {
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}" data-room-template="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=quality-20261202" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/summon-room.css?v=mission-warm-20261208" />\n  </head>');
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/summon-resume.css?v=20261202" />\n  </head>');
     html = html.replace('<div class="play-room-guide">', `<nav class="summon-journey" aria-label="現實召喚進度" hidden>
         <button type="button" data-summon-page-link="mission">任務書</button>
@@ -315,7 +315,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<section class="control-band" id="tabletopSetup"[^>]*>)/, `$1\n        ${summonRoom()}`, "召喚室控制區");
     html = replaceRequired(html, /(<section class="play-area" id="tabletopPlay"[^>]*>)/, `$1\n        ${summonTable(roomIntros[id].table)}`, "召喚桌面");
     html = replaceRequired(html, /(<section class="history-panel"[^>]*>)/, '$1\n        <p class="summon-empty-result" hidden>完成召喚後，結果會出現在紀錄上方。</p>', "召喚紀錄");
-    html = html.replace("</body>", '  <script src="./js/standalone/summon-table.js?v=20261202"></script>\n    <script src="./js/standalone/summon-resume.js?v=summon-resume-guard-20261202"></script>\n    <script src="./js/standalone/summon-room.js?v=20261202"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/services/mission-images.js?v=20261208"></script>\n    <script src="./js/standalone/summon-table.js?v=20261202"></script>\n    <script src="./js/standalone/summon-resume.js?v=summon-resume-guard-20261202"></script>\n    <script src="./js/standalone/summon-room.js?v=mission-warm-20261208"></script>\n  </body>');
   }
   if (mode.id === "sales-command") {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=round-history" />\n  </head>');
