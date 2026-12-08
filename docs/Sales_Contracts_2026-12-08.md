@@ -12,7 +12,9 @@
 
 已透過既有Sites專案開啟其原始碼，保留身分、static manifest及custom分享權限（revision1不變），同步目前已測運行檔。新增export-sites-playtest.mjs供後續重用；只匯出Git追蹤的運行資源，不帶本機資料、開發草稿或憑證。GitHub仍是主程式來源，Sites使用匯出版本。
 
-Site17來源提交7d2b016da6cb7b577e3795aa08446c949d85ba34，對應主程式edd80fff40624ce5e1d6cc798c34df798b3b9e75；628個運行檔與打包dist逐檔一致。版本ID為appgprj_6af365ba6b9081918676d112442e6e0f~appgver_5d447c784c0481919e3286ca2d01a146，部署appgdep_6b17b3b60fe48191a4fb0b4586b0c223由原生工具回報succeeded。
+首次同步Site17成功後，將手機票面文字提高至14px並移除裝飾數字與主按鈕箭頭，四寬度專測再通過。最終為Site18：來源提交c9a82f8f27133cc0e8e30a3ee5f2dbd7b72567b2，對應主程式2fb9f06fa22f61d4ff8383f9a39224110b4147a8；628個運行檔與打包out逐檔一致。版本ID為appgprj_6af365ba6b9081918676d112442e6e0f~appgver_766ede66e50881918ec26104da01314b，部署appgdep_6b17b61164d48191a679444bd4ecf206由原生工具回報succeeded。
+
+清理上一輪生成的dist時，自動審核拒絕該刪除操作，沒有提供進一步原因；未重試刪除或移動舊產物。改在乾淨out目錄建置，僅調整Sites的static.directory與打包程式讀取輸出設定，舊dist原封保留。網址、Site身分與分享權限不變。
 
 Sites保留登入限制：匿名請求401，瀏覽器要求選擇ChatGPT帳戶，沒有使用不明帳戶繼續登入，因此不宣稱已在Sites登入後完成UI實玩。上線證據是原生成功部署、權限不變及檔案一致；功能與畫面在相同源碼的本機預覽驗證。第16版保留供必要時透過Sites版本部署回復。
 
@@ -20,4 +22,4 @@ Sites保留登入限制：匿名請求401，瀏覽器要求選擇ChatGPT帳戶�
 
 獨立agent檢視本輪320／390／768／1280截圖，未見文字或按鈕被裁切；320三欄較緊但可辨認。`--sales-setup`四寬度實際指標操作三玩法、單一選中、數量增減及直接抽牌通過；`--sales-results`三玩法、390／1280成果、鎖牌、釘選、重整及儲存失敗檢查通過。八頁均確認無副標及舊版入口。架構、20HTML／174資源及CSS圖片引用檢查通過。
 
-本輪新截圖位於忽略提交的 `local/qa/sales-setup/`。實體手機及其他瀏覽器未驗；GitHub正式發布與最後回歸結果待部署後補記。
+獨立agent最後完整三尺寸×八活動本機smoke exit0，未見共用頁首回歸。本輪新截圖位於忽略提交的 `local/qa/sales-setup/`。實體手機及其他瀏覽器未驗；GitHub正式發布與最後回歸結果待部署後補記。
