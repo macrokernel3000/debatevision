@@ -1,4 +1,71 @@
 /* A shop floor, product plinths, customer order and live negotiation desk. */
+body[data-play-mode="sales-command"] .sales-navigation {
+  display: flex; gap: 10px; padding: 9px; border: 1px solid #a98153;
+  background: linear-gradient(115deg,#38251e,#69442e 52%,#38251e); box-shadow: inset 0 0 0 3px #271b17;
+}
+body[data-play-mode="sales-command"] .sales-navigation button {
+  flex: 1; min-width: 0; border: 1px solid #c4a475; border-radius: 3px 3px 10px 10px;
+  background: #34251e; color: #edd9b6; box-shadow: 0 3px 0 #1d1511;
+}
+body[data-play-mode="sales-command"] .sales-navigation button[aria-current="step"] {
+  color: #442c1c; background: linear-gradient(120deg,#fff3ce,#ddba7d); border-color: #fff0bb;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .scene-launch-controls { gap: 20px; }
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; width: min(100%,680px); margin-inline: auto;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button {
+  position: relative; display: grid; justify-items: center; gap: 6px; min-width: 0; min-height: 154px;
+  padding: 12px 12px 18px; border: 1px solid #d5bb8e; border-radius: 5px 5px 19px 5px;
+  color: #553c29; background: linear-gradient(120deg,#fff4d8,#e9d1a7);
+  box-shadow: inset 0 0 0 5px #fff8e336,0 7px 0 #42281dc9,0 10px 20px #12090688;
+  transform: rotate(-2deg); transition: transform 160ms ease,box-shadow 160ms ease;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button:nth-child(2) { transform: rotate(1deg); }
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button:nth-child(3) { transform: rotate(2deg); }
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button::after {
+  content: ""; position: absolute; inset: auto 10px 8px; border-bottom: 2px dotted #96764b70;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button .sales-contract-number {
+  position: absolute; top: 9px; left: 11px; font: 700 .7rem monospace; color: #8d6b45;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .sales-contract-art {
+  display: grid; place-items: center; width: 72px; height: 72px; overflow: hidden;
+  border: 2px solid #ae8853; border-radius: 50%; background: #a27844; box-shadow: 0 3px 0 #5f422838;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .sales-contract-art img { width: 100%; height: 100%; object-fit: cover; }
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button strong { font-size: 1.03rem; }
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button .sales-contract-seal {
+  position: absolute; top: -10px; right: -7px; display: none; place-items: center; width: 30px; height: 30px;
+  border: 2px solid #ead095; border-radius: 50%; background: #315d43; color: #fff4cd; font-size: 1rem; box-shadow: 0 3px 5px #1e110b70;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button[aria-pressed="true"] {
+  transform: translateY(-7px); color: #442b1b; border-color: #fff0a3; background: linear-gradient(120deg,#ffedb9,#e3bd72);
+  box-shadow: inset 0 0 0 3px #fff4b5,0 7px 0 #805525,0 0 28px #eab85c65;
+}
+body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button[aria-pressed="true"] .sales-contract-seal { display: grid; }
+body[data-play-mode="sales-command"] .illustrated-launch .scene-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-width: min(100%,310px);
+  padding: 9px 28px; border: 2px solid #fce4a5; border-radius: 12px; color: #422a1b;
+  background: linear-gradient(#ffebae,#d3a350); box-shadow: inset 0 0 0 3px #af7a3930,0 6px 0 #805126,0 12px 24px #170c0980;
+}
+body[data-play-mode="sales-command"] .sales-open-bell { display: grid; place-items: center; width: 34px; height: 34px; }
+body[data-play-mode="sales-command"] .sales-open-bell svg { width: 100%; height: 100%; }
+body[data-play-mode="sales-command"] .illustrated-launch button:focus-visible { outline: 3px solid #fff3c5; outline-offset: 5px; }
+body[data-play-mode="sales-command"] .illustrated-launch .scene-primary:not(:disabled):active { transform: translateY(4px); box-shadow: 0 2px 0 #805126; }
+@media(max-width:560px) {
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-launch-controls { inset-inline: 12px; bottom: 20px; gap: 16px; }
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-choices { gap: 9px; }
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button { min-height: 118px; padding: 9px 3px 13px; gap: 6px; }
+  body[data-play-mode="sales-command"] .illustrated-launch .sales-contract-art { width: 48px; height: 48px; }
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button strong { font-size: .8rem; }
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button .sales-contract-number { top: 5px; left: 5px; font-size: .55rem; }
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button .sales-contract-seal { top: -7px; right: -4px; width: 24px; height: 24px; }
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-primary { gap: 10px; padding: 8px 18px; min-width: min(100%,270px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-play-mode="sales-command"] .illustrated-launch .scene-choices button { transition: none; }
+}
 body[data-play-mode="sales-command"][data-sales-screen="round"] .desktop-game .cards-zone { padding: clamp(10px,2vw,24px); border: 1px solid #b68c59; border-radius: 14px; background: #281b18; box-shadow: inset 0 0 0 4px #523524; }
 body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales-shop-counter {
   position: relative;

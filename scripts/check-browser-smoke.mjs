@@ -1,6 +1,7 @@
 import { checkIslandTouch } from "./check-island-touch.mjs";
 import { checkColdStart } from "./check-cold-start.mjs";
 import { checkBrandPreview } from "./check-brand-preview.mjs";
+import { checkSalesSetup } from "./check-sales-setup.mjs";
 import { checkTouchPlay } from "./check-touch-play.mjs";
 import { checkDiscussionResume } from "./check-discussion-resume.mjs";
 import { checkDictionaryDraw } from "./check-dictionary-draw.mjs";
@@ -147,6 +148,11 @@ async function run() {
       }
     };
     const issues = [];
+    if (process.argv.includes("--sales-setup")) {
+      await checkSalesSetup({cdp,evaluate,waitFor,origin:siteOrigin});
+      if(cdp.exceptions.length) throw new Error(cdp.exceptions.join("\n"));
+      return;
+    }
     if (process.argv.includes("--brand-preview")) {
       await checkBrandPreview({cdp,evaluate,waitFor,origin:siteOrigin});
       if(cdp.exceptions.length) throw new Error(cdp.exceptions.join("\n"));

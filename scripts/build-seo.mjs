@@ -262,17 +262,15 @@ function playPage(template, mode, seo) {
   const title = escapeHtml(mode.title);
   const scene = { "metaphor-compass": "compass", "sales-command": "sales" }[id];
   const sceneAsset = `../assets/backgrounds/banners/${id}-table`;
-  const { intro, question, start, stretch, listen, participants, duration, finish } = roomIntros[mode.id];
+  const { question, start, stretch, listen, participants, duration, finish } = roomIntros[mode.id];
   const canonical = `${appUrl}activities/${seo.slug}/`;
   const target = { secretPlace: "tabletopPlay", debateBoard: "debateBoardPanel", cardDictionary: "tabletopDictionary" }[mode.cardMode] || "tabletopSetup";
   const steps = mode.flow.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
   const room = `<section class="play-room${scene ? " play-room-cinematic" : ""}" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
           <a class="play-room-back" href="./?pick=${id}" aria-label="返回活動選單"><span class="play-room-back-icon" aria-hidden="true">←</span><span>活動選單</span></a>
-          <p class="play-room-kicker">${escapeHtml(mode.track)}</p>
           <h1 id="play-room-title">${title}</h1>
-          <p class="play-room-intro">${escapeHtml(intro)}</p>
-          <div class="play-room-actions"><a class="play-room-start" href="./play/${id}/#${target}">開始操作 <span aria-hidden="true">↓</span></a><a class="play-room-legacy" href="./?mode=${id}">舊版操作</a></div>
+          <div class="play-room-actions"><a class="play-room-start" href="./play/${id}/#${target}">開始操作 <span aria-hidden="true">↓</span></a></div>
         </div>
         <div class="play-room-art">
           <picture>
@@ -349,7 +347,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
   }
   if (activityStyles[id]) {
-    const styleVersion = { "debate-board": "classroom-save-20261202", "metaphor-compass": "metaphor-result", "card-dictionary": "dictionary-draw-20261202" }[id] || "quality-20261202";
+    const styleVersion = { "sales-command": "shop-orders-20261208", "debate-board": "classroom-save-20261202", "metaphor-compass": "metaphor-result", "card-dictionary": "dictionary-draw-20261202" }[id] || "quality-20261202";
     html = html.replace("</head>", `  <link rel="stylesheet" data-activity-template="${id}" href="./styles/modes/${activityStyles[id]}.css?v=${styleVersion}" />\n  </head>`);
   }
   if (activityScenes[id]) {
