@@ -368,9 +368,10 @@
   }
 
   .tabletop .scene-preview-image {
-    inset: -2px;
-    width: calc(100% + 4px);
-    height: calc(100% + 4px);
+    /* Hide the painted border inside the artwork behind the lobby frame. */
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
     object-fit: cover;
     object-position: right center;
     transform: none;
