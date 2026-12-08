@@ -16,6 +16,13 @@ AI_START_HERE.md
 
 ## 使用方式
 
+### 兩個發布入口
+
+- [GitHub Pages 主站](https://debatevision.kerneldebate.com/website/)：由本專案的 `origin/main` 部署。
+- [ChatGPT Sites 試玩站](https://debatevision-playtest.superfatfat.chatgpt.site/website/)：使用者目前實際試玩的入口，需要另外同步與部署。只推送 GitHub 不會更新這個站。
+
+程式以此專案為準。維護既有試玩站時，先用 Sites source helper 開啟該站原始碼，再執行 `node scripts/export-sites-playtest.mjs <Sites原始碼目錄>` 匯出已提交的運行檔案；工具會核對既有 Site 身分，不改其 hosting 設定，也不複製金鑰或本機草稿。接著依 Sites 流程打包、保存版本與發布，保留原分享權限。不要另建新站、另做一份功能分支，或把 GitHub 的成功驗證寫成 Sites 已更新。兩邊的版本與驗證結果均應記入 `docs/`。
+
 「奇想島探險」可從活動首頁進入，也可直接預覽 `website/island.html`。地點集中在 `data/maps/wonder-island.js`。`pin` 是地名位置，`boundary` 是地界與點擊範圍，座標都從地圖左上角以百分比計算。
 
 新增地點時，在 `missions` 填入三個可獨立遊玩的任務。底圖上已有的地景用 `art` 指定任務頁的取景中心。獨立地景可用 `tile.image` 指定插畫，再用 `tile.bounds` 填入左、上、寬、高四個百分比。探險背包每次進入地點時會重新開始。
