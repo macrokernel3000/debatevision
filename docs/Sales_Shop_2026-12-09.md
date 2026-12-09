@@ -26,3 +26,11 @@
 未測實體iPhone／Safari，也未把172位逐一抽進實際櫃台；已核對全部美術圖集、映射與資產存在性。其他活動的角色原圖及既有紀錄格式未變更。可由Git回復本次程式與美術，正式站可重新部署上一版Sites v25。
 
 美術提示詞與維護方式見 [店鋪美術](art/Sales_Shop_Art.md)。
+
+## 正式發布
+
+- 正式活動：https://debatevision.kerneldebate.com/website/play/sales-command/
+- Sites v26；部署 `appgdep_6b192380deb4819192d75c37e1ba0b93` 成功，公開權限維持不變。
+- 程式版本 `a374307`；Sites封裝來源 `ffde7ea5c093bd1223b6f1f5a1d82da7cd57eaa2`。
+- 正式網址 `--sales-results` 通過390／768／1280店鋪互動，以及三玩法收據與歷史故障檢查。
+- 17個正式資源與本機比對一致，包含全部12張角色圖集、角色映射、櫃台背景與新JS／CSS。
