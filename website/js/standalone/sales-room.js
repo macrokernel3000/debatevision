@@ -28,6 +28,7 @@
   const verdicts = desk.querySelector(".sales-verdict");
   const decisionCodes = ["buy", "consider", "decline"];
   const receipt = desk.querySelector(".sales-receipt");
+  receipt.tabIndex = -1;
   const saveStatus = document.createElement("small");
   receipt.append(saveStatus);
   const previousDecision = document.createElement("p");
@@ -163,9 +164,9 @@
     return { card, name: card.querySelector("h3").textContent, detail: card.querySelector(".card-lore").textContent };
   }
 
-  function focusDialogue(block = "nearest") {
-    title.focus({ preventScroll: true });
-    dialogue.scrollIntoView({ block, behavior: "instant" });
+  function focusDialogue(block = "nearest", result) {
+    (result || title).focus({ preventScroll: true });
+    (result || dialogue).scrollIntoView({ block, behavior: "instant" });
   }
 
   function renderPhase(moveFocus = false) {
@@ -350,6 +351,7 @@
     }
     renderPhase();
     if (!round) saveStatus.textContent = "找不到本場紀錄，收據未能儲存。";
+    focusDialogue("center", receipt);
   });
   document.addEventListener("click", (event) => {
     const link = event.target.closest("[data-sales-screen-link]");

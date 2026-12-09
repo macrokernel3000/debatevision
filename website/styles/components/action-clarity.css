@@ -1,0 +1,25 @@
+/* A visible state label complements the lock symbol without widening card headers. */
+body[data-play-mode]:not([data-play-mode="metaphor-compass"]) #cardGrid .generic-result-control .mobile-result-lock:not(:disabled) {
+  display: grid;
+  grid-template-rows: 18px 14px;
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+body[data-play-mode]:not([data-play-mode="metaphor-compass"]) #cardGrid .generic-result-control .mobile-result-lock:not(:disabled) b {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  font: 800 12px/14px system-ui,sans-serif;
+  white-space: nowrap;
+}
+/* Keep the restart beside the revealed answer, including in keyboard order. */
+body[data-play-mode="where-am-i"][data-inference-stage="result"] .inference-journey [data-inference-next] { display: none; }
+body[data-play-mode="where-am-i"][data-inference-stage="result"] .case-counter { display: none; }

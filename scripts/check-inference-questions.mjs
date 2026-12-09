@@ -115,7 +115,7 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     }
     assert.ok(await evaluate('document.activeElement.matches("[data-restart-secret]")'), "從答案標題按 Tab 應到再開案按鈕");
     await waitFor(() => evaluate('Boolean(document.querySelector("[data-history-index]"))'));
-    await click("[data-inference-next]");
+    await click("[data-restart-secret]");
     await click(candidate(2));
     await click("[data-inference-next]");
     assert.deepEqual(await marks(), [], "相同答案的新案沿用上案回答");
@@ -170,7 +170,7 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, 
   }
   const card = n => `.secret-place-option:nth-child(${n})`;
   async function begin() {
-    await click("[data-inference-next]");
+    await click("[data-restart-secret]");
     assert.ok(await evaluate('document.querySelector(\'.case-rules [value="practice"]\').checked'));
     await click('.case-rules [value="challenge"]');
     await click(card(8));
@@ -237,7 +237,7 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, 
   await evaluate('new Promise(ready => { navigator.locks.request("debatevision-draw-history", () => new Promise(release => { window.releaseInferenceWrite = release; ready(true) })); })');
   try {
     await click('[data-inference-stage="result"]');
-    await click("[data-inference-next]");
+    await click("[data-restart-secret]");
     assert.equal(await evaluate('document.body.dataset.inferenceStage'), "keeper");
     await evaluate('window.releaseInferenceWrite()');
     await waitFor(() => evaluate('JSON.parse(localStorage.getItem("debatevision-draw-history"))["where-am-i"][0].meta?.sessionResult?.outcome === "revealed"'));
@@ -266,7 +266,7 @@ async function checkDraftFailures({ click, evaluate, reload, draft, draftKey }) 
     assert.ok(await evaluate('!document.querySelector("#secretAnswerIndex").value && document.querySelector("[data-case-save]").checkVisibility() && document.querySelector("[data-case-save]").textContent.includes("重新選牌")'));
     assert.equal(await draft(), null);
   };
-  await click("[data-inference-next]");
+  await click("[data-restart-secret]");
   await click('.case-rules [value="challenge"]');
   await reload();
   assert.ok(await evaluate('document.querySelector(\'.case-rules [value="challenge"]\').checked && !document.querySelector("#secretAnswerIndex").value'));

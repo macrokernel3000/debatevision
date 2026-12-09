@@ -326,7 +326,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=sales-receipt-20261202"></script>\n  </body>');
+    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=visual-finish-20261209"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
@@ -336,7 +336,7 @@ function playPage(template, mode, seo) {
         <button type="button" data-discussion-link="round"${scene ? "" : " disabled"}>${scene ? "結果與紀錄" : roundLabels[id]}</button>${scene ? "" : '\n        <button type="button" data-discussion-link="history">活動紀錄</button>'}
       </nav>\n      $1`, "討論桌導覽");
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `<section class="discussion-desk" aria-label="${roundLabels[id]}" hidden></section>\n          $1`, "討論桌");
-    const tableVersion = { "item-survival": "expedition-result", "metaphor-compass": "compass-world-20261208", "importance-duel": "discussion-resume-20261202" }[id] || "quality-20261202";
+    const tableVersion = { "item-survival": "expedition-result", "metaphor-compass": "compass-world-20261208", "importance-duel": "visual-finish-20261209" }[id] || "quality-20261202";
     html = html.replace("</body>", `  <script src="./js/standalone/${discussionTables[id]}.js?v=${tableVersion}"></script>\n    <script src="./js/standalone/discussion-room.js?v=discussion-resume-20261202"></script>\n  </body>`);
   }
   if (scene) {

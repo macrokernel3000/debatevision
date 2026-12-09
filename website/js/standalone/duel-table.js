@@ -115,9 +115,11 @@
       const result = { version: 1, kind: "duel", completedAt: new Date().toISOString(), context: contextName(), aspect: aspectName(), verdict: verdictIds[index] };
       if (round) round.result = result;
       update();
-      desk.querySelector(".duel-turn-title").focus({ preventScroll: true });
       saveStatus.textContent = "正在儲存判定…";
       saveStatus.hidden = false;
+      const title = desk.querySelector(".duel-turn-title");
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: "center", behavior: "instant" });
       let message;
       try {
         const saved = round && await saveDuelResult(round, result);
