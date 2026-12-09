@@ -5,8 +5,9 @@
 ## 2026-12-09 實績
 
 - Search Console 的正式網址前置字元資源已新增並自動驗證（HTML 驗證檔）。
-- 已提交 https://debatevision.kerneldebate.com/sitemap.xml ，Google 顯示提交成功；初始列表為「未知／無法擷取」，尚非讀取或收錄成功。
-- Sites 已公開，第23版部署完成；正式網域 DNS 已指向 Sites，HTTPS 憑證尚待平台驗證。
+- 已提交 https://debatevision.kerneldebate.com/sitemap.xml ，狀態已由初始「無法擷取」變為「成功」，Google 探索到 9 個網址。
+- Sites 已公開，第24版部署完成；正式網域 DNS、HTTPS 憑證與實際匿名 HTTP 200 已驗證通過。
+- HTML 檔與首頁 HTML 標記兩種擁有權驗證均成功；Google 網址審查顯示根首頁「已編入索引」。2026-12-09 16:56（台灣時間）線上測試回覆「Google 可為網址建立索引」；已要求重新索引，Google 顯示「已將網址加入優先檢索佇列」。不需重複提交。
 - 根首頁已有站名「辯論世界」、備選「DebateVision」、WebSite 結構化資料、分享資訊與自我 canonical。
 
 ## 正式網域 HTTPS 通過後
