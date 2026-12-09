@@ -1,4 +1,39 @@
 (() => {
+  const recoveryActions = '<span class="pool-recovery-actions"><button type="button" data-pool-recovery="reset">重置卡池</button><button type="button" data-pool-recovery="choose">重新選牌</button></span>';
+  const reset = document.querySelector("#resetActivePool");
+  function syncResetControls() {
+    const label = reset.classList.contains("is-confirming") ? reset.textContent : "重置卡池";
+    for (const button of document.querySelectorAll('[data-pool-recovery="reset"]')) {
+      if (button.textContent !== label) button.textContent = label;
+    }
+  }
+  new MutationObserver(syncResetControls).observe(reset, {attributes:true, attributeFilter:["class"], childList:true, subtree:true});
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-pool-recovery]");
+    if (!button) return;
+    if (button.dataset.poolRecovery === "reset") {
+      reset.click();
+      return;
+    }
+    document.querySelector('[data-sales-screen-link="setup"], [data-discussion-link="setup"]')?.click();
+    const api = window.DebateVisionMobileApi;
+    if (api?.isMobileAppView()) {
+      document.body.classList.remove("has-mobile-draw-result", "show-mobile-history");
+      document.body.classList.add("scene-settings-open");
+      document.querySelector("[data-scene-settings]")?.setAttribute("aria-expanded", "true");
+      const decks = document.querySelector("#mobileSurvivalDashboard");
+      if (decks) {
+        decks.scrollIntoView({block:"start",behavior:"instant"});
+        decks.querySelector("button")?.focus({preventScroll:true});
+      } else api.openMobileCardModal(api.activeLibrary);
+    }
+    else {
+      const pool = document.querySelector(".library-band");
+      pool.open = true;
+      pool.querySelector("summary").focus({preventScroll:true});
+      pool.scrollIntoView({block:"start",behavior:"instant"});
+    }
+  });
   function create({ cardKey, container, cardMarkup, resultControlFor }) {
     const control = (card, slot, title = "卡牌") => ({
       resultControl: resultControlFor?.(card, slot, title)
@@ -10,7 +45,8 @@
     function warning(message) {
       container.querySelector(".round-warning")?.remove();
       if (!container.querySelector(".battle-card")) container.replaceChildren();
-      container.insertAdjacentHTML("afterbegin", `<div class="empty-state round-warning" role="alert">${message}</div>`);
+      container.insertAdjacentHTML("afterbegin", `<div class="empty-state round-warning" role="alert"><strong>${message}</strong>${recoveryActions}</div>`);
+      syncResetControls();
     }
 
     function cards(cardsToRender) {

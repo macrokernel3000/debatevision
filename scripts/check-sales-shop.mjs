@@ -32,8 +32,9 @@ export async function checkSalesShop({cdp, evaluate, waitFor, origin}) {
     await click('[data-sales-screen-link="setup"]');
     await click('[data-scene-variant="target"]');
     await evaluate('window.DebateVisionMobileApi.resetDeckSelectionToDefault("items"); window.DebateVisionMobileApi.resetDeckSelectionToDefault(window.DebateVisionMobileApi.salesAudienceDeck); window.DebateVisionMobileApi.drawCount.value = "1"; window.DebateVisionMobileApi.renderAll()');
+    await evaluate('window.salesShopPreviousBoard = document.querySelector(".sales-shop-counter")');
     await click('[data-scene-draw]');
-    await waitFor(() => evaluate('document.body.dataset.salesScreen === "round" && Boolean(document.querySelector(".sales-reception"))'));
+    await waitFor(() => evaluate('document.body.dataset.salesScreen === "round" && Boolean(document.querySelector(".sales-reception")) && document.querySelector(".sales-shop-counter") !== window.salesShopPreviousBoard && !document.querySelector("#drawButton").disabled'));
     await evaluate('[...document.querySelectorAll("[data-generic-result-lock][aria-pressed=true]")].forEach(button=>button.click())');
     const firstCustomer = await customer();
     for (const count of [1,2,3,4]) {
@@ -77,6 +78,22 @@ export async function checkSalesShop({cdp, evaluate, waitFor, origin}) {
       const savedLocks = await evaluate(`JSON.parse(localStorage.getItem("debatevision-draw-history"))["sales-command"].find(row=>row.id===${JSON.stringify(previous.id)}).meta.salesLocks`);
       assert.deepEqual(savedLocks, previous.meta.salesLocks, "延遲保存時也不可污染舊場鎖頭");
     }
-    console.log(`銷售店鋪 ${width}px：1–4道具、保留與解除臨時鎖、下一位客人、角色鎖定、歷史召回、實際點擊與版面通過。`);
+    await click('[data-sales-screen-link="setup"]');
+    await click('[data-scene-variant="supply"]');
+    await evaluate('window.DebateVisionMobileApi.selectedKeysForDeck("needs").clear(); window.DebateVisionMobileApi.renderAll()');
+    await click('[data-scene-draw]');
+    await waitFor(() => evaluate('Boolean(document.querySelector(".scene-draw-status [data-pool-recovery]")) && !document.querySelector("#drawButton").disabled'));
+    await click('.scene-draw-status [data-pool-recovery="choose"]');
+    assert.ok(await evaluate(width < 710
+      ? 'document.querySelector("#mobileSurvivalDashboard [data-mobile-edit-deck=needs]").checkVisibility()'
+      : 'document.querySelector(".library-band").open && document.querySelector("#tokenCloud").checkVisibility()'), "可重新選擇不足的需求牌組");
+    await click('.scene-draw-status [data-pool-recovery="reset"]');
+    assert.equal(await evaluate('document.querySelector(".scene-draw-status [data-pool-recovery=reset]").textContent'), "再按一次確認");
+    await click('.scene-draw-status [data-pool-recovery="reset"]');
+    await waitFor(() => evaluate('!document.querySelector(".round-warning")'));
+    await click('[data-scene-draw]');
+    await waitFor(() => evaluate('document.querySelector(".sales-reception")?.checkVisibility() && !document.querySelector("#drawButton").disabled'));
+    assert.ok(await evaluate('[...document.querySelectorAll("#cardGrid .generic-result-control .mobile-result-lock:not(:disabled)")].every(button => !button.querySelector("b").checkVisibility() && button.getAttribute("aria-label"))'), "鎖頭只顯示圖示，仍保留無障礙名稱");
+    console.log(`銷售店鋪 ${width}px：道具、鎖頭、召回及卡池不足的直接選牌／重置按鈕通過。`);
   }
 }

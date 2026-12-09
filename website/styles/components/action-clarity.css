@@ -1,7 +1,7 @@
-/* A visible state label complements the lock symbol without widening card headers. */
+/* Locks use their symbol and color; keep a full touch target. */
 body[data-play-mode]:not([data-play-mode="metaphor-compass"]) #cardGrid .generic-result-control .mobile-result-lock:not(:disabled) {
   display: grid;
-  grid-template-rows: 18px 14px;
+  place-items: center;
   align-content: center;
   justify-items: center;
   gap: 0;
@@ -12,14 +12,17 @@ body[data-play-mode]:not([data-play-mode="metaphor-compass"]) #cardGrid .generic
   padding: 0;
 }
 body[data-play-mode]:not([data-play-mode="metaphor-compass"]) #cardGrid .generic-result-control .mobile-result-lock:not(:disabled) b {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip: auto;
-  font: 800 12px/14px system-ui,sans-serif;
-  white-space: nowrap;
+  display: none;
 }
+body[data-play-mode] #cardGrid .generic-result-control .mobile-result-lock:not(:disabled) span { font-size: 20px; }
+.pool-recovery-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+body[data-play-mode] :is(.round-warning,.scene-draw-status) .pool-recovery-actions button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px;
+  border: 2px solid #ffe3a1; border-radius: 10px; background: #f3cc7d; color: #30230e;
+  box-shadow: 0 4px 0 #825c29; font: inherit; font-weight: 850; cursor: pointer;
+}
+body[data-play-mode] :is(.round-warning,.scene-draw-status) .pool-recovery-actions button + button { background: #254c40; color: #fff3cf; }
+.pool-recovery-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 /* Keep the restart beside the revealed answer, including in keyboard order. */
 body[data-play-mode="where-am-i"][data-inference-stage="result"] .inference-journey [data-inference-next] { display: none; }
 body[data-play-mode="where-am-i"][data-inference-stage="result"] .case-counter { display: none; }

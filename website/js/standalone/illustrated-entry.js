@@ -137,7 +137,10 @@
   }).observe(setup, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
   const grid = document.querySelector("#cardGrid");
   const syncStatus = () => {
-    status.textContent = grid.querySelector(".round-warning")?.textContent.trim() || "";
+    const warning = grid.querySelector(".round-warning");
+    if (status.dataset.warning === String(Boolean(warning))) return;
+    status.dataset.warning = String(Boolean(warning));
+    status.innerHTML = warning?.innerHTML || "";
   };
   new MutationObserver(syncStatus).observe(grid, { childList: true, subtree: true });
   syncStatus();

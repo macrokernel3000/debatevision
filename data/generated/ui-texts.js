@@ -15,7 +15,7 @@ window.DEBATE_UI_TEXTS = {
   "reel.ready.subtitle": "抽出後，這裡會顯示本輪結果。",
   "reel.ready.subtitle.environment": "抽出後，這裡會顯示本輪異境。",
   "empty.default": "{drawLabel}。<br />下方抽選池可以控制本局哪些卡會被抽到。",
-  "warning.pool": "本局抽選池不夠了。<br />請在下方抽選池重新勾選卡牌，或按「重置本玩法」。",
+  "warning.pool": "抽選池不足",
   "secret.result.eyebrow": "答案公布",
   "secret.result.title": "原來答案是：{name}",
   "secret.result.body": "可以回頭檢查：哪些問題最早把範圍縮小？哪些問題其實不夠精準？",
