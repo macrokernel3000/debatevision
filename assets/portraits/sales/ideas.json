@@ -1,0 +1,422 @@
+{
+  "concepts:人生": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "concepts:孤獨": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "concepts:團結": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "concepts:正義": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "concepts:自律": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "concepts:溫柔": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "concepts:選擇": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "concepts:失敗": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "concepts:知識": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "concepts:成長": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "concepts:俐落": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "concepts:信念": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "concepts:努力": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "concepts:諒解": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "concepts:藝術": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "concepts:財富": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "concepts:武器": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "concepts:複雜": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "concepts:熟練": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "concepts:幽默": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "concepts:友情": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "concepts:勇氣": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "concepts:生活": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "concepts:歡樂": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "concepts:精密": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "concepts:運氣": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "concepts:競爭": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "concepts:愛": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "concepts:成功": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "concepts:懶惰": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "concepts:競技": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "concepts:歸屬": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "concepts:榮譽": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "concepts:紀念": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "concepts:擁有": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "concepts:安全": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "concepts:便利": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "concepts:美感": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "concepts:陪伴": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "concepts:探索": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "concepts:控制": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "concepts:表達": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "concepts:省錢": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "concepts:效率": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "concepts:身分": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "concepts:放鬆": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "concepts:驚喜": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "concepts:公平": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "concepts:成就": {
+    "image": "../assets/portraits/sales/ideas-04.webp",
+    "columns": 1,
+    "rows": 1,
+    "index": 0
+  },
+  "needs:懶惰": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "needs:競技": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "needs:歸屬": {
+    "image": "../assets/portraits/sales/ideas-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "needs:榮譽": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "needs:紀念": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "needs:擁有": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "needs:安全": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "needs:便利": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "needs:美感": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "needs:陪伴": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "needs:探索": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "needs:控制": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "needs:表達": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "needs:省錢": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "needs:效率": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "needs:身分": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "needs:放鬆": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "needs:驚喜": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "needs:公平": {
+    "image": "../assets/portraits/sales/ideas-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "needs:成長": {
+    "image": "../assets/portraits/sales/ideas-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "needs:成就": {
+    "image": "../assets/portraits/sales/ideas-04.webp",
+    "columns": 1,
+    "rows": 1,
+    "index": 0
+  }
+}

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { checkSalesShop } from "./check-sales-shop.mjs";
+import { checkSalesScenes } from "./check-sales-scenes.mjs";
 
 export async function checkSalesResults({ cdp, evaluate, waitFor, origin }) {
   const url = origin + "/website/play/sales-command/";
@@ -75,6 +76,7 @@ export async function checkSalesResults({ cdp, evaluate, waitFor, origin }) {
       assert.equal((await rows()).length, before + 2);
     }
     await checkSalesShop({cdp, evaluate, waitFor, origin});
+    await checkSalesScenes({cdp, evaluate, waitFor, origin});
     await click('[data-sales-screen-link="setup"]');
     await click('[data-scene-variant="story"]');
     await draw();

@@ -1,0 +1,144 @@
+{
+  "tool": "built-in image_gen",
+  "atlasPromptPrefix": "Create ONE square production illustration atlas for a polished contemplative merchant storytelling game. Exactly 4 columns x 4 rows of sixteen equal square cells, perfectly aligned, row-major order. Every cell is a complete richly composed miniature environmental still life, generous safe margins, soft feathered edges on warm ivory parchment #f2e4c2. Timeless tasteful painterly game art, tactile materials, refined light and shadow, varied muted teal, warm walnut, ivory and aged brass palettes. Express meaning through objects, architecture, negative space, wear and traces of use. ABSOLUTELY NO people, human bodies, heads, faces, portraits, hands, animals with human faces, statues or character figurines; no character paintings or reflected people. Not emoji, not large isolated stock icons: each image must be a thoughtfully composed place or still-life scene. No words, numbers, captions, cell labels, borders or gutters. Sixteen scenes in exact order: ",
+  "date": "2026-12-09",
+  "direction": "Object-led narrative environments; no people, portraits, hands or bodies",
+  "backgrounds": [
+    {
+      "key": "sales-needs-board",
+      "prompt": "Production web game background, landscape 3:2 composition. Original richly hand-painted cozy fantasy merchant planning room, refined warm wood, teal blue-green shadows and honey amber highlights. A large practical cork-and-wood community request noticeboard fills most of image, with a single broad blank cream parchment pinned at four corners at the center, occupying central 75% width and 65% height. Left and right margins have a few smaller blank pinned receipts, folded envelopes, pieces of string and everyday workshop clues. A narrow workbench runs along bottom with a measuring tape, small closed tool pouch and pencil. The main central parchment is completely blank with very subtle paper texture, reserved for a dynamic life-situation illustration on its left and live title/buttons on right. This is an active problem-solving request board, NOT a customer reception window, NOT a shop counter with empty person position, NOT a character portrait. No people, no faces, no text, no letters, no numbers, no icons, no UI buttons. High quality premium illustrated game environment, readable central composition that scales to mobile."
+    },
+    {
+      "key": "sales-story-desk",
+      "prompt": "Production web game background, landscape 3:2 composition. Original lush hand-painted fantasy merchant storytelling workshop seen almost top-down, an enormous open storybook fills central 82% of width and 78% of height, broad blank ivory left and right pages with elegant gold-brown page edges, deep burgundy leather binding, subtle curved paper and center crease. The surrounding desk is dark plum walnut, a glowing amber desk lamp at upper left edge, feather pen and blue ink bottle at far right edge, a few wax seals and folded ribbon at bottom corners. Warm amber lamplight, rich plum and midnight blue shadows, refined charming game concept art. Reserve the whole central book spread blank and clean for live game content: a dynamic concept illustration on left page, title and controls on right page. Entire book stays within canvas with margin, no head-on shop window or customer stage, no person. No text, no letters, no numbers, no emoji, no UI controls, no paintings on pages. Painterly material textures, beautiful premium game art."
+    }
+  ],
+  "batches": [
+    {
+      "key": "ideas-01",
+      "names": [
+        "人生",
+        "孤獨",
+        "團結",
+        "正義",
+        "自律",
+        "溫柔",
+        "選擇",
+        "失敗",
+        "知識",
+        "成長",
+        "俐落",
+        "信念",
+        "努力",
+        "諒解",
+        "藝術",
+        "財富"
+      ],
+      "scenes": [
+        "an empty winding garden path through four seasons, small worn shoes, sturdy travel boots and a walking cane marking stages of life, no people",
+        "a single empty bench and one cup beside a quiet rain-streaked station window at twilight",
+        "a sturdy wooden bridge supported by interlocking beams and braided ropes, many different tools resting together",
+        "a real brass balance on a harvest table with two equally filled baskets, peaceful orderly workshop",
+        "a calm practice desk with neatly arranged tools, an hourglass and a row of carefully completed small projects",
+        "a delicate wildflower sheltered under a softly folded linen cloth beside a mended ceramic bowl",
+        "two branching woodland paths leading to contrasting open doorways, an unfolded blank map on a stone ledge",
+        "a cracked ceramic vessel and scattered clay on a sunlit workbench, fresh clay ready for another attempt",
+        "an inviting library reading table with an open illustrated book, magnifying lens and a globe, no written words",
+        "a sequence of seedling pots growing into a small strong tree beside worn gardening tools",
+        "an uncluttered joiner's workbench with precise clean wood joints and only the essential well-placed tools",
+        "a steady lantern in an old window against wind and dark clouds outside, rooted ivy holding fast",
+        "a long weather-worn stone stairway leading toward a partly completed tower, tools at the foot of the stairs",
+        "two broken halves of a ceramic tea vessel carefully reunited by fine gold seams on a shared wooden table",
+        "an empty artist studio with pigments, a partly painted landscape and sunlight through colored glass",
+        "an abundant storeroom of grain sacks, useful cloth, jars and a modest chest of coins, carefully inventoried"
+      ]
+    },
+    {
+      "key": "ideas-02",
+      "names": [
+        "武器",
+        "複雜",
+        "熟練",
+        "幽默",
+        "友情",
+        "勇氣",
+        "生活",
+        "歡樂",
+        "精密",
+        "運氣",
+        "競爭",
+        "愛",
+        "成功",
+        "懶惰",
+        "競技",
+        "歸屬"
+      ],
+      "scenes": [
+        "a sheathed sword and protective shield leaning beside the gate of a peaceful cottage, no violence",
+        "a lush intricate clockwork greenhouse with many connected paths, gears and waterways",
+        "a masterfully finished ceramic bowl next to years of worn pottery tools and earlier practice pieces",
+        "an oversized feathered hat unexpectedly perched on a tiny teapot at a playful workshop table, no faces",
+        "two well-used mismatched cups, a shared loaf and two adjacent empty chairs beside a warm hearth",
+        "a sturdy rope bridge crossing a dramatic ravine toward a bright path, an unattended travel pack in foreground",
+        "a welcoming everyday kitchen with fresh bread, a simmering pot, laundry and well-tended plants",
+        "a colorful picnic table laid with fruit, flowers and festive paper streamers under summer trees, no people",
+        "a watchmaker's magnifier, fine tweezers and intricate exposed clock mechanism in crisp light",
+        "a lucky four-leaf clover growing beside a fallen brass key at an unexpected turn in a woodland path",
+        "two parallel running tracks and a finish ribbon over a sunlit empty sports field",
+        "a carefully mended quilt covering an empty armchair, two cups of warm tea and fresh flowers",
+        "a planted flag on a mountain summit beside a weathered pack and the visible route far below",
+        "a cozy reclining chair beside a simple clever mechanical cleaning device that has completed the chores",
+        "a beautiful strategy board mid-game, two competing sets of pieces, a small tournament bracket made only of lines",
+        "a cozy shared entryway with many different coats and boots, one welcoming empty hook and fresh pair of slippers"
+      ]
+    },
+    {
+      "key": "ideas-03",
+      "names": [
+        "榮譽",
+        "紀念",
+        "擁有",
+        "安全",
+        "便利",
+        "美感",
+        "陪伴",
+        "探索",
+        "控制",
+        "表達",
+        "省錢",
+        "效率",
+        "身分",
+        "放鬆",
+        "驚喜",
+        "公平"
+      ],
+      "scenes": [
+        "a beautifully finished handmade lantern displayed with care on a velvet-lined shelf, framed blank certificate and laurel branch nearby, no people or portraits",
+        "a memory box of worn tickets, pressed flowers and seaside shells, photos show only landscapes, no faces",
+        "a brass key resting on a new wooden house threshold, packed belongings and a freshly opened welcoming door",
+        "a warmly lit sturdy cottage window during heavy rain, dry folded blankets and a securely closed latch",
+        "an organized doorway with ready-packed everyday essentials and a clever small rolling cart, everything within reach",
+        "a beautifully composed interior corner with a sculptural vase, flowers, harmonious colors and soft window light",
+        "two adjacent empty seats and two steaming cups beside a shared warm hearth",
+        "an open blank map, compass and travel bag before a doorway opening onto an unknown valley",
+        "an orderly planning desk with route markers, movable geometric pieces and a miniature landscape, no words",
+        "an open sketchbook of vivid abstract shapes beside musical instruments and a small empty stage",
+        "a repaired everyday object, comparison baskets of useful goods and a glass coin jar on a practical desk",
+        "an efficient well-organized workshop with labeled-by-shape drawers, a smooth pulley system and finished work",
+        "a personal collection of distinctive clothes, meaningful keepsakes and a unique travel bag beside an empty mirror, no reflection of people",
+        "a peaceful empty garden hammock, gently curved tea steam and cushions in soft late-afternoon light",
+        "an unexpectedly opened gift box filled with a luminous miniature garden and tiny paper stars",
+        "three visibly equal baskets of harvest beside a level measuring beam and shared gardening tools"
+      ]
+    },
+    {
+      "key": "ideas-04",
+      "names": [
+        "成就"
+      ],
+      "scenes": [
+        "a beautifully completed handcrafted lantern glowing on a workshop display, earlier unfinished attempts and worn tools placed quietly nearby, no people"
+      ]
+    }
+  ]
+}

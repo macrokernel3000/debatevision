@@ -2,6 +2,7 @@
   const api = window.DebateVisionMobileApi;
   if (api?.activeMode.id !== "sales-command") return;
   let portraits = {};
+  let ideas;
   let current;
   let memory;
   let currentRedraw;
@@ -63,11 +64,48 @@
     });
   }
 
+  function ideaArt(board) {
+    const card = board.querySelector('.is-challenge .battle-card');
+    const art = card?.querySelector('.card-art');
+    if (!art) return;
+    art.classList.add("sales-idea-art");
+    art.setAttribute("role", "img");
+    art.setAttribute("aria-label", card.querySelector("h3").textContent);
+    if (card.dataset.freeStory === "true") return;
+    if (!ideas) {
+      ideas = {};
+      fetch("../assets/portraits/sales/ideas.json").then(response => response.ok ? response.json() : {})
+        .then(value => { ideas = value; if (current?.dataset.salesVariant !== "target") ideaArt(current); }).catch(() => {});
+    }
+    const name = card.querySelector("h3").textContent;
+    const entry = ideas[`${card.dataset.deckId}:${name}`] || ideas[`concepts:${name}`] || ideas[`needs:${name}`];
+    if (!entry) return;
+    let ready = prepared.get(entry.image);
+    if (!ready) {
+      ready = new Promise(resolve => {
+        const image = new Image();
+        image.onload = () => resolve(true);
+        image.onerror = () => resolve(false);
+        image.src = entry.image;
+      });
+      prepared.set(entry.image, ready);
+    }
+    ready.then(loaded => {
+      if (!loaded || !art.isConnected) return;
+      const x = entry.index % entry.columns, y = Math.floor(entry.index / entry.columns);
+      art.style.backgroundImage = `url("${entry.image}")`;
+      art.style.backgroundSize = `${entry.columns * 100}% ${entry.rows * 100}%`;
+      art.style.backgroundPosition = `${entry.columns > 1 ? x / (entry.columns - 1) * 100 : 0}% ${entry.rows > 1 ? y / (entry.rows - 1) * 100 : 0}%`;
+      art.classList.add("is-illustrated");
+    });
+  }
+
   function mount(board, history, talk) {
     current = board;
     restoreTemporaryLocks(board);
     const round = board.closest(".round-result");
     round.classList.add("sales-shop-layout");
+    round.dataset.salesScene = board.dataset.salesVariant;
     if (!memory) {
       memory = document.createElement("details");
       memory.className = "sales-shop-memory";
@@ -79,8 +117,9 @@
     const challenge = board.querySelector(".is-challenge");
     board.prepend(challenge);
     challenge.classList.add("sales-reception");
+    challenge.dataset.salesScene = board.dataset.salesVariant;
     const label = challenge.querySelector(".sales-result-label");
-    if (label) label.textContent = board.dataset.salesVariant === "target" ? "今日來客" : board.dataset.salesVariant === "story" ? "故事委託" : "顧客需求";
+    if (label) label.textContent = board.dataset.salesVariant === "target" ? "今日來客" : board.dataset.salesVariant === "story" ? "故事工作桌" : "需求委託板";
     const shelf = board.querySelector(".is-product");
     const tools = document.createElement("div");
     tools.className = "sales-stock-tools";
@@ -102,25 +141,41 @@
     const bell = document.createElement("button");
     bell.type = "button";
     bell.className = "sales-counter-bell";
-    bell.innerHTML = '<strong>開始洽談</strong>';
+    const action = board.dataset.salesVariant === "target" ? "開始洽談" : board.dataset.salesVariant === "story" ? "開始推銷" : "提出方案";
+    const actionText = document.createElement("strong");
+    actionText.textContent = action;
+    bell.append(actionText);
     const bellIcon = document.querySelector(".sales-open-bell");
-    if (bellIcon) bell.prepend(bellIcon.cloneNode(true));
+    if (bellIcon && board.dataset.salesVariant === "target") bell.prepend(bellIcon.cloneNode(true));
     bell.addEventListener("click", talk);
     challenge.append(bell);
     nextCustomer = document.createElement("button");
     nextCustomer.type = "button";
     nextCustomer.className = "sales-next-customer";
-    nextCustomer.textContent = board.dataset.salesVariant === "target" ? "下一位顧客" : "換委託";
+    nextCustomer.textContent = board.dataset.salesVariant === "target" ? "下一位顧客" : board.dataset.salesVariant === "story" ? "換靈感" : "換需求";
     nextCustomer.addEventListener("click", () => drawKeeping(board,
       [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(control => control.dataset.genericResultLock)));
     challenge.append(nextCustomer);
     const details = document.createElement("details");
     details.className = "sales-customer-detail";
     const summary = document.createElement("summary");
-    summary.textContent = board.dataset.salesVariant === "target" ? "角色介紹" : "委託內容";
+    summary.textContent = board.dataset.salesVariant === "target" ? "角色介紹" : board.dataset.salesVariant === "story" ? "翻閱線索" : "需求內容";
     const lore = challenge.querySelector(".card-lore");
     if (lore) { details.append(summary, lore); challenge.append(details); }
-    portrait(board);
+    if (board.dataset.salesVariant === "target") portrait(board);
+    else {
+      const card = challenge.querySelector(".battle-card");
+      card.classList.add("sales-idea-sheet");
+      card.addEventListener("click", event => {
+        if (!event.target.closest("[data-generic-result-lock]")) event.stopPropagation();
+      });
+      if (board.dataset.salesVariant === "story" && card.querySelector("h3").textContent === "無概念") {
+        card.dataset.freeStory = "true";
+        card.querySelector("h3").textContent = "自由創作";
+      }
+      card.append(details, bell);
+      ideaArt(board);
+    }
   }
   window.DebateSalesShop = Object.freeze({mount, get temporaryLocking() { return temporaryLocking; }});
   new MutationObserver(() => {
