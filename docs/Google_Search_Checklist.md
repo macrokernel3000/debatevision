@@ -1,89 +1,22 @@
-# Google Search Checklist
+# Google 搜尋收錄檢查
 
-這份文件用來檢查 DebateVision / 辯論世界是否具備被 Google 搜尋收錄的基本條件。
+正式入口統一為 https://debatevision.kerneldebate.com/ ，根網址直接顯示完整遊戲，不經白底跳轉。/website/ 保留相容，canonical 指向根網址。
 
-## 接線完成後的網站網址（狀態見 custom-domain.md）
+## 2026-12-09 實績
 
-```text
-https://debatevision.kerneldebate.com/website/
-```
+- Search Console 的正式網址前置字元資源已新增並自動驗證（HTML 驗證檔）。
+- 已提交 https://debatevision.kerneldebate.com/sitemap.xml ，Google 顯示提交成功；初始列表為「未知／無法擷取」，尚非讀取或收錄成功。
+- Sites 已公開，第23版部署完成；正式網域 DNS 已指向 Sites，HTTPS 憑證尚待平台驗證。
+- 根首頁已有站名「辯論世界」、備選「DebateVision」、WebSite 結構化資料、分享資訊與自我 canonical。
 
-## 已在專案內處理的條件
+## 正式網域 HTTPS 通過後
 
-- 首頁有明確標題：`辯論世界 DebateVision｜辯論教學・計時器與思辨遊戲`
-- 首頁有搜尋描述：說明這是思辨教育、辯論暖身、口語表達用的抽卡活動網站
-- 首頁允許搜尋引擎索引：`robots` 設為 `index, follow`
-- 首頁有 canonical：指向正式自訂網域網址
-- 首頁有 Open Graph 分享資訊
-- 首頁有 JSON-LD 結構化資料
-- 根目錄有 `sitemap.xml`
-- 根目錄有 `robots.txt`
+1. 匿名開啟正式根網址，應是 HTTP 200、完整首頁且無 meta refresh、沒有登入要求或 noindex。
+2. 確認 robots.txt、sitemap.xml、Google 驗證檔與八個活動頁正常。
+3. Search Console 選 https://debatevision.kerneldebate.com/ 資源，確認 sitemap 狀態成功且探索到9個網址。
+4. 網址審查輸入 https://debatevision.kerneldebate.com/ ，測試實際網址，再要求建立索引。不要對 canonical 為根網址的 /website/ 重複要求。
+5. 記錄 Google 實際讀取、建立索引的結果及日期；不能以提交成功或搜尋引擎一時沒有結果判斷全部完成。
 
-## 上線後要做的事
+## 維護
 
-1. 確認 GitHub Pages 可以公開開啟：
-
-```text
-https://debatevision.kerneldebate.com/website/
-```
-
-2. 到 Google Search Console：
-
-```text
-https://search.google.com/search-console
-```
-
-3. 新增網址前置字元資源：
-
-```text
-https://debatevision.kerneldebate.com/
-```
-
-4. 依 Google 指示完成驗證。
-
-如果 Google 給的是 HTML 驗證檔，請把檔案放在專案根目錄後重新上傳 GitHub。
-
-如果 Google 給的是 meta tag，請加到：
-
-```text
-website/index.html
-```
-
-5. 在 Search Console 提交 sitemap：
-
-```text
-https://debatevision.kerneldebate.com/sitemap.xml
-```
-
-6. 用「網址檢查」輸入：
-
-```text
-https://debatevision.kerneldebate.com/website/
-```
-
-然後按「要求建立索引」。
-
-7. 等待 Google 爬取。第一次收錄可能需要數天到數週。
-
-## 檢查是否被收錄
-
-可以在 Google 搜尋：
-
-```text
-site:debatevision.kerneldebate.com
-```
-
-如果還沒有結果，不代表失敗，通常只是 Google 尚未爬取或尚未建立索引。
-
-## GitHub Pages 注意事項
-
-接線完成後，網站使用 debatevision.kerneldebate.com；根目錄的 robots.txt 與 sitemap.xml 可直接由此子網域讀取。GitHub 繼續負責程式版本與靜態託管。
-
-## 之後改網站時
-
-每次更新正式版後，請檢查：
-
-- `website/index.html` 的 title 與 description 是否仍符合網站內容
-- `sitemap.xml` 的網址是否正確
-- GitHub Pages 是否能正常開啟
-- Search Console 是否有新的錯誤
+程式版本保存在 GitHub，正式託管依使用者指定改用 Sites。DNS 接線與尚未完成項目見 Sites_Production_Migration_2026-12-09.md。Google HTML 驗證檔必須持續留在 Sites 根目錄，匯出工具已涵蓋。不要使用舊 sitemap ping API，也不要保證特定收錄時間或排名。

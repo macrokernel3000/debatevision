@@ -1,5 +1,7 @@
 # 辯語視界子網域接線
 
+> 本文為 2026-09-17 GitHub Pages 接線的歷史紀錄。2026-12-09 已開始轉為 Sites 正式託管，現行狀態與回復方式以 [Sites 移轉紀錄](Sites_Production_Migration_2026-12-09.md) 為準，不要照本文重新指回 GitHub。
+
 ## 狀態：2026-09-17，正式上線完成
 
 - 正式入口：https://debatevision.kerneldebate.com/（自動進入 /website/）。

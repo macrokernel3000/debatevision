@@ -302,13 +302,13 @@ docs/GitHub_Upload_Guide.md
 
 ## Google 搜尋收錄
 
-正式網址（已於 2026-09-17 完成 DNS 接線、HTTPS 與上線驗證，詳見 docs/custom-domain.md）：
+唯一對外正式網址（Sites 移轉狀態見 `docs/Sites_Production_Migration_2026-12-09.md`）：
 
 ```text
-https://debatevision.kerneldebate.com/website/
+https://debatevision.kerneldebate.com/
 ```
 
-本專案已放入基本 SEO 資訊、`sitemap.xml` 與 `robots.txt`。但要讓 Google 更快知道這個網站，仍需要到 Google Search Console 驗證網站、提交 sitemap，並用網址檢查要求建立索引。
+已設定首頁站名、canonical、`WebSite` 結構化資料、`sitemap.xml` 與 `robots.txt`。2026-12-09 已完成正式網址 Search Console 驗證並提交 sitemap；Google 成功擷取、網址審查與實際收錄應分開確認，不能把提交成功當成已收錄。正式網域 HTTPS 完成後再要求重新建立索引。
 
 操作清單見：
 
