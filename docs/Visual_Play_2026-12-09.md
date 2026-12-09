@@ -24,3 +24,11 @@
 截圖存於忽略版控的 `local/qa/visual-play-*.png`；修正後手機對決畫面為 `visual-play-duel-after.png`。
 
 本次為 Chromium 桌機及手機／平板模擬，未驗證實體 iOS Safari，也不等同課堂真人測試。修改僅涉及呈現與結算焦點，未改動既有紀錄格式。
+
+## 發布
+
+- 正式入口：https://debatevision.kerneldebate.com/
+- Sites v25，部署 `appgdep_6b191bcf4bcc8191be38f998955188a2` 成功，公開權限維持不變。
+- 本機程式版本 `89d08cd`；Sites 封裝來源 `337c54970bdd9f14ec0ff72e422b76b946c29091`。
+- 正式網址三項修改資源與本機逐字比對一致；推理解密正式站手機／桌機重測通過。
+- 若需回復，可重新部署上一個 Sites v24；既有活動紀錄無須轉換。
