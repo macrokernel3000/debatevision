@@ -320,13 +320,13 @@ function playPage(template, mode, seo) {
     html = html.replace("</body>", '  <script src="./js/services/mission-images.js?v=20261208"></script>\n    <script src="./js/standalone/summon-table.js?v=20261202"></script>\n    <script src="./js/standalone/summon-resume.js?v=summon-resume-guard-20261202"></script>\n    <script src="./js/standalone/summon-room.js?v=mission-warm-20261208"></script>\n  </body>');
   }
   if (mode.id === "sales-command") {
-    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=round-history" />\n  </head>');
+    html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/sales-room.css?v=shop-20261209" />\n  </head>');
     html = html.replace('<div class="play-room-guide">', `<nav class="sales-navigation" aria-label="銷售密令操作" hidden>
         <button type="button" data-sales-screen-link="setup">開局設定</button>
         <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>\n      <div class="play-room-guide">`);
     html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions")/, `${salesDesk(roomIntros[id].desk)}\n          $1`, "銷售推銷桌");
-    html = html.replace("</body>", '  <script src="./js/standalone/sales-room.js?v=visual-finish-20261209"></script>\n  </body>');
+    html = html.replace("</body>", '  <link rel="stylesheet" href="./styles/modes/sales-shop.css?v=shop-20261209" />\n  <script src="./js/standalone/sales-shop.js?v=shop-20261209"></script>\n  <script src="./js/standalone/sales-room.js?v=shop-20261209"></script>\n  </body>');
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
@@ -358,7 +358,7 @@ function playPage(template, mode, seo) {
     html = replaceRequired(html, new RegExp(`(<section[^>]*id="${panel}"[^>]*>)`), scenePosition, "插畫操作場景");
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=quality-20261202" />\n  </head>');
     const journey = { "where-am-i": "inference-journey", "debate-board": "forum-journey", "card-dictionary": "dictionary-journey" }[id] || "illustrated-entry";
-    const journeyVersion = { "debate-board": "board-clock-resume-20261202", "card-dictionary": "dictionary-selection-20261202", "where-am-i": "inference-resume-20261202" }[id] || "quality-20261202";
+    const journeyVersion = { "sales-command": "shop-20261209", "debate-board": "board-clock-resume-20261202", "card-dictionary": "dictionary-selection-20261202", "where-am-i": "inference-resume-20261202" }[id] || "quality-20261202";
     html = html.replace("</body>", `  <script src="./js/standalone/${journey}.js?v=${journeyVersion}"></script>\n  </body>`);
   }
   if (id === "debate-board") {

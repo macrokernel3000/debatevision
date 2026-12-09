@@ -107,6 +107,7 @@
   }
 
   function saveLocks() {
+    if (window.DebateSalesShop?.temporaryLocking) return;
     const key = board && rounds.get(board)?.key;
     if (key) pendingLocks = api.updateRoundLocks(key, "salesLocks", lockedSlots(board));
   }
@@ -154,7 +155,8 @@
     if (moveFocus) {
       const view = page === "round" && !showResult ? historyPanel : views[page];
       view.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: "instant" });
+      if (showResult) grid.closest(".round-result").scrollIntoView({block:"start", behavior:"instant"});
+      else window.scrollTo({ top: 0, behavior: "instant" });
     }
     saveDraft();
   }
@@ -246,17 +248,15 @@
       board.prepend(counter);
       const customerOrder = board.querySelector(".mobile-stage-lane");
       customerOrder.classList.add("sales-result-slot", "is-challenge");
+      const customerCards = document.createElement("div");
+      customerCards.className = "sales-result-cards";
+      customerCards.append(...customerOrder.children);
+      const customerLabel = document.createElement("p");
+      customerLabel.className = "sales-result-label";
+      customerOrder.append(customerLabel, customerCards);
     }
+    board.dataset.salesVariant ||= api.salesVariant;
     board.classList.add("sales-shop-counter");
-    const shop = document.createElement("div");
-    shop.className = "sales-shop-sign";
-    shop.innerHTML = '<span class="sales-counter-lamp" aria-hidden="true"></span><strong class="sales-counter-state" role="status">商品上架</strong><button type="button" class="sales-counter-talk">敲鈴洽談 →</button>';
-    const customer = document.createElement("div");
-    customer.className = "sales-counter-customer";
-    customer.setAttribute("aria-hidden", "true");
-    customer.innerHTML = '<img src="../assets/ui/game/customer.webp" width="600" height="600" alt="" />';
-    board.append(customer, shop);
-    shop.querySelector("button").addEventListener("click", () => focusDialogue("center"));
     const challenge = cardFor(board.querySelector('[data-generic-result-lock="challenge"]'));
     products = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(cardFor);
     board.dataset.productCount = String(products.length);
@@ -296,6 +296,7 @@
       product.choice = choice;
       productGallery.append(choice);
     }
+    window.DebateSalesShop?.mount(board, historyPanel, () => focusDialogue("center"));
     guide = guides.get(board.dataset.salesVariant || api.salesVariant);
     desk.querySelector(".sales-variant-name").textContent = guide.title;
     desk.querySelector(".sales-brief-label").textContent = guide.label;
@@ -359,6 +360,8 @@
     if (event.target.closest('[data-mobile-nav="history"]')) {
       event.stopPropagation();
       if (screen !== "round") showScreen("round", false);
+      const drawer = historyPanel.closest("details");
+      if (drawer) drawer.open = true;
       historyPanel.focus({ preventScroll: true });
       historyPanel.scrollIntoView({ block: "start", behavior: "instant" });
     }

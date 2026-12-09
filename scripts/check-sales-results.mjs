@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkSalesShop } from "./check-sales-shop.mjs";
 
 export async function checkSalesResults({ cdp, evaluate, waitFor, origin }) {
   const url = origin + "/website/play/sales-command/";
@@ -73,6 +74,7 @@ export async function checkSalesResults({ cdp, evaluate, waitFor, origin }) {
       await evaluate("window.salesPeer.close()");
       assert.equal((await rows()).length, before + 2);
     }
+    await checkSalesShop({cdp, evaluate, waitFor, origin});
     await click('[data-sales-screen-link="setup"]');
     await click('[data-scene-variant="story"]');
     await draw();

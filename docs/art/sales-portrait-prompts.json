@@ -1,0 +1,238 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-12-09",
+  "layout": "4x4 equal cells; row-major, names follow source CSV order",
+  "batches": [
+    {
+      "key": "roles-02",
+      "people": [
+        "astronomer with telescope",
+        "airline pilot with cap",
+        "merchant in tailored vest",
+        "artist holding paintbrush",
+        "athlete in jersey",
+        "tour guide holding little flag",
+        "scientist in lab coat",
+        "plumber with wrench",
+        "social worker with notebook",
+        "forager with herb basket",
+        "ferryman with wooden oar",
+        "security guard with earpiece",
+        "event planner with clipboard",
+        "ship captain with naval cap",
+        "waiter holding tray",
+        "repair technician with screwdriver"
+      ]
+    },
+    {
+      "key": "roles-03",
+      "people": [
+        "observant field researcher with binoculars",
+        "game designer with sketchbook",
+        "enthusiastic adult gamer with controller",
+        "gardener with shears",
+        "museum exhibition installer with measuring tape",
+        "train station attendant in uniform",
+        "train driver with cap",
+        "bicycle courier with satchel",
+        "baker holding bread",
+        "stage performer with theatrical scarf",
+        "sports referee with whistle",
+        "friendly shopkeeper with apron",
+        "postal worker with envelope",
+        "musician holding violin",
+        "cheerful audience member clapping",
+        "market street vendor carrying fruit"
+      ]
+    },
+    {
+      "key": "creatures-01",
+      "people": [
+        "friendly golden retriever dog",
+        "orange tabby cat",
+        "giant panda",
+        "gentle gray elephant",
+        "majestic eagle",
+        "friendly red octopus",
+        "fluffy honey bee",
+        "camel",
+        "playful dolphin above water",
+        "wise green tortoise",
+        "gray wolf",
+        "penguin",
+        "chestnut horse",
+        "red squirrel",
+        "barn owl",
+        "kangaroo"
+      ]
+    },
+    {
+      "key": "creatures-02",
+      "people": [
+        "lion with golden mane",
+        "giraffe",
+        "gray rhinoceros",
+        "hippopotamus",
+        "smiling sloth",
+        "sea otter",
+        "colorful parrot",
+        "peacock",
+        "white swan",
+        "green lizard",
+        "friendly shark emerging from water",
+        "colorful butterfly",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background"
+      ]
+    },
+    {
+      "key": "celebrities-01",
+      "people": [
+        "Albert Einstein with wild white hair",
+        "Isaac Newton with long curled hair",
+        "Marie Curie holding glass vial",
+        "Leonardo da Vinci with white beard and cap",
+        "William Shakespeare with ruff collar",
+        "Wolfgang Amadeus Mozart with powdered wig",
+        "Ludwig van Beethoven with tousled dark hair",
+        "Confucius ancient Chinese philosopher with long beard",
+        "Mahatma Gandhi with round glasses and white shawl",
+        "Nelson Mandela in colorful shirt",
+        "Martin Luther King Jr in suit",
+        "Abraham Lincoln with black stovepipe hat",
+        "Napoleon Bonaparte with bicorne hat",
+        "Aristotle ancient Greek philosopher with beard",
+        "Mother Teresa in blue-edged white headscarf",
+        "Thomas Edison holding lightbulb"
+      ]
+    },
+    {
+      "key": "celebrities-02",
+      "people": [
+        "Steve Jobs in black turtleneck and round glasses",
+        "Bill Gates with glasses and sweater",
+        "Malala Yousafzai wearing colorful headscarf",
+        "Lionel Messi footballer in simple blue jersey",
+        "Michael Jordan basketball player in simple red jersey",
+        "Shohei Ohtani baseball player in simple blue cap",
+        "Taylor Swift blonde singer holding microphone",
+        "Hayao Miyazaki with white beard and round glasses",
+        "Ang Lee Taiwanese film director with dark jacket",
+        "Qin Shi Huang ancient Chinese emperor with ceremonial crown",
+        "Jane Goodall silver-haired primatologist",
+        "Vincent van Gogh red-bearded painter in straw hat",
+        "Charles Darwin elderly naturalist with long white beard",
+        "Stephen Hawking with glasses in wheelchair",
+        "empty background",
+        "empty background"
+      ]
+    },
+    {
+      "key": "summons-01",
+      "people": [
+        "cute translucent blue slime creature",
+        "friendly gray werewolf",
+        "non-gory green zombie in worn jacket",
+        "green orc with tusks",
+        "old wizard with pointed hat",
+        "small curious green alien",
+        "friendly dinosaur",
+        "goblin with pointed ears",
+        "large gentle troll",
+        "slender forest elf",
+        "dragon humanoid with horns and scales",
+        "mermaid with blue hair and shell necklace",
+        "centaur with upper human torso and tiny lower horse hint",
+        "vampire aristocrat with cape",
+        "living tree person with bark face",
+        "angel with white feather wings"
+      ]
+    },
+    {
+      "key": "summons-02",
+      "people": [
+        "tree spirit woman with leafy crown",
+        "friendly horned demon",
+        "siren with coral hair ornaments",
+        "tiny winged fairy",
+        "underground dwarf with mining helmet",
+        "super-speed hero with lightning streaks",
+        "super-strength muscular hero",
+        "teleporting heroine with violet portal ring",
+        "telekinesis mage with floating pebble",
+        "wild chaotic inventor with frizzy hair",
+        "invisible hero with faint visible outline",
+        "mind-reading heroine with luminous third-eye symbol",
+        "time-stop hero with pocket watch",
+        "healing cleric with glowing hands",
+        "shapeshifter with half-fox face",
+        "fire mage holding small flame"
+      ]
+    },
+    {
+      "key": "summons-03",
+      "people": [
+        "ice mage with snowflake crystal",
+        "duplication hero with two faint mirrored silhouettes",
+        "dream seer with moon hair ornament",
+        "gravity controller with hovering orb",
+        "winged flying adventurer",
+        "divine translator with glowing scroll",
+        "electricity hero with blue sparks",
+        "immortal sage with silver hair",
+        "spirit medium with small ghostly wisp",
+        "mysterious token bearer holding brass badge",
+        "many-faced masked trickster",
+        "mechanical artisan with tiny clockwork automaton",
+        "wandering ronin with katana",
+        "bard holding lute",
+        "hacker with hood and glowing glasses",
+        "mad scientist with goggles"
+      ]
+    },
+    {
+      "key": "summons-04",
+      "people": [
+        "pirate captain with tricorn hat",
+        "western cowboy with hat",
+        "stargazer with celestial cape",
+        "ninja in indigo hood",
+        "stealth assassin with leather hood",
+        "king with gold crown",
+        "secret agent in dark suit",
+        "fortune teller with crystal ball",
+        "alchemist holding potion",
+        "dragon tamer with baby dragon on shoulder",
+        "bounty hunter with rugged coat",
+        "beast shaman wearing animal pelt",
+        "martial arts grandmaster with white beard",
+        "hunter holding bow",
+        "gentle master thief with half mask",
+        "prison warden with ring of keys"
+      ]
+    },
+    {
+      "key": "summons-05",
+      "people": [
+        "zen monk with shaved head and prayer beads",
+        "elder mushroom person with large red cap",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background",
+        "empty background"
+      ]
+    }
+  ]
+}

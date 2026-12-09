@@ -1,0 +1,1034 @@
+{
+  "roles:軍人": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "roles:醫生": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "roles:工程師": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "roles:廚師": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "roles:學習策劃員": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "roles:消防員": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "roles:農夫": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "roles:律師": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "roles:心理師": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "roles:記者": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "roles:程式設計師": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "roles:建築師": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "roles:護理師": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "roles:警察": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "roles:翻譯員": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "roles:植物學家": {
+    "image": "../assets/portraits/sales/roles-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "roles:天文學家": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "roles:機師": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "roles:商人": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "roles:藝術家": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "roles:運動員": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "roles:導遊": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "roles:科學家": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "roles:水電工": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "roles:社工": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "roles:採集者": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "roles:渡船手": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "roles:保全人員": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "roles:活動策劃員": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "roles:船長": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "roles:服務員": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "roles:維修技師": {
+    "image": "../assets/portraits/sales/roles-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "roles:觀察員": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "roles:遊戲設計師": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "roles:玩家": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "roles:園丁": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "roles:布展員": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "roles:站務員": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "roles:列車司機": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "roles:信差": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "roles:麵包師": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "roles:表演者": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "roles:裁判": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "roles:店主": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "roles:郵務員": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "roles:樂手": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "roles:觀眾": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "roles:攤販": {
+    "image": "../assets/portraits/sales/roles-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "creatures:狗狗": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "creatures:貓貓": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "creatures:熊貓": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "creatures:大象": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "creatures:老鷹": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "creatures:章魚": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "creatures:蜜蜂": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "creatures:駱駝": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "creatures:海豚": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "creatures:烏龜": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "creatures:狼": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "creatures:企鵝": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "creatures:馬": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "creatures:松鼠": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "creatures:貓頭鷹": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "creatures:袋鼠": {
+    "image": "../assets/portraits/sales/creatures-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "creatures:獅子": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "creatures:長頸鹿": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "creatures:犀牛": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "creatures:河馬": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "creatures:樹懶": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "creatures:水獺": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "creatures:鸚鵡": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "creatures:孔雀": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "creatures:天鵝": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "creatures:蜥蜴": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "creatures:鯊魚": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "creatures:蝴蝶": {
+    "image": "../assets/portraits/sales/creatures-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "celebrities:愛因斯坦": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "celebrities:牛頓": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "celebrities:居禮夫人": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "celebrities:達文西": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "celebrities:莎士比亞": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "celebrities:莫札特": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "celebrities:貝多芬": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "celebrities:孔子": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "celebrities:甘地": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "celebrities:曼德拉": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "celebrities:金恩博士": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "celebrities:林肯": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "celebrities:拿破崙": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "celebrities:亞里斯多德": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "celebrities:特蕾莎修女": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "celebrities:愛迪生": {
+    "image": "../assets/portraits/sales/celebrities-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "celebrities:賈伯斯": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "celebrities:比爾蓋茲": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "celebrities:馬拉拉": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "celebrities:梅西": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "celebrities:麥可喬丹": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "celebrities:大谷翔平": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "celebrities:泰勒絲": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "celebrities:宮崎駿": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "celebrities:李安": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "celebrities:秦始皇": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "celebrities:珍古德": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "celebrities:梵谷": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "celebrities:達爾文": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "celebrities:霍金": {
+    "image": "../assets/portraits/sales/celebrities-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "summons:史萊姆": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "summons:狼人": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "summons:殭屍": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "summons:獸人": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "summons:巫師": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "summons:外星人": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "summons:恐龍": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "summons:哥布林": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "summons:巨魔": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "summons:妖精": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "summons:龍人": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "summons:人魚": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "summons:半人馬": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "summons:吸血鬼": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "summons:樹人": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "summons:天使": {
+    "image": "../assets/portraits/sales/summons-01.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "summons:樹妖": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "summons:惡魔": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "summons:海妖": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "summons:仙子": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "summons:地底人": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "summons:神速力": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "summons:超力量": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "summons:瞬間移動": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "summons:念動力": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "summons:瘋狂": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "summons:隱形": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "summons:讀心術": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "summons:時間暫停": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "summons:治癒力": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "summons:化身術": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "summons:火焰": {
+    "image": "../assets/portraits/sales/summons-02.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "summons:冰凍": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "summons:分身術": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "summons:預知夢": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "summons:重力操控": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "summons:飛行": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "summons:神譯": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "summons:電能": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "summons:不朽": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "summons:通靈": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "summons:令牌": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "summons:千面": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "summons:千機": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "summons:浪人": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "summons:吟遊詩人": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "summons:駭客": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "summons:瘋狂科學家": {
+    "image": "../assets/portraits/sales/summons-03.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "summons:海盜": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "summons:牛仔": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  },
+  "summons:觀星者": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 2
+  },
+  "summons:忍者": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 3
+  },
+  "summons:刺客": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 4
+  },
+  "summons:國王": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 5
+  },
+  "summons:間諜": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 6
+  },
+  "summons:占卜師": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 7
+  },
+  "summons:煉金術士": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 8
+  },
+  "summons:馴龍師": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 9
+  },
+  "summons:賞金獵人": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 10
+  },
+  "summons:化獸師": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 11
+  },
+  "summons:宗師": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 12
+  },
+  "summons:獵戶": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 13
+  },
+  "summons:神偷": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 14
+  },
+  "summons:典獄長": {
+    "image": "../assets/portraits/sales/summons-04.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 15
+  },
+  "summons:禪師": {
+    "image": "../assets/portraits/sales/summons-05.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 0
+  },
+  "summons:老蘑菇人": {
+    "image": "../assets/portraits/sales/summons-05.webp",
+    "columns": 4,
+    "rows": 4,
+    "index": 1
+  }
+}

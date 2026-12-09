@@ -4,6 +4,7 @@
 
 # Local preview / editor noise
 .playwright-cli/
+output/playwright/
 *.log
 *.tmp
 *.temp

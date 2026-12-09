@@ -33,7 +33,7 @@
     launch.dataset.drawing = String(busy);
     if (busy && dialog?.open) dialog.close();
     const count = mode === "item-survival" && api.survivalVariant === "battle" ? api.survivalGroupCount : Number(api.drawCount.value);
-    const maximum = mode === "item-survival" && api.survivalVariant === "battle" ? 8 : 6;
+    const maximum = mode === "sales-command" ? 4 : mode === "item-survival" && api.survivalVariant === "battle" ? 8 : 6;
     const amount = launch.querySelector("[data-scene-count]");
     if (amount) {
       amount.value = String(count);
@@ -84,7 +84,7 @@
     if (step) {
       const teams = mode === "item-survival" && api.survivalVariant === "battle";
       const current = teams ? api.survivalGroupCount : Number(api.drawCount.value);
-      const count = Math.max(1, Math.min(teams ? 8 : 6, current + Number(step.dataset.sceneCountStep)));
+      const count = Math.max(1, Math.min(mode === "sales-command" ? 4 : teams ? 8 : 6, current + Number(step.dataset.sceneCountStep)));
       if (teams) api.survivalGroupCount = count;
       api.drawCount.value = String(count);
       api.renderAll();
