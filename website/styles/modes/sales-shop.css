@@ -137,3 +137,21 @@ body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .card-
 body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-shop-memory :is(.history-item-head strong,.history-item-head span,.history-column-head h3,.history-column-head span,.history-outcome,.history-empty) { color: #ffedc4; }
 body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-shop-memory .history-card-list span { border: 1px solid #9aac85; background: #172b20; color: #ffedc4; }
 body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-shop-memory .history-column { background: #20392b; border-color: #688268; }
+.sales-history-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0 8px; }
+.sales-history-tabs button { min-width: 0; min-height: 46px; padding: 8px; border: 1px solid #9aab88; border-radius: 8px; background: #1b3025; color: #e9e2c5; font: inherit; font-weight: 800; cursor: pointer; }
+.sales-history-tabs button[aria-selected="true"] { background: #edce8d; color: #302716; border-color: #ffe5ae; box-shadow: inset 0 -3px 0 #aa7d36; }
+.sales-history-tabs button span { margin-left: 5px; font-size: .85em; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-column { box-sizing: border-box; height: min(340px,50vh); margin: 0; padding: 8px; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-column[hidden] { display: none !important; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact :is(.history-column-head,.history-outcome) { display: none; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-list { box-sizing: border-box; height: 100%; max-height: none; align-content: start; gap: 7px; overflow-y: auto; scrollbar-gutter: stable; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-item { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-item-head { order: 2; flex: 0 0 auto; margin: 0; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list span { padding: 6px 11px; border-radius: 999px; font-size: .95rem; line-height: 1.25; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list [data-history-deck="items"] { background: #163e43; border-color: #79beb9; color: #d6f5ed; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list [data-history-deck="summons"] { background: #45325d; border-color: #b99bdc; color: #f1e4ff; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list [data-history-deck="roles"] { background: #223b60; border-color: #8cb0df; color: #e1edff; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list [data-history-deck="creatures"] { background: #3d4b22; border-color: #adbf7d; color: #eff4d4; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list [data-history-deck="celebrities"] { background: #532e41; border-color: #d09db5; color: #ffe4ee; }
+body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-history-compact .history-card-list :is([data-history-deck="needs"],[data-history-deck="concepts"]) { background: #504022; border-color: #d7b576; color: #fff0cf; }

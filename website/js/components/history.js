@@ -4,6 +4,7 @@
     let importMessage = "";
     let preview = null;
     let fileRequest = 0;
+    let historyPage = "recent";
     if (container) historyService.watch(() => {
       if (renderedScope) render(renderedScope);
     });
@@ -17,7 +18,7 @@
     }
 
     function textMarkup(value) {
-      return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
     function summary(entry) {
@@ -49,11 +50,14 @@
     function render(scope) {
       if (!container) return;
       if (renderedScope !== scope) {
+        historyPage = "recent";
         importMessage = "";
         preview = null;
         fileRequest++;
       }
       renderedScope = scope;
+      const compact = scope === "sales-command" && document.body.dataset.playMode === "sales-command";
+      container.classList.toggle("sales-history-compact", compact);
       const entries = historyService.entries(scope);
       const pinnedEntries = historyService.pinnedEntries(scope);
       const pinnedKeys = new Set(pinnedEntries.map(historyService.entryKey));
@@ -64,14 +68,14 @@
         return `
           <article class="history-item${pinned ? " is-pinned" : ""}" data-history-key="${key}" ${replay ? `${pinned ? `data-pinned-history-index="${index}"` : `data-history-index="${index}"`} role="button" tabindex="0" aria-label="查看${roundTitle(roundNumber)}紀錄"` : ""}>
             <div class="history-item-head">
-              <strong>${roundTitle(roundNumber)}</strong>
+              ${compact ? "" : `<strong>${roundTitle(roundNumber)}</strong>`}
               <div class="history-item-meta">
-                ${entry.variant ? `<span>${textMarkup(variantLabel(entry.variant))}</span>` : ""}
+                ${!compact && entry.variant ? `<span>${textMarkup(variantLabel(entry.variant))}</span>` : ""}
                 ${pinned ? `<button class="history-pin is-selected" type="button" data-pinned-unpin-index="${index}" aria-label="取消釘選${roundTitle(roundNumber)}" title="取消釘選">📌</button>` : `<button class="history-pin${isPinned ? " is-selected" : ""}" type="button" data-history-pin-index="${index}" aria-label="${isPinned ? "取消釘選" : "釘選"}${roundTitle(roundNumber)}" title="${isPinned ? "取消釘選" : "釘選"}">📌</button>`}
               </div>
             </div>
             <div class="history-card-list">
-              ${entry.cards.map((card) => `<span>${textMarkup(cardLabel(card))}</span>`).join("")}
+              ${entry.cards.map((card) => compact ? `<span data-history-deck="${textMarkup(card.deckId)}" title="${textMarkup(cardLabel(card))}">${textMarkup(card.name)}</span>` : `<span>${textMarkup(cardLabel(card))}</span>`).join("")}
             </div>
           </article>
         `;
@@ -89,19 +93,43 @@
             <span data-history-import-actions hidden><button type="button" data-history-confirm>確認合併</button> <button type="button" data-history-cancel>取消</button></span>
           </div>
         </div>
-        <div class="history-column history-recent-column">
+        ${compact ? `<div class="sales-history-tabs" role="tablist" aria-label="紀錄頁面"><button type="button" role="tab" id="sales-history-recent-tab" data-history-page="recent" aria-controls="sales-history-recent">最近紀錄 <span>${entries.length}</span></button><button type="button" role="tab" id="sales-history-pinned-tab" data-history-page="pinned" aria-controls="sales-history-pinned">釘選紀錄 <span>${pinnedEntries.length}</span></button></div>` : ""}
+        <div class="history-column history-recent-column" ${compact ? 'id="sales-history-recent" role="tabpanel" aria-labelledby="sales-history-recent-tab"' : ""}>
           <div class="history-column-head"><h3>最近 20 場</h3><span>${entries.length} / 20</span></div>
           <div class="history-list">
             ${entries.length ? entries.map((entry, index) => entryMarkup(entry, index)).join("") : `<div class="history-empty">抽卡後會在這裡保留最近 20 場紀錄。</div>`}
           </div>
         </div>
-        <div class="history-column history-pinned-column">
+        <div class="history-column history-pinned-column" ${compact ? 'id="sales-history-pinned" role="tabpanel" aria-labelledby="sales-history-pinned-tab"' : ""}>
           <div class="history-column-head"><h3>釘選紀錄</h3><span>${pinnedEntries.length} / ${historyService.pinnedLimit}</span></div>
           <div class="history-list">
-            ${pinnedEntries.length ? pinnedEntries.map((entry, index) => entryMarkup(entry, index, { pinned: true })).join("") : `<div class="history-empty">按下左側紀錄的 📌，重要組合會固定在這裡。</div>`}
+            ${pinnedEntries.length ? pinnedEntries.map((entry, index) => entryMarkup(entry, index, { pinned: true })).join("") : `<div class="history-empty">${compact ? "尚無釘選紀錄" : "按下左側紀錄的 📌，重要組合會固定在這裡。"}</div>`}
           </div>
         </div>
       `;
+      if (compact) {
+        const tabs = [...container.querySelectorAll("[data-history-page]")];
+        function selectPage(page) {
+          historyPage = page;
+          for (const tab of tabs) {
+            const selected = tab.dataset.historyPage === page;
+            tab.setAttribute("aria-selected", String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            container.querySelector(`#${tab.getAttribute("aria-controls")}`).hidden = !selected;
+          }
+        }
+        for (const tab of tabs) tab.addEventListener("click", () => selectPage(tab.dataset.historyPage));
+        container.querySelector(".sales-history-tabs").addEventListener("keydown", event => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[1] : tabs.find(tab => tab.dataset.historyPage !== historyPage);
+          next.click(); next.focus({preventScroll:true});
+        });
+        selectPage(historyPage);
+        for (const pin of container.querySelectorAll(".history-pin")) pin.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+        });
+      }
       const displayedEntries = [...entries, ...pinnedEntries];
       container.querySelectorAll(".history-item").forEach((item, index) => {
         const label = summary(displayedEntries[index]);
