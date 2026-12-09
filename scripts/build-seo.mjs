@@ -102,9 +102,11 @@ function updateHomepage(source, seo) {
   html = replaceRequired(html, /<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${escapeHtml(seo.description)}" />`, "og:description");
   html = replaceRequired(html, /<meta\s+property="og:image"[^>]*\/>/, `<meta property="og:image" content="${escapeHtml(absoluteImage(seo.image))}" />`, "og:image");
   const structured = {
-    "@context": "https://schema.org", "@type": "WebApplication",
-    "@id": homeUrl, name: "辯論世界 DebateVision", url: homeUrl, description: seo.description,
-    inLanguage: "zh-Hant", applicationCategory: "EducationalApplication", operatingSystem: "Any"
+    "@context": "https://schema.org", "@type": "WebSite",
+    "@id": homeUrl, name: "辯論世界", alternateName: ["DebateVision", "辯論世界 DebateVision"],
+    url: homeUrl, description: seo.description, inLanguage: "zh-Hant",
+    mainEntity: { "@type": "WebApplication", "@id": `${homeUrl}#app`, name: "辯論世界 DebateVision",
+      url: homeUrl, applicationCategory: "EducationalApplication", operatingSystem: "Any" }
   };
   html = replaceRequired(html, /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${JSON.stringify(structured, null, 8)}\n    </script>`, "結構化資料");
   return html;

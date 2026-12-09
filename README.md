@@ -19,7 +19,7 @@ AI_START_HERE.md
 ### 正式入口與 Sites 移轉
 
 - 唯一對外正式網址為 [辯論世界](https://debatevision.kerneldebate.com/)，根目錄直接呈現完整活動首頁；`/website/` 與既有八個活動網址保留相容，首頁 canonical 統一根目錄。
-- 使用者已指定改用 Sites 正式託管，沿用既有 Site，不建立第二份產品。Sites 平台網址已公開，但正式網域 DNS 尚待 Squarespace 二次驗證完成；切換前 GitHub Pages 繼續承接既有流量，不可提前停用。
+- 使用者已指定改用 Sites 正式託管，沿用既有 Site，不建立第二份產品。Sites 平台網址已公開；正式網域 DNS 已於 2026-12-09 改指 Sites，HTTPS 憑證仍待平台完成驗證。GitHub Pages 暫時承接既有 DNS 快取，不可提前停用。
 - GitHub 保存可搬移的原始碼與回復版本。只推送 GitHub 不會更新 Sites；DNS 已完成接線且憑證有效後，正式發布以 Sites 為準。
 
 程式以此專案為準。維護既有 Sites 時，先用 Sites source helper 開啟原始碼，再執行 `node scripts/export-sites-playtest.mjs <Sites原始碼目錄>` 匯出已提交的執行檔案；工具會核對既有 Site 身分，連同 Google 驗證檔匯出，不複製金鑰或本機草稿。接著依 Sites 流程打包、保存版本與發布。此次依使用者要求改為公開，不要求玩家登入。不要另建新站、另做一份功能分支，或把 GitHub 的成功驗證寫成 Sites 已更新。移轉狀態與回復方式見 `docs/Sites_Production_Migration_2026-12-09.md`。
