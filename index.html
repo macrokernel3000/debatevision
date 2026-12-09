@@ -2,18 +2,352 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
+    <base href="./website/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="refresh" content="0; url=./website/" />
+    <link rel="stylesheet" href="./styles/components/startup-recovery.css?v=20261202" />
+    <link rel="stylesheet" href="./styles/components/activity-session.css?v=20261202" />
+    <link rel="stylesheet" href="./styles/components/game-entry.css?v=20261202" />
+    <script src="./js/components/startup-recovery.js?v=20261202"></script>
     <title>辯論世界 DebateVision｜辯論教學・計時器與思辨遊戲</title>
     <meta name="description" content="辯論世界 DebateVision 提供免費辯論黑板、線上辯論計時器、辯論題目與思辨卡牌遊戲。從課堂討論、口語表達到辯論練習都可以直接使用。" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://debatevision.kerneldebate.com/website/" />
+    <meta name="application-name" content="辯論世界 DebateVision" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="canonical" href="https://debatevision.kerneldebate.com/" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="辯論世界 DebateVision｜辯論教學・計時器與思辨遊戲" />
+    <meta property="og:description" content="辯論世界 DebateVision 提供免費辯論黑板、線上辯論計時器、辯論題目與思辨卡牌遊戲。從課堂討論、口語表達到辯論練習都可以直接使用。" />
+    <meta property="og:url" content="https://debatevision.kerneldebate.com/" />
+    <meta property="og:image" content="https://debatevision.kerneldebate.com/assets/ui/logo/debatevision-logo-source.png" />
+    <meta property="og:image:alt" content="辯論世界 DebateVision 金色卡牌與思辨之眼標誌" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../assets/ui/logo/debatevision-icon.png" />
+    <link rel="apple-touch-icon" href="../assets/ui/logo/debatevision-touch.png" />
+    <script type="application/ld+json">
+{
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": "https://debatevision.kerneldebate.com/",
+        "name": "辯論世界 DebateVision",
+        "url": "https://debatevision.kerneldebate.com/",
+        "description": "辯論世界 DebateVision 提供免費辯論黑板、線上辯論計時器、辯論題目與思辨卡牌遊戲。從課堂討論、口語表達到辯論練習都可以直接使用。",
+        "inLanguage": "zh-Hant",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any"
+}
+    </script>
+    <link rel="stylesheet" href="./styles/tokens.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/draw-machine.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/main.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/brand.css?v=brand-home-20261208" />
+    <link rel="stylesheet" href="./styles/components/class-timer.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/history.css?v=history-contrast-20261202" />
+    <link rel="stylesheet" href="./styles/components/dictionary-presets.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/result-locks.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/desktop-result-grid.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/desktop-card-detail.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/deck-option-cards.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/secret-place.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/modes/debate-board.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/modes/card-dictionary.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/modes/debate-dual-stopwatch.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/mobile.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/mobile-modals.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/mobile-mode-images.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/mobile-survival-results.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/tabletop.css?v=preview-bleed-20261208" />
+    <link rel="stylesheet" href="./styles/components/activity-room.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=quality-20261202" />
+    <link rel="stylesheet" href="./styles/components/activity-navigation.css?v=entry-polish-20261208" />
   </head>
   <body>
-    <main>
-      <h1>辯論世界 DebateVision</h1>
-      <p>思辨教育活動抽卡工具，適合辯論課、口語表達、課堂討論與即興說服練習。</p>
-      <p><a href="./website/">前往辯論世界活動網站</a></p>
+    <main class="app-shell">
+      <header class="top-bar">
+        <a class="brand-lockup" href="./" aria-label="辯論世界首頁">
+          <img class="brand-logo" src="../assets/ui/logo/debatevision-logo.webp" alt="" width="72" height="72" />
+          <div class="brand-copy">
+            <div class="brand-identity">
+              <h1 id="app-title">辯論世界</h1>
+              <p class="eyebrow">DebateVision</p>
+            </div>
+            <div class="brand-meta">
+              <strong class="brand-purpose">辯論思維卡牌訓練網</strong>
+              <p class="tagline"><span>思想始於思考</span> Every Thought Begins with a Question.</p>
+            </div>
+          </div>
+        </a>
+        <details class="brand-activity-menu">
+          <summary aria-label="切換活動">☰ <span>切換活動</span></summary>
+          <nav id="tabletopGameLinks" aria-label="切換活動"></nav>
+        </details>
+        <nav class="mobile-bottom-nav" data-ui-surface="mobile" aria-label="手機版主選單">
+          <button type="button" data-mobile-nav="home" aria-label="首頁" title="首頁">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5z" />
+            </svg>
+            <span class="sr-only">首頁</span>
+          </button>
+          <button type="button" data-mobile-nav="menu" aria-label="活動列表" title="活動列表">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span class="sr-only">活動列表</span>
+          </button>
+          <button type="button" data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false" title="抽卡紀錄">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7v5l3.5 2" />
+            </svg>
+            <span class="sr-only">抽卡紀錄</span>
+          </button>
+          <button type="button" data-stopwatch-open aria-controls="debate-stopwatch" aria-expanded="false" aria-label="顯示雙方計時器" title="雙方計時器">◷</button>
+        </nav>
+        <button class="activity-menu-toggle" id="activityMenuToggle" data-ui-surface="mobile" type="button" aria-expanded="false" aria-controls="activityMenu">
+          <span aria-hidden="true">☰</span>
+          <span class="sr-only">開啟活動列表</span>
+        </button>
+      </header>
+
+      <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
+        <div class="activity-menu-panel" role="menu" aria-label="活動列表"></div>
+      </div>
+
+      <section class="mobile-home-screen" id="mobileHomeScreen" data-ui-surface="mobile" aria-label="手機版活動首頁">
+        <div class="mobile-home-grid" id="mobileHomeGrid"></div>
+        <a class="island-entry" href="./island.html">✦ 奇想島探險</a>
+      </section>
+
+      <section class="stage-panel tabletop" data-ui-surface="desktop" aria-labelledby="app-title">
+        <div class="tabletop-atlas">
+          <div class="tabletop-atlas-heading">
+            <span class="tabletop-kicker">MISSION ATLAS</span>
+            <h2 data-ui-text="desktop.tabletop.atlas">挑一張活動牌</h2>
+          </div>
+          <div class="scene-track" id="modeGrid" role="group" aria-label="選擇活動"></div>
+          <a class="island-entry" href="./island.html">✦ 奇想島探險</a>
+        </div>
+        <div class="scene-preview" id="scenePreview">
+          <div class="scene-emblem" id="sceneEmblem" aria-hidden="true">◆</div>
+          <span class="tabletop-coordinate" id="tabletopCoordinate" aria-hidden="true">01 / 08</span>
+          <div class="scene-badge" id="sceneBadge">生存 × 冒險</div>
+          <h2 id="sceneTitle">異境冒險</h2>
+          <p id="sceneDescription">抽出一個異境，再抽道具或職業，說明如何生存、合作或對抗。</p>
+          <a class="tabletop-start" id="tabletopStart" href="./play/item-survival/">
+            <span data-ui-text="desktop.tabletop.start">前往本局操作</span><span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="desktop-game">
+        <header class="tabletop-game-header" data-ui-surface="desktop">
+          <a class="tabletop-back" id="tabletopBack" href="./" aria-label="返回活動選單"><span class="activity-back-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 7-5 5 5 5M4 12h10"/><path d="M15 5h5v5h-5zM15 14h5v5h-5z"/></svg></span><span>活動選單</span></a>
+          <div class="activity-room-title">
+            <p id="activityRoomTrack" class="tabletop-kicker">生存 × 冒險</p>
+            <h2 id="tabletopGameTitle">異境冒險</h2>
+          </div>
+        </header>
+        <div class="activity-room-tools">
+        <details class="tabletop-guide" data-ui-surface="desktop">
+          <summary>
+            <span class="tabletop-guide-label">
+              <span class="tabletop-kicker">FIELD GUIDE / 01—03</span>
+              <strong data-ui-text="desktop.tabletop.guide">玩法指引</strong>
+            </span>
+          </summary>
+          <ol class="tabletop-steps" id="tabletopSteps" role="list"></ol>
+        </details>
+        </div>
+      <section class="card-dictionary-panel" id="tabletopDictionary" tabindex="-1" aria-label="卡片字典">
+        <div class="section-head">
+          <p class="eyebrow">Card Dictionary</p>
+          <h2 data-ui-text="mobile.dictionary.title">卡片字典</h2>
+        </div>
+        <p class="dictionary-intro" data-ui-text="mobile.dictionary.intro">
+          先勾選想使用的卡片類型，再從各卡池中直接挑選本場要用的卡，方便臨時設計自己的活動。
+        </p>
+        <div class="dictionary-strip" id="cardDictionary"></div>
+        <div class="dictionary-actions">
+          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
+          <button id="clearDictionaryDecks" type="button" data-ui-text="mobile.dictionary.clear">清空本場</button>
+        </div>
+        <div class="dictionary-result" id="dictionaryResult"></div>
+      </section>
+
+      <section class="debate-board-panel" id="debateBoardPanel" tabindex="-1" aria-label="辯論黑板" hidden></section>
+
+      <section class="control-band" id="tabletopSetup" tabindex="-1" aria-label="抽卡控制台">
+        <div class="mobile-mode-banner" id="mobileModeBanner" data-ui-surface="mobile" aria-hidden="true">
+          <div class="mobile-mode-banner-media" aria-hidden="true"></div>
+          <div class="mobile-mode-emblem" id="mobileModeEmblem">◆</div>
+          <div class="mobile-mode-copy">
+            <p id="mobileModeTrack">生存 × 冒險</p>
+            <h2 id="mobileModeTitle">異境冒險</h2>
+            <span id="mobileModeRule">抽出一個異境，再抽道具或職業，說明如何生存、合作或對抗。</span>
+          </div>
+        </div>
+
+        <nav class="adventure-choices" aria-label="異境冒險玩法">
+          <a class="adventure-choice adventure-choice-island" href="./island.html">
+            <strong>奇想島</strong><span>探索地圖，抽道具完成任務</span>
+          </a>
+          <a class="adventure-choice adventure-choice-survival" href="#adventure-survival">
+            <strong>求生版</strong><span>在異境中運用道具與職業</span>
+          </a>
+        </nav>
+        <span id="adventure-survival" class="adventure-survival-anchor"></span>
+        <div class="mobile-survival-dashboard" id="mobileSurvivalDashboard" data-ui-surface="mobile" aria-label="手機版活動設定"></div>
+
+        <div class="selector-row">
+          <h3 class="activity-room-settings" data-ui-surface="desktop">本局設定</h3>
+          <label class="field" id="primaryDeckField">
+            <span id="primaryDeckLabel">主要詞庫</span>
+            <select id="deckSelect"></select>
+          </label>
+
+          <label class="field" id="secondaryDeckField">
+            <span id="secondaryDeckLabel">環境詞庫</span>
+            <select id="secondaryDeckSelect"></select>
+          </label>
+
+          <label class="field">
+            <span data-ui-text="label.drawCount">抽取數量</span>
+            <input id="drawCount" type="number" min="1" max="6" value="1" />
+          </label>
+
+          <p class="control-note" id="controlNote">詞庫來自 CSV；改完後雙擊網站更新即可同步。</p>
+          <div class="fixed-pools" id="fixedPools"></div>
+        </div>
+
+        <div class="machine" aria-live="polite">
+          <div class="machine-actions" aria-label="抽卡操作">
+            <button class="primary-action" id="drawButton" type="button">抽出求生組合</button>
+            <button class="reset-action" id="quickResetActivePool" type="button">重置卡片</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="play-area" id="tabletopPlay" tabindex="-1" aria-label="活動卡牌與提示">
+        <div class="cards-zone">
+          <div class="section-head">
+            <p class="eyebrow" data-ui-text="section.drawn.eyebrow">Drawn Cards</p>
+            <h2 data-ui-text="section.drawn.title">本輪卡牌</h2>
+          </div>
+          <div class="mobile-result-actions" id="mobileResultActions" data-ui-surface="mobile"></div>
+          <div class="round-result">
+            <div class="reel" id="reel" aria-live="polite"></div>
+            <div class="card-grid" id="cardGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-panel" aria-label="抽卡記憶">
+        <div class="section-head">
+          <p class="eyebrow" data-ui-text="mobile.history.eyebrow">Memory Log</p>
+          <h2>活動紀錄</h2>
+        </div>
+        <div class="draw-history" id="drawHistory"></div>
+      </section>
+
+      <details class="library-band" aria-label="本局抽選池">
+        <summary class="tabletop-pool-summary">
+          <span class="eyebrow" data-ui-text="section.library.eyebrow">Lexicon</span>
+          <strong data-ui-text="section.library.title">本局抽選池</strong>
+        </summary>
+        <div class="tabletop-pool-body">
+          <div class="library-tools" id="libraryTools"></div>
+          <div class="pool-actions">
+            <button id="selectAllCards" type="button" data-ui-text="button.pool.selectAll">全選目前牌組</button>
+            <button id="clearCards" type="button" data-ui-text="button.pool.clear">取消目前牌組</button>
+            <button id="resetActivePool" type="button" data-ui-text="button.pool.reset">重置本玩法</button>
+          </div>
+          <div class="token-cloud" id="tokenCloud"></div>
+        </div>
+      </details>
+      </div>
+
+      <div class="mobile-card-modal" id="mobileCardModal" data-ui-surface="mobile" hidden>
+        <div class="mobile-card-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mobileCardModalTitle">
+          <div class="mobile-card-modal-head">
+            <div>
+              <p class="eyebrow">Deck Editor</p>
+              <h2 id="mobileCardModalTitle">編輯卡池</h2>
+            </div>
+            <button type="button" data-mobile-card-modal-close data-ui-text="mobile.common.close">關閉</button>
+          </div>
+          <div class="mobile-card-modal-actions">
+            <button type="button" data-mobile-deck-action="select" data-ui-text="mobile.common.selectAll">全選</button>
+            <button type="button" data-mobile-deck-action="clear" data-ui-text="mobile.common.clear">取消</button>
+            <button type="button" data-mobile-deck-action="reset" data-ui-text="mobile.common.reset">返回預設</button>
+          </div>
+        <div class="mobile-card-modal-list" id="mobileCardModalList"></div>
+      </div>
+    </div>
+
+    <div class="mobile-art-modal" id="mobileArtModal" data-ui-surface="mobile" hidden>
+      <div class="mobile-art-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mobileArtModalTitle">
+        <button type="button" data-mobile-art-close>關閉</button>
+        <h2 id="mobileArtModalTitle">卡牌圖片</h2>
+        <div class="mobile-art-preview" id="mobileArtPreview" tabindex="0"></div>
+      </div>
+    </div>
+
+    <div class="desktop-card-detail" id="desktopCardDetail" hidden>
+      <div class="desktop-card-detail-panel" role="dialog" aria-modal="true" aria-label="卡片詳細內容">
+        <button class="desktop-card-detail-close" type="button" data-desktop-card-detail-close>關閉</button>
+        <div class="desktop-card-detail-content" id="desktopCardDetailContent"></div>
+      </div>
+    </div>
     </main>
+
+    <script src="../data/generated/decks.js?v=59e93c8e7e"></script>
+    <script src="../data/generated/modes.js?v=59e93c8e7e"></script>
+    <script src="../data/generated/image-layouts.js?v=59e93c8e7e"></script>
+    <script src="../data/generated/ui-texts.js?v=59e93c8e7e"></script>
+    <script src="./js/icons.js?v=quality-20261202"></script>
+    <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
+    <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
+    <script src="./js/modes/importance-duel.js?v=quality-20261202"></script>
+    <script src="./js/modes/sales-command.js?v=quality-20261202"></script>
+    <script src="./js/modes/metaphor-compass.js?v=quality-20261202"></script>
+    <script src="./js/modes/secret-place.js?v=quality-20261202"></script>
+    <script src="./js/modes/reality-summon.js?v=quality-20261202"></script>
+    <script src="./js/core/state.js?v=quality-20261202"></script>
+    <script src="./js/core/ui-text.js?v=quality-20261202"></script>
+    <script src="./js/core/card-hooks.js?v=quality-20261202"></script>
+    <script src="./js/core/decks.js?v=quality-20261202"></script>
+    <script src="./js/services/history-import.js?v=expedition-result"></script>
+    <script src="./js/services/history-service.js?v=20261202"></script>
+    <script src="./js/services/history-replay.js?v=expedition-result"></script>
+    <script src="./js/services/round-writer.js?v=quality-20261202"></script>
+    <script src="./js/services/timer-service.js?v=quality-20261202"></script>
+    <script src="./js/services/image-service.js?v=quality-20261202"></script>
+    <script src="./js/services/survival-result-service.js?v=quality-20261202"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=quality-20261202"></script>
+    <script src="./js/mobile-render.js?v=quality-20261202"></script>
+    <script src="./js/components/class-timer.js?v=quality-20261202"></script>
+    <script src="./js/components/deck-option-cards.js?v=first-load-20261205"></script>
+    <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
+    <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
+    <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
+    <script src="./js/components/history.js?v=expedition-result"></script>
+    <script src="./js/components/image-editor.js?v=quality-20261202"></script>
+    <script src="./js/components/cards.js?v=quality-20261202"></script>
+    <script src="./js/components/desktop-card-detail.js?v=quality-20261202"></script>
+    <script src="./js/components/card-dictionary.js?v=dictionary-selection-20261202"></script>
+    <script src="./js/components/reel-view.js?v=quality-20261202"></script>
+    <script src="./js/components/mobile-modals.js?v=quality-20261202"></script>
+    <script src="./js/components/mobile-dashboard.js?v=quality-20261202"></script>
+    <script src="./js/components/mobile-mode-images.js?v=quality-20261202"></script>
+    <script src="./js/components/mode-shell.js?v=quality-20261202"></script>
+    <script src="./js/components/results.js?v=quality-20261202"></script>
+    <script src="./js/components/secret-place-view.js?v=quality-20261202"></script>
+    <script src="./js/components/secret-place.js?v=inference-focus-20261202"></script>
+    <script src="./js/components/survival-battle-view.js?v=quality-20261202"></script>
+    <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
+    <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
+    <script src="./js/standalone/debate-board.js?v=board-clock-resume-20261202"></script>
+    <script src="./js/app.js?v=dictionary-selection-20261202"></script>
+    <script src="./js/mobile-app.js?v=quality-20261202"></script>
   </body>
 </html>

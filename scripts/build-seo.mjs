@@ -29,6 +29,7 @@ const discussionTables = {
   "importance-duel": "duel-table"
 };
 const siteRoot = "https://debatevision.kerneldebate.com";
+const homeUrl = `${siteRoot}/`;
 const appUrl = `${siteRoot}/website/`;
 
 const headers = {
@@ -92,18 +93,17 @@ function replaceRequired(source, pattern, replacement, label) {
   return source.replace(pattern, replacement);
 }
 
-function updateHomepage(source, seo, full = true) {
+function updateHomepage(source, seo) {
   let html = replaceRequired(source, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(seo.title)}</title>`, "title");
   html = replaceRequired(html, /<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${escapeHtml(seo.description)}" />`, "description");
-  html = replaceRequired(html, /<link\s+rel="canonical"[^>]*\/>/, `<link rel="canonical" href="${appUrl}" />`, "canonical");
-  if (!full) return html;
-  html = replaceRequired(html, /<meta\s+property="og:url"[^>]*\/>/, `<meta property="og:url" content="${appUrl}" />`, "og:url");
+  html = replaceRequired(html, /<link\s+rel="canonical"[^>]*\/>/, `<link rel="canonical" href="${homeUrl}" />`, "canonical");
+  html = replaceRequired(html, /<meta\s+property="og:url"[^>]*\/>/, `<meta property="og:url" content="${homeUrl}" />`, "og:url");
   html = replaceRequired(html, /<meta\s+property="og:title"[^>]*\/>/, `<meta property="og:title" content="${escapeHtml(seo.title)}" />`, "og:title");
   html = replaceRequired(html, /<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${escapeHtml(seo.description)}" />`, "og:description");
   html = replaceRequired(html, /<meta\s+property="og:image"[^>]*\/>/, `<meta property="og:image" content="${escapeHtml(absoluteImage(seo.image))}" />`, "og:image");
   const structured = {
     "@context": "https://schema.org", "@type": "WebApplication",
-    name: "辯論世界 DebateVision", url: appUrl, description: seo.description,
+    "@id": homeUrl, name: "辯論世界 DebateVision", url: homeUrl, description: seo.description,
     inLanguage: "zh-Hant", applicationCategory: "EducationalApplication", operatingSystem: "Any"
   };
   html = replaceRequired(html, /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${JSON.stringify(structured, null, 8)}\n    </script>`, "結構化資料");
@@ -121,7 +121,7 @@ function modePage(mode, seo, allPages) {
     "@context": "https://schema.org", "@type": "LearningResource",
     name: seo.h1, description: seo.description, url: canonical, image: absoluteImage(image),
     inLanguage: "zh-Hant", educationalUse: "課堂活動", isAccessibleForFree: true,
-    isPartOf: { "@type": "WebSite", name: "辯論世界 DebateVision", url: appUrl }
+    isPartOf: { "@type": "WebSite", name: "辯論世界 DebateVision", url: homeUrl }
   };
   return `<!doctype html>
 <html lang="zh-Hant">
@@ -297,8 +297,8 @@ function playPage(template, mode, seo) {
   let html = updateHomepage(template, { ...seo, image: mode.image });
   html = html.replace(/(<meta charset="utf-8" \/>)/, '$1\n    <base href="../../" />');
   html = html.replace('content="index, follow"', 'content="noindex, follow"');
-  html = html.replace(`rel="canonical" href="${appUrl}"`, `rel="canonical" href="${canonical}"`);
-  html = html.replace(`property="og:url" content="${appUrl}"`, `property="og:url" content="${appUrl}play/${id}/"`);
+  html = html.replace(`rel="canonical" href="${homeUrl}"`, `rel="canonical" href="${canonical}"`);
+  html = html.replace(`property="og:url" content="${homeUrl}"`, `property="og:url" content="${appUrl}play/${id}/"`);
   html = html.replace(/\s*<meta property="og:image:alt"[^>]*\/>/, "");
   html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
   html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />\n  </head>');
@@ -374,7 +374,7 @@ function playPage(template, mode, seo) {
 
 function sitemap(homepage, pages) {
   const urls = [
-    { loc: appUrl, priority: "1.0", lastModified: homepage.lastModified },
+    { loc: homeUrl, priority: "1.0", lastModified: homepage.lastModified },
     ...pages.filter((page) => page.index === "是").map((page) => ({
       loc: `${appUrl}activities/${page.slug}/`,
       priority: "0.8",
@@ -431,7 +431,8 @@ for (const mode of modes) {
   compareOrWrite(path.join(playDir, mode.id, "index.html"), playPage(template, mode, page), stale);
 }
 compareOrWrite(websiteIndexPath, template, stale);
-compareOrWrite(rootIndexPath, updateHomepage(fs.readFileSync(rootIndexPath, "utf8"), homepage, false), stale);
+const rootHomepage = replaceRequired(template, /(<meta charset="utf-8" \/>)/, '$1\n    <base href="./website/" />', "根首頁資源路徑");
+compareOrWrite(rootIndexPath, rootHomepage, stale);
 const sitemapContent = sitemap(homepage, pages);
 compareOrWrite(sitemapPath, sitemapContent, stale);
 compareOrWrite(websiteSitemapPath, sitemapContent, stale);

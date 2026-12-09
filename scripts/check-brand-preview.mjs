@@ -13,6 +13,11 @@ export async function checkBrandPreview({cdp,evaluate,waitFor,origin}) {
   await cdp.call("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   for(const width of [390,561,768,1592]) {
     await cdp.call("Emulation.setDeviceMetricsOverride", {width,height:900,deviceScaleFactor:1,mobile:width<=560});
+    await go("/");
+    assert.equal(await evaluate("location.pathname"), "/", "根首頁應直接顯示活動選單");
+    assert.equal(await evaluate('document.querySelectorAll(innerWidth<=560 ? "#mobileHomeGrid > *" : "#modeGrid > *").length'), 8);
+    assert.equal(await evaluate('document.querySelector("#tabletopStart").pathname'), "/website/play/item-survival/");
+    assert.ok(await evaluate('document.querySelector(".brand-logo").naturalWidth > 0'), "根首頁 Logo 未載入");
     await go("/website/play/reality-summon/");
     const point=await evaluate(`(() => {
       const link=document.querySelector("a.brand-lockup"),box=link.getBoundingClientRect();

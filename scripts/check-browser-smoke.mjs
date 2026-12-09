@@ -63,7 +63,7 @@ async function findChrome() {
 function serve() {
   return createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, `http://127.0.0.1:${port}`).pathname);
-    const target = normalize(join(root, pathname === "/" ? "website/index.html" : pathname));
+    const target = normalize(join(root, pathname));
     if (!target.startsWith(root)) { response.writeHead(403).end(); return; }
     try {
       const info = await stat(target);
