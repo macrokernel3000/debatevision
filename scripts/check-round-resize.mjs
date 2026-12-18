@@ -17,14 +17,14 @@ export async function checkRoundResize({ navigate, resize, evaluate, waitFor }) 
     await waitFor(() => evaluate('!document.querySelector("#drawButton").disabled && Boolean(document.querySelector("#cardGrid .battle-card"))'));
     await waitFor(async () => (await history()).some((id) => !previous.includes(id)));
     await evaluate(`(() => {
-      const choose = document.querySelector('.expedition-kit-choice, .duel-standards button, .discussion-play .discussion-choices button');
+      const choose = document.querySelector('.duel-standards button, .discussion-play .discussion-choices button');
       choose?.click();
-      document.querySelector('[data-expedition-next], [data-duel-next], [data-metaphor-next], [data-sales-next]')?.click();
+      document.querySelector('[data-duel-next], [data-metaphor-next], [data-sales-next]')?.click();
       document.querySelector('#cardGrid [data-generic-result-lock]:not(:disabled), #cardGrid [data-mobile-result-lock]:not(:disabled)')?.click();
     })()`);
     const before = await snapshot();
     const state = JSON.parse(before);
-    if (!state.cards.length || state.phase !== "1" || !state.locks.some(([, pressed]) => pressed === "true")) problems.push(`${mode}: test could not observe cards, phase 1 and a locked card`);
+    if (!state.cards.length || (mode !== "item-survival" && state.phase !== "1") || !state.locks.some(([, pressed]) => pressed === "true")) problems.push(`${mode}: test could not observe cards, phase 1 and a locked card`);
     for (const [width, height] of [[561, 780], [844, 390], [320, 568]]) {
       await resize(width, height);
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');

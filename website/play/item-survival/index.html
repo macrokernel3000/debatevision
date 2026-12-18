@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=pool-actions-20261209" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=activity-tables" />
-    <link rel="stylesheet" data-activity-template="item-survival" href="./styles/modes/expedition-room.css?v=pool-actions-20261209" />
+    <link rel="stylesheet" data-activity-template="item-survival" href="./styles/modes/expedition-room.css?v=direct-start-20261218" />
     <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/activity-flow.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/game-shell.css?v=quality-20261202" />
@@ -126,11 +126,11 @@
         <dl class="play-room-practice play-room-session">
           <div><dt>人數與分工</dt><dd>2–6 人輪流提案，1 人操作抽卡；全班可分組共看。</dd></div>
           <div><dt>建議時間</dt><dd>建議每輪 3–5 分鐘，每人先說 30 秒。</dd></div>
-          <div><dt>這輪怎樣完成</dt><dd>每人提出一個行動，回應一個破綻，再選出最可行的方案；冒險版選一隊出發。</dd></div>
+          <div><dt>這輪怎樣完成</dt><dd>抽完即可使用全部卡牌；想換題時再重抽，也可鎖住要保留的內容。</dd></div>
         </dl>
         <p class="play-room-question"><strong>開場提問</strong><span>這個異境最先會讓你遇到什麼困難？你會怎麼用抽到的資源？</span></p>
         <dl class="play-room-practice">
-          <div><dt>先玩一輪</dt><dd>用求生版抽一個異境和一件道具。先指出一項危險，再描述能立刻做的一個動作。第一次玩也可以先進奇想島，從有住民和故事的地點開始。</dd></div>
+          <div><dt>先玩一輪</dt><dd>選職業、工具與張數，按「開始求生」抽出異境與本局卡牌，即可直接討論。</dd></div>
           <div><dt>再加一個挑戰</dt><dd>改用冒險版，讓兩組面對同一異境。互相說明自己的資源最適合哪一段路，並回應對方指出的一個破綻。</dd></div>
           <div><dt>聽聽理由</dt><dd>理由有連到異境的限制嗎？例如在沙漠，白天避熱和晚上保暖是兩件不同的事。</dd></div>
         </dl>
@@ -210,7 +210,7 @@
     <div class="scene-count-control"><strong data-scene-count-label>隨身裝備</strong><div><button type="button" data-scene-count-step="-1" aria-label="減少數量">−</button><output data-scene-count></output><button type="button" data-scene-count-step="1" aria-label="增加數量">＋</button></div></div>
     <div class="scene-launch-controls">
       <div class="scene-choices" role="group" aria-label="玩法版本"><button type="button" data-scene-variant="survival" aria-pressed="false"><span aria-hidden="true">⌖</span>求生</button><button type="button" data-scene-variant="battle" aria-pressed="false"><span aria-hidden="true">⚑</span>組隊探險</button></div>
-      <button type="button" class="scene-primary" data-scene-draw>出發抽牌<span aria-hidden="true"> →</span></button>
+      <button type="button" class="scene-primary" data-scene-draw>開始求生<span aria-hidden="true"> →</span></button>
     </div>
   </section>
 
@@ -388,8 +388,8 @@
     <script src="./js/standalone/debate-board.js?v=board-clock-resume-20261202"></script>
     <script src="./js/app.js?v=dictionary-selection-20261202"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
-    <script src="./js/standalone/expedition-table.js?v=expedition-result"></script>
+    <script src="./js/standalone/expedition-table.js?v=direct-start-20261218"></script>
     <script src="./js/standalone/discussion-room.js?v=discussion-resume-20261202"></script>
-    <script src="./js/standalone/illustrated-entry.js?v=pool-actions-20261209"></script>
+    <script src="./js/standalone/illustrated-entry.js?v=direct-start-20261218"></script>
   </body>
 </html>

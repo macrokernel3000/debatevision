@@ -14,15 +14,8 @@ export async function checkPlayJourney(mode) {
   const history = () => JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")[mode]?.length || 0;
   const before = history();
   if (mode === "item-survival") {
-    // Return a resumed discussion to resource selection before running the turn.
-    while (Number(q(".discussion-desk").dataset.expeditionPhase) > 0) click("[data-expedition-back]");
-    click(".expedition-kit-choice");
-    for (let phase = 1; phase <= 4; phase++) {
-      click("[data-expedition-next]");
-      expect(q(".discussion-desk").dataset.expeditionPhase === String(phase), "expedition skipped a phase");
-    }
-    if (!q(".expedition-teams").hidden) click(".expedition-teams button");
-    expect(!q(".expedition-outcome").hidden, "expedition did not show departure");
+    expect(Boolean(q(".expedition-field .battle-card")), "expedition cards missing");
+    expect(!q(".expedition-progress, .expedition-kit-choice, [data-expedition-next]"), "expedition still requires staged steps");
   }
   if (mode === "importance-duel") {
     expect(q(".duel-judging-bench h3").textContent === "考慮面向", "duel aspect heading is incorrect");

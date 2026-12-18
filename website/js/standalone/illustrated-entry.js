@@ -3,6 +3,21 @@
   const launch = document.querySelector(".illustrated-launch");
   if (!launch || !api) return;
   const mode = document.body.dataset.playMode;
+  if (mode === "item-survival") {
+    const decks = document.createElement("div");
+    decks.className = "scene-survival-decks";
+    decks.setAttribute("role", "group");
+    decks.setAttribute("aria-label", "選擇職業與工具");
+    decks.innerHTML = '<button type="button" data-scene-survival-deck="roles">職業</button><button type="button" data-scene-survival-deck="items">工具</button>';
+    launch.querySelector("[data-scene-draw]").before(decks);
+    decks.addEventListener("click", event => {
+      const choice = event.target.closest("[data-scene-survival-deck]");
+      if (!choice) return;
+      const key = choice.dataset.sceneSurvivalDeck;
+      document.querySelector(api.isMobileAppView() ? `[data-mobile-deck-toggle="${key}"]` : `[data-primary-variant="${key}"]`)?.click();
+      sync();
+    });
+  }
   const kind = { "item-survival": "survival", "sales-command": "sales", "metaphor-compass": "metaphor" }[mode];
   const draw = launch.querySelector("[data-scene-draw]");
   const settings = document.querySelector("[data-scene-settings]");
@@ -22,6 +37,7 @@
       api.renderAll();
     }
     const variant = kind && api[`${kind}Variant`];
+    if (mode === "item-survival") draw.firstChild.textContent = variant === "battle" ? "開始探險" : "開始求生";
     for (const choice of launch.querySelectorAll("[data-scene-variant]")) {
       choice.setAttribute("aria-pressed", String(choice.dataset.sceneVariant === variant));
     }
@@ -31,6 +47,11 @@
     draw.setAttribute("aria-busy", String(busy));
     for (const choice of launch.querySelectorAll("[data-scene-variant], [data-scene-deck]")) choice.disabled = busy;
     launch.dataset.drawing = String(busy);
+    for (const button of launch.querySelectorAll("[data-scene-survival-deck]")) {
+      button.closest(".scene-survival-decks").hidden = api.survivalVariant !== "survival";
+      button.disabled = busy;
+      button.setAttribute("aria-pressed", String(api.survivalDeckSelection.has(button.dataset.sceneSurvivalDeck)));
+    }
     if (busy && dialog?.open) dialog.close();
     const count = mode === "item-survival" && api.survivalVariant === "battle" ? api.survivalGroupCount : Number(api.drawCount.value);
     const maximum = mode === "sales-command" ? 4 : mode === "item-survival" && api.survivalVariant === "battle" ? 8 : 6;

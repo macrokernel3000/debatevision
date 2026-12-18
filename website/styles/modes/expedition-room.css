@@ -1,4 +1,10 @@
 /* A drawn environment is the map. Its original card and lock stay interactive. */
+.scene-survival-decks { display: flex; justify-content: center; gap: 12px; }
+.scene-survival-decks[hidden] { display: none; }
+.scene-survival-decks button { min-width: 104px; min-height: 46px; padding: 8px 22px; border: 2px solid #c1ba94; border-radius: 10px; background: #1c382d; color: #fff1cc; font: inherit; font-weight: 850; cursor: pointer; }
+.scene-survival-decks button[aria-pressed="true"] { border-color: #ffe1a0; background: #efd29a; color: #24372b; box-shadow: inset 0 -3px 0 #b58a4d; }
+.scene-survival-decks button:focus-visible { outline: 3px solid #fff5c3; outline-offset: 3px; }
+#cardGrid .expedition-direct .battle-card { cursor: default; }
 body[data-play-mode="item-survival"] {
   --field-brass: #e7c37e;
   --field-ink: #142b24;

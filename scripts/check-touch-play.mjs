@@ -39,13 +39,17 @@ export async function checkTouchPlay({ cdp, evaluate, waitFor, origin }) {
               await tap('[data-sales-screen-link="setup"]');
             }
             await tap("[data-scene-draw]");
+            if (mode === "item-survival") {
+              await waitFor(() => state('Boolean(document.querySelector(".expedition-field .battle-card")) && !document.querySelector("#drawButton").disabled'));
+              assert.ok(await state('!document.querySelector("[data-expedition-next], .expedition-progress")'));
+            } else {
             const selector = {"item-survival":"[data-expedition-next]", "sales-command":"[data-sales-next]", "metaphor-compass":"[data-metaphor-next]", "importance-duel":"[data-duel-next]"}[mode];
             await waitFor(() => state(`Boolean(document.querySelector(${JSON.stringify(selector)}))`));
-            if (mode === "item-survival") await tap(".expedition-kit-choice:not(:disabled)");
             await tap(selector);
             const phase = mode === "sales-command" ? "salesPhase" : mode === "item-survival" ? "expeditionPhase" : mode === "importance-duel" ? "duelPhase" : "metaphorPhase";
             const desk = mode === "sales-command" ? ".sales-desk" : ".discussion-desk";
             assert.equal(await state(`document.querySelector(${JSON.stringify(desk)}).dataset.${phase}`), "1");
+            }
           } else if (mode === "where-am-i") {
             await tap(".play-room-start");
             await tap(".secret-place-option:nth-child(2)");
