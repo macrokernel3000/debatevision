@@ -1,0 +1,32 @@
+{
+  "deckId": "roles",
+  "image": "role-tools-atlas-v1.webp",
+  "columns": 6,
+  "rows": 4,
+  "artDirection": "AI-generated profession tool still lifes; no people; parchment, brass, amber and teal. Last cell unused.",
+  "cards": [
+    "採集者",
+    "渡船手",
+    "保全人員",
+    "活動策劃員",
+    "船長",
+    "服務員",
+    "維修技師",
+    "觀察員",
+    "遊戲設計師",
+    "玩家",
+    "園丁",
+    "布展員",
+    "站務員",
+    "列車司機",
+    "信差",
+    "麵包師",
+    "表演者",
+    "裁判",
+    "店主",
+    "郵務員",
+    "樂手",
+    "觀眾",
+    "攤販"
+  ]
+}

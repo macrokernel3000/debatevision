@@ -1,4 +1,5 @@
 {
+  "deckId": "locations",
   "image": "locations-atlas-v1.webp",
   "columns": 6,
   "rows": 5,

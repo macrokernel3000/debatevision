@@ -65,8 +65,30 @@ export async function checkDictionaryDraw({ cdp, evaluate, waitFor, origin }) {
     console.log("字典抽牌 " + width + "px通過：Space切卡池後焦點、保留手選、不重複、抽完停用、移除可抽回、跨池保留與正式存場。");
   }
   for (const width of [390, 1280]) await checkIdentityAndDraft({ cdp, evaluate, waitFor, origin, width });
+  await checkIllustratedCards({ cdp, evaluate, waitFor, origin });
   await checkLateSave({ cdp, evaluate, waitFor, origin });
   return [];
+}
+
+async function checkIllustratedCards({ cdp, evaluate, waitFor, origin }) {
+  const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
+  for (const width of [390, 768, 1280]) {
+    await cdp.call("Emulation.setDeviceMetricsOverride", {width, height:844, deviceScaleFactor:1, mobile:width <= 560});
+    await cdp.call("Page.navigate", {url:origin + "/website/play/card-dictionary/?art-size=" + width});
+    await waitFor(() => evaluate('document.readyState === "complete" && Boolean(document.querySelector("[data-dictionary-deck=roles]"))'));
+    await click('[data-dictionary-deck="roles"]');
+    await click('[data-dictionary-card-key$="::醫生"]');
+    await click('[data-dictionary-card-key$="::渡船手"]');
+    await click("[data-dictionary-journey-next]");
+    await waitFor(() => evaluate('document.body.dataset.dictionaryStage === "table" && document.querySelectorAll("#dictionaryResult .card-illustration").length === 2'));
+    await evaluate('document.querySelector("#dictionaryResult").scrollIntoView({block:"start",behavior:"instant"})');
+    await waitFor(() => evaluate('[...document.querySelectorAll("#dictionaryResult .card-illustration")].every(node=>node.classList.contains("is-art-ready"))'));
+    const art = await evaluate('[...document.querySelectorAll("#dictionaryResult .card-illustration")].map(node=>({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height,url:getComputedStyle(node).backgroundImage}))');
+    assert.ok(art.every(cell => cell.width >= 120 && cell.height >= 120), "字典插畫不可縮成 22px 圖示");
+    assert.equal(new Set(art.map(cell => cell.url)).size, 2, "兩組職業圖集都必須正常顯示");
+    assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'), false);
+    console.log(`字典插畫 ${width}px 通過：醫生／渡船手兩圖集解碼、卡圖尺寸與無橫向溢出。`);
+  }
 }
 
 async function checkLateSave({ cdp, evaluate, waitFor, origin }) {
