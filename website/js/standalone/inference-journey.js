@@ -217,6 +217,13 @@
     else delete journey.dataset.caseRound;
     const candidates = [...grid.querySelectorAll(".secret-place-option")];
     const selected = candidates[Number(grid.querySelector("#secretAnswerIndex")?.value) - 1];
+    for (const candidate of candidates) {
+      const hostChoice = stage === "keeper" && candidate === selected;
+      candidate.classList.toggle("is-host-choice", hostChoice);
+      if (stage === "keeper") candidate.setAttribute("aria-pressed", String(hostChoice));
+      else if (marking) candidate.setAttribute("aria-pressed", String(candidate.classList.contains("is-wrong")));
+      else candidate.removeAttribute("aria-pressed");
+    }
     updateQuestions(selected, marking);
     checkpoint();
     const save = journey.querySelector("[data-case-save]");

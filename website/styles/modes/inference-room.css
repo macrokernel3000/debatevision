@@ -60,6 +60,10 @@ body[data-inference-stage] .secret-place-option:hover { z-index:1; transform:tra
 body[data-inference-stage] .secret-place-option.is-wrong { opacity:.48; filter:sepia(.6); transform:rotate(2deg); }
 body[data-inference-stage] .secret-place-option.is-wrong::after { position:absolute; inset:0; content:""; pointer-events:none; background:linear-gradient(135deg,transparent 48%,#9d3e3f99 49% 51%,transparent 52%); }
 body[data-inference-stage] .secret-place-option.is-correct { outline:4px solid #f8d37a; outline-offset:3px; box-shadow:0 0 25px #e8bc61a6; }
+body[data-inference-stage="keeper"] .secret-place-option.is-host-choice { outline:3px solid #ffdb8a; outline-offset:2px; box-shadow:0 0 0 6px #c89c464d,3px 8px 16px #261e1466; }
+body[data-inference-stage="keeper"] .secret-place-option.is-host-choice .secret-place-number { background:#1e514b; color:#fff4cd; border-color:#173f39; }
+body[data-inference-stage="clues"] [data-case-mode="guess"] .secret-place-options { border-color:#bc9656; box-shadow:inset 0 0 30px #c8a14b33,0 0 0 2px #efcc79; }
+body[data-inference-stage="clues"] [data-case-mode="exclude"] .secret-place-options { border-color:#51746b; }
 body[data-inference-stage="keeper"] :is(.secret-candidate-tools,[data-reveal-secret]),
 body[data-inference-stage="clues"] :is(.secret-teacher-panel,[data-reveal-secret],.secret-banner) { display:none; }
 body[data-inference-stage="clues"] .secret-board { grid-template-columns:minmax(0,1fr); }

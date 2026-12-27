@@ -375,7 +375,8 @@ function playPage(template, mode, seo) {
   html = html.replace(/\s*<p class="dictionary-intro"[^>]*>[\s\S]*?<\/p>/, "");
   html = html.replace(/\s*<span class="eyebrow"[^>]*>[\s\S]*?<\/span>/g, "");
   html = html.replace(/(js\/components\/(?:history|secret-place-view|card-dictionary|mobile-variant-controls)\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
-  html = html.replace(/(js\/standalone\/(?:summon-table|metaphor-table|inference-journey|duel-table|debate-board)\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
+  html = html.replace(/(js\/standalone\/(?:summon-table|metaphor-table|inference-journey|duel-table|debate-board)\.js)\?v=[^"\s]+/g, "$1?v=visual-goal-20261228");
+  html = html.replace(/(styles\/modes\/inference-room\.css)\?v=[^"\s]+/g, "$1?v=visual-goal-20261228");
   html = html.replace(/(js\/mobile-render\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }

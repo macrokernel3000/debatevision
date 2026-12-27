@@ -1,6 +1,9 @@
 (() => {
   function create(options) {
     function tokenIconMarkup(card) {
+      if (["locations", "concepts", "needs"].includes(card.deckId)) {
+        return `<span class="token-symbol card-illustration" data-card-art="${encodeURIComponent(card.deckId + ":" + card.name)}" aria-hidden="true">${options.iconFor(card)}</span>`;
+      }
       if (card.tokenIcon) {
         return `<span class="token-symbol" aria-hidden="true">${card.tokenIcon}</span>`;
       }
@@ -32,7 +35,7 @@
         ? `style="${layoutStyle}" data-edit-group="${target.group}" data-edit-id="${target.id}" data-edit-name="${target.name}" data-card-key="${target.cardKey}"`
         : `style="${layoutStyle}"`;
       const image = options.imageService.imageForCard(card);
-      const imageMarkup = image
+      const imageMarkup = ["locations", "concepts", "needs"].includes(card.deckId) ? tokenIconMarkup(card) : image
         ? `<img src="${image}" alt="${card.name} 卡圖" ${options.imageService.managedAttributes(image, options.imageService.fallbackForCard(card))} ${imageEditAttributes} />`
         : `<span>${options.iconFor(card)}</span>`;
       const rarity = card.rarity || "C";

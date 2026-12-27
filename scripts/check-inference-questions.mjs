@@ -54,8 +54,15 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     await click(".play-room-start");
     const historyBefore = await evaluate('localStorage.getItem("debatevision-draw-history")');
     await click(candidate(2));
+    assert.equal(await evaluate('document.querySelectorAll(".is-host-choice").length'), 1, "主持人所選卡應有即時視覺回饋");
+    assert.equal(await evaluate('document.querySelector(".is-host-choice").getAttribute("aria-pressed")'), "true");
     await click("[data-inference-next]");
     assert.equal(await phase(), "clues");
+    assert.equal(await evaluate('document.querySelectorAll(".is-host-choice").length'), 0, "封存後不得留下秘密答案的視覺標記");
+    await click('[data-inference-stage="keeper"]');
+    await click("[data-inference-next]");
+    assert.equal(await phase(), "clues");
+    assert.equal(await evaluate('document.querySelectorAll(".secret-place-option[aria-pressed=true]").length'), 0, "回封存頁再調查，不得透過無障礙屬性洩漏秘密答案");
     assert.ok(await evaluate('document.querySelector("#secretAnswerIndex").type === "password" && !document.querySelector(".secret-teacher-panel").checkVisibility() && !document.querySelector(".is-correct")'));
     assert.equal(await evaluate('document.querySelectorAll(".case-clue-marks li").length'), 5);
     if (mobile) {
