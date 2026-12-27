@@ -64,7 +64,6 @@
           <div class="brand-copy">
             <div class="brand-identity">
               <p id="app-title" class="play-room-brand-name">辯論世界</p>
-              <p class="eyebrow">DebateVision</p>
             </div>
             <div class="brand-meta">
               <strong class="brand-purpose">辯論思維卡牌訓練網</strong>
@@ -122,7 +121,7 @@
         <button type="button" data-sales-screen-link="round">結果與紀錄</button>
       </nav>
       <div class="play-room-guide"><details>
-        <summary>玩法指引與難度</summary>
+        <summary>玩法</summary>
         <dl class="play-room-practice play-room-session">
           <div><dt>人數與分工</dt><dd>2 人分別當推銷者與顧客，共用同一畫面；其他人可旁聽追問。</dd></div>
           <div><dt>建議時間</dt><dd>建議每輪 3 分鐘，交換角色後再玩一輪。</dd></div>
@@ -188,12 +187,8 @@
         </div>
       <section class="card-dictionary-panel" id="tabletopDictionary" tabindex="-1" aria-label="卡片字典">
         <div class="section-head">
-          <p class="eyebrow">Card Dictionary</p>
           <h2 data-ui-text="mobile.dictionary.title">卡片字典</h2>
         </div>
-        <p class="dictionary-intro" data-ui-text="mobile.dictionary.intro">
-          先勾選想使用的卡片類型，再從各卡池中直接挑選本場要用的卡，方便臨時設計自己的活動。
-        </p>
         <div class="dictionary-strip" id="cardDictionary"></div>
         <div class="dictionary-actions">
           <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
@@ -269,7 +264,6 @@
       <section class="play-area" id="tabletopPlay" tabindex="-1" aria-label="活動卡牌與提示">
         <div class="cards-zone">
           <div class="section-head">
-            <p class="eyebrow" data-ui-text="section.drawn.eyebrow">Drawn Cards</p>
             <h2 data-ui-text="section.drawn.title">本輪卡牌</h2>
           </div>
           <section class="sales-desk" aria-label="本輪推銷" hidden>
@@ -316,16 +310,13 @@
       <section class="history-panel room-inline-history" id="activity-history" aria-label="活動紀錄">
         <p class="room-empty-round" hidden>完成抽牌後，結果會出現在紀錄上方。</p>
         <div class="section-head">
-          <p class="eyebrow" data-ui-text="mobile.history.eyebrow">Memory Log</p>
           <h2>活動紀錄</h2>
         </div>
-        <p class="room-replay-hint">點一場回放牌組，按圖釘保留這一場。</p>
         <div class="draw-history" id="drawHistory"></div>
       </section>
 
       <details class="library-band" aria-label="本局抽選池">
         <summary class="tabletop-pool-summary">
-          <span class="eyebrow" data-ui-text="section.library.eyebrow">Lexicon</span>
           <strong data-ui-text="section.library.title">本局抽選池</strong>
         </summary>
         <div class="tabletop-pool-body">
@@ -344,7 +335,6 @@
         <div class="mobile-card-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mobileCardModalTitle">
           <div class="mobile-card-modal-head">
             <div>
-              <p class="eyebrow">Deck Editor</p>
               <h2 id="mobileCardModalTitle">編輯卡池</h2>
             </div>
             <button type="button" data-mobile-card-modal-close data-ui-text="mobile.common.close">關閉</button>
@@ -397,30 +387,30 @@
     <script src="./js/services/timer-service.js?v=quality-20261202"></script>
     <script src="./js/services/image-service.js?v=quality-20261202"></script>
     <script src="./js/services/survival-result-service.js?v=quality-20261202"></script>
-    <script src="./js/components/mobile-variant-controls.js?v=quality-20261202"></script>
-    <script src="./js/mobile-render.js?v=quality-20261202"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=concise-20261228"></script>
+    <script src="./js/mobile-render.js?v=concise-20261228"></script>
     <script src="./js/components/class-timer.js?v=quality-20261202"></script>
     <script src="./js/components/deck-option-cards.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
     <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
-    <script src="./js/components/history.js?v=sales-tabs-20261209"></script>
+    <script src="./js/components/history.js?v=concise-20261228"></script>
     <script src="./js/components/image-editor.js?v=quality-20261202"></script>
     <script src="./js/components/cards.js?v=quality-20261202"></script>
     <script src="./js/components/desktop-card-detail.js?v=quality-20261202"></script>
-    <script src="./js/components/card-dictionary.js?v=dictionary-selection-20261202"></script>
+    <script src="./js/components/card-dictionary.js?v=concise-20261228"></script>
     <script src="./js/components/reel-view.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-modals.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-dashboard.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-mode-images.js?v=quality-20261202"></script>
     <script src="./js/components/mode-shell.js?v=quality-20261202"></script>
     <script src="./js/components/results.js?v=pool-actions-20261209"></script>
-    <script src="./js/components/secret-place-view.js?v=quality-20261202"></script>
+    <script src="./js/components/secret-place-view.js?v=concise-20261228"></script>
     <script src="./js/components/secret-place.js?v=inference-focus-20261202"></script>
     <script src="./js/components/survival-battle-view.js?v=quality-20261202"></script>
     <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
-    <script src="./js/standalone/debate-board.js?v=board-clock-resume-20261202"></script>
+    <script src="./js/standalone/debate-board.js?v=concise-20261228"></script>
     <script src="./js/app.js?v=dictionary-selection-20261202"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
     <link rel="stylesheet" href="./styles/modes/sales-shop.css?v=history-tabs-20261209" />

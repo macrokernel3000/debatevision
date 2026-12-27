@@ -62,7 +62,6 @@
         </button>
         <div class="mobile-deck-copy">
           <strong>${deck.title}</strong>
-          <span>${deck.subtitle}</span>
           <em>${deck.count} / ${deck.total} 張可抽</em>
         </div>
         ${amountControl}
@@ -307,10 +306,8 @@
   function resultActions(state) {
     return state.active
       ? `
-        <p class="mobile-result-guide" role="status">先查看卡牌；要保留重要結果，請按卡片上的「鎖定」。不滿意時可局部重新抽取，或重新開始一場。</p>
         <button type="button" class="mobile-resource-exchange" data-mobile-partial-redraw>
           <strong>${state.partialLabel}</strong>
-          <span>${state.partialDescription}</span>
         </button>
         ${state.notice ? `<p class="mobile-result-notice" role="status" aria-live="polite">${state.notice}</p>` : ""}
         <button type="button" class="mobile-again-action" data-mobile-again>${state.againLabel}</button>

@@ -130,8 +130,7 @@
   panel.innerHTML = `
     <div class="debate-board-editor">
       <div class="debate-board-editor-head">
-        <div><p class="eyebrow">Debate Blackboard</p><h2>辯論黑板</h2></div>
-        <p>正反方可各選一至五位辯士，也能只顯示席位、不填姓名。</p>
+        <div><h2>辯論黑板</h2></div>
       </div>
       <div class="debate-format-picker" aria-label="辯論人數制度">
         <label><span>正方人數</span><select data-side-count="pro">${[1, 2, 3, 4, 5].map((count) => `<option value="${count}"${state.proCount === count ? " selected" : ""}>${count} 位</option>`).join("")}</select></label>

@@ -23,8 +23,8 @@
     const cards = [...board.querySelectorAll(".metaphor-cards .battle-card")];
     const concrete = api.metaphorVariant === "concrete";
     const steps = concrete
-      ? ["舉一件生活中的事，說明哪裡相像。", "找出這個比喻不適用的情況。", "加上一個條件，把這句話說得更準確。"]
-      : ["說明兩端的意思，再舉一個成立的例子。", "找出兩端都有出現卻不成立的例子。", "加上一個條件，重新說出完整命題。"];
+      ? ["哪裡相像？", "什麼情況不像？", "在什麼情況下成立？"]
+      : ["舉一個成立的例子。", "舉一個不成立的例子。", "在什麼情況下成立？"];
     let phase = 0;
     board.classList.add("metaphor-observatory");
     const cardGroup = board.querySelector(".metaphor-cards");
@@ -109,7 +109,7 @@
       kept.hidden = saved?.kind !== "metaphor" || (phase === 3 && !saved.condition);
       if (kept.hidden) return;
       kept.textContent = phase === 3 ? "成立條件 · " + saved.condition
-        : (saved.condition ? "上次的成立條件 · " + saved.condition : "上次已完成命題。") + " 這次完成後才更新紀錄。";
+        : (saved.condition ? "上次條件 · " + saved.condition : "上次已完成") + " · 完成本輪後更新";
     }
     function showPhase(index, moveFocus = false) {
       phase = index;

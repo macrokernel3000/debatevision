@@ -139,23 +139,6 @@
       container.querySelector("[data-dictionary-preset-status]").textContent = message;
     }
 
-    function description(deckId) {
-      const descriptions = {
-        worlds: "特殊的世界觀，適合發揮想像力，需要臨機應變與危機判斷。",
-        creatures: "我們的好朋友或者小生命，適合比較特色、建立觀察角度與討論生命關係。",
-        items: "具體可操作的道具與物件，適合練用途發想、銷售包裝與生存策略。",
-        roles: "不同身份與職業，適合練自我辯護、價值比較與團隊分工。",
-        locations: "各種可能所在位置，適合推理、提問、排除法與情境觀察。",
-        celebrities: "不同文化、領域與時代的真實人物，適合比較影響力與建立判準。",
-        needs: "人們心中的需求與動機，適合銷售、心理洞察與價值連結。",
-        concepts: "抽象概念與價值詞，適合隱喻、定義、哲學思考與概念辯護。",
-        relations: "連接兩個詞的關係詞，適合造句、隱喻羅盤與因果比較。",
-        missions: "現實世界中的具體任務，適合練策略設計、可行性檢查與風險回應。",
-        summons: "被召喚出的角色與身份，適合把特殊能力轉成現實方案並接受質疑。"
-      };
-      return descriptions[deckId] || `${decks[deckId]?.label || deckId} 詞庫，可用來自行組合臨時活動。`;
-    }
-
     function cardKey(card) {
       return `${card.deckId}::${card.rarity || "C"}::${card.name}`;
     }
@@ -218,7 +201,6 @@
           <span class="dictionary-copy">
             <strong>${deck.label}</strong>
             <span>${selectedInDeck ? `已選 ${selectedInDeck} 張 / ` : ""}${deck.cards.length} 張卡</span>
-            <small>${description(deckId)}</small>
           </span>
         </label>
       `;

@@ -83,11 +83,11 @@
 
       container.innerHTML = `
         <div class="history-toolbar">
-          <button type="button" data-history-export>匯出目前活動紀錄</button>
+          <button type="button" data-history-export>匯出紀錄</button>
           <button type="button" data-history-import>匯入紀錄</button>
           <input type="file" accept=".json,application/json" data-history-file hidden>
-          <button type="button" data-history-clear>清除目前活動紀錄</button>
-          <span class="history-toolbar-hint" role="status">${historyService.storageUnavailable ? "瀏覽器無法儲存紀錄。這個分頁仍可繼續玩，關閉前請匯出 JSON。" : "匯出會下載 JSON；清除會同時移除最近與釘選紀錄。"}</span>
+          <button type="button" data-history-clear>清除紀錄</button>
+          <span class="history-toolbar-hint" role="status"${historyService.storageUnavailable ? "" : " hidden"}>${historyService.storageUnavailable ? "無法儲存，離開前請匯出紀錄。" : ""}</span>
           <div class="history-import-preview" data-history-preview hidden>
             <span data-history-import-message role="status" aria-live="polite"></span>
             <span data-history-import-actions hidden><button type="button" data-history-confirm>確認合併</button> <button type="button" data-history-cancel>取消</button></span>
@@ -97,13 +97,13 @@
         <div class="history-column history-recent-column" ${compact ? 'id="sales-history-recent" role="tabpanel" aria-labelledby="sales-history-recent-tab"' : ""}>
           <div class="history-column-head"><h3>最近 20 場</h3><span>${entries.length} / 20</span></div>
           <div class="history-list">
-            ${entries.length ? entries.map((entry, index) => entryMarkup(entry, index)).join("") : `<div class="history-empty">抽卡後會在這裡保留最近 20 場紀錄。</div>`}
+            ${entries.length ? entries.map((entry, index) => entryMarkup(entry, index)).join("") : `<div class="history-empty">尚無紀錄</div>`}
           </div>
         </div>
         <div class="history-column history-pinned-column" ${compact ? 'id="sales-history-pinned" role="tabpanel" aria-labelledby="sales-history-pinned-tab"' : ""}>
           <div class="history-column-head"><h3>釘選紀錄</h3><span>${pinnedEntries.length} / ${historyService.pinnedLimit}</span></div>
           <div class="history-list">
-            ${pinnedEntries.length ? pinnedEntries.map((entry, index) => entryMarkup(entry, index, { pinned: true })).join("") : `<div class="history-empty">${compact ? "尚無釘選紀錄" : "按下左側紀錄的 📌，重要組合會固定在這裡。"}</div>`}
+            ${pinnedEntries.length ? pinnedEntries.map((entry, index) => entryMarkup(entry, index, { pinned: true })).join("") : `<div class="history-empty">尚無釘選紀錄</div>`}
           </div>
         </div>
       `;

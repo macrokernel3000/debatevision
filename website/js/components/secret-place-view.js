@@ -23,9 +23,7 @@
       return `
         <div class="secret-board is-revealed">
           <div class="secret-banner">
-            <p class="eyebrow">${uiText("secret.result.eyebrow")}</p>
             <h2>${uiText("secret.result.title", { name: card.name })}</h2>
-            <p>${uiText("secret.result.body")}</p>
             <button class="reveal-action restart-action" data-restart-secret type="button">${uiText("secret.restart")}</button>
           </div>
           <div class="secret-place-options">
@@ -52,9 +50,8 @@
       return `
         <div class="secret-board">
           <div class="secret-banner">
-            <p class="eyebrow">${uiText("secret.setup.eyebrow")}</p>
             <h2>${uiText("secret.setup.title")}</h2>
-            <p>${uiText("secret.setup.body", { total, deckLabel })}</p>
+            <p>主持人設定秘密編號</p>
             <div class="secret-teacher-panel">
               <label class="secret-answer-field">
                 <span>${uiText("secret.answer.label")}</span>
@@ -81,7 +78,7 @@
           <div class="secret-candidate-tools">
             <button class="secret-mark-toggle" type="button" data-secret-mark-mode aria-pressed="${markMode}">${markMode ? "完成排除" : "排除候選"}</button>
             <p class="secret-candidate-count" role="status">剩餘 <strong>${remaining}</strong> / ${total} 個候選</p>
-            <p class="secret-candidate-hint">${markMode ? "點選地點來排除或恢復，不會揭曉答案。" : "先問問題，依線索排除候選。要猜答案時，直接點選地點。"}</p>
+            <p class="secret-candidate-hint">${markMode ? "點牌排除／恢復" : "點牌猜答案"}</p>
           </div>
           <div class="secret-place-options">
             ${placeOptions({ answerCard, places, revealed: false, excludedKeys, markMode, wrongKeys })}

@@ -282,7 +282,7 @@ function playPage(template, mode, seo) {
         </div>
       </section>
       <div class="play-room-guide"><details>
-        <summary>玩法指引與難度</summary>
+        <summary>玩法</summary>
         <dl class="play-room-practice play-room-session">
           <div><dt>人數與分工</dt><dd>${escapeHtml(participants)}</dd></div>
           <div><dt>建議時間</dt><dd>${escapeHtml(duration)}</dd></div>
@@ -343,7 +343,6 @@ function playPage(template, mode, seo) {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />\n  </head>');
     html = replaceRequired(html, /<section class="history-panel" aria-label="抽卡記憶">/, `<section class="history-panel room-inline-history" id="activity-history" aria-label="活動紀錄">
         <p class="room-empty-round" hidden>完成抽牌後，結果會出現在紀錄上方。</p>`, "結果下方紀錄");
-    html = replaceRequired(html, /(<h2>活動紀錄<\/h2>\s*<\/div>)/, '$1\n        <p class="room-replay-hint">點一場回放牌組，按圖釘保留這一場。</p>', "回放提示");
     html = replaceRequired(html, /data-mobile-nav="history" aria-label="抽卡紀錄" aria-pressed="false"/, 'data-mobile-nav="history" aria-label="跳到活動紀錄" aria-controls="activity-history"', "手機紀錄捷徑");
     const drawEffect = `<div class="room-draw-effect" aria-hidden="true"><div class="room-draw-emblem room-draw-${scene}"><span></span></div></div>`;
     html = replaceRequired(html, /(<div class="mobile-survival-dashboard" id="mobileSurvivalDashboard")/, `${drawEffect}\n        $1`, "抽牌動畫");
@@ -371,6 +370,13 @@ function playPage(template, mode, seo) {
     html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/game-shell.css?v=quality-20261202" />\n  </head>');
   }
   if (id === "metaphor-compass") html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/modes/compass-entry.css?v=compass-world-20261208" />\n  </head>');
+  // Game screens use their headings and controls; retain full guides inside details.
+  html = html.replace(/\s*<p class="eyebrow"[^>]*>[\s\S]*?<\/p>/g, "");
+  html = html.replace(/\s*<p class="dictionary-intro"[^>]*>[\s\S]*?<\/p>/, "");
+  html = html.replace(/\s*<span class="eyebrow"[^>]*>[\s\S]*?<\/span>/g, "");
+  html = html.replace(/(js\/components\/(?:history|secret-place-view|card-dictionary|mobile-variant-controls)\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
+  html = html.replace(/(js\/standalone\/(?:summon-table|metaphor-table|inference-journey|duel-table|debate-board)\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
+  html = html.replace(/(js\/mobile-render\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

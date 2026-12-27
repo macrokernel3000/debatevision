@@ -15,7 +15,7 @@
     <fieldset class="case-rules"><legend>本案規則</legend>
       <label><input type="radio" name="case-rule" value="practice" checked> 練習（不限猜）</label>
       <label><input type="radio" name="case-rule" value="challenge"> 挑戰（3 次猜測）</label>
-      <small>猜錯三次就揭曉答案，排除候選不扣次數。</small>
+      <small>猜錯 3 次揭曉；排除不扣次</small>
     </fieldset>
     <div class="case-console">
       <div class="case-envelope" aria-hidden="true"><span></span><b>密封</b></div>
@@ -25,7 +25,7 @@
       <button type="button" class="inference-primary" data-inference-next></button>
     </div></div><p class="case-save-status" data-case-save role="status" hidden></p>
     <section class="case-questions" aria-labelledby="case-question-prompt" hidden>
-      <h3 id="case-question-prompt">問一個問題，主持人回答</h3>
+      <h3 id="case-question-prompt">主持人回答</h3>
       <p class="case-question-status" role="status"></p>
       <ol class="case-clue-marks" aria-label="本案五次提問">
         ${Array.from({length: questionLimit}, (_, i) => `<li><b>${i + 1}</b><span>未問</span></li>`).join("")}
@@ -234,7 +234,7 @@
     const toggle = grid.querySelector("[data-secret-mark-mode]");
     if (stage === "clues" && toggle) {
       toggle.textContent = marking ? "切換到猜答案" : "切換到排除";
-      const hint = marking ? "排除中 · 點牌排除或恢復" : "猜測中 · 點牌猜答案";
+      const hint = marking ? "點牌排除／恢復" : "點牌猜答案";
       grid.querySelector(".secret-candidate-hint").textContent = challenge.checked ? `${hint} · 剩 ${3 - mistakes} 次猜測` : hint;
     }
     const banner = grid.querySelector(".secret-banner h2");

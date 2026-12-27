@@ -47,7 +47,7 @@
     const contextName = () => context === 2 ? customContext.trim() || "口頭約定" : contexts[context] || "自由比較";
     desk.innerHTML = `<div class="discussion-brief duel-judging-bench">
         <fieldset class="duel-context-field"><legend>共同情境</legend><div class="duel-contexts"></div>
-          <label class="duel-custom-context" hidden>口頭約定，或寫下情境（選填）<input maxlength="40" placeholder="例如：地震後的第一晚"></label>
+          <label class="duel-custom-context" hidden>自訂情境（選填）<input maxlength="40" placeholder="例如：地震後的第一晚"></label>
         </fieldset>
         <h3>考慮面向</h3>
         <div class="duel-standards" role="group" aria-label="考慮面向"></div>
@@ -162,7 +162,7 @@
       });
       board.dataset.verdict = phase === 4 ? ["red", "blue", "open"][verdict] : "";
       board.querySelector(".duel-marquee strong").textContent = ["開場對陣", "紅角發言", "藍角發言", "等待判定", verdict === 2 ? "延長交鋒" : `${verdict === 0 ? "紅角" : "藍角"}勝出`][phase];
-      desk.querySelector(".duel-turn-title").textContent = ["選好面向，開始對決", "紅角先說", "換藍角回應", "誰更符合這個面向？", verdict === 2 ? "再給一個理由" : `${verdict === 0 ? "紅角" : "藍角"}勝出`][phase];
+      desk.querySelector(".duel-turn-title").textContent = ["準備對決", "紅角發言", "藍角回應", "本輪判定", verdict === 2 ? "再給一個理由" : `${verdict === 0 ? "紅角" : "藍角"}勝出`][phase];
       desk.querySelector(".duel-turn-card").textContent = phase === 1 ? names[0] : phase === 2 ? names[1] : "";
       choices.hidden = phase !== 3;
       [...choices.children].forEach((button, index) => button.setAttribute("aria-pressed", String(index === verdict)));

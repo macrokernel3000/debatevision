@@ -1018,7 +1018,9 @@ async function run() {
             if ("${mode}" === "sales-command") {
               const next = document.querySelector("[data-sales-next]");
               const phase = () => document.querySelector(".sales-phase-list [aria-current]")?.textContent;
-              if (!visible(".sales-challenge-name") || phase() !== "推銷") return "sales tabletop did not show the challenge";
+              if (!visible(".sales-reception h3") || !visible(".sales-counter-bell")) return "sales shop did not show the challenge and start action";
+              document.querySelector(".sales-counter-bell").click();
+              if (!visible(".sales-dialogue") || phase() !== "推銷") return "sales tabletop did not start the pitch";
               for (const label of ["拒買理由", "回應", "購買決定"]) {
                 next.click();
                 if (phase() !== label) return "sales tabletop skipped " + label;
@@ -1029,7 +1031,11 @@ async function run() {
               if (phase() !== "推銷") return "sales tabletop did not swap roles";
             }
             if (inlineHistory) {
-              if (!visible(".room-inline-history") || inlineHistory.getBoundingClientRect().top < document.querySelector("#tabletopPlay").getBoundingClientRect().bottom) return "history did not appear below results";
+              const shopMemory = inlineHistory.closest(".sales-shop-memory");
+              if (shopMemory) {
+                if (!document.querySelector(".sales-shop-layout")?.contains(shopMemory)) return "sales shop history is outside the counter";
+                if (!mobile && !visible(".room-inline-history")) return "sales shop history is hidden on desktop";
+              } else if (!visible(".room-inline-history") || inlineHistory.getBoundingClientRect().top < document.querySelector("#tabletopPlay").getBoundingClientRect().bottom) return "history did not appear below results";
               if (mobile) {
                 historyButton.click();
                 if (document.activeElement !== inlineHistory || !visible("#cardGrid .battle-card")) return "history shortcut hid the current result";
