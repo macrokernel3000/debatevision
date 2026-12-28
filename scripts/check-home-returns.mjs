@@ -33,7 +33,7 @@ export async function checkHomeReturns({ cdp, evaluate, waitFor, origin }) {
           old:!!document.querySelector(".play-room-legacy,.play-room-intro,.play-room-kicker"),
           concise:window.DEBATE_MODES.every(mode=>mode.description.length<=28)};
       })()`);
-      if(!back.hit || !back.removed || back.old || !back.concise) problems.push(`${width} ${mode}: navigation styling, concise copy or obsolete entry check failed`);
+      if(!back.hit || !back.removed || back.old || !back.concise) problems.push(`${width} ${mode}: header navigation check failed ${JSON.stringify(back)}`);
       if(mode === "metaphor-compass") {
         await mkdir("local/qa/entry-navigation",{recursive:true});
         const shot=await cdp.call("Page.captureScreenshot",{format:"png"});
