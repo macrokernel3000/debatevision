@@ -67,8 +67,8 @@ export async function checkTouchPlay({ cdp, evaluate, waitFor, origin }) {
             await tap("[data-dictionary-random]");
             assert.equal(await state('document.querySelectorAll("[data-remove-dictionary-card]").length'), 1);
           }
-          await tap(".play-room-back");
-          await waitFor(() => state(`location.pathname === "/website/" && location.search.includes(${JSON.stringify("pick=" + mode)})`));
+          await tap(".brand-lockup");
+          await waitFor(() => state(`location.pathname === "/website/" && location.search === ""`));
           console.log(`觸控模擬 ${width}px ${mode}：開始、操作與返回通過。`);
         } catch (error) {
           issues.push(`${width}px ${mode}: ${error.message}`);

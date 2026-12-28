@@ -754,8 +754,8 @@ async function run() {
         await cdp.call("Page.navigate", {url: base + "?mode=debate-board"});
         await waitFor(() => evaluate("location.search === '?mode=debate-board' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
         if (!await evaluate('document.querySelector("#debateBoardPanel").offsetWidth > 0')) issues.push(`${size.width}: blackboard menu route`);
-        await route("#tabletopBack", "?pick=debate-board");
-        if (!await evaluate('document.querySelector("[data-mode=debate-board]").getAttribute("aria-pressed") === "true"')) issues.push(`${size.width}: back did not restore selection`);
+        await route(".brand-lockup", "");
+        if (!await evaluate('document.querySelector("#modeGrid [data-mode]")?.checkVisibility()')) issues.push(`${size.width}: header home did not restore activity grid`);
         await cdp.call("Page.navigate", {url: base + "?mode=item-survival"});
         await waitFor(() => evaluate("location.search === '?mode=item-survival' && document.readyState === 'complete' && Boolean(window.DEBATE_MODES)"));
         const pool = await evaluate(`(async () => {

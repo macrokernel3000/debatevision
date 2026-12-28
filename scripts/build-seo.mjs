@@ -267,7 +267,6 @@ function playPage(template, mode, seo) {
   const steps = mode.flow.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
   const room = `<section class="play-room${scene ? " play-room-cinematic" : ""}" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
-          <a class="play-room-back" href="./?pick=${id}" aria-label="返回活動選單"><span class="activity-back-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 7-5 5 5 5M4 12h10"/><path d="M15 5h5v5h-5zM15 14h5v5h-5z"/></svg></span><span>活動選單</span></a>
           <h1 id="play-room-title">${title}</h1>
           <div class="play-room-actions"><a class="play-room-start" href="./play/${id}/#${target}">開始操作 <span aria-hidden="true">↓</span></a></div>
         </div>

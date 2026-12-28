@@ -33,7 +33,7 @@
     dialog.setAttribute("aria-describedby", "startup-recovery-copy");
     dialog.innerHTML = `<span aria-hidden="true">↻</span><h1 id="startup-recovery-title">還差一步，就能開始</h1>
       <p id="startup-recovery-copy">遊戲沒有完整載入。請確認連線後再試一次。</p>
-      <button type="button" autofocus>重新載入</button><a>活動選單</a>`;
+      <button type="button" autofocus>重新載入</button><a>返回首頁</a>`;
     dialog.querySelector("button").addEventListener("click", () => location.reload());
     dialog.querySelector("a").href = new URL("./", document.baseURI).href;
     // Reloading is reversible; never clear a player's saved rounds to recover startup.

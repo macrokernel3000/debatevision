@@ -50,7 +50,6 @@
     const gameTrack = document.querySelector("#activityRoomTrack");
     const gameTitle = document.querySelector("#tabletopGameTitle");
     const gameLinks = document.querySelector("#tabletopGameLinks");
-    const backLink = document.querySelector("#tabletopBack");
     const url = new URL(location.href);
     const inGame = modes.some((mode) => mode.id === (document.body.dataset.playMode || url.searchParams.get("mode")));
     document.body.dataset.desktopView = inGame ? "game" : "choose";
@@ -83,7 +82,6 @@
       guideModeId = mode.id;
       const index = modes.indexOf(mode) + 1;
       if (startLink) startLink.href = activityUrl(mode, true);
-      if (backLink) backLink.href = activityUrl(mode, false);
       if (gameTitle) gameTitle.textContent = mode.title;
       if (gameTrack) gameTrack.textContent = mode.track;
       if (inGame && gameHeader) gameHeader.style.setProperty("--activity-room-art", imageService.cssUrl(imageService.imageForMode(mode)));

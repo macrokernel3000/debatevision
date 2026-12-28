@@ -129,8 +129,8 @@ export async function checkPlayJourney(mode) {
     expect(roster.getBoundingClientRect().bottom <= brief.getBoundingClientRect().top + 1, "summon advice appears before role cards");
     expect(roster.getBoundingClientRect().bottom <= turn.getBoundingClientRect().top + 1, "summon speaking stage appears before role cards");
   }
-  const back = q(".play-room-back");
-  expect(back?.textContent.includes("活動選單") && getComputedStyle(back).textDecorationLine === "none", "activity back button presentation regressed");
+  expect(!q(".play-room-back, #tabletopBack"), "duplicate activity menu entry returned");
+  expect(q(".brand-lockup")?.checkVisibility(), "header home link missing");
   expect(document.documentElement.scrollWidth <= document.documentElement.clientWidth, "journey caused horizontal page overflow");
   return problems;
 }

@@ -24,16 +24,16 @@ export async function checkHomeReturns({ cdp, evaluate, waitFor, origin }) {
       await cdp.call("Page.navigate", { url: `${origin}/website/play/${mode}/` });
       await waitFor(() => evaluate('document.readyState === "complete" && Boolean(window.DebateVisionMobileApi)'));
       const back = await evaluate(`(() => {
-        const link=document.querySelector(".play-room-back");
+        const link=document.querySelector(".brand-lockup");
         link.scrollIntoView({block:"center",behavior:"instant"});
         const box=link.getBoundingClientRect(),style=getComputedStyle(link);
         const x=box.left+box.width/2,y=box.top+box.height/2;
         return {x,y,hit:link.contains(document.elementFromPoint(x,y)),
-          designed:!style.textDecorationLine.includes("underline") && box.height>=44 && parseFloat(style.borderTopWidth)>0 && parseFloat(style.borderTopLeftRadius)<=8 && !!link.querySelector("svg"),
+          removed:!document.querySelector(".play-room-back,#tabletopBack"),
           old:!!document.querySelector(".play-room-legacy,.play-room-intro,.play-room-kicker"),
           concise:window.DEBATE_MODES.every(mode=>mode.description.length<=28)};
       })()`);
-      if(!back.hit || !back.designed || back.old || !back.concise) problems.push(`${width} ${mode}: navigation styling, concise copy or obsolete entry check failed`);
+      if(!back.hit || !back.removed || back.old || !back.concise) problems.push(`${width} ${mode}: navigation styling, concise copy or obsolete entry check failed`);
       if(mode === "metaphor-compass") {
         await mkdir("local/qa/entry-navigation",{recursive:true});
         const shot=await cdp.call("Page.captureScreenshot",{format:"png"});
@@ -41,7 +41,7 @@ export async function checkHomeReturns({ cdp, evaluate, waitFor, origin }) {
       }
       await cdp.call("Input.dispatchMouseEvent",{type:"mousePressed",x:back.x,y:back.y,button:"left",clickCount:1});
       await cdp.call("Input.dispatchMouseEvent",{type:"mouseReleased",x:back.x,y:back.y,button:"left",clickCount:1});
-      await waitFor(() => evaluate(`location.pathname === '/website/' && location.search.includes('pick=${mode}') && document.readyState === 'complete' && Boolean(window.DebateVisionMobileApi)`));
+      await waitFor(() => evaluate(`location.pathname === '/website/' && location.search === '' && document.readyState === 'complete' && Boolean(window.DebateVisionMobileApi)`));
       const healthy = await evaluate(`(() => {
         const cards = [...document.querySelectorAll(${JSON.stringify(width <= 560 ? "[data-mobile-home-mode]" : "#modeGrid [data-mode]")})];
         const board = document.querySelector('#debateBoardPanel');
