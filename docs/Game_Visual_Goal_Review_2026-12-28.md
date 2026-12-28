@@ -88,3 +88,13 @@
 - `--inference-questions`、`--board-clock`、`--board-backup`、`--dictionary-draw` 已針對對應修改通過，涵蓋秘密保密往返與第三次猜錯、雙方計時、長題備份及兩組職業圖集。
 - `--home-returns`：八款手機／桌機返回八張活動卡通過；新增兩種首頁入口跨 390／768／1280／560／561 的切換，保留同頁、沒有空白選單。
 - `--cold-start`：100ms 延遲、375KB/s、關閉快取，本機未壓縮資源測得手機首次內容 1,248ms、可操作 2,910ms，桌機 1,296ms／2,992ms，總傳輸約 895KB／950KB。這是模擬條件的量測，不是所有使用者的網路保證。
+
+### 正式發布與線上複驗
+
+- 2026-12-28 發布既有公開 Sites **v32**，`https://debatevision.kerneldebate.com/`，未新建站、未修改網域或資料格式。原生發布回覆 `succeeded`，正式網域匿名可用。
+- 本機執行版本：`08b0a33e8a58e4a21c43490bf4fca98e30533c0a`；Sites 來源：`0843f8a5aae50f320a238f8406bd71102cb3c922`。
+- 版本 ID：`appgprj_6af365ba6b9081918676d112442e6e0f~appgver_51da13a8099c8191a9a593cdece1e571`；部署 ID：`appgdep_6b320c5100f88191bf39bdaccd7d56bc`。
+- 封裝 687 檔，SHA-256 `bba4bfcb8b4471a47ebedfa61d3d1feffafcf200b49461f7d973c8f3ef2cd59a`。匯出只複製已提交的執行檔案，沒有夾帶本機測試紀錄或存取憑證。
+- 正式網域 46 個本輪更新資源／頁面加 robots、sitemap、Google 驗證檔皆 HTTP 200 且內容吻合（HTML 僅排除平台注入腳本、文字統一換行）。
+- `DEBATEVISION_TEST_ORIGIN=https://debatevision.kerneldebate.com` 執行 `--screenshots`，390／768／1280 × 八款活動全部通過，包含上鎖、完成、回放、故障恢復與跨尺寸。主線另查看各款實際截圖；字典異境卡初次截圖早於大圖載入，補查已解碼且正常顯示，不當作破圖通過。
+- 可回復到既有 Sites v31：`appgprj_6af365ba6b9081918676d112442e6e0f~appgver_dd4b2359c9f48191bf690b9c7e6f773b`。儲存格式相容，沒有清除現有紀錄。
