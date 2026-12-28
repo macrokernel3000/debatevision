@@ -100,7 +100,7 @@
     });
   }
 
-  function storyShowcase(board, shelf, card, label, bell) {
+  function storyShowcase(board, shelf, card, label) {
     // CSS promotes the original product, preserving lock and receipt slot order.
     const products = shelf.querySelector(".sales-result-cards");
     products.removeAttribute("tabindex");
@@ -123,11 +123,11 @@
     bridge.innerHTML = '<svg viewBox="0 0 100 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h90M81 4l14 12-14 12"/></svg>';
     const actions = document.createElement("div");
     actions.className = "sales-story-actions";
-    actions.append(bell, nextCustomer);
+    actions.append(nextCustomer);
     board.append(bridge, actions);
   }
 
-  function mount(board, history, talk) {
+  function mount(board, history) {
     current = board;
     restoreTemporaryLocks(board);
     const round = board.closest(".round-result");
@@ -137,14 +137,6 @@
       memory = document.createElement("details");
       memory.className = "sales-shop-memory";
       memory.innerHTML = '<summary><span aria-hidden="true">▤</span> 召回紀錄</summary>';
-      const wideShop = matchMedia("(min-width: 710px)");
-      const fitHistory = () => { memory.open = wideShop.matches; };
-      fitHistory();
-      wideShop.addEventListener("change", fitHistory);
-      // Once a player opens or closes the drawer, keep their choice across rotations.
-      memory.addEventListener("toggle", () => {
-        if (memory.open !== wideShop.matches) wideShop.removeEventListener("change", fitHistory);
-      });
       round.append(memory);
       memory.append(history);
     }
@@ -172,17 +164,6 @@
       drawKeeping(board, ["challenge"]);
     });
     shelf.prepend(tools);
-    const bell = document.createElement("button");
-    bell.type = "button";
-    bell.className = "sales-counter-bell";
-    const action = board.dataset.salesVariant === "target" ? "開始洽談" : board.dataset.salesVariant === "story" ? "開始推銷" : "提出方案";
-    const actionText = document.createElement("strong");
-    actionText.textContent = action;
-    bell.append(actionText);
-    const bellIcon = document.querySelector(".sales-open-bell");
-    if (bellIcon && board.dataset.salesVariant === "target") bell.prepend(bellIcon.cloneNode(true));
-    bell.addEventListener("click", talk);
-    challenge.append(bell);
     nextCustomer = document.createElement("button");
     nextCustomer.type = "button";
     nextCustomer.className = "sales-next-customer";
@@ -207,8 +188,7 @@
         card.dataset.freeStory = "true";
         card.querySelector("h3").textContent = "自由創作";
       }
-      if (board.dataset.salesVariant === "story") storyShowcase(board, shelf, card, label, bell);
-      else card.append(bell);
+      if (board.dataset.salesVariant === "story") storyShowcase(board, shelf, card, label);
       ideaArt(board);
     }
   }

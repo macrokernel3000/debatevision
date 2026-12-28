@@ -80,7 +80,7 @@ body[data-sales-screen="round"] .cards-zone #floatingTimer { position: static; m
 .sales-phase-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
 .sales-phase-list li { padding: 3px 7px; border-radius: 4px; color: #695548; background: #eee5d6; font-size: .78rem; font-weight: 750; }
 .sales-phase-list [aria-current="step"] { color: #fff9ea; background: #38584d; }
-.sales-verdict:not([hidden]), .sales-dialogue-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sales-dialogue-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .sales-desk button { background: #fff9ec; color: var(--sales-ink); }
 .sales-desk button[data-sales-next], .sales-desk button[aria-pressed="true"] { background: #38584d; border-color: #38584d; color: #fff9ea; }
 .sales-desk button[data-sales-next] { flex: 1 1 140px; }

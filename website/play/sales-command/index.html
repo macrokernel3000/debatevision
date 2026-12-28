@@ -50,9 +50,9 @@
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=astra-final-20261228" />
     <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=astra-final-20261228" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
-    <link rel="stylesheet" href="./styles/modes/sales-room.css?v=shop-20261209" />
-    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />
-    <link rel="stylesheet" data-activity-template="sales-command" href="./styles/modes/sales-showroom.css?v=shop-orders-v2-20261208" />
+    <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-direct-v1" />
+    <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=sales-direct-v1" />
+    <link rel="stylesheet" data-activity-template="sales-command" href="./styles/modes/sales-showroom.css?v=sales-direct-v1" />
     <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/activity-flow.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/game-shell.css?v=quality-20261202" />
@@ -130,10 +130,10 @@
         <p class="play-room-question"><strong>開場提問</strong><span>哪一種人會在什麼時候想買這件商品？試著對那個人說第一句推銷詞。</span></p>
         <dl class="play-room-practice">
           <div><dt>先玩一輪</dt><dd>選找需求，抽一件商品和一個需求。用一句話指出客人遇到的麻煩，再示範商品怎麼幫忙。</dd></div>
-          <div><dt>再加一個挑戰</dt><dd>換遇見顧客，讓另一人當客人，提出一個真實的拒買理由，例如家裡已有替代品。推銷者回應後，客人說明有沒有改變決定。說故事時用一個前後有變化的情境展示價值。</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>換遇見顧客，讓另一人當客人，提出一個真實的拒買理由，例如家裡已有替代品。推銷者回應顧慮後交換角色。說故事時用一個前後有變化的情境展示價值。</dd></div>
           <div><dt>聽聽理由</dt><dd>回應有扣住這位客人的理由嗎？只說便宜、好看，還要補上他為什麼在意。</dd></div>
         </dl>
-        <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選找需求、說故事或遇見顧客</li><li>抽出委託與道具，開始洽談</li><li>提出方案、回應追問，再做交易決定</li></ol></details>
+        <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選找需求、說故事或遇見顧客</li><li>抽出委託與道具，直接推銷</li><li>介紹商品、互相追問，再回應</li></ol></details>
       </details></div>
 
       <div class="activity-menu" id="activityMenu" data-ui-surface="mobile" hidden>
@@ -276,7 +276,7 @@
             </div>
             <div class="sales-dialogue">
               <ol class="sales-phase-list" aria-label="推銷進度">
-                <li>推銷</li><li>拒買理由</li><li>回應</li><li>購買決定</li>
+                <li>介紹商品</li><li>顧客追問</li><li>回應顧慮</li>
               </ol>
               <p class="sales-speaker"></p>
               <h3 class="sales-phase-title" tabindex="-1"></h3>
@@ -285,12 +285,6 @@
                 <button type="button" class="sales-view-products" aria-controls="cardGrid">查看商品卡</button>
               </div>
               <p class="sales-phase-copy"></p>
-              <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
-                <button type="button" aria-pressed="false">會買</button>
-                <button type="button" aria-pressed="false">再考慮</button>
-                <button type="button" aria-pressed="false">不買</button>
-              </div>
-              <p class="sales-receipt" role="status" hidden><span>顧客決定</span><strong></strong></p>
               <div class="sales-dialogue-actions">
                 <button type="button" data-sales-back>回上一步</button>
                 <button type="button" data-sales-next></button>
@@ -363,10 +357,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=70b97796db"></script>
-    <script src="../data/generated/modes.js?v=70b97796db"></script>
-    <script src="../data/generated/image-layouts.js?v=70b97796db"></script>
-    <script src="../data/generated/ui-texts.js?v=70b97796db"></script>
+    <script src="../data/generated/decks.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/modes.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/image-layouts.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/ui-texts.js?v=ce4e8e4db0"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
@@ -379,8 +373,8 @@
     <script src="./js/core/ui-text.js?v=quality-20261202"></script>
     <script src="./js/core/card-hooks.js?v=quality-20261202"></script>
     <script src="./js/core/decks.js?v=quality-20261202"></script>
-    <script src="./js/services/history-import.js?v=expedition-result"></script>
-    <script src="./js/services/history-service.js?v=20261202"></script>
+    <script src="./js/services/history-import.js?v=sales-direct-v1"></script>
+    <script src="./js/services/history-service.js?v=sales-direct-v1"></script>
     <script src="./js/services/history-replay.js?v=expedition-result"></script>
     <script src="./js/services/round-writer.js?v=quality-20261202"></script>
     <script src="./js/services/timer-service.js?v=quality-20261202"></script>
@@ -393,7 +387,7 @@
     <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
     <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
-    <script src="./js/components/history.js?v=inference-direct-v1"></script>
+    <script src="./js/components/history.js?v=sales-direct-v1"></script>
     <script src="./js/components/image-editor.js?v=quality-20261202"></script>
     <script src="./js/components/cards.js?v=role-atlas-20261228"></script>
     <script src="./js/services/card-art-loader.js?v=atlas-v1-20261228"></script>
@@ -411,12 +405,12 @@
     <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
     <script src="./js/standalone/debate-board.js?v=astra-final-20261228"></script>
-    <script src="./js/app.js?v=duel-corners-v1"></script>
+    <script src="./js/app.js?v=sales-direct-v1"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
-    <link rel="stylesheet" href="./styles/modes/sales-shop.css?v=astra-final-20261228" />
-  <link rel="stylesheet" href="./styles/modes/sales-variants.css?v=story-showcase-v1" />
-  <script src="./js/standalone/sales-shop.js?v=story-showcase-v1"></script>
-  <script src="./js/standalone/sales-room.js?v=story-showcase-v1"></script>
+    <link rel="stylesheet" href="./styles/modes/sales-shop.css?v=sales-direct-v1" />
+  <link rel="stylesheet" href="./styles/modes/sales-variants.css?v=sales-direct-v1" />
+  <script src="./js/standalone/sales-shop.js?v=sales-direct-v1"></script>
+  <script src="./js/standalone/sales-room.js?v=sales-direct-v1"></script>
     <script src="./js/standalone/illustrated-entry.js?v=pool-actions-20261209"></script>
   </body>
 </html>

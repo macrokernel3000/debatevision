@@ -139,6 +139,22 @@ await assert.rejects(readSale({ ...sales, productSlot: 1 }), /不存在的商品
 for (const value of [{ decision: "unknown" }, { productSlot: -1 }, { productSlot: 6 }, { note: "extra" }]) {
   await assert.rejects(readSale({ ...sales, ...value }), /欄位/);
 }
+const listed = await tabA.remember(salesScope, { ...sale, cards: [...sale.cards, { deckId: "items", name: "桌燈" }] });
+const salesKey = tabA.entryKey(listed);
+await tabA.togglePin(salesScope, salesKey);
+assert.equal((await tabA.updateSalesProduct(salesKey, 2)).changed, false);
+assert.equal((await tabA.updateSalesProduct(salesKey, 1)).persisted, true);
+const salesBackup = await read(tabA.exportScope(salesScope), salesScope);
+for (const restored of [salesBackup.recent[0], salesBackup.pinned[0]]) {
+  assert.deepEqual(clean(restored.meta), { sessionResult: sales, salesProductSlot: 1 });
+}
+const readSlot = (salesProductSlot, target = salesScope) => read({
+  scope: target, recent: [{ cards: sale.cards, meta: { salesProductSlot } }], pinned: []
+}, target);
+assert.equal((await readSlot(0)).recent[0].meta.salesProductSlot, 0);
+for (const slot of [-1, 0.5, 6, "1", null]) await assert.rejects(readSlot(slot), /欄位/);
+await assert.rejects(readSlot(1), /不存在的商品/);
+await assert.rejects(readSlot(0, scope), /欄位/);
 const inferenceScope = "where-am-i";
 const inference = { version: 1, kind: "inference", completedAt, challenge: true, outcome: "exhausted", questions: 4, guesses: 3 };
 const caseRound = await tabA.remember(inferenceScope, {cards: [{name:"工地",deckId:"locations"}], meta:{sessionResult:inference}});

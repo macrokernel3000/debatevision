@@ -1018,23 +1018,21 @@ async function run() {
             if ("${mode}" === "sales-command") {
               const next = document.querySelector("[data-sales-next]");
               const phase = () => document.querySelector(".sales-phase-list [aria-current]")?.textContent;
-              if (!visible(".sales-reception h3") || !visible(".sales-counter-bell")) return "sales shop did not show the challenge and start action";
-              document.querySelector(".sales-counter-bell").click();
-              if (!visible(".sales-dialogue") || phase() !== "推銷") return "sales tabletop did not start the pitch";
-              for (const label of ["拒買理由", "回應", "購買決定"]) {
+              if (!visible(".sales-reception h3") || document.querySelector(".sales-counter-bell,.sales-verdict,.sales-receipt")) return "sales shop did not open directly";
+              if (!visible(".sales-dialogue") || phase() !== "介紹商品") return "sales tabletop did not start the pitch";
+              for (const label of ["顧客追問", "回應顧慮", "介紹商品"]) {
                 next.click();
                 if (phase() !== label) return "sales tabletop skipped " + label;
               }
-              if (!next.disabled) return "sales tabletop did not wait for a buyer decision";
-              document.querySelector(".sales-verdict button").click();
-              next.click();
-              if (phase() !== "推銷") return "sales tabletop did not swap roles";
             }
             if (inlineHistory) {
               const shopMemory = inlineHistory.closest(".sales-shop-memory");
               if (shopMemory) {
                 if (!document.querySelector(".sales-shop-layout")?.contains(shopMemory)) return "sales shop history is outside the counter";
-                if (!mobile && !visible(".room-inline-history")) return "sales shop history is hidden on desktop";
+                if (!mobile) {
+                  if (!shopMemory.open) shopMemory.querySelector("summary").click();
+                  if (!visible(".room-inline-history")) return "sales shop history did not open on desktop";
+                }
               } else if (!visible(".room-inline-history") || inlineHistory.getBoundingClientRect().top < document.querySelector("#tabletopPlay").getBoundingClientRect().bottom) return "history did not appear below results";
               if (mobile) {
                 historyButton.click();

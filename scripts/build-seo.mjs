@@ -232,7 +232,7 @@ function salesDesk(variants) {
             </div>
             <div class="sales-dialogue">
               <ol class="sales-phase-list" aria-label="推銷進度">
-                <li>推銷</li><li>拒買理由</li><li>回應</li><li>購買決定</li>
+                <li>介紹商品</li><li>顧客追問</li><li>回應顧慮</li>
               </ol>
               <p class="sales-speaker"></p>
               <h3 class="sales-phase-title" tabindex="-1"></h3>
@@ -241,12 +241,6 @@ function salesDesk(variants) {
                 <button type="button" class="sales-view-products" aria-controls="cardGrid">查看商品卡</button>
               </div>
               <p class="sales-phase-copy"></p>
-              <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
-                <button type="button" aria-pressed="false">會買</button>
-                <button type="button" aria-pressed="false">再考慮</button>
-                <button type="button" aria-pressed="false">不買</button>
-              </div>
-              <p class="sales-receipt" role="status" hidden><span>顧客決定</span><strong></strong></p>
               <div class="sales-dialogue-actions">
                 <button type="button" data-sales-back>回上一步</button>
                 <button type="button" data-sales-next></button>
@@ -379,7 +373,7 @@ function playPage(template, mode, seo) {
   if (id === "item-survival") html = html.replace(/((?:js\/standalone\/(?:illustrated-entry|expedition-table)\.js|styles\/modes\/expedition-room\.css))\?v=[^"\s]+/g, "$1?v=fantasy-controls-v1");
   if (id === "where-am-i") html = html.replace(/(js\/standalone\/inference-journey\.js|styles\/modes\/inference-room\.css)\?v=[^"\s]+/g, "$1?v=inference-direct-v1");
   if (id === "importance-duel") html = html.replace(/(styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=duel-corners-v1");
-  if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/sales-variants\.css)\?v=[^"\s]+/g, "$1?v=story-showcase-v1");
+  if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/(?:sales-(?:variants|shop|room|showroom)|activity-scenes)\.css)\?v=[^"\s]+/g, "$1?v=sales-direct-v1");
   if (id === "reality-summon") html = html.replace(/(js\/standalone\/summon-(?:table|resume)\.js|styles\/modes\/summon-room\.css)\?v=[^"\s]+/g, "$1?v=summon-roster-v1");
   if (id === "metaphor-compass") html = html.replace(/(js\/standalone\/metaphor-table\.js)\?v=[^"\s]+/g, "$1?v=compass-oral-v1");
   html = html.replace(/(js\/standalone\/discussion-room\.js|styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=whole-review-v1");

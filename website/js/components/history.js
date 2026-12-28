@@ -23,17 +23,17 @@
 
     function summary(entry) {
       const result = entry.meta?.sessionResult;
+      const salesSlot = entry.meta?.salesProductSlot ?? (result?.kind === "sales" ? result.productSlot : undefined);
+      if (Number.isInteger(salesSlot)) {
+        const product = entry.cards.filter((card) => card.deckId === "items")[salesSlot];
+        return product ? `主推商品 · ${product.name}` : "";
+      }
       if (result?.version !== 1) return "";
       if (result.kind === "expedition") {
         const item = window.DEBATE_HISTORY_REPLAY.expeditionEquipment(entry, result);
         return item ? `${result.team === null ? "求生出發" : "第 " + result.team + " 組出發"} · ${item.name}` : "";
       }
       if (result.kind === "metaphor") return result.condition ? "命題完成 · " + result.condition : "命題完成";
-      if (result.kind === "sales") {
-        const product = entry.cards.filter((card) => card.deckId === "items")[result.productSlot];
-        const decision = { buy: "會買", consider: "再考慮", decline: "不買" }[result.decision];
-        return product && decision ? `銷售收據 · ${product.name} · ${decision}` : "";
-      }
       if (result.kind === "inference") {
         const outcome = { solved: "成功破案", exhausted: "三猜未破案", revealed: "主持人揭曉" }[result.outcome];
         return outcome ? `${result.challenge ? "挑戰 · " : ""}${outcome} · 提問 ${result.questions} 次` : "";

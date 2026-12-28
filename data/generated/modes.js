@@ -167,8 +167,8 @@ window.DEBATE_MODES = [
     ],
     "flow": [
       "選找需求、說故事或遇見顧客",
-      "抽出委託與道具，開始洽談",
-      "提出方案、回應追問，再做交易決定"
+      "抽出委託與道具，直接推銷",
+      "介紹商品、互相追問，再回應"
     ],
     "controlRule": "抽出商品與需求，找出目標對象，包裝成一個有說服力的銷售故事。",
     "image": "../assets/backgrounds/modes/sales-command.webp?v=e7f162ccb0",

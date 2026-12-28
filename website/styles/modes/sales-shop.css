@@ -49,14 +49,7 @@ body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales
 body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales-reception .generic-result-control {
   z-index: 5; top: 0; right: -54px;
 }
-.sales-counter-bell {
-  position: relative; z-index: 3; grid-column: 3; justify-self: end; align-self: end; display: grid;
-  justify-items: center; gap: 6px; margin-bottom: 30px; min-height: 68px; padding: 8px 14px;
-  border: 1px solid #d7b56b; border-radius: 30px 30px 5px 5px; background: linear-gradient(#d1ad62,#795627);
-  color: #fff5d7; font: inherit; font-size: .85rem; cursor: pointer; box-shadow: 0 5px 0 #382414;
-}
-.sales-counter-bell span { font-size: 1.7rem; line-height: 1; }
-/* The brief can grow below the illustration without covering the lock or bell. */
+/* The brief can grow below the illustration without covering the lock. */
 .sales-customer-detail {
   grid-column: 1 / -1; grid-row: 2; width: min(760px,100% - 24px); margin: 12px auto 0;
   border: 1px solid #b69a68; border-radius: 5px; color: #4b3523;
@@ -122,9 +115,6 @@ body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-shop-layo
   body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales-reception .card-art { width: 100%; }
   body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales-reception > .sales-result-label { top: 10px; left: 10px; padding: 9px 6px; font-size: .75rem; }
   body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales-reception .generic-result-control { top: 62px; right: -18px; }
-  .sales-counter-bell { position: absolute; right: 9px; bottom: 12px; min-width: 80px; min-height: 44px; padding: 5px 8px; margin: 0; font-size: .75rem; }
-  .sales-counter-bell span { display: none; }
-  .sales-counter-bell .sales-open-bell { display: none; }
   body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .is-product .sales-result-cards { gap: 8px; }
   body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales-result-slot.is-product { padding: 12px; }
   .sales-stock-tools > strong { flex: 1 0 100%; }

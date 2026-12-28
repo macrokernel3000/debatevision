@@ -61,7 +61,8 @@
   }
 
   function validMeta(meta, scope) {
-    if (!fields(meta, ["sessionResult", "survivalVariant", "groupCount", "counts", "noEnvironment", "summonLocks", "salesVariant", "metaphorVariant", "salesLocks", "islandLocks"])) return false;
+    if (!fields(meta, ["sessionResult", "survivalVariant", "groupCount", "counts", "noEnvironment", "summonLocks", "salesVariant", "metaphorVariant", "salesLocks", "salesProductSlot", "islandLocks"])) return false;
+    if ("salesProductSlot" in meta && (scope !== "sales-command" || !integer(meta.salesProductSlot, 0, 5))) return false;
     if ("sessionResult" in meta && !validSessionResult(scope, meta.sessionResult)) return false;
     for (const [name, values] of Object.entries({
       survivalVariant: ["battle", "survival"], salesVariant: ["supply", "story", "target"], metaphorVariant: ["abstract", "concrete"]
@@ -116,10 +117,11 @@
         if (result?.kind === "metaphor") {
           requireValue(entry.cards.length === 3 && entry.cards[1].deckId === "relations", position + "的命題缺少兩端的詞或中間的關係。");
         }
-        if (result?.kind === "sales") {
+        if (result?.kind === "sales" || entry.meta?.salesProductSlot !== undefined) {
           const products = entry.cards[0].deckId === "items" ? entry.cards : entry.cards.slice(1);
-          requireValue(products.every((card) => card.deckId === "items") && result.productSlot < products.length,
-            position + "的收據指向不存在的商品。");
+          requireValue(products.every((card) => card.deckId === "items") &&
+            [entry.meta?.salesProductSlot, result?.productSlot].every((slot) => slot === undefined || slot < products.length),
+            position + "的主推設定指向不存在的商品。");
         }
         if (scope === "wonder-island") return;
         for (const [index, card] of entry.cards.entries()) {

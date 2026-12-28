@@ -112,10 +112,7 @@ body[data-play-mode="sales-command"] #cardGrid .mobile-result-lock { width: 44px
 .sales-counter-state { margin-right: auto; font-size: .85rem; letter-spacing: .08em; }
 .sales-counter-talk { min-height: 44px; padding: 8px 16px; border: 1px solid #efcc88; border-radius: 24px; background: linear-gradient(#efcf8f,#b98544); color: #3d2817; font: inherit; font-weight: 850; cursor: pointer; }
 .sales-shop-counter[data-shop-phase="1"] .sales-counter-lamp { background: #e38b6d; box-shadow: 0 0 18px #e38b6d; }
-.sales-shop-counter[data-shop-phase="2"] .sales-counter-lamp, .sales-shop-counter[data-shop-phase="3"] .sales-counter-lamp { background: #a5d2a5; box-shadow: 0 0 18px #a5d2a5; }
-.sales-shop-counter[data-shop-decision]:not([data-shop-decision=""])::after { position: absolute; z-index: 3; top: 30px; left: 35px; padding: 11px 24px; border: 4px double #bbd0a0; border-radius: 6px; background: #244532d9; color: #e6e8ba; font-size: 1.7rem; font-weight: 900; transform: rotate(-12deg); content: "待議"; pointer-events: none; }
-body[data-play-mode="sales-command"] .sales-shop-counter[data-shop-decision="會買"]::after { content: "成交"; }
-body[data-play-mode="sales-command"] .sales-shop-counter[data-shop-decision="不買"]::after { border-color: #dfb09a; background: #5f312ad9; color: #f2cfb9; content: "未成交"; }
+.sales-shop-counter[data-shop-phase="2"] .sales-counter-lamp { background: #a5d2a5; box-shadow: 0 0 18px #a5d2a5; }
 body[data-play-mode="sales-command"] .sales-desk:not([hidden]) { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 0; margin: 0 0 18px; overflow: hidden; border: 1px solid #a7814a; border-radius: 10px; background: #e9d9b5; box-shadow: 0 8px 0 #2d170f; }
 body[data-play-mode="sales-command"] .sales-brief { min-width: 0; padding: 24px; border: 0; border-right: 1px dashed #b99b68; border-radius: 0; background: linear-gradient(90deg,#cdb68533,transparent),#f5e8c8; color: #543b22; box-shadow: none; }
 body[data-play-mode="sales-command"] .sales-variant-name { display: inline-block; padding: 4px 10px; border: 1px solid #7d8b65; border-radius: 3px; background: #405b42; color: #fff2cd; font-size: .75rem; }
@@ -125,7 +122,7 @@ body[data-play-mode="sales-command"] .sales-brief-label { margin-top: 12px; font
 body[data-play-mode="sales-command"] .sales-challenge-copy,body[data-play-mode="sales-command"] .sales-product-copy { margin: 8px 0; font-size: .88rem; line-height: 1.65; }
 body[data-play-mode="sales-command"] .sales-dialogue { display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 0; border-radius: 0; background: #fff7e1; color: #503822; box-shadow: inset 0 -5px #cfa774; }
 body[data-play-mode="sales-command"] .sales-dialogue::before { content: none; }
-body[data-play-mode="sales-command"] .sales-phase-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin: 0 0 18px; padding: 0 0 10px; border-bottom: 1px solid #bca37b; }
+body[data-play-mode="sales-command"] .sales-phase-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin: 0 0 18px; padding: 0 0 10px; border-bottom: 1px solid #bca37b; }
 body[data-play-mode="sales-command"] .sales-phase-list li { padding: 7px 2px; border-radius: 4px; background: #efe2c5; color: #79613e; font-size: .75rem; text-align: center; }
 body[data-play-mode="sales-command"] .sales-phase-list [aria-current] { background: #2c5843; color: #fff3cc; box-shadow: 0 3px 0 #173d2a; }
 body[data-play-mode="sales-command"] .sales-speaker { align-self: start; padding: 5px 12px; border-radius: 4px; background: #9c673e; color: #fff1d2; font-size: .78rem; }
@@ -142,10 +139,6 @@ body[data-play-mode="sales-command"] .sales-product-choice:disabled:not([aria-pr
 body[data-play-mode="sales-command"] :is(.sales-product-list,.sales-round-hint) summary { min-height: 44px; padding: 10px 0; color: #7b603b; font-size: .85rem; cursor: pointer; }
 body[data-play-mode="sales-command"] .sales-round-hint .sales-phase-copy { margin: 0 0 12px; font-size: .9rem; line-height: 1.65; }
 body[data-play-mode="sales-command"] .sales-product-picker { display: grid; grid-template-columns: auto minmax(0,1fr); margin: 8px 0; font-size: .9rem; }
-body[data-play-mode="sales-command"] .sales-verdict { gap: 7px; margin-top: 15px; }
-body[data-play-mode="sales-command"] .sales-verdict button { flex: 1; min-height: 58px; border: 2px solid #b18b52; border-radius: 9px; background: #f5e7c5; color: #594020; font-weight: 800; }
-body[data-play-mode="sales-command"] .sales-verdict button[aria-pressed="true"] { border-color: #315b43; background: #315b43; color: #fff2ce; }
-body[data-play-mode="sales-command"] .sales-desk .sales-receipt:not([hidden]) { margin: 12px 0; padding: 16px; border: 3px double #a8844c; border-radius: 3px; background: #eee4c4; color: #4e3924; }
 body[data-play-mode="sales-command"] .sales-dialogue-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 16px; }
 body[data-play-mode="sales-command"] .sales-dialogue-actions button { min-height: 48px; padding: 9px 14px; border: 1px solid #927044; border-radius: 6px; background: #f0dfb9; color: #583f24; font: inherit; font-weight: 800; }
 body[data-play-mode="sales-command"] .sales-dialogue-actions [data-sales-next] { background: linear-gradient(#3e6b4e,#244b36); color: #fff2cc; box-shadow: 0 4px 0 #163824; }
@@ -167,11 +160,9 @@ body[data-play-mode="sales-command"] :is(.sales-counter-talk,.sales-product-choi
   body[data-play-mode="sales-command"] #cardGrid .is-challenge .card-art img { max-height: 48px; }
   .sales-shop-sign { padding: 10px; }
   .sales-counter-talk { width: 100%; }
-  .sales-shop-counter[data-shop-decision]:not([data-shop-decision=""])::after { top: 18px; left: 12px; padding: 8px 15px; font-size: 1.2rem; }
   body[data-play-mode="sales-command"] :is(.sales-brief,.sales-dialogue) { padding: 17px; }
   body[data-play-mode="sales-command"] .sales-phase-list li { font-size: .68rem; }
 }
-@media (prefers-reduced-motion: no-preference) { .sales-shop-counter[data-shop-decision]:not([data-shop-decision=""])::after { animation: shop-stamp 280ms ease both; } @keyframes shop-stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.2); } to { opacity: 1; transform: rotate(-12deg) scale(1); } } }
 @media (prefers-reduced-motion: reduce) { body[data-play-mode="sales-command"] #cardGrid .is-product .battle-card { transition: none; } }
 
 body[data-play-mode="sales-command"] #cardGrid .sales-shop-counter .mobile-stage-lane.is-challenge { display: block; width: auto; grid-area: auto; }

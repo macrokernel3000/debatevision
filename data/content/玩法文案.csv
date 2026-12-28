@@ -70,8 +70,8 @@ sales-command,卡牌任務,1,,說明 {name} 滿足哪一種需求。
 sales-command,卡牌任務,2,,找出最可能購買 {name} 的對象。
 sales-command,卡牌任務,3,,包裝一個讓人願意掏錢買 {name} 的故事。
 sales-command,回合流程,1,,選找需求、說故事或遇見顧客
-sales-command,回合流程,2,,抽出委託與道具，開始洽談
-sales-command,回合流程,3,,提出方案、回應追問，再做交易決定
+sales-command,回合流程,2,,抽出委託與道具，直接推銷
+sales-command,回合流程,3,,介紹商品、互相追問，再回應
 metaphor-compass,玩法描述,1,,抽卡組成比喻或命題，找出連結並舉例。
 metaphor-compass,活動規則,1,,抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。
 metaphor-compass,狀態說明,1,default,抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。

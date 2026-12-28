@@ -133,11 +133,23 @@
       });
     }
 
-    async function updateSessionResult(scope, key, result) {
-      if (!window.DEBATE_HISTORY_IMPORT.validSessionResult(scope, result)) throw new Error("這份結算結果的欄位與活動不符。");
-      const status = await updateMeta(scope, key, "sessionResult", { ...result });
+    async function updateSummary(scope, key, field, value) {
+      const status = await updateMeta(scope, key, field, value);
       if (status.changed) for (const listener of listeners) listener();
       return status;
+    }
+
+    async function updateSessionResult(scope, key, result) {
+      if (!window.DEBATE_HISTORY_IMPORT.validSessionResult(scope, result)) throw new Error("這份結算結果的欄位與活動不符。");
+      return updateSummary(scope, key, "sessionResult", { ...result });
+    }
+
+    function updateSalesProduct(key, slot) {
+      const scope = "sales-command";
+      const row = entry(scope, key) || pinnedEntry(scope, key);
+      const count = row?.cards.filter((card) => card.deckId === "items").length || 0;
+      if (!Number.isInteger(slot) || slot < 0 || slot >= count || slot > 5) return Promise.resolve({ changed: false });
+      return updateSummary(scope, key, "salesProductSlot", slot);
     }
 
     function exportScope(scope) {
@@ -227,6 +239,7 @@
       togglePin,
       unpin,
       updateRoundLocks: updateMeta,
+      updateSalesProduct,
       updateSessionResult,
       exportScope,
       previewImport,

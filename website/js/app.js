@@ -595,7 +595,7 @@ function restoreStoredHistoryEntry(entry, options = {}) {
     drawCount.value = products.length;
     if (window.DEBATE_SALES_ROOM) genericLockBucket().locks = new Set(historyReplay.salesLocks(entry, products.length));
     renderSalesPair(products, challenge, { left: "我的產品", right: modeControllers.salesPitch.challengeLabels[salesState.variant] });
-    window.DEBATE_SALES_ROOM?.identify(historyService.entryKey(entry));
+    window.DEBATE_SALES_ROOM?.identify(historyService.entryKey(entry), entry.meta?.salesProductSlot);
   } else if (kind === "cardDictionary") {
     dictionaryView.restore(cards);
   } else if (kind === "secretPlace") {
@@ -1458,6 +1458,7 @@ window.DebateVisionMobileApi = {
     return restoreStoredHistoryEntry(historyService.entry(scope, key) || historyService.pinnedEntry(scope, key), { locks });
   },
   updateRoundLocks(key, field, locks) { return historyService.updateRoundLocks(historyScope(), key, field, locks); },
+  updateSalesProduct(key, slot) { return historyService.updateSalesProduct(key, slot); },
   getSessionResult(key) { return (historyService.entry(historyScope(), key) || historyService.pinnedEntry(historyScope(), key))?.meta?.sessionResult; },
   updateSessionResult(key, result) { return historyService.updateSessionResult(historyScope(), key, result); },
   clearSummonResult() {
