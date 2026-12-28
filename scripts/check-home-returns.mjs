@@ -7,6 +7,15 @@ export async function checkHomeReturns({ cdp, evaluate, waitFor, origin }) {
     await cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 });
     await cdp.call("Page.navigate", { url: `${origin}/website/` });
     await waitFor(() => evaluate('document.readyState === "complete" && Boolean(window.DebateVisionMobileApi)'));
+    if (width > 560) {
+      await evaluate('document.querySelector(".brand-activity-menu summary").click()');
+      await cdp.call("Input.dispatchKeyEvent", {type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+      await cdp.call("Input.dispatchKeyEvent", {type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+      if (!await evaluate('!document.querySelector(".brand-activity-menu").open && document.activeElement.matches(".brand-activity-menu summary")')) problems.push("desktop menu Escape did not close and restore focus");
+      await evaluate('document.querySelector(".brand-activity-menu summary").click()');
+      for (const type of ["mousePressed", "mouseReleased"]) await cdp.call("Input.dispatchMouseEvent", {type,x:1,y:1,button:"left",clickCount:1});
+      if (await evaluate('document.querySelector(".brand-activity-menu").open')) problems.push("desktop menu outside click did not close");
+    }
     if (width <= 560) {
       const point = await evaluate(`(() => {
         const button = document.querySelector('[data-mobile-nav="menu"]');

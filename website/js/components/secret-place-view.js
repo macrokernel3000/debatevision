@@ -6,7 +6,7 @@
         const excluded = excludedKeys.has(cardKey(place)) && !(revealed && isAnswer);
         const stateClass = revealed && isAnswer ? "is-correct" : excluded ? "is-wrong" : "";
         const stateText = revealed && isAnswer ? `<span>${uiText("secret.correct")}</span>`
-          : excluded ? `<span>${wrongKeys.has(cardKey(place)) ? uiText("secret.wrong") : "已排除"}</span>` : "";
+          : excluded ? `<span class="secret-mark">${wrongKeys.has(cardKey(place)) ? uiText("secret.wrong") : "已排除"}</span>` : "";
         const markState = markMode ? `aria-pressed="${excluded}"` : "";
         return `
           <button class="secret-place-option ${stateClass}" data-card-key="${cardKey(place)}" type="button" ${markState}>
@@ -17,6 +17,21 @@
           </button>
         `;
       }).join("");
+    }
+
+    function solved(option) {
+      const board = option.closest(".secret-board");
+      board.classList.add("is-solved");
+      option.classList.remove("is-wrong");
+      option.querySelector(".secret-mark")?.remove();
+      option.classList.add("is-correct");
+      for (const card of board.querySelectorAll(".secret-place-option")) {
+        card.setAttribute("aria-disabled", "true");
+        card.tabIndex = -1;
+      }
+      board.querySelector("[data-secret-mark-mode]").hidden = true;
+      board.querySelector("[data-restart-secret]").hidden = false;
+      board.querySelector(".secret-candidate-hint").textContent = "成功破案";
     }
 
     function revealed({ card, places, excludedKeys, wrongKeys }) {
@@ -76,6 +91,7 @@
             <button class="reveal-action" data-reveal-secret type="button" ${hasValidAnswer ? "" : "disabled"}>${uiText("secret.reveal")}</button>
           </div>
           <div class="secret-candidate-tools">
+            <button class="secret-mark-toggle" type="button" data-restart-secret hidden>再來一案</button>
             <button class="secret-mark-toggle" type="button" data-secret-mark-mode aria-pressed="${markMode}">${markMode ? "完成排除" : "排除候選"}</button>
             <p class="secret-candidate-count" role="status">剩餘 <strong>${remaining}</strong> / ${total} 個候選</p>
             <p class="secret-candidate-hint">${markMode ? "點牌排除／恢復" : "點牌猜答案"}</p>
@@ -87,7 +103,7 @@
       `;
     }
 
-    return Object.freeze({ revealed, setup });
+    return Object.freeze({ solved, revealed, setup });
   }
 
   window.DebateVisionSecretPlaceView = Object.freeze({ create });

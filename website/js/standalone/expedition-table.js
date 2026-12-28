@@ -25,6 +25,7 @@
     document.querySelector(".history-panel").id = "adventure-history";
     dock.querySelector(".expedition-history-link").href = location.pathname + location.search + "#adventure-history";
     dock.querySelector("span").textContent = resources.length + " 張";
+    if (board.classList.contains("survival-battle-board")) dock.querySelector("h3").textContent = "各隊資源";
     kit.before(dock);
     dock.append(kit);
     for (const list of kit.querySelectorAll(".survival-mini-list")) {

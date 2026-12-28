@@ -175,11 +175,11 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-count { display: flex; align-items: center; gap: 8px; color: #fff3db; font-weight: 800; text-shadow: 0 1px 4px #170d1c; }
 .summon-count select { min-width: 86px; min-height: 44px; padding: 5px 9px; border: 1px solid var(--summon-line); border-radius: 8px; background: #f6e8cf; color: #312227; font: inherit; }
 .summon-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.summon-types button { min-width: 0; padding-inline: clamp(8px, 2vw, 24px); color: var(--summon-muted); }
-.summon-types button[aria-pressed="true"] { border-color: #e6ba76; background: #513647; color: #fff2cf; box-shadow: inset 0 -2px 0 #b67e4b; }
-.summon-types button span { color: var(--summon-gold); }
-.summon-types button[data-summon-type="超能"] span { color: #d7b5ff; }
-.summon-types button[data-summon-type="特職"] span { color: #f6be93; }
+.summon-types button { min-width: 0; min-height: 44px; padding-inline: clamp(8px, 2vw, 24px); background: #30233e; color: var(--summon-text); }
+.summon-types button span { color: inherit; }
+.summon-room .summon-types button[aria-pressed="true"] { border-color: #ffecaf; background: #ffdc80; color: #302024; box-shadow: inset 0 -2px 0 #c88839; }
+.summon-types button[aria-pressed="true"] span { display: inline; font-size: 0; }
+.summon-types button[aria-pressed="true"] span::before { content: "✓"; font-size: .9rem; }
 .summon-pool { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }
 .summon-pool button { flex-shrink: 0; }
 .summon-status, .summon-result-status { margin: 0; color: var(--summon-muted); font-size: .88rem; line-height: 1.5; }
@@ -309,6 +309,9 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   .summon-types button { padding-inline: 4px; white-space: nowrap; }
   .summon-count { flex-wrap: wrap; gap: 4px; font-size: .83rem; }
   .summon-count select { min-width: 56px; }
+  body[data-summon-page="mission"] .activity-room-tools .play-room-guide:has(> details[open]) { grid-column: 1 / -1; }
+  body[data-summon-page="mission"] .play-room-guide > details[open] > summary { padding-inline-end: 8rem; }
+  body[data-summon-page="mission"] .activity-room-tools .floating-timer { align-self: start; }
   body[data-summon-page="mission"] .activity-room-tools:has(.floating-timer:not(.is-collapsed)) { grid-template-columns: 1fr; }
   body[data-summon-page="mission"] .activity-room-tools .floating-timer:not(.is-collapsed) { grid-column: 1; grid-row: 2; }
   body[data-summon-ready] .cards-zone .section-head { flex-wrap: wrap; gap: 8px; }

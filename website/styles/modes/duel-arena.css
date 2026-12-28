@@ -227,7 +227,15 @@ body[data-play-mode="importance-duel"] .discussion-desk .duel-standards { displa
 .duel-turn-card:empty { display: none; }
 .duel-turn-actions { display: flex; gap: 6px; margin-top: 12px; }
 .duel-turn-actions button,.duel-verdicts button { min-height: 44px; min-width: 0; padding: 7px 12px; border: 1px solid #a28c69; border-radius: 3px; background: #3d3430; color: #f6e6c0; font: 750 .9rem/1.2 system-ui; cursor: pointer; }
-.duel-turn-actions [data-duel-next] { background: #e7c88f; color: #372c22; border-color: #f2dca8; box-shadow: inset 0 0 0 2px #9e794655; }
+.duel-turn-actions [data-duel-next] {
+  flex: 1; min-height: 48px; border-radius: 6px; border-color: #ffe6a9;
+  background: linear-gradient(#ffe8a9,#f2c36d); color: #352315;
+  font-size: 1.05rem; font-weight: 850; box-shadow: 0 3px 0 #936332;
+}
+body[data-play-mode="importance-duel"][data-discussion-screen="round"] #mobileResultActions button {
+  min-height: 44px; padding: 8px 10px; border-color: #829f93;
+  background: #1d3d36; color: #f6edda; box-shadow: none;
+}
 .duel-verdicts button:first-child { background: #752f35; color: #fff1cf; }
 .duel-verdicts button:nth-child(2) { background: #2a506b; color: #fff1cf; }
 .duel-outcome:not([hidden]) { color: #f8d99c; }
@@ -269,7 +277,6 @@ body[data-play-mode="importance-duel"] .discussion-desk .duel-standards { displa
   #cardGrid .duel-stage .card-art img { padding: 3px; }
   #cardGrid .duel-stage .mobile-result-card-control { top: 13%; right: 1px; }
   .duel-marquee { inset-block-start: 8%; }
-  .duel-turn-actions [data-duel-next] { flex: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .duel-podium { animation: duel-arrival .6s cubic-bezier(.17,.66,.25,1) backwards; }

@@ -36,7 +36,7 @@
       }
       if (result.kind === "inference") {
         const outcome = { solved: "成功破案", exhausted: "三猜未破案", revealed: "主持人揭曉" }[result.outcome];
-        return outcome ? `${result.challenge ? "挑戰" : "練習"} · ${outcome} · 提問 ${result.questions} 次` : "";
+        return outcome ? `${result.challenge ? "挑戰 · " : ""}${outcome} · 提問 ${result.questions} 次` : "";
       }
       if (result.kind === "duel") {
         const winner = { red: "紅角勝出", blue: "藍角勝出", "more-reasons": "還需更多理由" }[result.verdict];

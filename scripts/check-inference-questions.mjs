@@ -31,7 +31,7 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
       if (document.activeElement !== heading) return document.activeElement.tagName;
       const rect = heading.getBoundingClientRect();
       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      return hit === heading || [rect.x, rect.y, rect.height, window.scrollY, hit?.tagName, hit?.className];
+      return heading.contains(hit) || [rect.x, rect.y, rect.height, window.scrollY, hit?.tagName, hit?.className];
     })()`);
     assert.equal(focused, true, "主動揭曉後，焦點應落在畫面可見的答案標題");
   };
@@ -42,7 +42,15 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
   };
   const draftKey = "debatevision:where-am-i:unfinished-v1";
   const draft = () => evaluate(`JSON.parse(sessionStorage.getItem(${JSON.stringify(draftKey)}))`);
-  for (const width of [390, 1280]) {
+  const masked = () => evaluate(`(() => {
+    const cards = [...document.querySelectorAll(".secret-place-option")];
+    return cards.length > 1 && !document.querySelector(".is-host-choice, .is-correct, .secret-place-option[aria-pressed], .secret-place-option[aria-selected]") &&
+      !document.activeElement.closest(".secret-place-option") && new Set(cards.map(card=>{
+        const style = getComputedStyle(card);
+        return [style.outline,style.boxShadow,style.transform,style.backgroundColor,style.opacity,style.filter].join("|");
+      })).size === 1;
+  })()`);
+  for (const width of [390, 768, 1280]) {
     const mobile = width === 390;
     await cdp.call("Emulation.setDeviceMetricsOverride", {width, height:844, deviceScaleFactor:1, mobile});
     await cdp.call("Page.navigate", {url:`${origin}/website/`});
@@ -53,12 +61,17 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     await waitFor(() => evaluate('location.pathname.endsWith("/play/where-am-i/") && document.readyState === "complete" && document.querySelector(".secret-place-option") !== null'));
     await click(".play-room-start");
     const historyBefore = await evaluate('localStorage.getItem("debatevision-draw-history")');
+    assert.ok(await evaluate('!document.querySelector(".case-rules, [name=case-rule]")'));
+    await evaluate('const number = document.querySelector("#secretAnswerIndex"); number.value = "12"; number.dispatchEvent(new Event("input",{bubbles:true}));');
+    assert.ok(await masked(), "輸入編號洩漏候選答案");
     await click(candidate(2));
-    assert.equal(await evaluate('document.querySelectorAll(".is-host-choice").length'), 1, "主持人所選卡應有即時視覺回饋");
-    assert.equal(await evaluate('document.querySelector(".is-host-choice").getAttribute("aria-pressed")'), "true");
+    assert.ok(await masked(), "首選時洩漏候選答案");
+    await click("#secretShowAnswerNumber");
+    assert.equal(await evaluate('document.querySelector("#secretAnswerIndex").type'),"text");
     await click("[data-inference-next]");
     assert.equal(await phase(), "clues");
-    assert.equal(await evaluate('document.querySelectorAll(".is-host-choice").length'), 0, "封存後不得留下秘密答案的視覺標記");
+    assert.ok(await evaluate('document.querySelector("#cardGrid").dataset.caseMode === "guess" && document.querySelector("#secretAnswerIndex").type === "password"'));
+    await click("[data-secret-mark-mode]");
     await click('[data-inference-stage="keeper"]');
     assert.ok(await evaluate('document.querySelector(".case-host-confirm").open'));
     assert.equal(await phase(), "clues", "未確認前不得返回主持人畫面");
@@ -66,10 +79,10 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     assert.equal(await phase(), "clues");
     await click('[data-inference-stage="keeper"]');
     await click("[data-host-open]");
-    assert.equal(await evaluate('document.querySelectorAll(".is-host-choice").length'), 0, "已封存案件返回主持人時不得自動標記答案");
+    assert.ok(await masked(), "返回主持人時洩漏秘密答案");
     await click("[data-inference-next]");
     assert.equal(await phase(), "clues");
-    assert.equal(await evaluate('document.querySelectorAll(".secret-place-option[aria-pressed=true]").length'), 0, "回封存頁再調查，不得透過無障礙屬性洩漏秘密答案");
+    assert.ok(await evaluate('document.querySelector("#cardGrid").dataset.caseMode === "guess" && !document.querySelector(".secret-place-option[aria-pressed]")'), "重新封存後應直接猜測");
     assert.ok(await evaluate('document.querySelector("#secretAnswerIndex").type === "password" && !document.querySelector(".secret-teacher-panel").checkVisibility() && !document.querySelector(".is-correct")'));
     assert.equal(await evaluate('document.querySelectorAll(".case-clue-marks li").length'), 5);
     if (mobile) {
@@ -82,8 +95,10 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
           tools.height <= 80 && !!document.elementFromPoint(tools.left + 20, tools.top + 20)?.closest(".secret-candidate-tools");
       })()`), "候選工具列未跟隨畫面，或被頁首擋住");
     }
+    await click(".case-questions summary");
     await click('[data-clue-reply="是"]');
     await click('[data-clue-reply="否"]');
+    await click("[data-secret-mark-mode]");
     await click(candidate(3));
     assert.deepEqual(await marks(), ["是", "否"], "排除候選重繪後遺失回答");
     await click("[data-secret-mark-mode]");
@@ -100,7 +115,7 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     assert.ok(await evaluate('document.activeElement.matches(".secret-place-option.is-wrong:nth-child(1)")'));
     assert.equal(await phase(), "clues", "猜錯後不應自動結案");
     for (const n of [3,4,5]) await click(candidate(n));
-    assert.equal(await phase(), "clues", "練習模式不限制猜測額度");
+    assert.equal(await phase(), "clues", "第四次猜錯也不可強制結案");
     assert.equal((await marks()).length, 5);
     const practiceDraft = await draft();
     await reload();
@@ -121,25 +136,33 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
       } finally { await evaluate("window.secondInferenceTab?.close(); delete window.secondInferenceTab"); }
       await cdp.call("Page.bringToFront");
     }
+    await evaluate("window.guessedBoard = document.querySelector('.secret-board')");
     await pressEnter(candidate(2));
-    assert.equal(await phase(), "result");
-    await assertResultFocus();
-    for (const type of ["keyDown","keyUp"]) {
-      await cdp.call("Input.dispatchKeyEvent", { type, key:"Tab", code:"Tab", windowsVirtualKeyCode:9 });
-    }
-    assert.ok(await evaluate('document.activeElement.matches("[data-restart-secret]")'), "從答案標題按 Tab 應到再開案按鈕");
-    await waitFor(() => evaluate('Boolean(document.querySelector("[data-history-index]"))'));
+    assert.equal(await phase(), "clues");
+    assert.ok(await evaluate('window.guessedBoard === document.querySelector(".secret-board.is-solved") && document.querySelector(".case-solved-dialog").open && document.activeElement.matches("[data-solved-close]")'));
+    assert.equal(await draft(), null);
+    await waitFor(() => evaluate('Boolean(document.querySelector(".inference-journey").dataset.caseRound)'));
+    const recorded = await evaluate('localStorage.getItem("debatevision-draw-history")');
+    await click("[data-solved-close]");
+    assert.equal((await marks()).length, 5);
+    assert.ok(await evaluate('document.querySelector(".secret-place-option.is-wrong") && !document.querySelector(".is-revealed")'));
+    await click(candidate(2));
+    await waitFor(() => evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))'));
+    assert.ok(await evaluate('!document.querySelector(".case-solved-dialog").open'));
+    assert.equal(await evaluate('localStorage.getItem("debatevision-draw-history")'),recorded);
     await click("[data-restart-secret]");
     await click(candidate(2));
     await click("[data-inference-next]");
     assert.deepEqual(await marks(), [], "相同答案的新案沿用上案回答");
     assert.notEqual((await draft()).id, practiceDraft.id);
+    await click(".case-questions summary");
     await click('[data-clue-reply="否"]');
     await click('[data-inference-stage="keeper"]');
     await click("[data-host-open]");
     await reload();
     assert.equal(await phase(), "keeper");
-    assert.ok(await evaluate('document.querySelector(".case-rules").disabled && document.querySelector("#secretAnswerIndex").type === "password"'));
+    assert.ok(await masked());
+    assert.ok(await evaluate('document.querySelector("#secretAnswerIndex").type === "password"'));
     await click(candidate(4));
     await click("[data-inference-next]");
     assert.deepEqual(await marks(), [], "更換封存答案後沿用舊回答");
@@ -150,7 +173,7 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     assert.ok(await evaluate('document.querySelector(".secret-place-option:nth-child(2)").classList.contains("is-correct") && document.querySelector(".case-questions").hidden'));
     assert.equal(await draft(), null, "歷史回放沒有關閉未完成案件");
     assert.equal(await evaluate('document.querySelector(".secret-place-option.is-wrong") !== null'), false, "歷史回放混入未結案件的排除標記");
-    await checkChallenge({ click, evaluate, waitFor, mobile, reload, draft, pressEnter, assertResultFocus });
+    await checkCompletions({ click, evaluate, waitFor, mobile, reload, draft, draftKey, pressEnter, assertResultFocus });
     await checkDraftFailures({ click, evaluate, reload, draft, draftKey });
     if (!mobile) {
       // New standalone script paired with a previously cached app.js.
@@ -164,20 +187,19 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
         await click(candidate(2));
         await click("[data-inference-next]");
         assert.ok(await evaluate('document.querySelector("[data-case-save]").textContent.includes("無法暫存")'));
-        await click("[data-secret-mark-mode]");
         await click(candidate(2));
-        assert.equal(await phase(), "result");
+        assert.ok(await evaluate('document.querySelector(".case-solved-dialog").open'));
+        await click("[data-solved-close]");
       } finally { await cdp.call("Page.removeScriptToEvaluateOnNewDocument", {identifier}); }
     }
-    console.log(`推理解密 ${width}px：兩種規則、階段重整、揭曉鍵盤焦點、答案保密、同答案新案、指定場次回放、牌池變更與暫存故障通過。`);
+    console.log(`推理解密 ${width}px：直接猜測、答案保密、原地破案、舊版續玩與回放、鍵盤焦點、同答案新案、牌池變更與儲存故障通過。`);
   }
   return [];
 }
 
-async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, pressEnter, assertResultFocus}) {
+async function checkCompletions({click, evaluate, waitFor, mobile, reload, draft, draftKey, pressEnter, assertResultFocus}) {
   const savedKey = () => evaluate('document.querySelector(".inference-journey").dataset.caseRound');
   const value = (key) => evaluate(`window.DebateVisionMobileApi.getSessionResult(${JSON.stringify(key)})`);
-  const remaining = (n) => evaluate(`document.querySelector(".secret-candidate-hint").textContent.includes("剩 ${n} 次猜測")`);
   async function result() {
     await waitFor(async () => await savedKey());
     const id = await savedKey();
@@ -186,57 +208,54 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, 
   const card = n => `.secret-place-option:nth-child(${n})`;
   async function begin() {
     await click("[data-restart-secret]");
-    assert.ok(await evaluate('document.querySelector(\'.case-rules [value="practice"]\').checked'));
-    await click('.case-rules [value="challenge"]');
     await click(card(8));
     await click("[data-inference-next]");
-    assert.ok(await remaining(3));
-    assert.ok(await evaluate('document.querySelector(".case-rules").disabled && !document.querySelector(".secret-teacher-panel").checkVisibility()'));
+    assert.equal(await evaluate('document.querySelector("#cardGrid").dataset.caseMode'),"guess");
   }
   async function replay(id) {
     if (mobile) await click('[data-mobile-nav="history"]');
     await click(`[data-history-index][data-history-key="${id}"]`);
     assert.equal(await savedKey(),id);
+    assert.ok(await evaluate('!document.querySelector(".case-solved-dialog").open && document.querySelector(".is-revealed .is-correct")'));
     assert.equal(await evaluate('document.activeElement.closest(".is-revealed .secret-banner") !== null'), false);
   }
-  const practice = await result();
-  assert.equal(practice.challenge,false);
-  assert.equal(practice.outcome,"solved");
-  assert.equal(practice.guesses,0);
+  const initial = await result();
+  assert.deepEqual([initial.challenge,initial.outcome,initial.questions,initial.guesses],[false,"solved",5,0]);
   await begin();
+  await click(".case-questions summary");
   await click('[data-clue-reply="否"]');
+  await click("[data-secret-mark-mode]");
   await click(card(2));
-  assert.ok(await remaining(3), "排除候選不扣次數");
   await click("[data-secret-mark-mode]");
   await click(card(1));
-  assert.ok(await remaining(2));
   const checkpoint = await draft();
-  assert.deepEqual([checkpoint.board.excluded,checkpoint.board.wrong,checkpoint.mistakes], [[1,2],[1],1]);
+  assert.deepEqual([checkpoint.board.excluded,checkpoint.board.wrong], [[1,2],[1]]);
+  const legacy = { ...checkpoint, challenge:true, mistakes:1 };
+  await evaluate(`sessionStorage.setItem(${JSON.stringify(draftKey)},${JSON.stringify(JSON.stringify(legacy))})`);
   await reload();
-  assert.deepEqual(await draft(), checkpoint);
-  assert.ok(await remaining(2));
+  assert.deepEqual(await draft(), checkpoint, "舊版進度應沿用原有線索並解除次數限制");
   assert.ok(await evaluate('document.querySelector(".secret-place-option:nth-child(1).is-wrong span") && document.querySelector(".secret-place-option:nth-child(2).is-wrong").textContent.includes("已排除")'));
   await click("[data-clue-undo]");
-  assert.ok(await remaining(2), "撤回回答不可補回猜測");
-  await click(card(3));
-  assert.ok(await remaining(1));
-  await pressEnter(card(4));
-  await waitFor(() => evaluate('document.body.dataset.inferenceStage === "result"'));
-  const loss = await result();
-  await assertResultFocus();
-  assert.deepEqual([loss.challenge,loss.outcome,loss.questions,loss.guesses],[true,"exhausted",0,3]);
-  assert.ok(await evaluate('document.querySelector(".is-revealed .secret-place-option:nth-child(4).is-wrong").textContent.includes("不是這個")'), "第三次錯誤猜測也必須留在揭曉畫面");
-  assert.ok(await evaluate('document.querySelector(".inference-state").textContent.includes("未破案") && document.querySelector(".is-revealed .is-correct") !== null'));
-  await begin();
-  await click("[data-secret-mark-mode]");
-  await click(card(1));
-  await click(card(8));
+  for (const n of [3,4,5,6]) await click(card(n));
+  assert.equal(await evaluate('document.querySelector("#cardGrid").dataset.caseMode'),"guess");
+  await pressEnter(card(8));
   const win = await result();
-  assert.deepEqual([win.challenge,win.outcome,win.guesses],[true,"solved",1]);
-  assert.notEqual(win.id,loss.id);
-  await replay(loss.id);
+  assert.deepEqual([win.challenge,win.outcome,win.guesses],[false,"solved",0]);
+  assert.notEqual(win.id,initial.id);
+  await click("[data-solved-again]");
+  assert.ok(await evaluate('document.body.dataset.inferenceStage === "keeper" && document.activeElement.matches("#secretAnswerIndex") && !document.querySelector("#secretAnswerIndex").value'));
+  const lossId = await evaluate(`(() => {
+    const key = "debatevision-draw-history", history = JSON.parse(localStorage.getItem(key));
+    const row = history["where-am-i"].find(row => encodeURIComponent(row.id) === ${JSON.stringify(win.id)});
+    const old = {...row, id:"challenge-" + crypto.randomUUID(), meta:{sessionResult:{...row.meta.sessionResult,challenge:true,outcome:"exhausted",guesses:3}}};
+    history["where-am-i"].unshift(old);
+    localStorage.setItem(key, JSON.stringify(history));
+    dispatchEvent(new StorageEvent("storage", {key}));
+    return old.id;
+  })()`);
+  await replay(lossId);
   assert.ok(await evaluate('document.querySelector(".inference-state").textContent.includes("未破案")'));
-  assert.ok(await evaluate(`document.querySelector('[data-history-key="${loss.id}"] .history-outcome').textContent.includes("三猜未破案")`));
+  assert.ok(await evaluate(`document.querySelector('[data-history-key="${lossId}"] .history-outcome').textContent.includes("三猜未破案")`));
   await replay(win.id);
   assert.ok(await evaluate('document.querySelector(".inference-state").textContent.includes("成功破案")'));
   const legacyId = await evaluate(`(() => {
@@ -251,15 +270,24 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, 
   await replay(legacyId);
   assert.equal(await evaluate('document.querySelector(".inference-state").textContent'), "答案揭曉");
   await begin();
+  const beforeWrite = await evaluate('JSON.parse(localStorage.getItem("debatevision-draw-history"))["where-am-i"][0].id');
   await evaluate('new Promise(ready => { navigator.locks.request("debatevision-draw-history", () => new Promise(release => { window.releaseInferenceWrite = release; ready(true) })); })');
   try {
-    await click('[data-inference-stage="result"]');
-    await click("[data-restart-secret]");
+    await click(card(8));
+    await click("[data-solved-again]");
     assert.equal(await evaluate('document.body.dataset.inferenceStage'), "keeper");
     await evaluate('window.releaseInferenceWrite()');
-    await waitFor(() => evaluate('JSON.parse(localStorage.getItem("debatevision-draw-history"))["where-am-i"][0].meta?.sessionResult?.outcome === "revealed"'));
+    await waitFor(() => evaluate(`(() => {
+      const row = JSON.parse(localStorage.getItem("debatevision-draw-history"))["where-am-i"][0];
+      return row.id !== ${JSON.stringify(beforeWrite)} && row.meta?.sessionResult?.outcome === "solved";
+    })()`));
     assert.equal(await savedKey(), undefined, "前一案延遲寫入覆蓋了新案");
   } finally { await evaluate('window.releaseInferenceWrite(); delete window.releaseInferenceWrite'); }
+  await replay(win.id);
+  const recorded = await evaluate('localStorage.getItem("debatevision-draw-history")');
+  await reload();
+  assert.ok(await evaluate('!document.querySelector(".case-solved-dialog").open'));
+  assert.equal(await evaluate('localStorage.getItem("debatevision-draw-history")'), recorded, "重整已完成案件不得重複寫入");
   await replay(win.id);
   await begin();
   await evaluate('window.inferenceTestWrite = Storage.prototype.setItem; Storage.prototype.setItem = function(k,v) { if(k==="debatevision-draw-history") throw new DOMException("測試","QuotaExceededError"); return window.inferenceTestWrite.call(this,k,v); }');
@@ -270,6 +298,11 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, 
     assert.deepEqual([manual.outcome,manual.guesses],["revealed",0]);
     assert.ok(await evaluate('document.querySelector("[data-case-save]").checkVisibility() && document.querySelector(".inference-state").textContent.includes("主持人揭曉")'));
     assert.ok(await evaluate(`!JSON.parse(localStorage.getItem("debatevision-draw-history"))["where-am-i"].some(row => encodeURIComponent(row.id) === ${JSON.stringify(manual.id)})`));
+    await begin();
+    await click(card(8));
+    await waitFor(() => evaluate('document.querySelector(".case-solved-dialog [data-solved-save]").checkVisibility()'));
+    await click("[data-solved-close]");
+    assert.ok(await evaluate('document.querySelector("[data-case-save]").checkVisibility()'));
   } finally {
     await evaluate('Storage.prototype.setItem = window.inferenceTestWrite; delete window.inferenceTestWrite');
   }
@@ -284,9 +317,8 @@ async function checkDraftFailures({ click, evaluate, reload, draft, draftKey }) 
     assert.equal(await draft(), null);
   };
   await click("[data-restart-secret]");
-  await click('.case-rules [value="challenge"]');
   await reload();
-  assert.ok(await evaluate('document.querySelector(\'.case-rules [value="challenge"]\').checked && !document.querySelector("#secretAnswerIndex").value'));
+  assert.ok(await evaluate('!document.querySelector(".case-rules") && !document.querySelector("#secretAnswerIndex").value'));
   for (const mutation of ["value.version = 0", "value.replies = [42]", "value.id += 'old'", "value.board.answer = 999999"]) {
     await click(card);
     await click("[data-inference-next]");
@@ -316,6 +348,7 @@ async function checkDraftFailures({ click, evaluate, reload, draft, draftKey }) 
       return original.call(this,k,...rest);
     };
   }`);
+  await click(".case-questions summary");
   await click('[data-clue-reply="否"]');
   assert.ok(await evaluate('document.querySelector("[data-case-save]").textContent.includes("無法暫存") && document.querySelectorAll(".case-clue-marks [data-answered]").length === 1'));
   await reload();

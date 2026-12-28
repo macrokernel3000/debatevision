@@ -110,7 +110,14 @@
         }
 
         if (option.dataset.cardKey === cardKey(state.lastCard)) {
-          render(state.lastCard, true);
+          const room = window.DEBATE_INFERENCE_ROOM;
+          if (room?.solved) {
+            // Freeze the existing board before saving. A double click cannot finish twice.
+            state.revealed = true;
+            view.solved(option);
+            rememberAnswer(state.lastCard);
+            room.solved(state.lastCard.name);
+          } else render(state.lastCard, true);
           return;
         }
 
@@ -196,6 +203,7 @@
     }
 
     function refresh() {
+      if (state.revealed && container.querySelector(".secret-board.is-solved")) return;
       if (getActiveMode().cardMode === "secretPlace") render(state.lastCard, state.revealed, false);
     }
 

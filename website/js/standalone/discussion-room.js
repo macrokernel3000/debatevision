@@ -269,6 +269,12 @@
     if (activeRound) activeRound.board = board;
     refreshResult = render();
     if (screen !== "round") showScreen("round");
+    if (mode === "metaphor-compass") {
+      const header = document.querySelector(".top-bar");
+      const pinned = header && ["sticky", "fixed"].includes(getComputedStyle(header).position);
+      grid.style.scrollMarginTop = `${pinned ? header.getBoundingClientRect().height + 12 : 12}px`;
+      grid.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }
 
   navigation.addEventListener("click", (event) => {

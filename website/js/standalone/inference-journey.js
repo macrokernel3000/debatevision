@@ -8,12 +8,32 @@
   hostDialog.setAttribute("aria-labelledby", "case-host-title");
   hostDialog.innerHTML = '<h3 id="case-host-title" data-ui-text="secret.host.title"></h3><p data-ui-text="secret.host.notice"></p><div><button type="button" data-host-cancel data-ui-text="secret.host.cancel"></button><button type="button" data-host-open data-ui-text="secret.host.open"></button></div>';
   window.DEBATE_UI_TEXT.renderStatic(hostDialog);
-  play.append(hostDialog);
+  const solvedDialog = document.createElement("dialog");
+  solvedDialog.className = "case-host-confirm case-solved-dialog";
+  solvedDialog.setAttribute("aria-labelledby", "case-solved-title");
+  solvedDialog.innerHTML = `<h3 id="case-solved-title">恭喜，成功破案！</h3>
+    <p>答案是「<strong></strong>」</p>
+    <p data-solved-save role="status" hidden></p>
+    <div><button type="button" data-solved-close autofocus>回看線索</button>
+    <button type="button" data-solved-again>再來一案</button></div>`;
+  play.append(hostDialog, solvedDialog);
+  function restart() {
+    grid.querySelector("[data-restart-secret]")?.click();
+  }
+  solvedDialog.addEventListener("click", event => {
+    if (!event.target.closest("button")) return;
+    solvedDialog.close();
+    if (event.target.closest("[data-solved-again]")) restart();
+  });
+  solvedDialog.addEventListener("close", () => {
+    solvedDialog.querySelector("strong").textContent = "";
+    grid.querySelector(".is-solved [data-restart-secret]")?.focus({ preventScroll: true });
+  });
   function openHost() {
-    if (stage === "result") grid.querySelector("[data-restart-secret]")?.click();
     stage = "keeper";
     update();
-    grid.querySelector("#secretAnswerIndex")?.focus();
+    grid.querySelector("#secretAnswerIndex")?.focus({ preventScroll: true });
+    journey.scrollIntoView({ block: "start", behavior: "instant" });
   }
   hostDialog.addEventListener("click", event => {
     const confirm = event.target.closest("[data-host-open]");
@@ -25,16 +45,10 @@
   const journey = document.createElement("section");
   journey.className = "inference-journey";
   journey.setAttribute("aria-label", "推理解密流程");
-  journey.innerHTML = `<nav aria-label="推理進度">
-    <button type="button" data-inference-stage="keeper"><span aria-hidden="true">◈</span> 封存答案</button>
-    <button type="button" data-inference-stage="clues"><span aria-hidden="true">⌕</span> 調查線索</button>
-    <button type="button" data-inference-stage="result"><span aria-hidden="true">✦</span> 揭曉</button>
+  journey.innerHTML = `<nav aria-label="案件操作" hidden>
+    <button type="button" data-inference-stage="keeper">返回主持人設定</button>
+    <button type="button" data-inference-stage="result">公布答案</button>
     </nav>
-    <fieldset class="case-rules"><legend>本案規則</legend>
-      <label><input type="radio" name="case-rule" value="practice" checked> 練習（不限猜）</label>
-      <label><input type="radio" name="case-rule" value="challenge"> 挑戰（3 次猜測）</label>
-      <small>猜錯 3 次揭曉；排除不扣次</small>
-    </fieldset>
     <div class="case-console">
       <div class="case-envelope" aria-hidden="true"><span></span><b>密封</b></div>
       <div class="case-counter"><span>候選線索</span><strong data-case-count>—</strong></div>
@@ -42,8 +56,8 @@
       <strong class="inference-state" role="status"></strong>
       <button type="button" class="inference-primary" data-inference-next></button>
     </div></div><p class="case-save-status" data-case-save role="status" hidden></p>
-    <section class="case-questions" aria-labelledby="case-question-prompt" hidden>
-      <h3 id="case-question-prompt">主持人回答</h3>
+    <details class="case-questions" hidden>
+      <summary>記錄主持人回答（選用）</summary>
       <p class="case-question-status" role="status"></p>
       <ol class="case-clue-marks" aria-label="本案五次提問">
         ${Array.from({length: questionLimit}, (_, i) => `<li><b>${i + 1}</b><span>未問</span></li>`).join("")}
@@ -54,7 +68,7 @@
         <button type="button" data-clue-reply="不確定">不確定</button>
         <button type="button" data-clue-undo>撤回上次回答</button>
       </div>
-    </section>`;
+    </details>`;
   play.prepend(journey);
   play.classList.add("case-room");
   const header = document.querySelector(".top-bar");
@@ -64,11 +78,7 @@
   let stage = "keeper";
   let caseKey = null;
   let sealed = false;
-  let mistakes = 0;
-  let outcome = "revealed";
   let finished;
-  const rules = journey.querySelector(".case-rules");
-  const challenge = rules.querySelector('[value="challenge"]');
   const replies = [];
   const questions = journey.querySelector(".case-questions");
   const api = window.DebateVisionMobileApi;
@@ -87,8 +97,8 @@
     try { sessionStorage.removeItem(draftKey); } catch { /* An obsolete case ID cannot resume. */ }
   }
 
-  function checkpoint() {
-    if (stage === "result" || (!caseKey && !challenge.checked)) {
+  function checkpoint(solved) {
+    if (solved || stage === "result" || !caseKey) {
       if (draftId) discardDraft();
       return;
     }
@@ -98,8 +108,8 @@
     }
     try {
       draftId ||= crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
-      const value = JSON.stringify({ version:1, id:draftId, stage, sealed, challenge:challenge.checked,
-        replies, mistakes, board:boardDraft.snapshot() });
+      const value = JSON.stringify({ version:1, id:draftId, stage, sealed, challenge:false,
+        replies, mistakes:0, board:boardDraft.snapshot() });
       if (value !== savedDraft) sessionStorage.setItem(draftKey, value);
       if (history.state?.inferenceCase !== draftId) history.replaceState({ ...history.state, inferenceCase:draftId }, "");
       savedDraft = value;
@@ -143,9 +153,9 @@
       savedDraft = raw;
       stage = draft.stage;
       sealed = draft.sealed;
-      mistakes = draft.mistakes;
-      rules.querySelector(draft.challenge ? '[value="challenge"]' : '[value="practice"]').checked = true;
+      // Accept the old challenge draft, then continue without a guess limit.
       replies.push(...draft.replies);
+      questions.open = replies.length > 0;
       caseKey = draft.board.pool[draft.board.answer - 1] || null;
     } catch {
       discardDraft();
@@ -153,39 +163,45 @@
     }
   }
 
-  function updateQuestions(selected, marking) {
+  function updateQuestions(selected, marking, solved) {
     // The core replaces the board when a card is marked; its card key survives that redraw.
     const key = selected?.dataset.cardKey || null;
     if (key !== caseKey) {
       if (caseKey && draftId) discardDraft();
       replies.length = 0;
       caseKey = key;
-      mistakes = 0;
       sealed = false;
-      outcome = "revealed";
+      questions.open = false;
     }
     questions.hidden = stage !== "clues";
     if (questions.hidden) return;
     const remaining = questionLimit - replies.length;
     const status = questions.querySelector(".case-question-status");
-    const message = remaining ? `還可問 ${remaining} 次`
+    const message = solved ? `本案提問 ${replies.length} 次` : remaining ? `還可問 ${remaining} 次`
       : marking ? "五次已問完，可以切換到猜答案。" : "五次已問完，點一張候選牌猜答案。";
     if (status.textContent !== message) status.textContent = message;
     questions.querySelectorAll("li").forEach((mark, i) => {
       mark.toggleAttribute("data-answered", i < replies.length);
       mark.querySelector("span").textContent = replies[i] || "未問";
     });
-    for (const button of questions.querySelectorAll("[data-clue-reply]")) button.disabled = !remaining;
+    questions.querySelector(".case-replies").hidden = solved;
+    for (const button of questions.querySelectorAll("[data-clue-reply]")) button.disabled = !remaining || solved;
     questions.querySelector("[data-clue-undo]").disabled = !replies.length;
   }
 
   // Capture the result before the shared writer waits for its lock. A late completion
   // may belong to a case that has already been closed or replaced with a replay.
   window.DEBATE_INFERENCE_ROOM = Object.freeze({
+    solved(name) {
+      solvedDialog.querySelector("strong").textContent = name;
+      update();
+      solvedDialog.showModal();
+    },
     finishRound() {
       discardDraft();
+      const outcome = grid.querySelector(".is-solved") ? "solved" : "revealed";
       const result = { version:1, kind:"inference", completedAt:new Date().toISOString(),
-        challenge:challenge.checked, outcome, questions:replies.length, guesses:mistakes };
+        challenge:false, outcome, questions:replies.length, guesses:0 };
       const current = finished = { result };
       return { result, confirm(id, persisted) {
         current.id = id;
@@ -194,6 +210,7 @@
       } };
     },
     restore(id, result, persisted) {
+      solvedDialog.close();
       discardDraft();
       finished = { id, result:result?.kind === "inference" ? result : null, persisted };
     }
@@ -207,60 +224,51 @@
 
   function update() {
     const revealed = Boolean(grid.querySelector(".secret-board.is-revealed"));
-    if (!revealed && finished) {
-      finished = null;
-      rules.querySelector('[value="practice"]').checked = true;
-    }
+    const solved = Boolean(grid.querySelector(".secret-board.is-solved"));
+    if (!revealed && !solved) finished = null;
     if (revealed) stage = "result";
-    else if (!validAnswer()) stage = "keeper";
-    else if (stage === "result") stage = "keeper";
+    else if (!validAnswer() || stage === "result") stage = "keeper";
     document.body.dataset.inferenceStage = stage;
-    for (const button of journey.querySelectorAll("[data-inference-stage]")) {
-      const target = button.dataset.inferenceStage;
-      button.disabled = target === "clues" ? revealed || !validAnswer() : target === "result" && !revealed && !validAnswer();
-      if (target === stage) button.setAttribute("aria-current", "step");
-      else button.removeAttribute("aria-current");
-    }
+    journey.querySelector("nav").hidden = stage !== "clues" || solved;
     const next = journey.querySelector("[data-inference-next]");
+    next.hidden = stage === "clues";
     next.disabled = stage === "keeper" && !validAnswer();
-    next.textContent = stage === "keeper" ? "封存，開始調查 →" : stage === "result" ? "再開一案 ↻" : "我要猜答案 →";
+    next.textContent = stage === "keeper" ? "封存並開始猜 →" : "再來一案 ↻";
     const marking = grid.querySelector("[data-secret-mark-mode]")?.getAttribute("aria-pressed") === "true";
     const labels = { solved:"成功破案", exhausted:"三次猜測用盡，未破案", revealed:"主持人揭曉答案" };
     const result = finished?.result;
     const clueState = marking ? "排除模式 · 點卡片作記號" : "猜測模式 · 點卡片作答";
     journey.querySelector(".inference-state").textContent = stage === "keeper"
-      ? validAnswer() ? "答案已封存" : "主持人選一張秘密卡"
-      : stage === "result" ? (labels[result?.outcome] || "答案揭曉") : clueState;
+      ? validAnswer() ? "秘密編號已設定" : "主持人設定秘密編號"
+      : solved ? labels.solved : stage === "result" ? (labels[result?.outcome] || "答案揭曉") : clueState;
     if (finished?.id) journey.dataset.caseRound = finished.id;
     else delete journey.dataset.caseRound;
     const candidates = [...grid.querySelectorAll(".secret-place-option")];
     const selected = candidates[Number(grid.querySelector("#secretAnswerIndex")?.value) - 1];
     for (const candidate of candidates) {
-      const hostChoice = stage === "keeper" && !sealed && candidate === selected;
-      candidate.classList.toggle("is-host-choice", hostChoice);
-      if (stage === "keeper") candidate.setAttribute("aria-pressed", String(hostChoice));
-      else if (marking) candidate.setAttribute("aria-pressed", String(candidate.classList.contains("is-wrong")));
+      if (stage === "clues" && marking) candidate.setAttribute("aria-pressed", String(candidate.classList.contains("is-wrong")));
       else candidate.removeAttribute("aria-pressed");
     }
-    updateQuestions(selected, marking);
-    checkpoint();
+    updateQuestions(selected, marking, solved);
+    checkpoint(solved);
     const save = journey.querySelector("[data-case-save]");
-    const message = stage !== "result" ? draftNotice : finished?.persisted !== false ? "" :
+    const message = !solved && stage !== "result" ? draftNotice : finished?.persisted !== false ? "" :
       finished.id ? "瀏覽器暫時無法保存紀錄，關閉前可到活動紀錄匯出。" : "本局未能加入活動紀錄。";
     save.hidden = !message;
     save.textContent = message;
-    rules.hidden = stage !== "keeper";
-    rules.disabled = sealed;
+    const solvedSave = solvedDialog.querySelector("[data-solved-save]");
+    solvedSave.hidden = !solved || !message;
+    solvedSave.textContent = message;
     const remaining = candidates.filter((card) => !card.classList.contains("is-wrong")).length;
     journey.querySelector("[data-case-count]").textContent = `${remaining} / ${candidates.length}`;
-    journey.querySelector(".case-envelope b").textContent = stage === "keeper" ? "密封" : stage === "clues" ? "調查"
+    journey.querySelector(".case-envelope b").textContent = stage === "keeper" ? "密封" : solved ? "破案" : stage === "clues" ? "猜測"
       : result?.outcome === "exhausted" ? "未破案" : "結案";
-    grid.dataset.caseMode = marking ? "exclude" : "guess";
+    grid.dataset.caseMode = solved ? "solved" : marking ? "exclude" : "guess";
     const toggle = grid.querySelector("[data-secret-mark-mode]");
-    if (stage === "clues" && toggle) {
+    if (stage === "clues" && toggle && !solved) {
       toggle.textContent = marking ? "切換到猜答案" : "切換到排除";
       const hint = marking ? "點牌排除／恢復" : "點牌猜答案";
-      grid.querySelector(".secret-candidate-hint").textContent = challenge.checked ? `${hint} · 剩 ${3 - mistakes} 次猜測` : hint;
+      grid.querySelector(".secret-candidate-hint").textContent = hint;
     }
     const banner = grid.querySelector(".secret-banner h2");
     if (banner && stage !== "result") banner.textContent = stage === "keeper" ? "秘密檔案" : "線索板";
@@ -276,15 +284,16 @@
     stage = "clues";
     sealed = true;
     const mode = grid.querySelector("[data-secret-mark-mode]");
-    if (mode?.getAttribute("aria-pressed") !== "true") mode?.click();
+    if (mode?.getAttribute("aria-pressed") === "true") mode.click();
     update();
-    questions.querySelector("[data-clue-reply]:not(:disabled)")?.focus({ preventScroll: true });
+    journey.querySelector(".inference-state").tabIndex = -1;
+    journey.querySelector(".inference-state").focus({ preventScroll: true });
     journey.scrollIntoView({ block: "start", behavior: "instant" });
   }
 
   journey.addEventListener("click", (event) => {
     const reply = event.target.closest("[data-clue-reply]");
-    if (stage === "clues" && (reply || event.target.closest("[data-clue-undo]"))) {
+    if (stage === "clues" && !finished && (reply || event.target.closest("[data-clue-undo]"))) {
       if (!reply) replies.pop();
       else if (replies.length < questionLimit) replies.push(reply.dataset.clueReply);
       update();
@@ -293,39 +302,15 @@
       return;
     }
     const target = event.target.closest("button[data-inference-stage]")?.dataset.inferenceStage;
-    if (target === "keeper") {
-      if (sealed && stage === "clues") hostDialog.showModal();
-      else openHost();
-    } else if (target === "clues") startClues();
-    else if (target === "result") grid.querySelector("[data-reveal-secret]")?.click();
+    if (target === "keeper" && sealed && stage === "clues") hostDialog.showModal();
+    else if (target === "result" && stage === "clues") grid.querySelector("[data-reveal-secret]")?.click();
     else if (event.target.closest("[data-inference-next]")) {
       if (stage === "keeper") startClues();
-      else if (stage === "result") grid.querySelector("[data-restart-secret]")?.click();
-      else {
-        const mode = grid.querySelector("[data-secret-mark-mode]");
-        if (mode?.getAttribute("aria-pressed") === "true") mode.click();
-        update();
-        grid.querySelector(".secret-place-option:not(.is-wrong)")?.focus();
-      }
+      else if (stage === "result") restart();
     }
   });
   grid.addEventListener("click", (event) => {
     const card = event.target.closest(".secret-place-option");
-    if (card && stage === "clues" && grid.querySelector("[data-secret-mark-mode]")?.getAttribute("aria-pressed") === "false") {
-      if (card.dataset.cardKey === caseKey) outcome = "solved";
-      else if (challenge.checked) {
-        mistakes += 1;
-        if (mistakes === 3) {
-          outcome = "exhausted";
-          // Finish the bubbling click first so the board records the wrong card.
-          const exhaustedCase = caseKey;
-          setTimeout(() => {
-            if (stage === "clues" && caseKey === exhaustedCase && mistakes === 3) grid.querySelector("[data-reveal-secret]")?.click();
-          }, 0);
-        }
-      }
-      return;
-    }
     if (!card || stage !== "keeper") return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -336,8 +321,11 @@
     update();
     journey.querySelector("[data-inference-next]").focus({ preventScroll: true });
   }, true);
+  grid.addEventListener("click", (event) => {
+    if (event.target.closest("[data-restart-secret]")) openHost();
+  });
   grid.addEventListener("input", update);
-  rules.addEventListener("change", update);
+
   window.addEventListener("hashchange", update);
   new MutationObserver(update).observe(grid, { childList: true });
   resume();

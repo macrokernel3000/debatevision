@@ -11,12 +11,9 @@ item-survival,教練提示,2,資源分工,請各組說明道具如何搭配職�
 item-survival,教練提示,3,局部有效,如果有道具能發揮一個很小卻明確的用途，那也令人讚賞。
 item-survival,卡牌任務,1,,請說明「{name}」在異境「{異境}」中，可以如何創造優勢。
 item-survival,卡牌任務,2,,比較「{name}」和其他選項，為什麼它在「{異境}」中值得保留？
-item-survival,回合流程,1,,選擇求生版或冒險版
-item-survival,回合流程,2,,抽道具或職業；也可勾選無異境
-item-survival,回合流程,3,,冒險版設定隊伍數，再分別設定每隊會抽到幾張道具、職業、動物、異族、超能、特職
-item-survival,回合流程,4,,冒險版所有組別共用同一個異境，但各組拿到不同探險隊
-item-survival,回合流程,5,,各組上台說明：我們的探險隊為什麼最適合前往異境
-item-survival,回合流程,6,,同學質疑後投票選出最適格的探險隊
+item-survival,回合流程,1,,選求生或組隊探險，設定卡池與數量
+item-survival,回合流程,2,,開始抽卡，討論如何運用本局資源
+item-survival,回合流程,3,,鎖住要保留的卡，重抽其餘資源
 importance-duel,玩法描述,1,,雙方各抽一張卡，訂出標準比較誰更重要。
 importance-duel,活動規則,1,,抽出兩張或多張卡牌，建立比較標準，說服大家誰更重要。
 importance-duel,狀態說明,1,default,抽出兩張卡牌，建立比較標準，說服大家誰更重要。
@@ -28,20 +25,18 @@ importance-duel,教練提示,3,重新定義,如果標準改變，結果會不會
 importance-duel,卡牌任務,1,,建立比較標準，說明 {name} 為什麼更重要。
 importance-duel,卡牌任務,2,,指出另一張卡牌相較於 {name} 的限制。
 importance-duel,卡牌任務,3,,如果比較標準改變，說明 {name} 是否仍有優勢。
-importance-duel,回合流程,1,,紅角與藍角各選一個要比較的詞庫
-importance-duel,回合流程,2,,兩邊各抽 1 張卡牌
-importance-duel,回合流程,3,,左右兩方各 30 秒建立標準
-importance-duel,回合流程,4,,互相質疑一次
-importance-duel,回合流程,5,,觀眾投票：誰的比較標準更合理
+importance-duel,回合流程,1,,選紅藍牌池，預設名人對名人
+importance-duel,回合流程,2,,抽出對手，選情境與考慮面向
+importance-duel,回合流程,3,,紅藍輪流發言，再一起判定
+importance-duel,回合流程,4,,可同卡再辯，或重抽未鎖卡
 where-am-i,玩法名稱,1,,推理解密
 debate-board,玩法描述,1,,輸入辯題與辯士，安排座位並計時辯論。
 debate-board,活動規則,1,,正方位於辯題左側、反方位於右側；雙方可各選一至五位辯士、各標記一位結辯，也可隱藏隊名與辯士姓名。
 debate-board,狀態說明,1,default,選擇雙方人數並填寫辯題，黑板會即時更新。
 debate-board,玩法背景,1,,../assets/backgrounds/modes/debate-board.webp
-debate-board,回合流程,1,,輸入本場辯題
-debate-board,回合流程,2,,分別選擇正反方人數，視需要填寫姓名並標記雙方結辯
-debate-board,回合流程,3,,確認黑板上的鏡像座位順序
-debate-board,回合流程,4,,展開雙方辯論計時器，選擇獨立或對辯模式，使用交換與提示鈴聲開始辯論
+debate-board,回合流程,1,,輸入辯題，設定雙方人數與座位
+debate-board,回合流程,2,,開始交鋒，點正反方按鈕計時或暫停
+debate-board,回合流程,3,,結束本場後回看發言時間
 where-am-i,玩法描述,1,,一人設定秘密答案，其他人提問推理並猜測。
 where-am-i,活動規則,1,,先秘密選定答案，再用問題逐步縮小範圍並推理答案。
 where-am-i,狀態說明,1,default,選定任一詞庫作為秘密答案池，輸入編號後由參與者用問題推理。
@@ -52,12 +47,9 @@ where-am-i,教練提示,3,最後公布,先輸入秘密編號，再逐一點選�
 where-am-i,卡牌任務,1,,觀察 {name} 可能透露的環境線索。
 where-am-i,卡牌任務,2,,設計一個能排除或確認 {name} 的問題。
 where-am-i,卡牌任務,3,,思考哪些提問能最快縮小到 {name}。
-where-am-i,回合流程,1,,選定本局詞庫與候選範圍
-where-am-i,回合流程,2,,輸入秘密編號，必要時勾選顯示編號確認
-where-am-i,回合流程,3,,參與者輪流問問題
-where-am-i,回合流程,4,,揭秘者只給有限回答
-where-am-i,回合流程,5,,累積線索後開放猜測
-where-am-i,回合流程,6,,點選候選詞條公布結果
+where-am-i,回合流程,1,,輸入秘密編號，封存並開始猜
+where-am-i,回合流程,2,,點候選牌猜答案，也可排除或記錄問答
+where-am-i,回合流程,3,,猜對出現恭喜視窗，可回看線索或再來一案
 sales-command,玩法描述,1,,抽取商品，從需求、故事或顧客角度推銷。
 sales-command,活動規則,1,,抽出商品與需求，找出目標對象，包裝成一個有說服力的銷售故事。
 sales-command,狀態說明,1,default,切換供需、故事或目標，練習把平凡商品說成值得購買的選擇。
@@ -77,11 +69,9 @@ sales-command,教練提示,3,故事包裝,如果不能只介紹功能，你要�
 sales-command,卡牌任務,1,,說明 {name} 滿足哪一種需求。
 sales-command,卡牌任務,2,,找出最可能購買 {name} 的對象。
 sales-command,卡牌任務,3,,包裝一個讓人願意掏錢買 {name} 的故事。
-sales-command,回合流程,1,,選擇供需版、故事版或目標版
-sales-command,回合流程,2,,供需版先抽需求，再抽商品
-sales-command,回合流程,3,,故事版先抽概念或勾選無概念，再抽商品
-sales-command,回合流程,4,,目標版先抽目標，再抽商品
-sales-command,回合流程,5,,參與者提問：價格、替代品、可信度與真實需求
+sales-command,回合流程,1,,選找需求、說故事或遇見顧客
+sales-command,回合流程,2,,抽出委託與道具，開始洽談
+sales-command,回合流程,3,,提出方案、回應追問，再做交易決定
 metaphor-compass,玩法描述,1,,抽卡組成比喻或命題，找出連結並舉例。
 metaphor-compass,活動規則,1,,抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。
 metaphor-compass,狀態說明,1,default,抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。
@@ -93,11 +83,9 @@ metaphor-compass,教練提示,1,入門比喻,具體版：人生和這個後綴�
 metaphor-compass,教練提示,2,進階命題,抽象版：這兩個詞中間的關係為什麼成立？
 metaphor-compass,卡牌任務,1,,定義 {name} 在這句命題中的意思。
 metaphor-compass,卡牌任務,2,,替 {name} 找一個具體例子。
-metaphor-compass,回合流程,1,,選擇具體版或抽象版
-metaphor-compass,回合流程,2,,具體版固定從人生子池抽「人生」與「就像」，只抽物品或動物作為後綴
-metaphor-compass,回合流程,3,,抽象版抽前綴、關係卡與後綴，組成「A 關係 C」命題
-metaphor-compass,回合流程,5,,30 秒找相似點或定義兩端詞語
-metaphor-compass,回合流程,6,,可鎖定前綴、介係或後綴，再重抽其他位置練習變化
+metaphor-compass,回合流程,1,,選具體版或抽象版，抽出本輪命題
+metaphor-compass,回合流程,2,,口頭舉例、找反例、補上條件
+metaphor-compass,回合流程,3,,完成後可同句再練，或保留部分卡再抽
 card-dictionary,玩法背景,1,,../assets/backgrounds/modes/card-dictionary.webp
 card-dictionary,玩法描述,1,,瀏覽不同卡池，自由挑選卡牌組成這場。
 card-dictionary,狀態說明,1,default,先選卡池，再直接挑選本場要用的卡，組成自己的臨時活動。
@@ -106,11 +94,9 @@ card-dictionary,按鈕文字,1,,儲存成這場
 card-dictionary,教練提示,1,自由組合,先選幾個卡池，再挑出本場要使用的卡，並用這些卡建立一個共同題目。
 card-dictionary,教練提示,2,製造規則,自行決定這些卡要用來比較、說故事、推理，還是辯護？
 card-dictionary,教練提示,3,保留彈性,卡片字典不限制玩法，適合臨時暖身、活動測試或創作新規則。
-card-dictionary,回合流程,1,,在左側清單查看所有卡池
-card-dictionary,回合流程,2,,勾選本局想使用的卡片類型
-card-dictionary,回合流程,3,,從各卡池中直接勾選本場卡牌
-card-dictionary,回合流程,4,,可跨卡池加入或刪除卡牌
-card-dictionary,回合流程,5,,按下儲存成這場，形成本局活動卡牌
+card-dictionary,回合流程,1,,選卡池，再挑選或隨機加入卡片
+card-dictionary,回合流程,2,,按帶到本場牌桌保存組合
+card-dictionary,回合流程,3,,翻看牌義，或從活動紀錄召回牌組
 reality-summon,玩法背景,1,,../assets/backgrounds/modes/reality-summon.webp
 reality-summon,玩法描述,1,,抽取現實任務，召喚角色提出行動方案。
 reality-summon,活動規則,1,,抽出角色與任務，說明角色在現實世界中如何完成挑戰。
@@ -121,6 +107,6 @@ reality-summon,教練提示,1,現實化,思考角色在現實制度中怎麼開�
 reality-summon,教練提示,2,辯護方案,請用一個可被追問的計畫回答：第一步做什麼、找誰合作、如何證明有效。
 reality-summon,卡牌任務,1,,請說明「{角色}」在任務「{任務}」時該怎麼做。
 reality-summon,卡牌任務,2,,別忘了「{角色}」是在現實世界中完成「{任務}」。
-reality-summon,回合流程,1,,選 1 到 6 張召喚卡，抽 1 張任務卡
-reality-summon,回合流程,2,,每位召喚師選一個角色提出現實方案
-reality-summon,回合流程,3,,誰最能把能力轉成現實中的成功策略
+reality-summon,回合流程,1,,選任務、召喚類型與張數，一次召喚
+reality-summon,回合流程,2,,抽到的所有角色都能挑戰，可分組運用能力
+reality-summon,回合流程,3,,輪流提案、追問、修正，再召喚或換挑戰

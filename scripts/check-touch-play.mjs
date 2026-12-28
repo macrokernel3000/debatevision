@@ -53,6 +53,8 @@ export async function checkTouchPlay({ cdp, evaluate, waitFor, origin }) {
             await tap(".play-room-start");
             await tap(".secret-place-option:nth-child(2)");
             await tap("[data-inference-next]");
+            assert.equal(await state('document.querySelector("#cardGrid").dataset.caseMode'), "guess");
+            await tap(".case-questions summary");
             await tap('[data-clue-reply="是"]');
             assert.equal(await state('document.querySelectorAll(".case-clue-marks [data-answered]").length'), 1);
           } else if (mode === "debate-board") {

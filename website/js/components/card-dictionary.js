@@ -288,7 +288,7 @@
       resultContainer.innerHTML = `
         <div class="dictionary-result-head">
           <strong role="status">${heading}</strong>
-          <span>${cards.map((card) => card.deckLabel).join(" × ")}</span>
+          <span>${[...new Set(cards.map((card) => card.deckLabel))].join(" × ")}</span>
         </div>
         <div class="dictionary-result-grid">
           ${cards.map((card) => cardMarkup(card, "dictionary-drawn-card")).join("")}

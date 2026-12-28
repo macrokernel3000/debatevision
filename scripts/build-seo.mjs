@@ -238,7 +238,7 @@ function salesDesk(variants) {
               <h3 class="sales-phase-title" tabindex="-1"></h3>
               <div class="sales-product-shortcut">
                 <p>主推：<strong class="sales-current-product"></strong></p>
-                <button type="button" class="sales-view-products" aria-controls="cardGrid">看商品卡 <span aria-hidden="true">↓</span></button>
+                <button type="button" class="sales-view-products" aria-controls="cardGrid">查看商品卡</button>
               </div>
               <p class="sales-phase-copy"></p>
               <div class="sales-verdict" role="group" aria-label="顧客的購買決定" hidden>
@@ -371,15 +371,18 @@ function playPage(template, mode, seo) {
   html = html.replace(/\s*<p class="eyebrow"[^>]*>[\s\S]*?<\/p>/g, "");
   html = html.replace(/\s*<p class="dictionary-intro"[^>]*>[\s\S]*?<\/p>/, "");
   html = html.replace(/\s*<span class="eyebrow"[^>]*>[\s\S]*?<\/span>/g, "");
-  html = html.replace(/(js\/components\/(?:history|secret-place-view|card-dictionary|mobile-variant-controls)\.js)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
+  html = html.replace(/(js\/components\/(?:card-dictionary|mobile-variant-controls)\.js)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
   html = html.replace(/(js\/standalone\/(?:summon-table|metaphor-table|inference-journey|duel-table|debate-board|forum-journey|discussion-room|sales-shop)\.js)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
   html = html.replace(/(styles\/modes\/(?:inference-room|duel-arena|expedition-room|summon-room|debate-forum|dictionary-studio|discussion-room|sales-shop|sales-variants)\.css)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
   html = html.replace(/(styles\/modes\/(?:metaphor-workshop|compass-entry)\.css)\?v=[^"\s]+/g, "$1?v=compass-calm-v1");
   html = html.replace(/(js\/mobile-render\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
   if (id === "item-survival") html = html.replace(/((?:js\/standalone\/(?:illustrated-entry|expedition-table)\.js|styles\/modes\/expedition-room\.css))\?v=[^"\s]+/g, "$1?v=fantasy-controls-v1");
-  if (id === "importance-duel") html = html.replace(/(styles\/modes\/duel-arena\.css)\?v=[^"\s]+/g, "$1?v=duel-corners-v1");
+  if (id === "where-am-i") html = html.replace(/(js\/standalone\/inference-journey\.js|styles\/modes\/inference-room\.css)\?v=[^"\s]+/g, "$1?v=inference-direct-v1");
+  if (id === "importance-duel") html = html.replace(/(styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=duel-corners-v1");
   if (id === "reality-summon") html = html.replace(/(js\/standalone\/summon-(?:table|resume)\.js|styles\/modes\/summon-room\.css)\?v=[^"\s]+/g, "$1?v=summon-roster-v1");
   if (id === "metaphor-compass") html = html.replace(/(js\/standalone\/metaphor-table\.js)\?v=[^"\s]+/g, "$1?v=compass-oral-v1");
+  html = html.replace(/(js\/standalone\/discussion-room\.js|styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=whole-review-v1");
+  html = html.replace(/(js\/standalone\/expedition-table\.js|js\/components\/card-dictionary\.js)\?v=[^"\s]+/g, "$1?v=whole-review-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

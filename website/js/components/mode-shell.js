@@ -50,6 +50,16 @@
     const gameTrack = document.querySelector("#activityRoomTrack");
     const gameTitle = document.querySelector("#tabletopGameTitle");
     const gameLinks = document.querySelector("#tabletopGameLinks");
+    const brandMenu = gameLinks?.closest("details");
+    document.addEventListener("pointerdown", event => {
+      if (brandMenu?.open && !brandMenu.contains(event.target)) brandMenu.open = false;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !brandMenu?.open) return;
+      event.preventDefault();
+      brandMenu.open = false;
+      brandMenu.querySelector("summary").focus();
+    });
     const url = new URL(location.href);
     const inGame = modes.some((mode) => mode.id === (document.body.dataset.playMode || url.searchParams.get("mode")));
     document.body.dataset.desktopView = inGame ? "game" : "choose";

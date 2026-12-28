@@ -7,20 +7,14 @@ body[data-inference-stage] .case-room .round-result { display:block; margin:0; }
 body[data-inference-stage] .inference-journey { position:relative; margin:0 0 20px; scroll-margin-top:80px; }
 body[data-inference-stage] .inference-journey nav { display:flex; gap:4px; padding:4px; border:1px solid #b99a655f; border-radius:50px; background:#101d27c9; }
 body[data-inference-stage] .inference-journey nav button { flex:1; min-width:0; min-height:44px; padding:8px 12px; border:0; border-radius:50px; background:transparent; color:#cfc7b6; font:inherit; font-size:.86rem; font-weight:800; cursor:pointer; }
-body[data-inference-stage] .inference-journey nav span { margin-right:6px; font-size:1.15rem; }
-body[data-inference-stage] .inference-journey nav button[aria-current] { color:#253943; background:linear-gradient(#f6e0ad,#cda66b); box-shadow:0 2px 10px #0004; }
+body[data-inference-stage] .inference-journey nav[hidden], .case-replies[hidden], .case-save-status[hidden],
+body[data-inference-stage] .secret-candidate-tools [hidden] { display:none; }
 body[data-inference-stage] .inference-journey button:disabled { opacity:.45; cursor:default; }
 .case-questions { margin-top:16px; padding:14px; border:1px solid #a88b5d; border-radius:6px; background:#f2e7cd; color:#253943; }
 .case-questions[hidden] { display:none; }
-.case-rules { display:flex; flex-wrap:wrap; gap:4px 16px; margin:12px 0 0; padding:4px 12px; border:1px solid #a88b5d; border-radius:6px; color:#ffedc5; }
-.case-rules[hidden], .case-save-status[hidden] { display:none; }
-.case-rules legend { padding-inline:4px; font-size:.85rem; }
-.case-rules label { display:flex; align-items:center; gap:4px; min-height:44px; font-weight:700; cursor:pointer; }
-.case-rules input { accent-color:#dfb675; }
-.case-rules small { display:none; flex-basis:100%; margin-bottom:4px; }
-.case-rules:has([value="challenge"]:checked) small { display:block; }
 .case-save-status { margin:10px 0 0; color:#ffe0a7; }
-.case-questions h3 { margin:0; font-size:1rem; }
+.case-questions summary { display:list-item; min-height:44px; padding:11px 0; font-size:.92rem; font-weight:800; cursor:pointer; }
+.case-questions:not([open]) { padding-block:0; }
 .case-question-status { margin:3px 0 9px; color:#445554; font-size:.84rem; }
 .case-clue-marks, .case-replies { display:flex; flex-wrap:wrap; gap:6px; }
 .case-clue-marks { margin:0 0 10px; padding:0; list-style:none; }
@@ -57,12 +51,23 @@ body[data-inference-stage] .secret-place-option .token-thumb img { width:100%; h
 body[data-inference-stage] .secret-place-number { position:absolute; top:8px; left:7px; display:grid; place-items:center; width:23px; height:23px; border:1px solid #c1b18c; border-radius:50%; color:#6d614c; background:#f1e6ca; font-size:.7rem; box-shadow:none; }
 body[data-inference-stage] .secret-place-option strong { grid-column:1; grid-row:2; width:100%; font-size:.85rem; line-height:1.35; overflow-wrap:anywhere; }
 body[data-inference-stage] .secret-place-option > span:not(.token-symbol) { grid-column:1; font-size:.7rem; }
-body[data-inference-stage] .secret-place-option:hover { z-index:1; transform:translateY(-5px) rotate(-1deg); box-shadow:3px 10px 16px #241b1b66; }
+body[data-inference-stage="clues"] .secret-board:not(.is-solved) .secret-place-option:hover { z-index:1; transform:translateY(-5px) rotate(-1deg); box-shadow:3px 10px 16px #241b1b66; }
 body[data-inference-stage] .secret-place-option.is-wrong { opacity:.48; filter:sepia(.6); transform:rotate(2deg); }
 body[data-inference-stage] .secret-place-option.is-wrong::after { position:absolute; inset:0; content:""; pointer-events:none; background:linear-gradient(135deg,transparent 48%,#9d3e3f99 49% 51%,transparent 52%); }
 body[data-inference-stage] .secret-place-option.is-correct { outline:4px solid #f8d37a; outline-offset:3px; box-shadow:0 0 25px #e8bc61a6; }
-body[data-inference-stage="keeper"] .secret-place-option.is-host-choice { outline:3px solid #ffdb8a; outline-offset:2px; box-shadow:0 0 0 6px #c89c464d,3px 8px 16px #261e1466; }
-body[data-inference-stage="keeper"] .secret-place-option.is-host-choice .secret-place-number { background:#1e514b; color:#fff4cd; border-color:#173f39; }
+/* No hover lift, selection ring or previous exclusion marks while choosing a secret. */
+body[data-inference-stage="keeper"] .secret-place-option,
+body[data-inference-stage="keeper"] .secret-place-option:hover {
+  opacity:1; filter:none; transform:none; transition:none; border-color:#e5d8bb;
+  box-shadow:2px 5px 7px #36291c50; -webkit-tap-highlight-color:transparent;
+}
+body[data-inference-stage="keeper"] .secret-place-option :is(.secret-mark),
+body[data-inference-stage="keeper"] .secret-place-option.is-wrong::after { display:none; }
+body[data-inference-stage] .secret-board.is-solved .secret-place-option { cursor:default; }
+body[data-inference-stage] .secret-board.is-solved .secret-candidate-count { display:none; }
+.case-solved-dialog { text-align:center; }
+.case-solved-dialog strong { overflow-wrap:anywhere; }
+.case-solved-dialog [data-solved-save] { font-size:.9rem; color:#78391f; }
 body[data-inference-stage="clues"] [data-case-mode="guess"] .secret-place-options { border-color:#bc9656; box-shadow:inset 0 0 30px #c8a14b33,0 0 0 2px #efcc79; }
 body[data-inference-stage="clues"] [data-case-mode="exclude"] .secret-place-options { border-color:#51746b; }
 .case-host-confirm { width:min(380px,calc(100vw - 32px)); padding:24px; border:2px solid #b79a61; border-radius:14px; background:#f5e8c8; color:#203c3c; box-shadow:0 20px 80px #03141680; }
@@ -71,7 +76,7 @@ body[data-inference-stage="clues"] [data-case-mode="exclude"] .secret-place-opti
 .case-host-confirm p { margin:0 0 20px; }
 .case-host-confirm > div { display:flex; justify-content:flex-end; gap:12px; }
 .case-host-confirm button { min-height:44px; padding:9px 16px; border:1px solid #89744e; border-radius:8px; background:#fff8e6; color:#24453f; font:800 1rem/1.2 system-ui; cursor:pointer; }
-.case-host-confirm [data-host-open] { background:#244b43; color:#fff0cc; }
+.case-host-confirm :is([data-host-open],[data-solved-again]) { background:#244b43; color:#fff0cc; }
 .case-host-confirm button:focus-visible { outline:3px solid #2d7365; outline-offset:3px; }
 body[data-inference-stage="keeper"] :is(.secret-candidate-tools,[data-reveal-secret]),
 body[data-inference-stage="clues"] :is(.secret-teacher-panel,[data-reveal-secret],.secret-banner) { display:none; }
@@ -97,7 +102,7 @@ body[data-inference-stage] :is(.inference-journey button,.secret-place-option):f
   .case-counter strong { padding:7px 12px; font-size:1rem; }
   body[data-inference-stage] .inference-action-bar { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr); }
   body[data-inference-stage] .inference-journey nav button { padding:7px 3px; font-size:.72rem; }
-  body[data-inference-stage] .inference-journey nav span { margin-right:3px; font-size:.9rem; }
+  .case-host-confirm > div { flex-wrap:wrap; justify-content:center; gap:8px; }
   body[data-inference-stage] .secret-banner { padding:14px 12px; }
   body[data-inference-stage] .secret-banner h2 { font-size:1rem; }
   body[data-inference-stage] .secret-teacher-panel { padding:8px; gap:6px; }
@@ -113,4 +118,4 @@ body[data-inference-stage] :is(.inference-journey button,.secret-place-option):f
   body[data-inference-stage="clues"] .secret-candidate-hint { grid-column:2; }
   body[data-inference-stage="clues"] .secret-place-option { scroll-margin-top:calc(var(--case-header-height,4.5rem) + 5rem); }
 }
-@media (prefers-reduced-motion:reduce) { body[data-inference-stage] .secret-place-option { transition:none; } body[data-inference-stage] .secret-place-option:hover { transform:none; } }
+@media (prefers-reduced-motion:reduce) { body[data-inference-stage] .secret-place-option { transition:none; } body[data-inference-stage="clues"] .secret-board:not(.is-solved) .secret-place-option:hover { transform:none; } }

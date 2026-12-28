@@ -70,18 +70,18 @@ export async function checkPlayJourney(mode) {
     locks.forEach((button, index) => { if (button.getAttribute("aria-pressed") !== original[index]) button.click(); });
   }
   if (mode === "where-am-i") {
-    if (q(".secret-board.is-revealed")) click("[data-inference-next]");
+    if (q(".secret-board.is-revealed, .secret-board.is-solved")) click("[data-restart-secret]");
     click(".secret-place-option:nth-child(2)");
     expect(q("#secretAnswerIndex").value === "2", "host selection did not set the secret");
     click("[data-inference-next]");
     expect(document.body.dataset.inferenceStage === "clues", "inference did not start clues");
     expect(!q(".secret-teacher-panel").getBoundingClientRect().height && q("#secretAnswerIndex").type === "password", "secret answer is exposed");
     click(".secret-place-option:first-child");
-    expect(q(".secret-place-option:first-child").classList.contains("is-wrong"), "exclusion did not mark a candidate");
-    click("[data-inference-next]");
+    expect(q(".secret-place-option:first-child").classList.contains("is-wrong"), "direct guess did not mark a wrong candidate");
     click(".secret-place-option:nth-child(2)");
     await settle();
-    expect(Boolean(q(".secret-board.is-revealed")), "correct guess did not reveal");
+    expect(Boolean(q(".secret-board.is-solved")) && q(".case-solved-dialog").open && !q(".secret-board.is-revealed"), "correct guess did not keep the board and open congratulations");
+    click("[data-solved-close]");
   }
   if (mode === "debate-board") {
     const input = q('[data-debate-field="topic"]');

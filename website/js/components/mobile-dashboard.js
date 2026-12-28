@@ -74,7 +74,7 @@
         return { label: "局部召喚", description: "保留鎖定內容，召喚其餘新卡" };
       }
       if (mode.cardMode === "importanceDuel") {
-        return { label: "局部比較", description: "保留鎖定的一方，替換另一方" };
+        return { label: uiText("mobile.importance.partial"), description: "保留鎖定的一方，替換另一方" };
       }
       return { label: "局部重抽", description: "保留鎖定內容，替換其餘卡牌" };
     }
