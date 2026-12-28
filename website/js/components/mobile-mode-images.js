@@ -2,7 +2,7 @@
   function sessionMarkup(mode) {
     const session = mode.playSession;
     if (!session) return "";
-    const items = [["♟", session.players], ["◷", session.duration], ...(session.host ? [["⚑", "需主持"]] : []), ...(session.solo ? [["✦", "可獨練"]] : [])];
+    const items = [["♟", session.players], ["◷", session.duration]];
     return `<span class="activity-session">${items.map(([icon, label]) => `<span class="activity-session-item"><span class="activity-session-icon" aria-hidden="true">${icon}</span>${label}</span>`).join("")}</span>`;
   }
   function create(options) {
