@@ -20,3 +20,9 @@ Astra 另獨立實點及看圖，發現共用樣式覆蓋選色與錨點跳錯�
 來源為 `data/content/玩法設定.csv`、`SEO設定.csv`、`data/modes/異境求生.json`，修改後執行 `build-lexicons` 與 `build-seo`；不要直接改產出頁。版面在 `expedition-room.css`、控制在 `illustrated-entry.js`、牌桌捷徑在 `expedition-table.js`。這款專屬樣式須高於後載入的共用 `game-shell.css`；測試包含實際色值，避免只看 class 而漏掉覆蓋。
 
 可使用既有 Sites v32 回復整站，或正常還原本次 Git 提交再發布；紀錄格式相容。
+
+## 正式發布
+
+已發布既有公開 Sites v33，原生狀態 `succeeded`。正式網址 `https://debatevision.kerneldebate.com/website/play/item-survival/` 再跑同一套 `--expedition-results`，390／768／1280 全部通過；包含配色、位置、實點歷史捷徑及回放。
+
+本機執行提交 `65b51b421741af1c161ceb38bdb8387f5b9283ce`，Sites 來源 `beeb439af3f33014eed83c862408a1dd409cdb4a`；版本 `appgprj_6af365ba6b9081918676d112442e6e0f~appgver_1858a5783a7c8191bc516ed9cce34991`，部署 `appgdep_6b323f801dd4819182971b4e986930b3`。沒有改網址、權限或儲存格式。
