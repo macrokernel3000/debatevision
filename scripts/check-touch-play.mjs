@@ -44,6 +44,7 @@ export async function checkTouchPlay({ cdp, evaluate, waitFor, origin }) {
             } else {
             const selector = {"item-survival":"[data-expedition-next]", "sales-command":"[data-sales-next]", "metaphor-compass":"[data-metaphor-next]", "importance-duel":"[data-duel-next]"}[mode];
             await waitFor(() => state(`Boolean(document.querySelector(${JSON.stringify(selector)}))`));
+            if (mode === "sales-command") await tap(".sales-practice > summary");
             await tap(selector);
             const phase = mode === "sales-command" ? "salesPhase" : mode === "item-survival" ? "expeditionPhase" : mode === "importance-duel" ? "duelPhase" : "metaphorPhase";
             const desk = mode === "sales-command" ? ".sales-desk" : ".discussion-desk";

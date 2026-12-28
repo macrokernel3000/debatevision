@@ -49,7 +49,7 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
         return {variant:area.dataset.salesScene,
           labels:[".sales-idea-sheet .sales-result-label",".sales-customer-detail summary",".sales-next-customer"].map(s => document.querySelector(s).textContent),
           hidden:[...art.children].every(child=>getComputedStyle(child).display === "none"),mask:getComputedStyle(art).maskImage,
-          position:art.style.backgroundPosition,direct:document.querySelector(".sales-desk").dataset.salesPhase === "0" && !document.querySelector(".sales-counter-bell,.sales-verdict,.sales-receipt"),
+          position:art.style.backgroundPosition,direct:document.querySelector(".sales-desk").dataset.salesPhase === "0" && !document.querySelector(".sales-practice").open && !document.querySelector(".sales-counter-bell,.sales-verdict,.sales-receipt"),
           overflow:document.documentElement.scrollWidth > innerWidth + 1};
       })()`);
       assert.equal(scene.variant,variant); assert.ok(scene.direct);
@@ -59,23 +59,36 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
         const goods = product.querySelector(".card-art").getBoundingClientRect();
         const value = document.querySelector(".sales-idea-art").getBoundingClientRect();
         const bridge = document.querySelector(".sales-showcase-bridge").getBoundingClientRect();
-        const swap = document.querySelector(".sales-next-customer").getBoundingClientRect();
+        const swap = document.querySelector(".sales-stock-tools .sales-stock-count + .sales-next-customer").getBoundingClientRect();
+        const reroll = document.querySelector(".sales-next-customer + .sales-stock-reroll").getBoundingClientRect();
+        const practice = document.querySelector(".sales-practice > summary").getBoundingClientRect();
+        const history = document.querySelector(".sales-shop-memory").getBoundingClientRect();
+        const shelf = [...document.querySelectorAll(".is-product .battle-card:not(.is-featured-product)")];
+        const available = node => {
+          const r = node.getBoundingClientRect();
+          return r.height >= 43 && r.width >= 43 && node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        };
         return goods.width > 0 && value.width > 0 && goods.top >= 0 && value.top >= 0 &&
-          goods.left + goods.width / 2 < bridge.left && bridge.right < value.left + value.width / 2 &&
+          value.left + value.width / 2 < bridge.left && bridge.right < goods.left + goods.width / 2 &&
           Math.min(goods.bottom,value.bottom) > Math.max(goods.top,value.top) &&
-          swap.top >= Math.max(goods.bottom,value.bottom) && swap.bottom <= innerHeight &&
+          swap.top >= Math.max(goods.bottom,value.bottom) && swap.bottom <= innerHeight && Math.abs(swap.top-reroll.top) < 1 &&
+          swap.right <= reroll.left && reroll.left-swap.right <= 16 && practice.bottom <= history.top &&
+          (innerWidth < 960 || (practice.bottom <= innerHeight && swap.bottom+scrollY <= 800)) &&
+          shelf.every(card => card.getBoundingClientRect().left >= bridge.right - 18 && card.getBoundingClientRect().bottom <= swap.top &&
+            available(card.querySelector(".sales-feature-product")) && available(card.querySelector("[data-generic-result-lock]"))) &&
           product.querySelector("h3").textContent === document.querySelector(".sales-current-product").textContent;
       })()`);
       assert.ok(await aligned(), checkpoint + " 主推與需求或價值必須左右並列，換牌按鈕同框");
       if (name === "歡樂") assert.equal(await evaluate('document.querySelector(".is-featured-product h3").textContent'),"桌燈");
       if (name === "安全") {
-        const offset = await evaluate('(() => { const r = document.querySelector(".is-product .battle-card:not(.is-featured-product)").getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; })()');
-        assert.ok(Math.abs(offset) < 12, checkpoint + " 單張備選商品應置中");
         await click(".sales-idea-sheet [data-generic-result-lock]");
         assert.ok(await evaluate('document.querySelector(".sales-next-customer").disabled'));
         await click(".sales-idea-sheet [data-generic-result-lock]");
       }
       if (name === "成就" || name === "便利") {
+        await click(".is-product .battle-card:nth-child(4) [data-generic-result-lock]");
+        assert.ok(await evaluate('document.querySelector(".is-product .battle-card:nth-child(4) [data-generic-result-lock]").getAttribute("aria-pressed") === "true"'));
+        await click(".is-product .battle-card:nth-child(4) [data-generic-result-lock]");
         const next = await evaluate('document.querySelector(".is-product .battle-card:nth-child(3) h3").textContent');
         await click(".is-product .battle-card:nth-child(3) .sales-feature-product");
         assert.equal(await evaluate('document.querySelector(".is-featured-product h3").textContent'), next);
@@ -89,15 +102,26 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
       assert.ok(await evaluate('!document.body.classList.contains("has-desktop-card-detail")'), "翻閱線索不可誤開舊卡圖");
       assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
       await click(".sales-customer-detail summary");
+      await click(".sales-practice > summary");
       await click("[data-sales-next]");
       assert.equal(await evaluate('document.querySelector(".sales-phase-title").textContent'),"顧客追問");
       assert.equal(await evaluate('document.activeElement.className'),"sales-phase-title");
+      if (name === "便利" || name === "成就") {
+        const chosen = await evaluate('document.querySelector(".is-featured-product h3").textContent');
+        if (name === "成就") await click("[data-sales-next]");
+        await click(".sales-practice > summary");
+        await waitFor(() => evaluate('document.querySelector(".sales-desk").dataset.salesPhase === "0"'));
+        assert.ok(await evaluate('!document.querySelector(".is-product .battle-card:not(.is-featured-product) .sales-feature-product").disabled'));
+        assert.equal(await evaluate('document.querySelector(".is-featured-product h3").textContent'), chosen);
+        await click(".sales-practice > summary");
+        await click("[data-sales-next]");
+      }
       await click("[data-sales-next]");
       assert.equal(await evaluate('document.querySelector(".sales-phase-title").textContent'),"回應顧慮");
       await click("[data-sales-next]");
       assert.equal(await evaluate('document.querySelector(".sales-phase-title").textContent'),"介紹商品");
-      const relation = await evaluate('document.querySelector(".sales-current-product").nextElementSibling.textContent');
-      assert.equal(relation, " → " + name, "推銷對話要保留正確的商品與需求或概念");
+      const relation = await evaluate('document.querySelector(".sales-current-product").previousElementSibling.textContent');
+      assert.equal(relation, name + " → ", "推銷練習要先顯示需求或概念，再顯示商品");
       if (name === "成就" || name === "便利") {
         const before = await evaluate('document.querySelector(".is-featured-product h3").textContent');
         const replacement = variant === "supply" ? "安全" : "榮譽";

@@ -1019,11 +1019,15 @@ async function run() {
               const next = document.querySelector("[data-sales-next]");
               const phase = () => document.querySelector(".sales-phase-list [aria-current]")?.textContent;
               if (!visible(".sales-reception h3") || document.querySelector(".sales-counter-bell,.sales-verdict,.sales-receipt")) return "sales shop did not open directly";
+              const practice = document.querySelector(".sales-practice");
+              if (!practice || practice.open || !visible(".sales-practice > summary")) return "sales practice should be optional";
+              practice.querySelector("summary").click();
               if (!visible(".sales-dialogue") || phase() !== "介紹商品") return "sales tabletop did not start the pitch";
               for (const label of ["顧客追問", "回應顧慮", "介紹商品"]) {
                 next.click();
                 if (phase() !== label) return "sales tabletop skipped " + label;
               }
+              practice.querySelector("summary").click();
             }
             if (inlineHistory) {
               const shopMemory = inlineHistory.closest(".sales-shop-memory");

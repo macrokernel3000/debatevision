@@ -5,6 +5,7 @@
   let ideas;
   let current;
   let memory;
+  let options;
   let currentRedraw;
   let nextCustomer;
   let temporaryLocks;
@@ -121,13 +122,11 @@
     bridge.className = "sales-showcase-bridge";
     bridge.setAttribute("aria-hidden", "true");
     bridge.innerHTML = '<svg viewBox="0 0 100 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h90M81 4l14 12-14 12"/></svg>';
-    const actions = document.createElement("div");
-    actions.className = "sales-showcase-actions";
-    actions.append(nextCustomer);
-    board.append(bridge, actions);
+    shelf.querySelector(".sales-stock-reroll").before(nextCustomer);
+    board.append(bridge);
   }
 
-  function mount(board, history) {
+  function mount(board, history, practice) {
     current = board;
     restoreTemporaryLocks(board);
     const round = board.closest(".round-result");
@@ -135,10 +134,13 @@
     round.classList.toggle("sales-showcase", board.dataset.salesVariant !== "target");
     round.dataset.salesScene = board.dataset.salesVariant;
     if (!memory) {
+      options = document.createElement("div");
+      options.className = "sales-options";
       memory = document.createElement("details");
       memory.className = "sales-shop-memory";
       memory.innerHTML = '<summary><span aria-hidden="true">▤</span> 召回紀錄</summary>';
-      round.append(memory);
+      memory.open = board.dataset.salesVariant !== "target" && matchMedia("(min-width: 960px)").matches;
+      round.append(options, memory);
       memory.append(history);
     }
     const challenge = board.querySelector(".is-challenge");
@@ -179,7 +181,9 @@
     const summary = document.createElement("summary");
     summary.textContent = board.dataset.salesVariant === "target" ? "角色介紹" : board.dataset.salesVariant === "story" ? "翻閱線索" : "需求內容";
     const lore = challenge.querySelector(".card-lore");
-    if (lore) { details.append(summary, lore); challenge.after(details); }
+    details.append(summary);
+    if (lore) details.append(lore);
+    options.replaceChildren(details, practice);
     if (board.dataset.salesVariant === "target") portrait(board);
     else {
       const card = challenge.querySelector(".battle-card");

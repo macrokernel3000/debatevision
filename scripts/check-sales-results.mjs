@@ -20,6 +20,7 @@ export async function checkSalesResults({ cdp, evaluate, waitFor, origin }) {
     assert.equal(await phase(), "0");
     assert.ok(await evaluate('document.querySelectorAll(".sales-phase-list li").length === 3 && !document.querySelector(".sales-counter-bell,.sales-receipt,.sales-verdict")'));
     await click(".sales-product-choice:nth-child(" + (product + 1) + ")");
+    if (!await evaluate('document.querySelector(".sales-practice").open')) await click(".sales-practice > summary");
     for (const expected of ["1", "2"]) {
       await click("[data-sales-next]");
       assert.equal(await phase(), expected);
@@ -59,6 +60,7 @@ export async function checkSalesResults({ cdp, evaluate, waitFor, origin }) {
       await waitFor(async () => (await rows("-pinned")).some((row) => row.id === first.id));
       await go();
       assert.equal(await phase(), "2", "重新整理應延續回應階段");
+      assert.ok(await evaluate('document.querySelector(".sales-practice").open'), "續玩時應展開進行中的練習");
       const key = encodeURIComponent(first.id);
       const pinned = '[data-pinned-history-index][data-history-key="' + key + '"]';
       await click(pinned);

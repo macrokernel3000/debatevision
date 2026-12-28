@@ -237,7 +237,7 @@ function salesDesk(variants) {
               <p class="sales-speaker"></p>
               <h3 class="sales-phase-title" tabindex="-1"></h3>
               <div class="sales-product-shortcut">
-                <p>主推：<strong class="sales-current-product"></strong></p>
+                <p><strong class="sales-current-product"></strong></p>
                 <button type="button" class="sales-view-products" aria-controls="cardGrid">查看商品卡</button>
               </div>
               <p class="sales-phase-copy"></p>
@@ -373,12 +373,12 @@ function playPage(template, mode, seo) {
   if (id === "item-survival") html = html.replace(/((?:js\/standalone\/(?:illustrated-entry|expedition-table)\.js|styles\/modes\/expedition-room\.css))\?v=[^"\s]+/g, "$1?v=fantasy-controls-v1");
   if (id === "where-am-i") html = html.replace(/(js\/standalone\/inference-journey\.js|styles\/modes\/inference-room\.css)\?v=[^"\s]+/g, "$1?v=inference-direct-v1");
   if (id === "importance-duel") html = html.replace(/(styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=duel-corners-v1");
-  if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/(?:sales-(?:variants|shop|room|showroom)|activity-scenes)\.css)\?v=[^"\s]+/g, "$1?v=sales-showcase-v2");
   if (id === "reality-summon") html = html.replace(/(js\/standalone\/summon-(?:table|resume)\.js|styles\/modes\/summon-room\.css)\?v=[^"\s]+/g, "$1?v=summon-roster-v1");
   if (id === "metaphor-compass") html = html.replace(/(js\/standalone\/metaphor-table\.js)\?v=[^"\s]+/g, "$1?v=compass-oral-v1");
   html = html.replace(/(js\/standalone\/discussion-room\.js|styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=whole-review-v1");
   html = html.replace(/(js\/standalone\/expedition-table\.js|js\/components\/card-dictionary\.js)\?v=[^"\s]+/g, "$1?v=whole-review-v1");
   html = html.replace(/(styles\/modes\/(?:expedition-room|sales-shop|dictionary-studio|debate-forum)\.css|js\/standalone\/forum-journey\.js)\?v=[^"\s]+/g, "$1?v=whole-review-v45");
+  if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/(?:sales-(?:variants|shop|room|showroom)|activity-scenes)\.css)\?v=[^"\s]+/g, "$1?v=sales-needs-first-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

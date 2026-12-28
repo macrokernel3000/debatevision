@@ -5,8 +5,18 @@
 
   const body = document.body;
   const grid = document.querySelector("#cardGrid");
-  grid.closest(".round-result").after(desk);
+  const practice = document.createElement("details");
+  practice.className = "sales-practice";
+  const summary = document.createElement("summary");
+  summary.textContent = "推銷練習";
+  practice.append(summary, desk);
+  grid.closest(".round-result").append(practice);
   const navigation = document.querySelector(".sales-navigation");
+  const controls = document.createElement("div");
+  controls.className = "sales-room-controls";
+  const banner = document.querySelector("#play-room");
+  banner.before(controls);
+  controls.append(banner, navigation, document.querySelector(".play-room-guide"));
   const historyPanel = document.querySelector(".history-panel");
   const emptyRound = historyPanel.querySelector(".room-empty-round");
   const historyShortcut = document.querySelector('[data-mobile-nav="history"]');
@@ -20,7 +30,7 @@
   const productCopy = desk.querySelector(".sales-product-copy");
   const currentProduct = desk.querySelector(".sales-current-product");
   const productRelation = document.createElement("span");
-  currentProduct.after(productRelation);
+  currentProduct.before(productRelation);
   const viewProducts = desk.querySelector(".sales-view-products");
   const dialogue = desk.querySelector(".sales-dialogue");
   const progress = [...desk.querySelectorAll(".sales-phase-list li")];
@@ -119,6 +129,13 @@
     renderPhase();
   }
 
+  function showStage() {
+    const stage = grid.closest(".round-result");
+    const controlsBottom = stage.querySelector(".sales-options")?.getBoundingClientRect().bottom;
+    if (controlsBottom + window.scrollY <= window.innerHeight) window.scrollTo({ top: 0, behavior: "instant" });
+    else stage.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
   function showScreen(page, moveFocus = true) {
     screen = page;
     const showResult = page === "round" && Boolean(board);
@@ -136,7 +153,7 @@
     if (moveFocus) {
       const view = page === "round" && !showResult ? historyPanel : views[page];
       view.focus({ preventScroll: true });
-      if (showResult) grid.closest(".round-result").scrollIntoView({block:"start", behavior:"instant"});
+      if (showResult) showStage();
       else window.scrollTo({ top: 0, behavior: "instant" });
     }
     saveDraft();
@@ -148,6 +165,7 @@
   }
 
   function focusDialogue(block = "nearest") {
+    practice.open = true;
     title.focus({ preventScroll: true });
     dialogue.scrollIntoView({ block, behavior: "instant" });
   }
@@ -230,9 +248,8 @@
       button.setAttribute("aria-label", `主推${product.name}`);
       button.addEventListener("click", () => {
         chooseProduct(index);
-        if (paired) {
-          board.closest(".sales-shop-layout").scrollIntoView({block:"start", behavior:"instant"});
-        } else if (api.isMobileAppView()) focusDialogue("start");
+        if (paired) showStage();
+        else if (practice.open && api.isMobileAppView()) focusDialogue("start");
       });
       product.button = button;
       product.card.querySelector(".card-title").after(button);
@@ -255,8 +272,8 @@
       product.choice = choice;
       productGallery.append(choice);
     }
-    window.DebateSalesShop?.mount(board, historyPanel);
-    productRelation.textContent = paired ? " → " + challenge.card.querySelector("h3").textContent : "";
+    window.DebateSalesShop?.mount(board, historyPanel, practice);
+    productRelation.textContent = paired ? challenge.card.querySelector("h3").textContent + " → " : "主推：";
     guide = guides.get(board.dataset.salesVariant || api.salesVariant);
     desk.querySelector(".sales-variant-name").textContent = guide.title;
     desk.querySelector(".sales-brief-label").textContent = guide.label;
@@ -272,11 +289,18 @@
     const legacy = round?.key ? api.getSessionResult(round.key) : undefined;
     const slot = restored?.product ?? round?.productSlot ?? (legacy?.kind === "sales" ? legacy.productSlot : undefined);
     if (Number.isInteger(slot) && products[slot]) picker.selectedIndex = slot;
+    practice.open = phase > 0;
     desk.hidden = false;
     renderPhase();
     showScreen(Object.hasOwn(views, restored?.screen) ? restored.screen : "round", !restored);
   }
 
+  practice.addEventListener("toggle", () => {
+    if (!practice.open && phase > 0 && board) {
+      phase = 0;
+      renderPhase();
+    }
+  });
   picker.addEventListener("change", () => chooseProduct(picker.selectedIndex));
   viewProducts.addEventListener("click", () => {
     const product = products[picker.selectedIndex];

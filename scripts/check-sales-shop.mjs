@@ -60,8 +60,7 @@ export async function checkSalesShop({cdp, evaluate, waitFor, origin}) {
     assert.ok(await evaluate('document.querySelector(".sales-reception").getBoundingClientRect().top < document.querySelector(".is-product").getBoundingClientRect().top'));
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), "店鋪不得橫向爆版");
     assert.ok(await evaluate('[...document.querySelectorAll(".is-product .battle-card")].every(card=>card.querySelector("h3").getBoundingClientRect().bottom <= card.querySelector(".sales-feature-product").getBoundingClientRect().top + 1)'), "商品名稱不得被主推按鈕遮住");
-    assert.equal(await evaluate('document.querySelector(".sales-shop-memory").open'), false, "紀錄不應預設擠開對話");
-    await click(".sales-shop-memory > summary");
+    if (!await evaluate('document.querySelector(".sales-shop-memory").open')) await click(".sales-shop-memory > summary");
     assert.ok(await evaluate('document.querySelector(".sales-history-compact") && document.querySelector(".history-pinned-column").hidden'));
     assert.ok(await evaluate('[...document.querySelectorAll(".history-recent-column .history-card-list span")].every(tag=>!tag.textContent.includes("：") && tag.dataset.historyDeck)'));
     assert.equal(await evaluate('document.querySelector(".history-recent-column .history-item-meta > span")'), null, "不應顯示玩法版本");
@@ -81,6 +80,8 @@ export async function checkSalesShop({cdp, evaluate, waitFor, origin}) {
     await waitFor(async () => await customer() === firstCustomer);
     assert.ok(await evaluate('document.querySelector(".sales-shop-memory").open'), "手動展開後回放仍要保留開啟狀態");
     assert.equal(await evaluate('document.querySelector(".sales-desk").dataset.salesPhase'), "0");
+    await click(".sales-practice > summary");
+    assert.ok(await evaluate('document.querySelector(".sales-product-shortcut p").textContent === "主推：" + document.querySelector(".sales-current-product").textContent'));
     await click("[data-sales-next]");
     assert.equal(await evaluate('document.activeElement.className'), "sales-phase-title");
     await click("[data-sales-back]");

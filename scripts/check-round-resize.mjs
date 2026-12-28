@@ -19,6 +19,7 @@ export async function checkRoundResize({ navigate, resize, evaluate, waitFor }) 
     await evaluate(`(() => {
       const choose = document.querySelector('.duel-standards button, .discussion-play .discussion-choices button');
       choose?.click();
+      document.querySelector(".sales-practice > summary")?.click();
       document.querySelector('[data-duel-next], [data-metaphor-next], [data-sales-next]')?.click();
       document.querySelector('#cardGrid [data-generic-result-lock]:not(:disabled), #cardGrid [data-mobile-result-lock]:not(:disabled)')?.click();
     })()`);
