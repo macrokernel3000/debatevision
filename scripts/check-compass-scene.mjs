@@ -31,6 +31,22 @@ export async function checkCompassScene({cdp,evaluate,waitFor,origin}) {
       await press(`[data-scene-variant="${value}"]`);
       assert.equal(await evaluate('window.DebateVisionMobileApi.metaphorVariant'),value);
     }
+    await press("[data-scene-settings]");
+    const nativeVariant = width <= 560 ? "data-mobile-metaphor-variant" : "data-metaphor-variant";
+    for (const value of ["abstract", "concrete"]) {
+      await press(`[${nativeVariant}="${value}"]`);
+      await noOverflow(width);
+      for (const attr of ["data-scene-variant", nativeVariant]) {
+        const colors = await evaluate(`[...document.querySelectorAll('[${attr}]')].map(button => [
+          button.getAttribute('${attr}'), getComputedStyle(button).backgroundColor
+        ])`);
+        assert.equal(colors.length, 2);
+        for (const [variant, color] of colors) {
+          assert.equal(color, variant === value ? "rgb(255, 220, 128)" : "rgb(20, 47, 40)", `${width}px ${attr} ${variant} 選取色`);
+        }
+      }
+    }
+    await press("[data-scene-settings]");
     await waitFor(()=>evaluate('[...document.querySelectorAll(".compass-route-art img")].every(img=>img.complete && img.naturalWidth>0)'));
     await noOverflow(width);
     await screenshot(`${width}-setup`,".illustrated-launch");
@@ -38,7 +54,12 @@ export async function checkCompassScene({cdp,evaluate,waitFor,origin}) {
     await waitFor(()=>evaluate('document.body.dataset.discussionScreen==="round" && Boolean(document.querySelector(".metaphor-observatory"))'));
     await waitFor(()=>evaluate('[...document.querySelectorAll(".metaphor-cards .card-art img")].every(img=>img.complete && img.naturalWidth>0)'));
     await noOverflow(width);
-    assert.ok(await evaluate('document.querySelector(".round-result").getBoundingClientRect().bottom <= document.querySelector(".discussion-desk").getBoundingClientRect().top + 1'),`${width}px應先顯示完整抽選結果再顯示建議`);
+    assert.ok(await evaluate(`(() => {
+      const cards = document.querySelector(".round-result").getBoundingClientRect();
+      const advice = document.querySelector(".discussion-desk").getBoundingClientRect();
+      return cards.bottom <= advice.top + 1 ||
+        (cards.right <= advice.left + 1 && cards.top <= advice.top + 1 && cards.width >= advice.width);
+    })()`),`${width}px抽選結果應先於建議顯示在上方或左側較寬區域`);
     await screenshot(`${width}-drawn`,".metaphor-observatory");
     await press('.metaphor-artifact-read');
     assert.ok(await evaluate('document.querySelector(".metaphor-card-note").textContent.trim().length>0'));

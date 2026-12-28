@@ -5,11 +5,40 @@ body[data-game-world="metaphor-compass"] .illustrated-launch > picture img { obj
 body[data-game-world="metaphor-compass"] .illustrated-launch::after { background: radial-gradient(ellipse at 50% 45%,#0a24201a,#031823b0 85%),linear-gradient(transparent 65%,#061c28); box-shadow: inset 0 0 0 9px #e7cb8b0b; }
 body[data-game-world="metaphor-compass"] .scene-launch-controls { position: relative; inset: auto; display: grid; place-items: center; min-height: 560px; padding: 32px; }
 body[data-game-world="metaphor-compass"] .scene-choices { position: absolute; inset: 80px 6% 110px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-body[data-game-world="metaphor-compass"] .scene-choices button { position: relative; display: grid; justify-items: center; align-content: center; gap: 14px; width: 22%; min-width: 0; min-height: 230px; padding: 20px 8px; border: 1px solid #8da89c85; border-radius: 90px 90px 12px 12px; background: linear-gradient(#173c4ad9,#071d2be8); color: #d6e3d1; box-shadow: inset 0 0 0 5px #a6baad0d,0 15px 35px #0005; pointer-events: auto; }
-body[data-game-world="metaphor-compass"] .scene-choices button[aria-pressed="true"] { background: linear-gradient(#496e65ed,#193c44f5); border-color: #f6d28f; color: #fff0c8; box-shadow: inset 0 0 0 5px #f5d99c16,0 0 32px #cdb26938; }
-body[data-game-world="metaphor-compass"] .compass-route-art { display: block; max-width: 100%; aspect-ratio: 1; height: 120px; filter: drop-shadow(0 8px 8px #0008); }
+body[data-game-world="metaphor-compass"] .scene-choices button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 22%;
+  min-width: 0;
+  min-height: 184px;
+  padding: 14px 8px;
+  pointer-events: auto;
+}
+/* Both the launch scene and the expanded desktop/mobile controls use this palette. */
+body[data-game-world="metaphor-compass"] #tabletopSetup :is([data-scene-variant], [data-metaphor-variant], [data-mobile-metaphor-variant]) {
+  border: 2px solid #8caa9b;
+  border-radius: 14px;
+  background: #142f28;
+  color: #e2ece4;
+  box-shadow: 0 4px 0 #0b1b16;
+  text-shadow: none;
+}
+body[data-game-world="metaphor-compass"] #tabletopSetup :is([data-scene-variant][aria-pressed="true"], [data-metaphor-variant].is-active, [data-mobile-metaphor-variant].is-active) {
+  border-color: #fff2bb;
+  background: #ffdc80;
+  color: #182c24;
+  box-shadow: inset 0 0 0 2px #c59138, 0 0 0 2px #ffdc8055, 0 4px 0 #856326;
+}
+body[data-game-world="metaphor-compass"] #tabletopSetup :is([data-scene-variant], [data-metaphor-variant], [data-mobile-metaphor-variant]):focus-visible {
+  outline: 3px solid #fff5c3;
+  outline-offset: 4px;
+}
+body[data-game-world="metaphor-compass"] .compass-route-art { display: block; max-width: 100%; aspect-ratio: 1; height: 98px; filter: drop-shadow(0 8px 8px #0008); }
 body[data-game-world="metaphor-compass"] .compass-route-art img { width: 100%; height: 100%; object-fit: contain; clip-path: inset(9% 10% 10% round 14%); }
-body[data-game-world="metaphor-compass"] .compass-route-seal { position: absolute; top: 20px; right: 12px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; border: 1px solid #e9d095; background: #e9d095; color: #183b3b; opacity: 0; font-size: .8rem; }
+body[data-game-world="metaphor-compass"] .compass-route-seal { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #183b3b; color: #ffebac; opacity: 0; font-size: .8rem; }
 body[data-game-world="metaphor-compass"] [aria-pressed="true"] .compass-route-seal { opacity: 1; }
 body[data-game-world="metaphor-compass"] .scene-primary { position: relative; display: grid; place-items: center; gap: 12px; width: min(38vw,360px); min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: #fbe9bd; }
 .compass-launch-rose { display: block; width: 100%; aspect-ratio: 1; padding: 14%; border-radius: 50%; background: url("../../../assets/ui/game/astrolabe.webp") center/contain no-repeat,radial-gradient(circle,#183c46a6 40%,transparent 60%); filter: drop-shadow(0 14px 24px #000b); }
@@ -23,9 +52,56 @@ body[data-game-world="metaphor-compass"] .illustrated-launch[data-drawing="true"
   body[data-game-world="metaphor-compass"] .scene-launch-controls { padding: 24px 10px 190px; }
   body[data-game-world="metaphor-compass"] .scene-primary { width: min(72vw,290px); }
   body[data-game-world="metaphor-compass"] .scene-choices { inset: auto 14px 22px; gap: 14px; }
-  body[data-game-world="metaphor-compass"] .scene-choices button { flex: 1; width: auto; min-height: 136px; padding: 12px 6px; gap: 6px; border-radius: 55px 55px 8px 8px; font-size: .9rem; }
+  body[data-game-world="metaphor-compass"] .scene-choices button { flex: 1; width: auto; min-height: 136px; padding: 12px 6px; gap: 6px; font-size: .9rem; }
   body[data-game-world="metaphor-compass"] .compass-route-art { height: 75px; }
   body[data-game-world="metaphor-compass"] .compass-route-seal { top: 12px; right: 9px; width: 22px; height: 22px; }
   .compass-launch-label { padding: 12px 22px; }
 }
 @media (prefers-reduced-motion:reduce) { .compass-launch-rose svg { transition: none; } }
+
+/* Expanded setup. Keep the mode switch and the available decks visually separate. */
+body[data-game-world="metaphor-compass"].scene-settings-open #tabletopSetup :is(.selector-row, .mobile-game-section) {
+  background: #102b26;
+  color: #f3ecd8;
+  border: 1px solid #47675a;
+  border-radius: 12px;
+  padding: clamp(10px, 1.6vw, 20px);
+  box-shadow: none;
+}
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.activity-room-settings, .mobile-section-head h2) {
+  color: #ffedc1;
+  border: 0;
+}
+body[data-game-world="metaphor-compass"].scene-settings-open #tabletopSetup :is(.selector-row, .machine) {
+  width: min(100%, 790px);
+  margin-inline: auto;
+}
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.metaphor-variant-tools, .mobile-sales-mode-grid) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 740px);
+  gap: 12px;
+}
+body[data-game-world="metaphor-compass"] #tabletopSetup :is([data-metaphor-variant], [data-mobile-metaphor-variant]) {
+  min-height: 54px;
+  width: 100%;
+  text-align: center;
+  padding: 12px 8px;
+  gap: 4px;
+}
+body[data-game-world="metaphor-compass"] #tabletopSetup :is([data-metaphor-variant], [data-mobile-metaphor-variant]) :is(strong, span) { color: inherit; }
+body[data-game-world="metaphor-compass"] #tabletopSetup :is([data-metaphor-variant], [data-mobile-metaphor-variant]).is-active strong::before { content: "✓ "; }
+body[data-game-world="metaphor-compass"] .metaphor-deck-tools {
+  background: transparent;
+  padding: 12px 0 4px;
+  border: 0;
+  width: min(100%, 740px);
+}
+body[data-game-world="metaphor-compass"] .metaphor-deck-tools:not(.is-life-variant) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.metaphor-deck-group-title, .mobile-metaphor-deck-group > span, .mobile-section-head > span, .pool-summary-chip) { color: #c8dcd3; }
+body[data-game-world="metaphor-compass"] #tabletopSetup .pool-summary-chip { background: transparent; border: 0; padding: 0; }
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.metaphor-life-lock, .mobile-metaphor-life-lock) { color: #ffe6a5; font-size: .82rem; accent-color: #ffdc80; }
+body[data-game-world="metaphor-compass"] .metaphor-deck-tools .deck-option-card { opacity: 1; filter: none; }
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.metaphor-fixed-card, .mobile-metaphor-fixed-phrase, .deck-option-card, .mobile-deck-card) { box-shadow: none; border-color: #63857a; }
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.metaphor-fixed-card, .mobile-metaphor-fixed-phrase, .deck-option-card, .mobile-deck-card) strong { background: #24423b; color: #ebf3ef; }
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.deck-option-card, .mobile-deck-card).is-active strong { background: #ffdc80; color: #182c24; }
+body[data-game-world="metaphor-compass"] #tabletopSetup :is(.deck-option-card, .mobile-deck-card).is-active :is(.mobile-deck-toggle, .deck-option-check) { background: #ffdc80; color: #182c24; }
