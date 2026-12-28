@@ -19,6 +19,8 @@
   const picker = desk.querySelector("select");
   const productCopy = desk.querySelector(".sales-product-copy");
   const currentProduct = desk.querySelector(".sales-current-product");
+  const storyValue = document.createElement("span");
+  currentProduct.after(storyValue);
   const viewProducts = desk.querySelector(".sales-view-products");
   const dialogue = desk.querySelector(".sales-dialogue");
   const progress = [...desk.querySelectorAll(".sales-phase-list li")];
@@ -272,7 +274,9 @@
       button.addEventListener("click", () => {
         picker.selectedIndex = index;
         renderPhase();
-        if (api.isMobileAppView()) focusDialogue("start");
+        if (board.dataset.salesVariant === "story") {
+          board.closest(".sales-shop-layout").scrollIntoView({block:"start", behavior:"instant"});
+        } else if (api.isMobileAppView()) focusDialogue("start");
       });
       product.button = button;
       product.card.querySelector(".card-title").after(button);
@@ -297,6 +301,7 @@
       productGallery.append(choice);
     }
     window.DebateSalesShop?.mount(board, historyPanel, () => focusDialogue("center"));
+    storyValue.textContent = board.dataset.salesVariant === "story" ? " → " + challenge.card.querySelector("h3").textContent : "";
     guide = guides.get(board.dataset.salesVariant || api.salesVariant);
     desk.querySelector(".sales-variant-name").textContent = guide.title;
     desk.querySelector(".sales-brief-label").textContent = guide.label;

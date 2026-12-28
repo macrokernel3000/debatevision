@@ -379,6 +379,7 @@ function playPage(template, mode, seo) {
   if (id === "item-survival") html = html.replace(/((?:js\/standalone\/(?:illustrated-entry|expedition-table)\.js|styles\/modes\/expedition-room\.css))\?v=[^"\s]+/g, "$1?v=fantasy-controls-v1");
   if (id === "where-am-i") html = html.replace(/(js\/standalone\/inference-journey\.js|styles\/modes\/inference-room\.css)\?v=[^"\s]+/g, "$1?v=inference-direct-v1");
   if (id === "importance-duel") html = html.replace(/(styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=duel-corners-v1");
+  if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/sales-variants\.css)\?v=[^"\s]+/g, "$1?v=story-showcase-v1");
   if (id === "reality-summon") html = html.replace(/(js\/standalone\/summon-(?:table|resume)\.js|styles\/modes\/summon-room\.css)\?v=[^"\s]+/g, "$1?v=summon-roster-v1");
   if (id === "metaphor-compass") html = html.replace(/(js\/standalone\/metaphor-table\.js)\?v=[^"\s]+/g, "$1?v=compass-oral-v1");
   html = html.replace(/(js\/standalone\/discussion-room\.js|styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=whole-review-v1");

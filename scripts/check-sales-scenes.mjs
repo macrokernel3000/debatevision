@@ -18,7 +18,7 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
     await cdp.call("Emulation.setDeviceMetricsOverride",{width,height:width === 1280 ? 720 : 844,deviceScaleFactor:1,mobile:width < 710});
     await cdp.call("Page.navigate",{url:`${origin}/website/play/sales-command/`});
     await waitFor(() => evaluate('document.readyState === "complete" && Boolean(window.DebateSalesShop)'));
-    for (const [variant,name,action] of [["supply","安全","提出方案"],["story","榮譽","開始推銷"],["story","成就","開始推銷"],["story","自由創作","開始推銷"]]) {
+    for (const [variant,name,action] of [["supply","安全","提出方案"],["story","歡樂","開始推銷"],["story","榮譽","開始推銷"],["story","成就","開始推銷"],["story","自由創作","開始推銷"]]) {
       checkpoint = `${width}/${name}`;
       await click('[data-sales-screen-link="setup"]');
       await click(`[data-scene-variant="${variant}"]`);
@@ -30,7 +30,15 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
         const selected = api.selectedKeysForDeck(deck); selected.clear();
         const card = window.DEBATE_DECKS.concepts.cards.find(card => card.name === ${JSON.stringify(name)});
         if (card) selected.add(api.cardKey({...card,deckId:deck}));
-        api.resetDeckSelectionToDefault("items"); api.drawCount.value = "1"; api.renderAll();
+        api.resetDeckSelectionToDefault("items");
+        if (card?.name === "歡樂") {
+          const items = api.selectedKeysForDeck("items");
+          items.clear();
+          const lamp = window.DEBATE_DECKS.items.cards.find(item => item.name === "桌燈");
+          items.add(api.cardKey({...lamp, deckId:"items"}));
+        }
+        api.drawCount.value = card?.name === "成就" ? "4" : "1";
+        api.renderAll();
         window.previousSalesScene = document.querySelector(".sales-shop-counter");
       })()`);
       await click('[data-scene-draw]');
@@ -41,12 +49,35 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
         const r = canvas.getBoundingClientRect();
         return {variant:area.dataset.salesScene,bg:getComputedStyle(canvas).backgroundImage,ratio:r.width/r.height,
           hidden:[...art.children].every(child=>getComputedStyle(child).display === "none"),mask:getComputedStyle(art).maskImage,
-          position:art.style.backgroundPosition,action:area.querySelector(".sales-counter-bell").textContent,
+          position:art.style.backgroundPosition,action:document.querySelector(".sales-counter-bell").textContent,
           overflow:document.documentElement.scrollWidth > innerWidth + 1};
       })()`);
       assert.equal(scene.variant,variant); assert.equal(scene.action,action);
-      assert.ok(scene.bg.includes(variant === "supply" ? "sales-needs-board.webp" : "sales-story-desk.webp"));
-      assert.ok(Math.abs(scene.ratio-1.5)<.02,"背景必須保留完整3:2構圖");
+      if (variant === "supply") {
+        assert.ok(scene.bg.includes("sales-needs-board.webp"));
+        assert.ok(Math.abs(scene.ratio-1.5)<.02,"需求板必須保留完整3:2構圖");
+      } else {
+        const aligned = () => evaluate(`(() => {
+          const product = document.querySelector(".is-product .is-featured-product");
+          const goods = product.querySelector(".card-art").getBoundingClientRect();
+          const value = document.querySelector(".sales-idea-art").getBoundingClientRect();
+          const bridge = document.querySelector(".sales-story-bridge").getBoundingClientRect();
+          const start = document.querySelector(".sales-counter-bell").getBoundingClientRect();
+          return goods.width > 0 && value.width > 0 && goods.top >= 0 && value.top >= 0 &&
+            goods.left + goods.width / 2 < bridge.left && bridge.right < value.left + value.width / 2 &&
+            Math.min(goods.bottom,value.bottom) > Math.max(goods.top,value.top) &&
+            start.top >= Math.max(goods.bottom,value.bottom) && start.bottom <= innerHeight &&
+            product.querySelector("h3").textContent === document.querySelector(".sales-current-product").textContent;
+        })()`);
+        assert.ok(await aligned(), checkpoint + " 主推、價值與行動按鈕必須同框");
+        if (name === "歡樂") assert.equal(await evaluate('document.querySelector(".is-featured-product h3").textContent'),"桌燈");
+        if (name === "成就") {
+          const next = await evaluate('document.querySelector(".is-product .battle-card:nth-child(3) h3").textContent');
+          await click(".is-product .battle-card:nth-child(3) .sales-feature-product");
+          assert.equal(await evaluate('document.querySelector(".is-featured-product h3").textContent'), next);
+          assert.ok(await aligned(), checkpoint + " 切換主推後未同步");
+        }
+      }
       assert.ok(scene.hidden,"原始emoji不得顯示"); assert.equal(scene.mask,"none"); assert.equal(scene.overflow,false);
       assert.ok(await evaluate('document.querySelector(".sales-customer-detail summary").getBoundingClientRect().top >= document.querySelector(".sales-reception .card-title").getBoundingClientRect().bottom'), "線索按鈕不可遮住概念標題");
       assert.ok(await evaluate('(() => { const r = document.querySelector(".sales-counter-bell").getBoundingClientRect(); return r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight; })()'), "主要行動應在第一屏完整可見");
@@ -58,7 +89,9 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
       await click(".sales-customer-detail summary");
       await click(".sales-counter-bell");
       assert.equal(await evaluate('document.activeElement.className'),"sales-phase-title");
+      const relation = await evaluate('document.querySelector(".sales-current-product").nextElementSibling.textContent');
+      assert.equal(relation, variant === "story" ? " → " + name : "", "推銷對話要保留正確的商品及概念");
     }
-    console.log(`銷售場景 ${width}px：需求釘板、榮譽故事頁、單張插畫、自由創作、無emoji、完整構圖與實點通過。`);
+    console.log(`銷售場景 ${width}px：需求釘板、桌燈與歡樂、主推切換、單張插畫、自由創作、無emoji、構圖與實點通過。`);
   }
 }

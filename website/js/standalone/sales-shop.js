@@ -100,6 +100,33 @@
     });
   }
 
+  function storyShowcase(board, shelf, card, label, bell) {
+    // CSS promotes the original product, preserving lock and receipt slot order.
+    const products = shelf.querySelector(".sales-result-cards");
+    products.removeAttribute("tabindex");
+    products.removeAttribute("aria-label");
+    shelf.querySelector(".sales-stock-tools strong").textContent = "商品數量";
+    shelf.querySelector(".sales-stock-count").setAttribute("aria-label", "商品數量");
+    shelf.querySelector(".sales-stock-reroll").textContent = "重抽商品";
+    label.textContent = card.dataset.freeStory ? "故事靈感" : "故事價值";
+    card.prepend(label);
+    // Keep the native lock/unlock name, followed by the actual card title.
+    for (const lock of board.querySelectorAll("[data-generic-result-lock]")) {
+      const title = lock.closest(".battle-card").querySelector("h3");
+      lock.id = "story-lock-" + lock.dataset.genericResultLock;
+      title.id = lock.id + "-name";
+      lock.setAttribute("aria-labelledby", lock.id + " " + title.id);
+    }
+    const bridge = document.createElement("span");
+    bridge.className = "sales-story-bridge";
+    bridge.setAttribute("aria-hidden", "true");
+    bridge.innerHTML = '<svg viewBox="0 0 100 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h90M81 4l14 12-14 12"/></svg>';
+    const actions = document.createElement("div");
+    actions.className = "sales-story-actions";
+    actions.append(bell, nextCustomer);
+    board.append(bridge, actions);
+  }
+
   function mount(board, history, talk) {
     current = board;
     restoreTemporaryLocks(board);
@@ -126,7 +153,7 @@
     challenge.classList.add("sales-reception");
     challenge.dataset.salesScene = board.dataset.salesVariant;
     const label = challenge.querySelector(".sales-result-label");
-    if (label) label.textContent = board.dataset.salesVariant === "target" ? "今日來客" : board.dataset.salesVariant === "story" ? "故事工作桌" : "需求委託板";
+    if (label) label.textContent = board.dataset.salesVariant === "target" ? "今日來客" : "需求委託板";
     const shelf = board.querySelector(".is-product");
     const tools = document.createElement("div");
     tools.className = "sales-stock-tools";
@@ -180,7 +207,8 @@
         card.dataset.freeStory = "true";
         card.querySelector("h3").textContent = "自由創作";
       }
-      card.append(bell);
+      if (board.dataset.salesVariant === "story") storyShowcase(board, shelf, card, label, bell);
+      else card.append(bell);
       ideaArt(board);
     }
   }
