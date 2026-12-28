@@ -4,12 +4,87 @@ body[data-play-mode="importance-duel"] {
   --arena-paper: #f2e3bd;
   --arena-night: #292021;
 }
-/* Let the actual number of mobile deck rows determine the draw control's position. */
-body[data-game-world="importance-duel"] .scene-duel-mobile-pools:not([hidden]) ~ .scene-launch-controls {
+/* Dim only the backdrop. Keep the painted stage visible behind both corners. */
+body[data-game-world="importance-duel"] .illustrated-launch:has(.scene-duel-seats) { background: #211826; }
+body[data-game-world="importance-duel"] .illustrated-launch > picture { opacity: .68; }
+body[data-game-world="importance-duel"] .illustrated-launch:has(.scene-duel-seats)::after {
+  background: linear-gradient(transparent 40%, #180f23ab);
+}
+/* Size the stage from the deck controls so short viewports never clip a corner. */
+body[data-game-world="importance-duel"] .illustrated-launch:has(.scene-duel-seats:not([hidden])) {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+body[data-game-world="importance-duel"] .scene-duel-seats {
   position: relative;
   inset: auto;
-  padding: 0 10px 20px;
+  align-items: center;
+  padding: 22px 11% 28px;
 }
+.scene-duel-seats [data-scene-deck] {
+  width: clamp(148px, 21vw, 220px);
+  gap: 0;
+  padding: 0;
+  border: 1px solid #deb577;
+  border-radius: 9px;
+  background: #211727df;
+  box-shadow: 0 9px 24px #100b18aa;
+}
+.scene-duel-seats [data-scene-deck] > span:first-child, .duel-pool-label span {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 1px solid #efc78b;
+  color: #fff8e7;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  line-height: 1.3;
+  letter-spacing: .12em;
+  background: linear-gradient(110deg, #8c1c26, #c53839, #8c1c26);
+}
+.scene-duel-seats [data-scene-deck="blue"] > span:first-child, .duel-pool-label span + span {
+  background: linear-gradient(110deg, #103e85, #186baa, #103e85);
+}
+.scene-duel-seats [data-scene-deck] strong {
+  padding: 0 4px 8px;
+  border: 0;
+  font-size: 1.06rem;
+  background: transparent;
+}
+.scene-duel-seats [data-scene-deck] small {
+  display: grid;
+  place-content: center;
+  min-height: 46px;
+  width: 100%;
+  border-radius: 0 0 8px 8px;
+  color: #36220f;
+  background: linear-gradient(#fff1ca, #e8c082);
+  font-size: 1rem;
+  text-shadow: none;
+}
+.scene-duel-seats [data-scene-deck]:is(:hover,:focus-visible) small { background: #fff0be; }
+body[data-game-world="importance-duel"] .scene-duel-seats .scene-seat-art { height: clamp(115px, min(17vw, 23svh), 188px); }
+body[data-game-world="importance-duel"] .illustrated-launch .scene-launch-controls {
+  position: relative;
+  inset: auto;
+  padding: 0 10px 26px;
+}
+.duel-pool-label { display: none; }
+.duel-pool-label:has(+ .scene-duel-mobile-pools:not([hidden])) {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 5px 0;
+  color: #fff4d5;
+  background: #211727df;
+  font-size: .88rem;
+  font-weight: 800;
+}
+.duel-pool-label span { width: auto; padding: 4px 9px; border: 1px solid #e6c493; border-radius: 5px; font-size: 1rem; }
+body[data-game-world="importance-duel"] .scene-duel-mobile-pools { padding-block: 10px 14px; }
 body[data-game-world="importance-duel"] .scene-duel-mobile-pools button { min-height: 100px; gap: 4px; padding: 7px 4px; }
 .scene-duel-mobile-pools button:last-child:nth-child(3n+1) { grid-column: 2; }
 body[data-game-world="importance-duel"] .scene-duel-mobile-pools .mobile-deck-visual-art { height: 56px; }

@@ -377,6 +377,7 @@ function playPage(template, mode, seo) {
   html = html.replace(/(styles\/modes\/(?:metaphor-workshop|compass-entry)\.css)\?v=[^"\s]+/g, "$1?v=compass-calm-v1");
   html = html.replace(/(js\/mobile-render\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
   if (id === "item-survival") html = html.replace(/((?:js\/standalone\/(?:illustrated-entry|expedition-table)\.js|styles\/modes\/expedition-room\.css))\?v=[^"\s]+/g, "$1?v=fantasy-controls-v1");
+  if (id === "importance-duel") html = html.replace(/(styles\/modes\/duel-arena\.css)\?v=[^"\s]+/g, "$1?v=duel-corners-v1");
   if (id === "reality-summon") html = html.replace(/(js\/standalone\/summon-(?:table|resume)\.js|styles\/modes\/summon-room\.css)\?v=[^"\s]+/g, "$1?v=summon-roster-v1");
   if (id === "metaphor-compass") html = html.replace(/(js\/standalone\/metaphor-table\.js)\?v=[^"\s]+/g, "$1?v=compass-oral-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");

@@ -467,7 +467,7 @@ function resetImportanceDeckSelection(mode = activeMode) {
   const available = importanceAvailableDeckIds(mode);
   const defaultDeck = mode.primaryDeck && available.includes(mode.primaryDeck) ? mode.primaryDeck : available[0];
   importanceState.redDeck = defaultDeck || "";
-  importanceState.blueDeck = available.find((deckId) => deckId !== defaultDeck) || defaultDeck || "";
+  importanceState.blueDeck = defaultDeck || "";
   importanceState.selectedDecks = new Set([importanceState.redDeck, importanceState.blueDeck].filter(Boolean));
 }
 

@@ -181,6 +181,7 @@ export function checkSceneLoadout() {
     const choices = [...launch.querySelectorAll("[data-scene-pool]")];
     const natives = [...document.querySelectorAll("#mobileSurvivalDashboard [data-mobile-generic-deck-toggle]")];
     if (!choices.length || choices.length !== natives.length) return [...problems, "arena mobile pool choices missing"];
+    if (choices.at(-1).getBoundingClientRect().bottom > launch.querySelector("[data-scene-draw]").getBoundingClientRect().top) problems.push("draw button overlaps the last mobile deck");
     const before = [...window.DebateVisionMobileApi.selectedImportanceDecks].sort().join("|");
     const other = choices.find((button) => button.getAttribute("aria-pressed") === "false") || (choices.filter((button) => button.getAttribute("aria-pressed") === "true").length > 1 ? choices[0] : null);
     if (!other) return [...problems, "arena mobile pool cannot exercise multiple selection"];
@@ -191,17 +192,24 @@ export function checkSceneLoadout() {
     launch.querySelector(`[data-scene-pool="${deck}"]`).click();
     if ([...window.DebateVisionMobileApi.selectedImportanceDecks].sort().join("|") !== before) problems.push("arena mobile pools did not restore selection");
   } else if (seat) {
-    seat.click();
     const dialog = document.querySelector(".scene-deck-dialog");
-    if (!dialog.open) return [...problems, "arena deck selection did not open"];
-    const selected = dialog.querySelector('[data-scene-deck-option][aria-pressed="true"]').dataset.sceneDeckOption;
-    const other = dialog.querySelector('[data-scene-deck-option][aria-pressed="false"]');
-    const chosen = other.dataset.sceneDeckOption;
-    other.click();
-    if (dialog.open || document.querySelector(`#fixedPools [data-importance-red="${chosen}"]`).getAttribute("aria-pressed") !== "true") problems.push("arena deck selection did not update the real pool");
-    seat.click();
-    dialog.querySelector(`[data-scene-deck-option="${selected}"]`).click();
-    if (dialog.open || document.querySelector(`#fixedPools [data-importance-red="${selected}"]`).getAttribute("aria-pressed") !== "true") problems.push("arena deck selection did not restore the pool");
+    const current = (side) => document.querySelector(`#fixedPools [data-importance-${side}][aria-pressed="true"]`)?.getAttribute(`data-importance-${side}`);
+    for (const side of ["red", "blue"]) {
+      const opposite = side === "red" ? "blue" : "red";
+      const original = current(side);
+      const untouched = current(opposite);
+      const change = launch.querySelector(`[data-scene-deck="${side}"] small`);
+      if (!change || change.getBoundingClientRect().height < 44) problems.push(`${side} deck control is missing or too short`);
+      change?.click();
+      if (!dialog.open) return [...problems, `${side} deck selection did not open`];
+      const other = dialog.querySelector('[data-scene-deck-option][aria-pressed="false"]');
+      const chosen = other.dataset.sceneDeckOption;
+      other.click();
+      if (dialog.open || current(side) !== chosen || current(opposite) !== untouched) problems.push(`${side} deck did not change independently`);
+      change.click();
+      dialog.querySelector(`[data-scene-deck-option="${original}"]`).click();
+      if (dialog.open || current(side) !== original || current(opposite) !== untouched) problems.push(`${side} deck did not restore independently`);
+    }
   }
   return problems;
 }

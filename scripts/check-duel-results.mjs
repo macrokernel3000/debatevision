@@ -27,13 +27,16 @@ export async function checkDuelResults({ cdp, evaluate, waitFor, origin }) {
   };
   await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   try {
-    for (const width of [390, 1280]) {
+    for (const width of [390, 768, 1280]) {
       await cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 });
       await go();
+      assert.deepEqual(await evaluate('[...window.DebateVisionMobileApi.selectedImportanceDecks]'), ["celebrities"], "新局預設應只抽名人牌池");
       const before = (await rows()).length;
       // Two genuine draws finish on screen before either can obtain its permanent round ID.
       await holdWrites();
       await draw();
+      assert.deepEqual(await evaluate('[...document.querySelectorAll(".duel-stage .battle-card")].map(card=>card.dataset.deckId)'), ["celebrities", "celebrities"], "新局應為名人對名人");
+      assert.equal(await evaluate('new Set([...document.querySelectorAll(".duel-stage .battle-card")].map(card=>card.dataset.cardKey)).size'), 2, "紅藍角應抽到不同名人");
       const prompt = () => evaluate('document.querySelector(".discussion-prompt").textContent');
       assert.match(await prompt(), /城市生活.+哪一方影響的人更多/);
       assert.ok(await evaluate(`[...document.querySelectorAll(".duel-contexts button")].every(button => {
@@ -115,7 +118,7 @@ export async function checkDuelResults({ cdp, evaluate, waitFor, origin }) {
     await decide(1);
     await waitFor(() => evaluate('document.querySelector(".duel-save-status").textContent.includes("僅保留在這個分頁")'));
     assert.equal((await rows())[0].meta?.sessionResult, undefined);
-    console.log("Chrome 對決結算通過：390/1280px、情境與面向、同牌延遲雙局、舊紀錄自由比較、釘選跨頁回放、同卡重辯與儲存失敗提示。");
+    console.log("Chrome 對決結算通過：390/768/1280px、預設不同名人對名人、情境與面向、同牌延遲雙局、舊紀錄自由比較、釘選跨頁回放、同卡重辯與儲存失敗提示。");
     return [];
   } finally {
     await evaluate("if (window.originalDuelTestSetItem) Storage.prototype.setItem = window.originalDuelTestSetItem; window.releaseDuelTestLock?.()");

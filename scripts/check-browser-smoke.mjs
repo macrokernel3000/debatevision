@@ -241,9 +241,9 @@ async function run() {
       if (issues.length) throw new Error(issues.join("\n"));
       return;
     }
-    if (process.argv.includes("--session-results") || process.argv.includes("--summon-results")) {
+    if (process.argv.includes("--session-results") || process.argv.includes("--summon-results") || process.argv.includes("--duel-results")) {
       if (!process.argv.includes("--summon-results")) issues.push(...await checkDuelResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
-      issues.push(...await checkSummonResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
+      if (!process.argv.includes("--duel-results")) issues.push(...await checkSummonResults({ cdp, evaluate, waitFor, origin: siteOrigin }));
       issues.push(...cdp.exceptions);
       if (issues.length) throw new Error(issues.join("\n"));
       return;
