@@ -19,8 +19,8 @@
   const picker = desk.querySelector("select");
   const productCopy = desk.querySelector(".sales-product-copy");
   const currentProduct = desk.querySelector(".sales-current-product");
-  const storyValue = document.createElement("span");
-  currentProduct.after(storyValue);
+  const productRelation = document.createElement("span");
+  currentProduct.after(productRelation);
   const viewProducts = desk.querySelector(".sales-view-products");
   const dialogue = desk.querySelector(".sales-dialogue");
   const progress = [...desk.querySelectorAll(".sales-phase-list li")];
@@ -81,6 +81,11 @@
     const result = renderedBoard();
     if (!result) return;
     const round = {};
+    // On a challenge swap the existing picker still refers to the previous shelf.
+    if (window.DebateSalesShop?.keepingProduct && picker.selectedIndex >= 0 &&
+        picker.selectedIndex < result.querySelectorAll('[data-generic-result-lock^="product-"]').length) {
+      round.productSlot = picker.selectedIndex;
+    }
     rounds.set(result, round);
     const initial = lockedSlots(result).join();
     return (key) => {
@@ -210,6 +215,7 @@
     }
     board.dataset.salesVariant ||= api.salesVariant;
     board.classList.add("sales-shop-counter");
+    const paired = board.dataset.salesVariant !== "target";
     const challenge = cardFor(board.querySelector('[data-generic-result-lock="challenge"]'));
     products = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(cardFor);
     board.dataset.productCount = String(products.length);
@@ -224,7 +230,7 @@
       button.setAttribute("aria-label", `主推${product.name}`);
       button.addEventListener("click", () => {
         chooseProduct(index);
-        if (board.dataset.salesVariant === "story") {
+        if (paired) {
           board.closest(".sales-shop-layout").scrollIntoView({block:"start", behavior:"instant"});
         } else if (api.isMobileAppView()) focusDialogue("start");
       });
@@ -250,7 +256,7 @@
       productGallery.append(choice);
     }
     window.DebateSalesShop?.mount(board, historyPanel);
-    storyValue.textContent = board.dataset.salesVariant === "story" ? " → " + challenge.card.querySelector("h3").textContent : "";
+    productRelation.textContent = paired ? " → " + challenge.card.querySelector("h3").textContent : "";
     guide = guides.get(board.dataset.salesVariant || api.salesVariant);
     desk.querySelector(".sales-variant-name").textContent = guide.title;
     desk.querySelector(".sales-brief-label").textContent = guide.label;

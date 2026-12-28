@@ -21,7 +21,7 @@
     }
   }
 
-  function drawKeeping(board, slots) {
+  function drawKeeping(board, slots, keepProduct = false) {
     const native = document.querySelector(api.isMobileAppView() ? "[data-mobile-draw]" : "#drawButton");
     if (!native || native.disabled) return;
     const changed = [];
@@ -32,7 +32,7 @@
         if (control?.getAttribute("aria-pressed") === "false") { control.click(); changed.push(slot); }
       }
     } finally { temporaryLocking = false; }
-    temporaryLocks = {board, slots:changed};
+    temporaryLocks = {board, slots:changed, keepProduct};
     native.click();
     currentRedraw.disabled = Boolean(document.querySelector("#drawButton").disabled);
   }
@@ -100,29 +100,29 @@
     });
   }
 
-  function storyShowcase(board, shelf, card, label) {
-    // CSS promotes the original product, preserving lock and receipt slot order.
+  function productShowcase(board, shelf, card, label) {
+    // CSS promotes the original product, preserving product order for locks and history.
     const products = shelf.querySelector(".sales-result-cards");
     products.removeAttribute("tabindex");
     products.removeAttribute("aria-label");
     shelf.querySelector(".sales-stock-tools strong").textContent = "商品數量";
     shelf.querySelector(".sales-stock-count").setAttribute("aria-label", "商品數量");
     shelf.querySelector(".sales-stock-reroll").textContent = "重抽商品";
-    label.textContent = card.dataset.freeStory ? "故事靈感" : "故事價值";
+    label.textContent = board.dataset.salesVariant === "supply" ? "顧客需求" : card.dataset.freeStory ? "故事靈感" : "故事價值";
     card.prepend(label);
     // Keep the native lock/unlock name, followed by the actual card title.
     for (const lock of board.querySelectorAll("[data-generic-result-lock]")) {
       const title = lock.closest(".battle-card").querySelector("h3");
-      lock.id = "story-lock-" + lock.dataset.genericResultLock;
+      lock.id = "sales-lock-" + lock.dataset.genericResultLock;
       title.id = lock.id + "-name";
       lock.setAttribute("aria-labelledby", lock.id + " " + title.id);
     }
     const bridge = document.createElement("span");
-    bridge.className = "sales-story-bridge";
+    bridge.className = "sales-showcase-bridge";
     bridge.setAttribute("aria-hidden", "true");
     bridge.innerHTML = '<svg viewBox="0 0 100 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h90M81 4l14 12-14 12"/></svg>';
     const actions = document.createElement("div");
-    actions.className = "sales-story-actions";
+    actions.className = "sales-showcase-actions";
     actions.append(nextCustomer);
     board.append(bridge, actions);
   }
@@ -132,6 +132,7 @@
     restoreTemporaryLocks(board);
     const round = board.closest(".round-result");
     round.classList.add("sales-shop-layout");
+    round.classList.toggle("sales-showcase", board.dataset.salesVariant !== "target");
     round.dataset.salesScene = board.dataset.salesVariant;
     if (!memory) {
       memory = document.createElement("details");
@@ -145,7 +146,7 @@
     challenge.classList.add("sales-reception");
     challenge.dataset.salesScene = board.dataset.salesVariant;
     const label = challenge.querySelector(".sales-result-label");
-    if (label) label.textContent = board.dataset.salesVariant === "target" ? "今日來客" : "需求委託板";
+    if (label && board.dataset.salesVariant === "target") label.textContent = "今日來客";
     const shelf = board.querySelector(".is-product");
     const tools = document.createElement("div");
     tools.className = "sales-stock-tools";
@@ -168,8 +169,10 @@
     nextCustomer.type = "button";
     nextCustomer.className = "sales-next-customer";
     nextCustomer.textContent = board.dataset.salesVariant === "target" ? "下一位顧客" : board.dataset.salesVariant === "story" ? "換靈感" : "換需求";
-    nextCustomer.addEventListener("click", () => drawKeeping(board,
-      [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(control => control.dataset.genericResultLock)));
+    nextCustomer.addEventListener("click", () => {
+      const productSlots = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(control => control.dataset.genericResultLock);
+      drawKeeping(board, productSlots, board.dataset.salesVariant !== "target");
+    });
     challenge.append(nextCustomer);
     const details = document.createElement("details");
     details.className = "sales-customer-detail";
@@ -188,11 +191,15 @@
         card.dataset.freeStory = "true";
         card.querySelector("h3").textContent = "自由創作";
       }
-      if (board.dataset.salesVariant === "story") storyShowcase(board, shelf, card, label);
+      productShowcase(board, shelf, card, label);
       ideaArt(board);
     }
   }
-  window.DebateSalesShop = Object.freeze({mount, get temporaryLocking() { return temporaryLocking; }});
+  window.DebateSalesShop = Object.freeze({
+    mount,
+    get temporaryLocking() { return temporaryLocking; },
+    get keepingProduct() { return temporaryLocks?.keepProduct; }
+  });
   new MutationObserver(() => {
     const busy = document.querySelector("#drawButton").disabled;
     if (currentRedraw?.isConnected) currentRedraw.disabled = busy;
