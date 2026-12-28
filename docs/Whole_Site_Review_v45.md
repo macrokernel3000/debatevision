@@ -37,3 +37,17 @@
 - 新截圖：忽略目錄 `local/qa/activity-templates/`、`local/qa/astra-prod64/`、`local/qa/live-final-b/`、`local/qa/production-64f7f67-c/`。
 
 本機修正複驗：平板卡池內容與可視高度同為676px，可點選最後的召喚卡；今日／昨日黑板紀錄均以辯題開頭，保留完整標題與原key，五對二隊伍的時間Y座標對齊，三尺寸無橫向溢出。手機銷售匯出成功，桌機異境鎖為44×44px且可保留異境重抽。修正證據另見 `local/qa/fix45-c/`。
+
+
+## 發布與正式站複驗
+
+已發布既有公開 Sites v45，狀態 `succeeded`，正式網址維持 https://debatevision.kerneldebate.com/ 。沒有新建站或改動使用者資料。
+
+- 執行提交：`9f76111e59c0706d98b53893743a5dffcd056860`。
+- Sites來源：`a6d1c724b8b6910cb1d1ee5be62b2198b4a80f58`。
+- 版本：`appgprj_6af365ba6b9081918676d112442e6e0f~appgver_7adf14dba5a08191b6f4546401719fdf`。
+- 部署：`appgdep_6b3257faf3488191b96b41c487753e3c`。
+- 修正後正式站 `--screenshots`：390／768／1280 × 八活動全部通過，0項問題，含故障恢復及重整。
+- 五個更新的程式／樣式與提交逐檔一致，八個獨立頁均確認初始字典為隱藏。
+
+需要回復可重部署v44：`appgprj_6af365ba6b9081918676d112442e6e0f~appgver_8e74958a6e9c8191b93c1a1f650146d9`。本輪無資料格式變更。
