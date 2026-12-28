@@ -121,6 +121,11 @@ body[data-play-mode="sales-command"][data-sales-screen="round"] .sales-shop-layo
   .sales-stock-reroll { margin-left: auto; }
   .sales-shop-memory { grid-column: 1; grid-row: 4; margin: 0 12px 14px; }
 }
+@media (max-width: 560px) {
+  body[data-play-mode="sales-command"] .sales-shop-memory .history-toolbar button {
+    border-color: #bca27280; border-radius: 999px; background: #1b393d; color: #f6e8c8;
+  }
+}
 @media (max-width: 450px) {
   body[data-play-mode="sales-command"][data-sales-screen="round"] #cardGrid .sales-reception[data-sales-scene="target"] .card-title {
     width: min(100%,100vw - 190px); translate: -18px 0; padding-inline: 6px;

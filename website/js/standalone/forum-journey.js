@@ -51,8 +51,20 @@
     try { records = readArchive(); } catch { records = []; }
     const previous = select.value;
     select.replaceChildren(new Option("選擇一場", ""));
+    const now = new Date();
+    const today = now.toLocaleDateString("zh-TW");
     for (const [key, item] of records.slice(0, 20)) {
-      select.add(new Option(new Date(item.at).toLocaleString("zh-TW") + " · " + (item.topic || "未填辯題"), key));
+      const date = new Date(item.at);
+      const day = date.toLocaleDateString("zh-TW");
+      const time = date.toLocaleTimeString("zh-TW", { hour12: false });
+      const shortDay = date.getFullYear() === now.getFullYear() ? `${date.getMonth() + 1}/${date.getDate()}` : day;
+      const stamp = day === today ? time : shortDay + " " + time.slice(0, 5);
+      const topic = item.topic || "未填辯題";
+      const letters = Array.from(topic);
+      const preview = letters.length > 14 ? letters.slice(0, 14).join("") + "…" : topic;
+      const option = new Option(preview + " · " + stamp, key);
+      option.title = topic + " · " + day + " " + time;
+      select.add(option);
     }
     select.value = previous;
     archive.hidden = !records.length || stage === "debate";

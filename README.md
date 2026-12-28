@@ -28,7 +28,7 @@ AI_START_HERE.md
 
 新增地點時，在 `missions` 填入三個可獨立遊玩的任務。底圖上已有的地景用 `art` 指定任務頁的取景中心。獨立地景可用 `tile.image` 指定插畫，再用 `tile.bounds` 填入左、上、寬、高四個百分比。探險背包每次進入地點時會重新開始。
 
-最近整站複審與第 40 版發布資訊見 [整站操作與視覺複審](docs/Whole_Site_Usability_Review.md)。
+最新正式站審閱見 [八活動整體審閱](docs/Whole_Site_Review_v45.md)；歷次修正與發布資訊保留於 [整站操作與視覺複審](docs/Whole_Site_Usability_Review.md)。
 
 ### Windows 本機預覽
 

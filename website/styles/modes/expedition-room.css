@@ -196,7 +196,20 @@ body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
   body[data-play-mode="item-survival"] .round-result:has(.expedition-field) > #reel::after,
   body[data-play-mode="item-survival"] .round-result:has(.expedition-field) > #reel::before,
   #cardGrid .expedition-field .mobile-stage-lane .mobile-result-card-control { display: none !important; }
-  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) #reel .reel-stage-lock { top: 16px; right: 16px; min-height: 44px; }
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) #reel .reel-stage-lock {
+    top: 16px; right: 16px; width: 44px; height: 44px; padding: 0; justify-content: center;
+    border-color: #d7bc7d; background: #183c3a; color: #f9e5ae; box-shadow: 0 3px 0 #071f20;
+  }
+  #reel [data-reel-stage-lock] b { display: none; }
+  #reel [data-reel-stage-lock] span {
+    width: 22px; height: 22px; font-size: 0; background: currentColor;
+    mask: url("../../../assets/ui/controls/lock-open.svg") center / contain no-repeat;
+  }
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) #reel .reel-stage-lock[aria-pressed="true"] {
+    border-color: #fff0bb; background: #f2cc77; color: #362714; box-shadow: 0 3px 0 #74501e;
+  }
+  #reel [data-reel-stage-lock][aria-pressed="true"] span { mask-image: url("../../../assets/ui/controls/lock-closed.svg"); }
+  #reel [data-reel-stage-lock]:focus-visible { outline: 3px solid #fff5d1; outline-offset: 4px; }
 }
 @media (max-width: 560px) {
   #cardGrid .expedition-field .mobile-stage-lane { background-image: url("../../../assets/backgrounds/play-scenes/expedition-mobile.webp"); }

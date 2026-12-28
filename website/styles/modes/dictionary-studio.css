@@ -71,6 +71,9 @@ body[data-dictionary-stage="table"] .dictionary-result { display:block; }
 body[data-dictionary-stage] :is(.dictionary-journey button,.dictionary-inspect,.dictionary-token,.dictionary-card):focus-visible,
 body[data-dictionary-stage] :is(.dictionary-token,.dictionary-card):focus-within { outline:3px solid #ffe29a; outline-offset:4px; }
 @media (min-width:1000px) { body[data-dictionary-stage] .dictionary-workbench { grid-template-columns:minmax(0,2fr) minmax(210px,1fr); } body[data-dictionary-stage] :is(.dictionary-tabs,.dictionary-search) { grid-column:1 / -1; } body[data-dictionary-stage] .dictionary-tray { grid-column:2; grid-row:3; position:sticky; top:12px; } }
+@media (min-width:561px) and (max-width:999px) {
+  body[data-dictionary-stage="pools"] .dictionary-decks { max-height:none; }
+}
 @media (max-width:560px) {
   body[data-dictionary-stage] #tabletopDictionary.catalogue-room { padding:12px; background-image:linear-gradient(#1b3329d9,#20382cdd),url("../../../assets/backgrounds/play-scenes/dictionary-mobile.webp"); }
   body[data-dictionary-stage] .dictionary-journey nav button { padding:8px 3px; font-size:.74rem; }
