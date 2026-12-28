@@ -110,7 +110,7 @@ export async function checkSalesShop({cdp, evaluate, waitFor, origin}) {
     await click('.scene-draw-status [data-pool-recovery="reset"]');
     await waitFor(() => evaluate('!document.querySelector(".round-warning")'));
     await click('[data-scene-draw]');
-    await waitFor(() => evaluate('document.querySelector(".sales-reception")?.checkVisibility() && !document.querySelector("#drawButton").disabled'));
+    await waitFor(() => evaluate('document.querySelector(".sales-reception[data-sales-scene=supply] h3")?.checkVisibility() && document.querySelector(".is-featured-product h3")?.checkVisibility() && !document.querySelector("#drawButton").disabled'));
     assert.ok(await evaluate('[...document.querySelectorAll("#cardGrid .generic-result-control .mobile-result-lock:not(:disabled)")].every(button => !button.querySelector("b").checkVisibility() && button.getAttribute("aria-label"))'), "鎖頭只顯示圖示，仍保留無障礙名稱");
     console.log(`銷售店鋪 ${width}px：道具、鎖頭、召回及卡池不足的直接選牌／重置按鈕通過。`);
   }
