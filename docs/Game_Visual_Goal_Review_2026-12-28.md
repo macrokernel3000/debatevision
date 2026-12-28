@@ -98,3 +98,9 @@
 - 正式網域 46 個本輪更新資源／頁面加 robots、sitemap、Google 驗證檔皆 HTTP 200 且內容吻合（HTML 僅排除平台注入腳本、文字統一換行）。
 - `DEBATEVISION_TEST_ORIGIN=https://debatevision.kerneldebate.com` 執行 `--screenshots`，390／768／1280 × 八款活動全部通過，包含上鎖、完成、回放、故障恢復與跨尺寸。主線另查看各款實際截圖；字典異境卡初次截圖早於大圖載入，補查已解碼且正常顯示，不當作破圖通過。
 - 可回復到既有 Sites v31：`appgprj_6af365ba6b9081918676d112442e6e0f~appgver_dd4b2359c9f48191bf690b9c7e6f773b`。儲存格式相容，沒有清除現有紀錄。
+
+### 後續：現實召喚簡化為三環節
+
+依使用者新要求移除「收尾」，保留提案、追問、修正；修正後可換下一位或直接完成，原有紀錄與保留方案不變。舊草稿的第四階段會接回修正，不重開。`--summon-results` 本機及正式站手機／桌機通過，`--summon-resume` 通過跨尺寸、並行儲存、損毀拒絕與舊第四階段遷移；測試等待召喚結束、角色按鈕可用後才操作，避免網路延遲時搶按尚未啟用的按鈕。
+
+已發布 Sites v34，原生 `succeeded`。執行提交 `a9179a3ae537ff90b03a2fa61ad418ba6ae1c299`，Sites 來源 `b5a2a7e8c029d17bfcd70ae349ac0812f27b84c8`，版本 `appgprj_6af365ba6b9081918676d112442e6e0f~appgver_5cd6dbb2bc188191ac8c8b81005fa6ba`，部署 `appgdep_6b3240520de88191b37b0ffe15dd2461`。必要時可回復既有 v33，儲存格式相容。

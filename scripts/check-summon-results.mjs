@@ -16,13 +16,14 @@ export async function checkSummonResults({ cdp, evaluate, waitFor, origin }) {
       const previous = (await rows()).map((row) => row.id);
       await click("[data-summon-random]");
       await waitFor(async () => (await rows()).some((row) => !previous.includes(row.id)) && await evaluate('location.hash === "#result" && document.querySelectorAll(".summon-role-choice").length === 2'));
+      await waitFor(() => evaluate('document.querySelectorAll(".summon-role-choice:not(:disabled)").length === 2'));
       assert.deepEqual(await evaluate('[...document.querySelectorAll(".summon-turn-steps li")].map(n=>n.textContent.trim())'), ["提案", "追問", "修正"]);
       const id = await key();
       const count = (await rows()).length;
       await click('[data-generic-result-lock="card-0"]');
       await click("[data-summon-role]");
       for (let step = 0; step < 2; step++) await click("[data-summon-turn-next]");
-      assert.equal(await evaluate('document.querySelector("[data-summon-complete]").checkVisibility()'), true);
+      assert.equal(await evaluate('document.querySelector("[data-summon-complete]").checkVisibility()'), true, "完成按鈕應直接出現在修正環節");
       await click("[data-summon-turn-next]");
       assert.equal(await completed(), false);
       await evaluate('document.querySelectorAll("[data-summon-role]")[1].click()');
