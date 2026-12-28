@@ -38,7 +38,7 @@
       saving = false;
       saveStatus = "";
       roleKey = typeof draft?.roleKey === "string" ? draft.roleKey : "";
-      phase = Number.isInteger(draft?.phase) && steps[draft.phase] ? draft.phase : 0;
+      phase = Number.isInteger(draft?.phase) && draft.phase >= 0 ? Math.min(draft.phase, steps.length - 1) : 0;
       turns = Number.isInteger(draft?.turns) ? Math.max(0, Math.min(998, draft.turns)) : 0;
       completed = draft?.completed?.kind === "summon" ? draft.completed : undefined;
     }
@@ -67,7 +67,7 @@
       next.hidden = Boolean(completed);
       next.textContent = steps[phase].dataset.next;
       next.disabled = saving || !role;
-      finish.hidden = phase !== 3 || Boolean(completed);
+      finish.hidden = phase !== steps.length - 1 || Boolean(completed);
       finish.disabled = saving || !role;
       conclusion.hidden = !completed;
       if (completed) {

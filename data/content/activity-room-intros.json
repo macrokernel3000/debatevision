@@ -18,8 +18,7 @@
     "table": [
       { "label": "提案", "title": "提案", "prompt": "用角色能力提出第一步。", "action": "交給另一人追問" },
       { "label": "追問", "title": "追問", "prompt": "找出一個阻礙。", "action": "請提案的人回應" },
-      { "label": "修正", "title": "修正", "prompt": "回應追問，調整做法。", "action": "結束這次發言" },
-      { "label": "收尾", "title": "收尾", "prompt": "換人提案，或選出可行方案。", "action": "換下一位發言" }
+      { "label": "修正", "title": "修正", "prompt": "回應追問，調整做法。", "action": "換下一位發言" }
     ],
     "participants": "2–6 人共用任務，輪流當提案者與追問者，1 人操作。",
     "duration": "建議每人 2 分鐘，依序提案、追問、修正。",

@@ -16,16 +16,17 @@ export async function checkSummonResults({ cdp, evaluate, waitFor, origin }) {
       const previous = (await rows()).map((row) => row.id);
       await click("[data-summon-random]");
       await waitFor(async () => (await rows()).some((row) => !previous.includes(row.id)) && await evaluate('location.hash === "#result" && document.querySelectorAll(".summon-role-choice").length === 2'));
+      assert.deepEqual(await evaluate('[...document.querySelectorAll(".summon-turn-steps li")].map(n=>n.textContent.trim())'), ["提案", "追問", "修正"]);
       const id = await key();
       const count = (await rows()).length;
       await click('[data-generic-result-lock="card-0"]');
       await click("[data-summon-role]");
-      for (let step = 0; step < 3; step++) await click("[data-summon-turn-next]");
+      for (let step = 0; step < 2; step++) await click("[data-summon-turn-next]");
       assert.equal(await evaluate('document.querySelector("[data-summon-complete]").checkVisibility()'), true);
       await click("[data-summon-turn-next]");
       assert.equal(await completed(), false);
       await evaluate('document.querySelectorAll("[data-summon-role]")[1].click()');
-      for (let step = 0; step < 3; step++) await click("[data-summon-turn-next]");
+      for (let step = 0; step < 2; step++) await click("[data-summon-turn-next]");
       await click("[data-summon-complete]");
       await click("[data-summon-complete]");
       await waitFor(async () => (await resultFor(id))?.kind === "summon" && await completed());
@@ -87,7 +88,7 @@ export async function checkSummonResults({ cdp, evaluate, waitFor, origin }) {
       const newId = await key();
       assert.equal(await evaluate('document.querySelector(".summon-role-choice").getAttribute("aria-pressed")'), "true", "單角色新一局應預選該角色");
       await evaluate('window.originalSummonResultSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(k,v) { if (k === "debatevision-draw-history") throw new DOMException("測試儲存額度", "QuotaExceededError"); return window.originalSummonResultSetItem.call(this,k,v) }');
-      for (let step = 0; step < 3; step++) await click("[data-summon-turn-next]");
+      for (let step = 0; step < 2; step++) await click("[data-summon-turn-next]");
       await click("[data-summon-complete]");
       await waitFor(() => evaluate('document.querySelector("[data-summon-save-status]").textContent.includes("未能保存")'));
       assert.equal((await rows()).find((row) => encodeURIComponent(row.id) === newId).meta?.sessionResult, undefined);

@@ -111,7 +111,6 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.close();
     page = await target();
     await continueCold(page, saved);
-    await page.click("[data-summon-turn-next]");
     await page.click("[data-summon-complete]");
     await waitFor(() => page.evaluate('document.querySelector(".summon-conclusion")?.checkVisibility() && document.querySelector("[data-summon-save-status]").textContent.includes("已保存在")'));
     await page.click('[data-summon-proposal="1"]');
@@ -189,7 +188,8 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.close();
     page = await target();
     await continueCold(page, lateWrite);
-    check((await scene(page)).draft.table.phase === 3, "new target could not resume the concurrent save");
+    check((await scene(page)).draft.table.phase === 2, "legacy closing step should resume at revision without losing the concurrent save");
+    check(await page.evaluate('document.querySelector(".summon-turn-step:not([hidden]) h3").textContent === "修正"'), "legacy closing draft did not display revision");
     await page.close();
     page = await target();
     await page.evaluate(`localStorage.setItem(${rawKey},"壞資料 A")`);
