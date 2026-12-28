@@ -44,7 +44,6 @@
         <div class="metaphor-course">
         <h3 class="metaphor-phase-title" tabindex="-1"></h3>
         <p class="discussion-prompt" aria-live="polite"></p>
-        <label class="metaphor-condition" hidden>成立條件（選填）<input maxlength="80" placeholder="在什麼情況下成立？"></label>
         <p class="metaphor-kept-condition" hidden></p>
         <div class="metaphor-turn-actions">
           <button type="button" data-metaphor-back aria-label="回上一步">←</button>
@@ -92,18 +91,15 @@
     const next = desk.querySelector("[data-metaphor-next]");
     const back = desk.querySelector("[data-metaphor-back]");
     const labels = bearings.map(bearing => bearing.label);
-    const field = desk.querySelector(".metaphor-condition");
-    const condition = field.querySelector("input");
     const kept = desk.querySelector(".metaphor-kept-condition");
     const status = desk.querySelector(".metaphor-save-status");
-    condition.value = round?.draft?.condition || "";
+    let legacyCondition = round?.draft?.condition || "";
     function updateDraft() {
       if (round) {
-        round.draft = { phase, condition: condition.value };
+        round.draft = { phase, condition: legacyCondition };
         round.checkpoint?.();
       }
     }
-    condition.addEventListener("input", updateDraft);
     function showCondition() {
       const saved = round?.result;
       kept.hidden = saved?.kind !== "metaphor" || (phase === 3 && !saved.condition);
@@ -127,7 +123,6 @@
       });
       back.disabled = phase === 0 || phase === 3;
       back.parentElement.hidden = phase === 3;
-      field.hidden = phase !== 2;
       if (phase !== 3) status.hidden = true;
       showCondition();
       next.hidden = phase === 3;
@@ -153,7 +148,8 @@
       if (phase < 2) { editPhase(phase + 1); return; }
       if (phase !== 2) return;
       const result = { version: 1, kind: "metaphor", completedAt: new Date().toISOString() };
-      if (condition.value.trim()) result.condition = condition.value.trim();
+      const previousCondition = legacyCondition || round?.result?.condition || "";
+      if (previousCondition.trim()) result.condition = previousCondition.trim();
       if (round) {
         round.result = result;
         delete round.draft;
@@ -174,7 +170,7 @@
         round.showMetaphorStatus(message);
       }
     });
-    desk.querySelector("[data-metaphor-retry]").addEventListener("click", () => { condition.value = ""; editPhase(0); });
+    desk.querySelector("[data-metaphor-retry]").addEventListener("click", () => { legacyCondition = ""; editPhase(0); });
     desk.querySelector("[data-metaphor-new]").addEventListener("click", () => {
       document.querySelector('[data-discussion-link="setup"]').click();
       document.querySelector("[data-scene-draw]").click();

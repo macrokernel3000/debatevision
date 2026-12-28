@@ -23,11 +23,14 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
       await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && Boolean(document.querySelector("#cardGrid .battle-card"))'));
       const layout = await evaluate(`(() => {
         const result = document.querySelector(".round-result"), desk = document.querySelector(".discussion-desk");
-        return {resultBottom:result.getBoundingClientRect().bottom, deskTop:desk.getBoundingClientRect().top,
+        const cards = result.getBoundingClientRect(), advice = desk.getBoundingClientRect();
+        return {above:cards.bottom <= advice.top + 1,
+          leadsLeft:cards.right <= advice.left + 1 && cards.top <= advice.top + 1 && cards.width >= advice.width,
+          domOrder:Boolean(result.compareDocumentPosition(desk) & Node.DOCUMENT_POSITION_FOLLOWING),
           visible:result.checkVisibility() && desk.checkVisibility()};
       })()`);
       console.log(`結果先於建議 ${mode} ${width}px：${JSON.stringify(layout)}`);
-      if (!layout.visible || layout.resultBottom > layout.deskTop + 1) layoutIssues.push(`${mode} ${width}px: result must precede discussion suggestions`);
+      if (!layout.visible || !layout.domOrder || !(layout.above || layout.leadsLeft)) layoutIssues.push(`${mode} ${width}px: result must precede discussion suggestions`);
     }
   }
   assert.deepEqual(layoutIssues, []);
@@ -42,7 +45,8 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
       const cards = () => evaluate('[...document.querySelectorAll("#cardGrid .battle-card")].map(c => c.dataset.cardKey)');
       const notice = ".discussion-navigation + [role=status]";
       const next = duel ? "[data-duel-next]" : "[data-metaphor-next]";
-      const textField = duel ? ".duel-custom-standard input" : ".metaphor-condition input";
+      const textField = ".duel-custom-standard input";
+      const checkOral = async () => assert.equal(await evaluate('document.querySelectorAll(".discussion-desk :is(input, textarea, [contenteditable=true])").length'), 0);
       const go = async () => { await cdp.call("Page.navigate", { url: origin + "/website/play/" + scope + "/" }); await waitFor(ready, 12000); };
       const draw = async () => {
         await click('[data-discussion-link="setup"]');
@@ -57,7 +61,7 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
           await type(textField, text);
         }
         await click(next); await click(next);
-        if (!duel) await type(textField, text);
+        if (!duel) await checkOral();
       }
       await go();
       const before = (await rows()).length;
@@ -83,12 +87,22 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
         await cdp.call("Emulation.setDeviceMetricsOverride", { width: size, height: 844, deviceScaleFactor: 1, mobile: size === 390 });
         await waitFor(async () => await evaluate("innerWidth") === size);
         assert.equal(await phase(), "2");
-        assert.equal(await read(textField, "value"), writtenText);
+        if (duel) assert.equal(await read(textField, "value"), writtenText);
+        else assert.deepEqual((await snapshot()).draft, {phase: 2, condition: ""});
       }
+      // Simulate a draft saved before the spoken-only compass replaced the text field.
+      if (!duel) await evaluate(`{ const s=JSON.parse(sessionStorage.getItem("${key}")); s.draft.condition=${JSON.stringify(writtenText)}; sessionStorage.setItem("${key}", JSON.stringify(s)); }`);
       await reload();
       assert.equal(await phase(), "2");
-      assert.equal(await read(textField, "value"), writtenText);
-      if (duel) assert.equal(await read(".duel-custom-context input", "value"), "山區停水");
+      if (duel) {
+        assert.equal(await read(textField, "value"), writtenText);
+        assert.equal(await read(".duel-custom-context input", "value"), "山區停水");
+      } else {
+        await checkOral();
+        await click("[data-metaphor-back]");
+        await click(next);
+        assert.deepEqual((await snapshot()).draft, {phase: 2, condition: writtenText});
+      }
       assert.deepEqual(await cards(), originalCards);
       assert.deepEqual(await evaluate('[...document.querySelectorAll(\'#cardGrid [data-generic-result-lock][aria-pressed="true"]\')].map(b=>b.dataset.genericResultLock)'), locks);
       await evaluate('void(window.draftPeer=window.open(location.pathname, "_blank"))', true);
@@ -103,10 +117,17 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
       if (duel) await click(".duel-verdicts button:nth-child(2)");
       await waitFor(async () => Boolean((await rows())[0].meta?.sessionResult));
       const result = (await rows())[0].meta.sessionResult;
+      if (!duel) assert.equal(result.condition, writtenText);
       await click(duel ? next : "[data-metaphor-retry]");
       await enter("同場重試中");
       await reload();
-      assert.equal(await read(textField, "value"), "同場重試中");
+      if (duel) assert.equal(await read(textField, "value"), "同場重試中");
+      else {
+        await checkOral();
+        assert.equal(await phase(), "2");
+        assert.deepEqual((await snapshot()).draft, {phase: 2, condition: ""});
+        assert.ok((await read(".metaphor-kept-condition")).includes(writtenText));
+      }
       const historyRow = '[data-history-index][data-history-key="' + encodeURIComponent(current.id) + '"]';
       await click(historyRow);
       assert.equal(await phase(), duel ? "4" : "3");
@@ -115,13 +136,15 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
       assert.equal((await rows()).length, before + 2);
       await click('[data-history-index][data-history-key="' + encodeURIComponent(earlier.id) + '"]');
       assert.equal(await phase(), "0");
-      assert.equal(await read(textField, "value"), "");
+      if (duel) assert.equal(await read(textField, "value"), "");
+      else assert.ok(await read(".metaphor-kept-condition", "hidden"));
       await enter("測試拒絕");
       const alteration = width === 390 ? 's.cards[0]="wrong-card"' : 's.version=99';
       await evaluate(`{ const s=JSON.parse(sessionStorage.getItem("${key}")); ${alteration}; sessionStorage.setItem("${key}",JSON.stringify(s)); }`);
       await reload();
       assert.ok((await read(notice)).includes("未能還原"));
-      assert.ok(await read(textField, "value") !== "測試拒絕");
+      if (duel) assert.ok(await read(textField, "value") !== "測試拒絕");
+      else assert.notEqual(await phase(), "2", "拒絕錯牌或錯版的草稿後，不應接續舊的討論步驟");
       await click(historyRow);
       await click(duel ? next : "[data-metaphor-retry]");
       await enter("檢查欄位長度");
@@ -136,7 +159,11 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
       assert.ok((await read(notice)).includes("無法保存"));
       assert.equal(await snapshot(), null);
       await evaluate("Storage.prototype.setItem=window.draftWrite");
-      await type(textField, "再試成功");
+      if (duel) await type(textField, "再試成功");
+      else {
+        await click("[data-metaphor-back]");
+        assert.deepEqual((await snapshot()).draft, {phase: 1, condition: ""});
+      }
       assert.equal(await read(notice), "");
       await evaluate('window.historyWrite=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="debatevision-draw-history")throw new DOMException("測試本場空間","QuotaExceededError");return window.historyWrite.call(this,k,v)}');
       await draw();
@@ -151,7 +178,12 @@ export async function checkDiscussionResume({ cdp, evaluate, waitFor, origin }) 
         assert.equal(await read(notice), "", "a durable completion should clear the pending draw warning in " + scope);
         await reload();
         assert.equal(await phase(), duel ? "4" : "3");
-        assert.ok((await read(duel ? ".duel-outcome" : ".metaphor-kept-condition")).includes("儲存空間已恢復"));
+        if (duel) assert.ok((await read(".duel-outcome")).includes("儲存空間已恢復"));
+        else {
+          await checkOral();
+          assert.ok(await read(".metaphor-kept-condition", "hidden"));
+          assert.ok(!Object.hasOwn((await rows()).find(row => encodeURIComponent(row.id) === id).meta.sessionResult, "condition"));
+        }
       } else {
         await reload();
         assert.ok((await read(notice)).includes("未能還原"));

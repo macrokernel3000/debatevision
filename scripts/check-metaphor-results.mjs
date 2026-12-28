@@ -14,11 +14,16 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
     await click("[data-scene-draw]");
     await waitFor(async () => await phase() === "0" && await evaluate('document.body.dataset.discussionScreen === "round"'));
   };
-  const type = (value, doc = "document") => evaluate(`(() => {
-    const field = ${doc}.querySelector(".metaphor-condition input");
-    field.value = ${JSON.stringify(value)};
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-  })()`);
+  const checkOral = async (step, doc = "document") => {
+    assert.equal(await evaluate(`${doc}.querySelector(".discussion-desk").dataset.metaphorPhase`), String(step));
+    assert.equal(await evaluate(`${doc}.querySelectorAll(".discussion-desk :is(input, textarea, [contenteditable=true])").length`), 0,
+      `口頭推敲步驟 ${step} 不應建立文字輸入欄`);
+  };
+  const advance = async (step, doc = "document") => {
+    await checkOral(step, doc);
+    await click(next, doc);
+    await checkOral(step + 1, doc);
+  };
   const next = "[data-metaphor-next]";
   const retry = "[data-metaphor-retry]";
   const peer = "window.metaphorPeer.document";
@@ -33,17 +38,12 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       await evaluate('void navigator.locks.request("debatevision-draw-history", () => new Promise(resolve => { window.releaseMetaphorTestLock = resolve; }))');
       await waitFor(() => evaluate('typeof window.releaseMetaphorTestLock === "function"'));
       await draw();
-      await click(next);
-      await click(next);
-      const condition = "當 <em>兩方</em> 都能回應時";
-      await type(condition);
-      assert.ok(await evaluate('document.querySelector(".metaphor-condition input").maxLength === 80 && !document.querySelector(".metaphor-condition").hidden'));
+      await advance(0);
+      await advance(1);
       await evaluate('document.querySelectorAll(\'#cardGrid [data-generic-result-lock][aria-pressed="false"]:not(:disabled)\').forEach(button => button.click())');
-      assert.equal(await phase(), "2");
-      assert.equal(await evaluate('document.querySelector(".metaphor-condition input").value'), condition);
-      await click(next);
+      await advance(2);
       await draw();
-      for (let i = 0; i < 3; i++) await click(next);
+      for (let i = 0; i < 3; i++) await advance(i);
       assert.equal((await rows()).length, before);
       await evaluate("window.releaseMetaphorTestLock()");
       await waitFor(async () => {
@@ -54,8 +54,14 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       assert.equal(first.meta.metaphorVariant, variant);
       assert.notEqual(first.id, second.id);
       assert.deepEqual(first.cards, second.cards);
-      assert.equal(first.meta.sessionResult.condition, condition);
+      assert.ok(!Object.hasOwn(first.meta.sessionResult, "condition"));
       assert.ok(!Object.hasOwn(second.meta.sessionResult, "condition"));
+      // Simulate an older saved round through the same validated path used by the app.
+      const condition = "當 <em>兩方</em> 都能回應時";
+      const legacy = { ...first.meta.sessionResult, condition };
+      const saved = await evaluate(`window.DebateVisionMobileApi.updateSessionResult(${JSON.stringify(encodeURIComponent(first.id))}, ${JSON.stringify(legacy)})`);
+      assert.ok(saved.persisted);
+      assert.deepEqual((await rows())[1].meta.sessionResult, legacy);
       await click('[data-history-pin-index="1"]');
       await waitFor(async () => (await rows(true)).some(row => row.id === first.id));
       const key = '[data-history-key="' + encodeURIComponent(first.id) + '"]';
@@ -63,6 +69,8 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       await go();
       await click(pinned);
       await waitFor(async () => await phase() === "3");
+      await checkOral(3);
+      assert.ok(await evaluate('document.querySelector(".metaphor-kept-condition").checkVisibility()'));
       assert.equal(await evaluate('document.querySelector(".metaphor-kept-condition").textContent'), "成立條件 · " + condition);
       assert.ok(await evaluate(`[...document.querySelectorAll('${key} .history-outcome, .metaphor-kept-condition')].every(el => !el.childElementCount)`));
       assert.deepEqual(await evaluate(`[...document.querySelectorAll('${key} .history-outcome')].map(el => el.textContent)`), Array(2).fill("命題完成 · " + condition));
@@ -71,26 +79,28 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
         const imported = await DEBATE_HISTORY_IMPORT.readFile(new Blob([JSON.stringify(data)]), data.scope);
         return imported.pinned.find(row => row.id === ${JSON.stringify(first.id)}).meta.sessionResult;
       })()`);
-      assert.deepEqual(exported, first.meta.sessionResult);
+      assert.deepEqual(exported, legacy);
       await click(retry);
-      await click(next);
-      await click(next);
-      await type("我的草稿");
+      await advance(0);
+      await advance(1);
       assert.equal((await rows())[1].meta.sessionResult.condition, condition);
       await evaluate('void (window.metaphorPeer = window.open(location.pathname, "_blank"))', true);
       await waitFor(() => evaluate('Boolean(window.metaphorPeer?.DEBATE_DISCUSSION_ROOM)'));
       await click(pinned, peer);
       await click(retry, peer);
-      await click(next, peer);
-      await click(next, peer);
-      await type("同伴補的條件", peer);
-      await click(next, peer);
-      await waitFor(() => evaluate('document.querySelector(".metaphor-kept-condition").textContent.includes("同伴補的條件")'));
-      assert.equal(await phase(), "2");
-      assert.equal(await evaluate('document.querySelector(".metaphor-condition input").value'), "我的草稿");
-      await click(next);
-      await waitFor(() => evaluate(`${peer}.querySelector(".metaphor-kept-condition").textContent === "成立條件 · 我的草稿"`));
-      assert.equal((await rows(true)).find(row => row.id === first.id).meta.sessionResult.condition, "我的草稿");
+      for (let i = 0; i < 3; i++) await advance(i, peer);
+      await waitFor(async () => (await rows())[1].meta.sessionResult.completedAt !== legacy.completedAt);
+      const peerResult = (await rows())[1].meta.sessionResult;
+      assert.equal(peerResult.condition, condition);
+      await checkOral(2);
+      await advance(2);
+      await waitFor(async () => (await rows())[1].meta.sessionResult.completedAt !== peerResult.completedAt);
+      const retried = (await rows())[1].meta.sessionResult;
+      assert.equal(retried.condition, condition);
+      assert.deepEqual((await rows(true)).find(row => row.id === first.id).meta.sessionResult, retried);
+      for (const doc of ["document", peer]) {
+        assert.equal(await evaluate(`${doc}.querySelector(".metaphor-kept-condition").textContent`), "成立條件 · " + condition);
+      }
       assert.equal((await rows()).length, before + 2);
       await evaluate("window.metaphorPeer.close()");
       await click('[data-history-index][data-history-key="' + encodeURIComponent(second.id) + '"]');
@@ -106,8 +116,9 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       assert.deepEqual(afterNew[0].cards, second.cards);
       assert.equal(afterNew[0].meta.metaphorVariant, variant);
       assert.ok(!afterNew[0].meta.sessionResult);
-      assert.equal(await evaluate('document.querySelector(".metaphor-condition input").value'), "");
-      console.log(`隱喻抽下一句 ${width}px：單擊開新局、沿用牌型、舊紀錄保留通過。`);
+      await checkOral(0);
+      assert.ok(await evaluate('document.querySelector(".metaphor-kept-condition").hidden'));
+      console.log(`隱喻抽下一句 ${width}px：無輸入欄、單擊開新局、沿用牌型、舊紀錄保留通過。`);
     }
     await draw();
     await waitFor(async () => !(await rows())[0]?.meta?.sessionResult);
@@ -119,10 +130,10 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       if (key === "debatevision-draw-history") throw new DOMException("測試空間不足", "QuotaExceededError");
       return window.metaphorTestSetItem.call(this, key, value);
     }`);
-    for (let i = 0; i < 3; i++) await click(next);
+    for (let i = 0; i < 3; i++) await advance(i);
     await waitFor(() => evaluate('document.querySelector(".metaphor-save-status").textContent.includes("僅保留在這個分頁")'));
     assert.ok(!(await rows())[0].meta?.sessionResult);
-    console.log("隱喻成果通過：手機與桌機、口頭與文字、同牌兩局延後寫入、最近與釘選、備份讀回、兩頁重試和空間不足。");
+    console.log("隱喻成果通過：手機與桌機口頭推敲、同牌兩局延後寫入、舊文字唯讀回放、最近與釘選、備份讀回、兩頁重試和空間不足。");
     return [];
   } finally {
     await evaluate("window.releaseMetaphorTestLock?.(); window.metaphorPeer?.close(); if (window.metaphorTestSetItem) Storage.prototype.setItem = window.metaphorTestSetItem");
