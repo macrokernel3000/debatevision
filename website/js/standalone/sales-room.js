@@ -183,7 +183,7 @@
     for (const entry of products) {
       const selected = entry === product;
       entry.card.classList.toggle("is-featured-product", selected);
-      entry.button.textContent = selected ? "主推商品" : "選為主推";
+      if (board.dataset.salesVariant === "target") entry.button.textContent = selected ? "主推商品" : "選為主推";
       entry.button.setAttribute("aria-pressed", String(selected));
       entry.button.disabled = picker.disabled;
       entry.choice.setAttribute("aria-pressed", String(selected));
@@ -238,7 +238,13 @@
     products = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(cardFor);
     board.dataset.productCount = String(products.length);
     const shelf = board.querySelector(".is-product .sales-result-cards");
-    if (shelf) { shelf.tabIndex = 0; shelf.setAttribute("aria-label", "商品展示台，可左右捲動"); }
+    if (shelf && paired) {
+      shelf.setAttribute("role", "group");
+      shelf.setAttribute("aria-label", "商品，可選為主推");
+    } else if (shelf) {
+      shelf.tabIndex = 0;
+      shelf.setAttribute("aria-label", "商品展示台，可左右捲動");
+    }
     productGallery.hidden = products.length < 2;
     productGallery.replaceChildren();
     for (const [index, product] of products.entries()) {
@@ -248,8 +254,7 @@
       button.setAttribute("aria-label", `主推${product.name}`);
       button.addEventListener("click", () => {
         chooseProduct(index);
-        if (paired) showStage();
-        else if (practice.open && api.isMobileAppView()) focusDialogue("start");
+        if (!paired && practice.open && api.isMobileAppView()) focusDialogue("start");
       });
       product.button = button;
       product.card.querySelector(".card-title").after(button);

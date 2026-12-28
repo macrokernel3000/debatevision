@@ -378,7 +378,7 @@ function playPage(template, mode, seo) {
   html = html.replace(/(js\/standalone\/discussion-room\.js|styles\/modes\/(?:duel-arena|summon-room)\.css)\?v=[^"\s]+/g, "$1?v=whole-review-v1");
   html = html.replace(/(js\/standalone\/expedition-table\.js|js\/components\/card-dictionary\.js)\?v=[^"\s]+/g, "$1?v=whole-review-v1");
   html = html.replace(/(styles\/modes\/(?:expedition-room|sales-shop|dictionary-studio|debate-forum)\.css|js\/standalone\/forum-journey\.js)\?v=[^"\s]+/g, "$1?v=whole-review-v45");
-  if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/(?:sales-(?:variants|shop|room|showroom)|activity-scenes)\.css)\?v=[^"\s]+/g, "$1?v=sales-needs-first-v1");
+  if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/(?:sales-(?:variants|shop|room|showroom)|activity-scenes)\.css)\?v=[^"\s]+/g, "$1?v=sales-equal-products-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

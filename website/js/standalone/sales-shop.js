@@ -102,10 +102,6 @@
   }
 
   function productShowcase(board, shelf, card, label) {
-    // CSS promotes the original product, preserving product order for locks and history.
-    const products = shelf.querySelector(".sales-result-cards");
-    products.removeAttribute("tabindex");
-    products.removeAttribute("aria-label");
     shelf.querySelector(".sales-stock-tools strong").textContent = "商品數量";
     shelf.querySelector(".sales-stock-count").setAttribute("aria-label", "商品數量");
     shelf.querySelector(".sales-stock-reroll").textContent = "重抽商品";

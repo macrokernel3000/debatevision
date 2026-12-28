@@ -6,7 +6,8 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
     const point = await evaluate(`(() => {
       const target = document.querySelector(${JSON.stringify(selector)});
       if (!target?.checkVisibility() || target.disabled) return null;
-      target.scrollIntoView({block:"center",behavior:"instant"});
+      const initial = target.getBoundingClientRect();
+      if (initial.top < 84 || initial.bottom > innerHeight) target.scrollIntoView({block:"center",behavior:"instant"});
       const r = target.getBoundingClientRect(), x = r.left+r.width/2, y = r.top+r.height/2;
       const hit = document.elementFromPoint(x,y);
       return target.contains(hit) ? {x,y} : {blocked:hit?.outerHTML};
@@ -18,7 +19,10 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
     await cdp.call("Emulation.setDeviceMetricsOverride",{width,height:width === 1280 ? 720 : 844,deviceScaleFactor:1,mobile:width < 710});
     await cdp.call("Page.navigate",{url:`${origin}/website/play/sales-command/`});
     await waitFor(() => evaluate('document.readyState === "complete" && Boolean(window.DebateSalesShop)'));
-    for (const [variant,name] of [["supply","安全"],["supply","便利"],["story","歡樂"],["story","榮譽"],["story","成就"],["story","自由創作"]]) {
+    for (const [variant,name,count] of [
+      ["supply","陪伴",1],["supply","安全",2],["supply","美感",3],["supply","便利",4],
+      ["story","歡樂",1],["story","榮譽",2],["story","友情",3],["story","成就",4],["story","自由創作",1],
+    ]) {
       checkpoint = `${width}/${name}`;
       await click('[data-sales-screen-link="setup"]');
       await click(`[data-scene-variant="${variant}"]`);
@@ -37,7 +41,7 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
           const lamp = window.DEBATE_DECKS.items.cards.find(item => item.name === "桌燈");
           items.add(api.cardKey({...lamp, deckId:"items"}));
         }
-        api.drawCount.value = ({成就:"4", 安全:"2", 便利:"4"})[card?.name] || "1";
+        api.drawCount.value = String(${count});
         api.renderAll();
         window.previousSalesScene = document.querySelector(".sales-shop-counter");
       })()`);
@@ -56,29 +60,40 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
       if (variant === "supply") assert.deepEqual(scene.labels, ["顧客需求", "需求內容", "換需求"]);
       const aligned = () => evaluate(`(() => {
         const product = document.querySelector(".is-product .is-featured-product");
-        const goods = product.querySelector(".card-art").getBoundingClientRect();
+        const goods = document.querySelector(".is-product .sales-result-cards").getBoundingClientRect();
         const value = document.querySelector(".sales-idea-art").getBoundingClientRect();
         const bridge = document.querySelector(".sales-showcase-bridge").getBoundingClientRect();
         const swap = document.querySelector(".sales-stock-tools .sales-stock-count + .sales-next-customer").getBoundingClientRect();
         const reroll = document.querySelector(".sales-next-customer + .sales-stock-reroll").getBoundingClientRect();
         const practice = document.querySelector(".sales-practice > summary").getBoundingClientRect();
         const history = document.querySelector(".sales-shop-memory").getBoundingClientRect();
-        const shelf = [...document.querySelectorAll(".is-product .battle-card:not(.is-featured-product)")];
+        const shelf = [...document.querySelectorAll(".is-product .battle-card")];
+        const boxes = shelf.map(card => card.getBoundingClientRect());
         const available = node => {
           const r = node.getBoundingClientRect();
           return r.height >= 43 && r.width >= 43 && node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
         };
         return goods.width > 0 && value.width > 0 && goods.top >= 0 && value.top >= 0 &&
-          value.left + value.width / 2 < bridge.left && bridge.right < goods.left + goods.width / 2 &&
+          value.right <= bridge.left && bridge.right <= goods.left && goods.right <= innerWidth &&
           Math.min(goods.bottom,value.bottom) > Math.max(goods.top,value.top) &&
           swap.top >= Math.max(goods.bottom,value.bottom) && swap.bottom <= innerHeight && Math.abs(swap.top-reroll.top) < 1 &&
           swap.right <= reroll.left && reroll.left-swap.right <= 16 && practice.bottom <= history.top &&
           (innerWidth < 960 || (practice.bottom <= innerHeight && swap.bottom+scrollY <= 800)) &&
-          shelf.every(card => card.getBoundingClientRect().left >= bridge.right - 18 && card.getBoundingClientRect().bottom <= swap.top &&
-            available(card.querySelector(".sales-feature-product")) && available(card.querySelector("[data-generic-result-lock]"))) &&
+          shelf.length === ${count} && shelf.every((card,i) => {
+            const box = boxes[i], first = boxes[0];
+            const choice = card.querySelector(".sales-feature-product"), lock = card.querySelector("[data-generic-result-lock]");
+            const art = card.querySelector(".card-art").getBoundingClientRect();
+            return Math.abs(first.width-box.width) < 1 && Math.abs(first.height-box.height) < 1 &&
+              (i%2 ? box.left >= first.right : box.left === first.left) &&
+              (i<2 ? box.top === first.top : box.top >= first.bottom) &&
+              box.right <= goods.right && box.bottom <= goods.bottom && art.width >= 44 && art.height >= 44 &&
+              choice.getBoundingClientRect().height >= box.height-3 && !card.querySelector("button button") &&
+              choice.getAttribute("aria-pressed") === String(card === product) && choice.getAttribute("aria-label")?.includes(card.querySelector("h3").textContent) &&
+              available(choice) && available(lock) && lock.getBoundingClientRect().right <= box.right;
+          }) &&
           product.querySelector("h3").textContent === document.querySelector(".sales-current-product").textContent;
       })()`);
-      assert.ok(await aligned(), checkpoint + " 主推與需求或價值必須左右並列，換牌按鈕同框");
+      assert.ok(await aligned(), checkpoint + " 左側題目、右側等大商品格和換牌按鈕必須同框");
       if (name === "歡樂") assert.equal(await evaluate('document.querySelector(".is-featured-product h3").textContent'),"桌燈");
       if (name === "安全") {
         await click(".sales-idea-sheet [data-generic-result-lock]");
@@ -141,6 +156,6 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
         })()`));
       }
     }
-    console.log(`銷售場景 ${width}px：商品與需求左右並列、桌燈與歡樂、主推切換、單張插畫、自由創作、無emoji、構圖與實點通過。`);
+    console.log(`銷售場景 ${width}px：左情境右商品 1–4 件等大、桌燈與歡樂、主推切換、單張插畫、自由創作、無emoji、構圖與實點通過。`);
   }
 }
