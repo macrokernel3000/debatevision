@@ -2,7 +2,7 @@ window.DEBATE_MODES = [
   {
     "id": "item-survival",
     "order": 1,
-    "title": "異境冒險",
+    "title": "奇幻冒險",
     "playSession": {
       "players": "2–6 人",
       "duration": "3–5 分",

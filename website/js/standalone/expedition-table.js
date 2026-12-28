@@ -21,7 +21,9 @@
     const kit = board.querySelector(".combo-results, .survival-group-grid");
     const dock = document.createElement("section");
     dock.className = "expedition-hold";
-    dock.innerHTML = '<header><h3>本局職業與工具</h3><span></span></header>';
+    dock.innerHTML = '<header><h3>本局職業與工具</h3><span></span><a class="expedition-history-link" href="#adventure-history">歷史紀錄 ↓</a></header>';
+    document.querySelector(".history-panel").id = "adventure-history";
+    dock.querySelector(".expedition-history-link").href = location.pathname + location.search + "#adventure-history";
     dock.querySelector("span").textContent = resources.length + " 張";
     kit.before(dock);
     dock.append(kit);

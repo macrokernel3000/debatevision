@@ -21,17 +21,25 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
   };
   await cdp.call("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   try {
-    for (const width of [390, 1280]) {
+    for (const width of [390, 768, 1280]) {
       await cdp.call("Emulation.setDeviceMetricsOverride", {width,height:844,deviceScaleFactor:1,mobile:width === 390});
       for (const variant of ["survival","battle"]) {
         await open();
+        assert.equal(await evaluate('document.querySelector("#play-room h1").textContent.trim()'), "奇幻冒險");
+        assert.ok(await evaluate('[...document.querySelectorAll("[data-scene-variant]")].every(button=>!button.querySelector("span"))'), "玩法按鈕不應再有裝飾符號");
         await click(`[data-scene-variant="${variant}"]`);
+        assert.ok(await evaluate('(() => { const selected=document.querySelector(\'[data-scene-variant][aria-pressed="true"]\'), other=document.querySelector(\'[data-scene-variant][aria-pressed="false"]\'); return getComputedStyle(selected).backgroundColor === "rgb(255, 220, 128)" && getComputedStyle(other).backgroundColor === "rgb(20, 47, 40)"; })()'), "玩法按鈕應為金色選中、深綠未選，不能被共用樣式蓋回去");
         if (variant === "survival") {
           for (const deck of ["roles", "items"]) {
             const control = `[data-scene-survival-deck="${deck}"]`;
             if (!await evaluate(`document.querySelector('${control}').getAttribute("aria-pressed") === "true"`)) await click(control);
           }
           assert.ok(await evaluate('window.DebateVisionMobileApi.survivalDeckSelection.has("roles") && window.DebateVisionMobileApi.survivalDeckSelection.has("items")'));
+          assert.ok(await evaluate('(() => { const count=document.querySelector(".scene-count-control"), decks=document.querySelector(".scene-survival-decks"); return count.closest(".scene-launch-controls") && count.getBoundingClientRect().top >= decks.getBoundingClientRect().bottom && count.querySelector("strong").textContent === "抽選數量"; })()'), "抽選數量應位於複選職業／工具下方");
+          const selectedColor = await evaluate('getComputedStyle(document.querySelector(\'[data-scene-survival-deck="roles"]\')).backgroundColor');
+          await click('[data-scene-survival-deck="roles"]');
+          assert.notEqual(await evaluate('getComputedStyle(document.querySelector(\'[data-scene-survival-deck="roles"]\')).backgroundColor'), selectedColor, "複選狀態應有不同底色");
+          await click('[data-scene-survival-deck="roles"]');
         }
         if (variant === "battle" && await evaluate('Number(document.querySelector("[data-scene-count]").value) < 2')) await click('[data-scene-count-step="1"]');
         const oldId = (await records())[0]?.id;
@@ -39,6 +47,9 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
         await waitFor(() => evaluate('Boolean(document.querySelector(".expedition-field")) && !document.querySelector("#drawButton").disabled'));
         await waitFor(async () => { const id = (await records())[0]?.id; return id && id !== oldId; });
         const entry = (await records())[0], id = encodeURIComponent(entry.id);
+        assert.ok(await evaluate('document.querySelector(".history-panel").checkVisibility()'), "抽選後應直接顯示歷史，不必切換頁面");
+        await click('.expedition-history-link');
+        assert.ok(await evaluate('location.hash === "#adventure-history" && document.querySelector("#adventure-history").checkVisibility()'), "牌桌歷史捷徑應連到可見紀錄");
         const history = () => click(width === 390 ? '[data-mobile-nav="history"]' : '[data-discussion-link="history"]');
         const replay = async (id, pinned = false) => {
           await history();
@@ -67,7 +78,7 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
 
       }
     }
-    console.log("異境求生通過：390／1280、兩玩法抽完即可使用全部資源、最近／釘選回放與刷新還原。");
+    console.log("奇幻冒險通過：390／768／1280、清楚複選與下方數量、抽後直接顯示歷史、兩玩法資源與最近／釘選回放及刷新還原。");
     return [];
   } catch (error) {
     const page = await evaluate('({url:location.pathname,ready:document.readyState,screen:document.body?.dataset.discussionScreen,phase:document.querySelector(".discussion-desk")?.dataset.expeditionPhase})');

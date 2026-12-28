@@ -1,9 +1,20 @@
 /* A drawn environment is the map. Its original card and lock stay interactive. */
 .scene-survival-decks { display: flex; justify-content: center; gap: 12px; }
 .scene-survival-decks[hidden] { display: none; }
-.scene-survival-decks button { min-width: 104px; min-height: 46px; padding: 8px 22px; border: 2px solid #ffe1a0; border-radius: 10px; background: #efd29a; color: #24372b; box-shadow: inset 0 -3px 0 #b58a4d; font: inherit; font-weight: 850; cursor: pointer; }
-.scene-survival-decks button[aria-pressed="true"] { background: linear-gradient(150deg,#38664c,#163b31); color: #fff0c3; box-shadow: inset 0 0 0 3px #e9c17938, 0 4px 0 #122b23; }
+.scene-survival-decks button { min-width: 104px; min-height: 48px; padding: 8px 22px; border: 2px solid #8caa9b; border-radius: 10px; background: #142f28; color: #e2ece4; box-shadow: 0 3px 0 #0b1b16; font: inherit; font-weight: 850; cursor: pointer; }
+.scene-survival-decks button[aria-pressed="true"] { background: #ffdc80; color: #182c24; border-color: #fff2bb; box-shadow: inset 0 0 0 2px #c59138, 0 0 0 2px #ffdc8055, 0 4px 0 #856326; }
 .scene-survival-decks button:focus-visible { outline: 3px solid #fff5c3; outline-offset: 3px; }
+body[data-game-world="item-survival"] .illustrated-launch { min-height: 0; }
+body[data-game-world="item-survival"] .illustrated-launch .scene-launch-controls { position: relative; inset: auto; margin-top: clamp(130px,20vw,230px); padding: 22px 12px; gap: 18px; background: linear-gradient(transparent,#102b24dd 18%); }
+body[data-game-world="item-survival"] .illustrated-launch .scene-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: min(100%,390px); gap: 12px; }
+body[data-game-world="item-survival"] .illustrated-launch .scene-choices button { justify-content: center; min-width: 0; border: 2px solid #8caa9b; background: #142f28; color: #e2ece4; box-shadow: 0 4px 0 #0b1b16; }
+body[data-game-world="item-survival"] .illustrated-launch .scene-choices button[aria-pressed="true"] { border-color: #fff2bb; background: #ffdc80; color: #182c24; box-shadow: inset 0 0 0 2px #c59138,0 0 0 2px #ffdc8055,0 4px 0 #856326; }
+body[data-game-world="item-survival"] .illustrated-launch .scene-count-control { position: static; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(100%,320px); min-width: 0; padding: 8px 12px; border-radius: 12px; box-shadow: none; box-sizing: border-box; }
+body[data-game-world="item-survival"] .illustrated-launch .scene-count-control > div { margin: 0; gap: 12px; }
+body[data-game-world="item-survival"][data-discussion-screen="round"] .history-panel:not([hidden]) { display: block !important; background: #142e28; color: #fff1cf; scroll-margin-top: 80px; }
+body[data-game-world="item-survival"] .history-pinned-column { order: 0; }
+.expedition-hold > header .expedition-history-link { margin-left: auto; padding: 10px 12px; border: 1px solid #dfbc75; border-radius: 9px; color: #fff0c3; background: #1b3b30; text-decoration: none; font: 800 .85rem/1.5 system-ui; white-space: nowrap; }
+.expedition-hold > header:has(.expedition-history-link)::after { content: none; }
 #cardGrid .expedition-direct .battle-card { cursor: default; }
 body[data-play-mode="item-survival"] {
   --field-brass: #e7c37e;

@@ -9,7 +9,8 @@
     decks.setAttribute("role", "group");
     decks.setAttribute("aria-label", "選擇職業與工具");
     decks.innerHTML = '<button type="button" data-scene-survival-deck="roles">職業</button><button type="button" data-scene-survival-deck="items">工具</button>';
-    launch.querySelector("[data-scene-draw]").before(decks);
+    const count = launch.querySelector(".scene-count-control");
+    launch.querySelector("[data-scene-draw]").before(decks, count);
     decks.addEventListener("click", event => {
       const choice = event.target.closest("[data-scene-survival-deck]");
       if (!choice) return;
@@ -60,7 +61,7 @@
       amount.value = String(count);
       launch.querySelector('[data-scene-count-step="-1"]').disabled = busy || count <= 1;
       launch.querySelector('[data-scene-count-step="1"]').disabled = busy || count >= maximum;
-      if (mode === "item-survival") launch.querySelector("[data-scene-count-label]").textContent = api.survivalVariant === "battle" ? "探險隊伍" : "隨身裝備";
+      if (mode === "item-survival") launch.querySelector("[data-scene-count-label]").textContent = api.survivalVariant === "battle" ? "探險隊伍" : "抽選數量";
     }
     const mobilePools = launch.querySelector(".scene-duel-mobile-pools");
     if (mobilePools) {

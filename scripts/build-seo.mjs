@@ -379,6 +379,7 @@ function playPage(template, mode, seo) {
   html = html.replace(/(js\/standalone\/(?:summon-table|metaphor-table|inference-journey|duel-table|debate-board|forum-journey|discussion-room|sales-shop)\.js)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
   html = html.replace(/(styles\/modes\/(?:inference-room|duel-arena|metaphor-workshop|compass-entry|expedition-room|summon-room|debate-forum|dictionary-studio|discussion-room|sales-shop|sales-variants)\.css)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
   html = html.replace(/(js\/mobile-render\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
+  if (id === "item-survival") html = html.replace(/((?:js\/standalone\/(?:illustrated-entry|expedition-table)\.js|styles\/modes\/expedition-room\.css))\?v=[^"\s]+/g, "$1?v=fantasy-controls-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 
