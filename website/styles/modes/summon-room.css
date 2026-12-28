@@ -210,7 +210,7 @@ body[data-summon-ready] .mobile-stage-lane :is(.card-lore, .card-type, .card-hoo
 .summon-completion-seal { display: grid; place-items: center; width: 68px; height: 68px; border: 3px double #f1cd83; border-radius: 50%; background: #4c3845; color: #ffe2a0; font-size: 2.4rem; box-shadow: 0 0 30px #d9b26720; }
 .summon-conclusion h4 { margin: 6px 0 0; color: var(--summon-gold); font-size: .85rem; }
 .summon-proposal-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.summon-proposal-options button[aria-pressed="true"] { border-color: #f3d290; background: #e9ca8a; color: #2b2031; }
+.summon-proposal-options .summon-back[aria-pressed="true"] { border-color: #f3d290; background: #e9ca8a; color: #2b2031; }
 .summon-conclusion [data-summon-save-status] { min-height: 1.5em; }
 :is(.summon-brief, .summon-roster) .summon-challenges { margin: 10px 0 0; }
 .summon-brief .summon-challenges summary { color: var(--summon-gold); }
@@ -226,7 +226,7 @@ body[data-summon-ready] .summon-roster .combo-results > .battle-card {
   position: relative;
   display: block;
   flex: 0 0 auto;
-  width: min(100%, 170px);
+  width: min(100%, 166px);
   min-height: 0;
   aspect-ratio: 1;
   padding: 0;
@@ -242,9 +242,7 @@ body[data-summon-ready] .summon-roster .combo-results > .battle-card .card-art {
   padding: 5px 5px 0;
   border: 0;
   border-radius: 0;
-}
-body[data-summon-ready] .summon-roster [data-image-id="subterranean-dweller-v2"] .card-art {
-  background: linear-gradient(145deg, #382840, #1b1724);
+  background: linear-gradient(145deg, #45335a, #1b1724);
 }
 body[data-summon-ready] .summon-roster .card-art img {
   width: 100%;
