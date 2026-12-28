@@ -42,3 +42,18 @@
 ## 證據與限制
 
 本機截圖與詳細報告位於忽略目錄 `local/qa/full-review-b/`、`full-review-c/`、`inference-direct/` 與 `inference-direct-b/`，重要結論保存於本文件。測試使用 Chromium 視窗模擬，沒有宣稱涵蓋實體手機、所有瀏覽器或所有隨機牌組。既有 Git 與 Sites 版本作為回復依據，不清除使用者紀錄。
+
+## 發布與線上複驗
+
+已發布既有公開 Sites **v40**，原生狀態 `succeeded`，正式入口仍為 `https://debatevision.kerneldebate.com/`。沒有新建站、調整網域或清除紀錄。
+
+- 執行提交：`9fc975f50c5b08dccdbd885aff7ffe2765526862`。
+- Sites 來源：`840c60cd605c1db9f2b7d4ffc7eb0a26fbbb1a6f`。
+- 版本：`appgprj_6af365ba6b9081918676d112442e6e0f~appgver_c3f1db62c988819186b995465cbbd565`。
+- 部署：`appgdep_6b324c8b1b50819193955c70a9ff7153`。
+- 正式網域 `--screenshots`：390／768／1280 × 八活動全數通過，含故障恢復與跨尺寸，無腳本例外或水平溢出。
+- 本輪32個頁面及程式資源與提交版本內容一致；文字統一換行，HTML僅排除平台注入腳本。
+- 主線另在正式推理頁實測：設定編號後候選 class／aria 全相同，連錯五次仍可猜，猜中時候選盤節點不變、只開恭喜彈窗、沒有揭曉頁或規則選擇。
+- README 同步現行流程，移除單角色選用、羅盤輸入框、三猜規則及舊版操作入口等過期描述，並連到本報告。
+
+若須回復，可重部署 v39：`appgprj_6af365ba6b9081918676d112442e6e0f~appgver_b78c4326a20481919658e89b64d4bbad`，或正常還原本輪 Git 提交再發布；舊資料格式相容。
