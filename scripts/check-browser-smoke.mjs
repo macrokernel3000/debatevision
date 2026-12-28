@@ -345,7 +345,7 @@ async function run() {
         q("[data-summon-draw]").click();
         await until(() => onPage("result") && cards().length === 3);
         if (chosen() !== mission || cards()[0].dataset.cardKey !== first) return "editing cast size changed the mission or locked role";
-        q("[data-summon-role]").click();
+        if (q("[data-summon-role], .summon-role-focus") || q("[data-summon-turn-next]").disabled) return "multiple roles still require a selection";
         q("[data-summon-turn-next]").click();
         if (q(".summon-turn-steps [aria-current]").textContent !== "追問") return "speaking flow did not advance";
         if (matchMedia("(max-width:560px)").matches) {

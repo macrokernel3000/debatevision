@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=astra-final-20261228" />
     <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=astra-final-20261228" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
-    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=astra-final-20261228" />
+    <link rel="stylesheet" href="./styles/modes/summon-room.css?v=summon-roster-v1" />
     <link rel="stylesheet" href="./styles/components/summon-resume.css?v=20261202" />
     <link rel="stylesheet" href="./styles/components/activity-flow.css?v=quality-20261202" />
   </head>
@@ -125,9 +125,9 @@
           <div><dt>建議時間</dt><dd>建議每人 2 分鐘，依序提案、追問、修正。</dd></div>
           <div><dt>這輪怎樣完成</dt><dd>每人都提案後，各選一個方案，說明它符合哪項任務條件，再回任務書換題。</dd></div>
         </dl>
-        <p class="play-room-question"><strong>開場提問</strong><span>你召喚的角色明天一早就得開始行動。他會先去哪裡、做什麼？</span></p>
+        <p class="play-room-question"><strong>開場提問</strong><span>明天一早，召喚來的角色會先去哪裡、做什麼？</span></p>
         <dl class="play-room-practice">
-          <div><dt>先玩一輪</dt><dd>兩人以上共用同一個任務。先抽一張召喚卡，一人提案、一人追問，再由提案的人修正。輪完後一起比較方案。</dd></div>
+          <div><dt>先玩一輪</dt><dd>抽到的角色都能一起挑戰同一個任務。一人提案、一人追問，再由提案的人修正。輪完後一起比較方案。</dd></div>
           <div><dt>再加一個挑戰</dt><dd>想比較不同能力，可以多抽幾張，或在結果頁沿用任務再召喚。想增加難度，就從任務的進階條件挑一條，全桌一起遵守。</dd></div>
           <div><dt>聽聽理由</dt><dd>角色能力怎麼變成行動？只說「他會通靈，所以找得到人」還缺少做法和確認方式。</dd></div>
         </dl>
@@ -287,9 +287,6 @@
         </div>
         <section class="summon-turn" aria-label="發言流程" hidden>
           <ol class="summon-turn-steps" aria-label="發言進度"><li>提案</li><li>追問</li><li>修正</li></ol>
-          <div class="summon-role-focus" aria-live="polite" hidden>
-            <strong></strong><p></p>
-          </div>
           <div class="summon-turn-step" data-next="交給另一人追問" hidden>
             <h3 tabindex="-1">提案</h3>
             <p>用角色能力提出第一步。</p>
@@ -374,10 +371,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=ac01e83bf1"></script>
-    <script src="../data/generated/modes.js?v=ac01e83bf1"></script>
-    <script src="../data/generated/image-layouts.js?v=ac01e83bf1"></script>
-    <script src="../data/generated/ui-texts.js?v=ac01e83bf1"></script>
+    <script src="../data/generated/decks.js?v=591fb9c4a8"></script>
+    <script src="../data/generated/modes.js?v=591fb9c4a8"></script>
+    <script src="../data/generated/image-layouts.js?v=591fb9c4a8"></script>
+    <script src="../data/generated/ui-texts.js?v=591fb9c4a8"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
@@ -425,8 +422,8 @@
     <script src="./js/app.js?v=astra-final-20261228"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
     <script src="./js/services/mission-images.js?v=20261208"></script>
-    <script src="./js/standalone/summon-table.js?v=three-steps-v1"></script>
-    <script src="./js/standalone/summon-resume.js?v=summon-resume-guard-20261202"></script>
+    <script src="./js/standalone/summon-table.js?v=summon-roster-v1"></script>
+    <script src="./js/standalone/summon-resume.js?v=summon-roster-v1"></script>
     <script src="./js/standalone/summon-room.js?v=mission-warm-20261208"></script>
   </body>
 </html>

@@ -68,7 +68,7 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.click('[data-summon-type="特職"]');
     await page.click("[data-summon-random]");
     await waitFor(() => page.evaluate(`document.body.dataset.summonPage === 'result' && Boolean(localStorage.getItem(${JSON.stringify(key)}))`));
-    await page.click(".combo-results .battle-card:nth-child(2) [data-summon-role]");
+    check(await page.evaluate('document.querySelectorAll(".summon-roster .battle-card").length === 3 && !document.querySelector("[data-summon-role], .summon-role-focus")'), "three roles did not start as one roster");
     await page.click("[data-summon-turn-next]");
     await page.click("[data-summon-turn-next]");
     await page.click('[data-generic-result-lock="card-0"]');
@@ -81,6 +81,8 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
       return recent.find(row => row.id === id)?.meta?.summonLocks?.includes('card-0') && pinned.some(row => row.id === id);
     })()`));
     let saved = await snapshot(page);
+    check(saved.draft.table.roleKey === "", "a new draft unexpectedly singled out a role");
+    const legacyRole = await page.evaluate('document.querySelector(".combo-results .battle-card:nth-child(2)").dataset.cardKey');
     const expected = await scene(page);
     let storedRecords = await records(page);
     await page.close();
@@ -108,15 +110,21 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.click(`[data-summon-step="${direction}"]`);
     await waitFor(() => page.evaluate('document.querySelector(".summon-mission-book").getAttribute("aria-busy") === "false"'));
     check((await snapshot(page)).draft.mission === beforeMission, "browsing a new mission paired the old round ID with that mission");
+    // Older v1 clients saved the selected card, including on completed rounds.
+    saved.draft.table.roleKey = legacyRole;
+    await page.evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(JSON.stringify(saved))})`);
     await page.close();
-    page = await target();
+    page = await target(768);
     await continueCold(page, saved);
+    check(await page.evaluate('!document.querySelector("[data-summon-role], .summon-role-focus, .is-summon-selected") && document.querySelector(".summon-turn-steps [aria-current]").textContent === "修正"'), "legacy role draft lost its step or restored a single-role gate");
     await page.click("[data-summon-complete]");
     await waitFor(() => page.evaluate('document.querySelector(".summon-conclusion")?.checkVisibility() && document.querySelector("[data-summon-save-status]").textContent.includes("已保存在")'));
     await page.click('[data-summon-proposal="1"]');
     await waitFor(() => page.evaluate('document.querySelector(\'[data-summon-proposal="1"]\').getAttribute("aria-pressed") === "true" && document.querySelector("[data-summon-save-status]").textContent.includes("已保存在")'));
     saved = await snapshot(page);
     storedRecords = await records(page);
+    saved.draft.table.roleKey = legacyRole;
+    await page.evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(JSON.stringify(saved))})`);
     await page.close();
     page = await target();
     await continueCold(page, saved);
@@ -135,6 +143,7 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
       { ...saved, draft: { ...saved.draft, roundId: "missing-round" } },
       { ...saved, draft: { ...saved.draft, mission: "another-mission" } },
       { ...saved, draft: { ...saved.draft, table: { ...saved.draft.table, phase: 99 } } },
+      { ...saved, draft: { ...saved.draft, table: { ...saved.draft.table, roleKey: "unknown-role" } } },
       { ...saved, draft: { ...saved.draft, count: 3 } }, "x".repeat(32769)
     ];
     for (const value of invalid) {
@@ -154,11 +163,10 @@ export async function checkSummonResume({ connect, waitFor, origin, debugOrigin 
     await page.click('[data-summon-page-link="mission"]');
     await page.click("[data-summon-random]");
     await waitFor(async () => (await snapshot(page))?.draft.mission !== firstMission && await page.evaluate('document.body.dataset.summonPage === "result"'));
-    await page.click(".combo-results [data-summon-role]");
     await page.click("[data-summon-turn-next]");
     await page.click("[data-summon-turn-next]");
     const newer = await snapshot(page);
-    check(newer.draft.table.phase === 2, "newer mission did not reach the second discussion step");
+    check(newer.draft.table.phase === 2 && newer.draft.table.roleKey === "", "newer mission did not reach revision with the full roster");
     await page.close();
     await waiting.click("[data-summon-new]");
     check(await waiting.evaluate('document.querySelector(".summon-resume").open && document.querySelector("[data-summon-resume-status]").textContent.includes("已更新")')

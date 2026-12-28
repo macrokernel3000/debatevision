@@ -36,7 +36,7 @@
       const roles = api.cardsFromHistoryEntry(entry).filter((card) => card.deckId === "summons");
       if (mission?.name !== draft.mission || !roles.length || roles.length > 6 ||
           draft.locks.some((slot) => Number(slot.slice(5)) >= roles.length) ||
-          (table.roleKey && !roles.some((card) => api.cardKey(card) === table.roleKey)) || (!table.roleKey && table.phase > 0)) {
+          (table.roleKey && !roles.some((card) => api.cardKey(card) === table.roleKey))) {
         throw new Error("上局任務或角色已變更，請新開一局。");
       }
       return { version: 1, savedAt: value.savedAt, pool: [...value.pool], draft: {

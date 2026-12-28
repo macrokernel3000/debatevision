@@ -756,10 +756,10 @@
     "index": 3
   },
   "summons:地底人": {
-    "image": "../assets/portraits/sales/summons-02.webp",
-    "columns": 4,
-    "rows": 4,
-    "index": 4
+    "image": "../assets/cards/召喚卡/subterranean-dweller-v2.webp",
+    "columns": 1,
+    "rows": 1,
+    "index": 0
   },
   "summons:神速力": {
     "image": "../assets/portraits/sales/summons-02.webp",

@@ -129,7 +129,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-deck-controls { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
 .summon-pagination { display: flex; align-items: center; gap: 5px; }
 .summon-position { min-width: 53px; text-align: center; color: var(--summon-gold); font: 700 .75rem/1.2 ui-monospace, Consolas, monospace; }
-.summon-room button, .summon-back, .summon-role-choice {
+.summon-room button, .summon-back {
   min-height: 44px;
   padding: 6px 12px;
   border: 1px solid #c6a17678;
@@ -145,7 +145,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-deck-controls [data-summon-random] { min-width: min(148px, 42%); font-size: 1rem; }
 .summon-deck-controls [data-preparing="true"]::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 7px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
 @media (prefers-reduced-motion: no-preference) { .summon-deck-controls [data-preparing="true"]::after { animation: mission-warm-spin .7s linear infinite; } @keyframes mission-warm-spin { to { transform: rotate(360deg); } } }
-.summon-room button:hover:not(:disabled), .summon-back:hover:not(:disabled), .summon-role-choice:hover:not(:disabled) { background: #554054; }
+.summon-room button:hover:not(:disabled), .summon-back:hover:not(:disabled) { background: #554054; }
 .summon-room button:disabled { opacity: .55; cursor: default; }
 :is(.summon-room, .summon-turn) .summon-primary { border-color: #f2c879; background: linear-gradient(180deg, #ffe5ac, #e5aa5b); color: #2c1a17; }
 :is(.summon-room, .summon-turn) .summon-primary:hover:not(:disabled) { background: #ffdfa0; }
@@ -204,7 +204,7 @@ body[data-summon-ready] .mobile-stage-lane :is(.card-lore, .card-type, .card-hoo
 .summon-roster, .summon-turn { border-radius: 9px; }
 .summon-roster h3, .summon-turn h3 { margin: 0; color: var(--summon-text); font-size: 1.05rem; }
 .summon-brief p, .summon-roster p, .summon-turn p { margin: 0; color: var(--summon-muted); font-size: .9rem; line-height: 1.55; }
-.summon-roster > p { margin: 4px 0 9px; }
+.summon-roster .summon-challenges strong { color: var(--summon-text); }
 .summon-conclusion { display: grid; gap: 12px; justify-items: center; padding: 20px 8px; text-align: center; }
 .summon-conclusion[hidden] { display: none; }
 .summon-completion-seal { display: grid; place-items: center; width: 68px; height: 68px; border: 3px double #f1cd83; border-radius: 50%; background: #4c3845; color: #ffe2a0; font-size: 2.4rem; box-shadow: 0 0 30px #d9b26720; }
@@ -212,7 +212,7 @@ body[data-summon-ready] .mobile-stage-lane :is(.card-lore, .card-type, .card-hoo
 .summon-proposal-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .summon-proposal-options button[aria-pressed="true"] { border-color: #f3d290; background: #e9ca8a; color: #2b2031; }
 .summon-conclusion [data-summon-save-status] { min-height: 1.5em; }
-.summon-brief .summon-challenges { margin: 10px 0 0; }
+:is(.summon-brief, .summon-roster) .summon-challenges { margin: 10px 0 0; }
 .summon-brief .summon-challenges summary { color: var(--summon-gold); }
 body[data-summon-ready] .desktop-game .summon-roster .combo-results {
   display: flex;
@@ -228,21 +228,23 @@ body[data-summon-ready] .summon-roster .combo-results > .battle-card {
   flex: 0 0 auto;
   width: min(100%, 170px);
   min-height: 0;
-  aspect-ratio: .78;
+  aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
   border: 2px solid #a084606e;
   border-radius: 9px;
   background: #1b1724;
 }
-body[data-summon-ready] .summon-roster .battle-card.is-summon-selected { border-color: var(--summon-gold); }
 body[data-summon-ready] .summon-roster .combo-results > .battle-card .card-art {
   position: absolute;
-  inset: 0 0 43px;
+  inset: 0;
   min-height: 0;
   padding: 5px 5px 0;
   border: 0;
   border-radius: 0;
+}
+body[data-summon-ready] .summon-roster [data-image-id="subterranean-dweller-v2"] .card-art {
+  background: linear-gradient(145deg, #382840, #1b1724);
 }
 body[data-summon-ready] .summon-roster .card-art img {
   width: 100%;
@@ -255,7 +257,7 @@ body[data-summon-ready] .summon-roster .card-art img {
 body[data-summon-ready] .summon-roster .card-title {
   position: absolute;
   z-index: 1;
-  inset: auto 0 43px;
+  inset: auto 0 0;
   display: block;
   padding: 20px 7px 6px;
   border: 0;
@@ -263,17 +265,12 @@ body[data-summon-ready] .summon-roster .card-title {
 }
 body[data-summon-ready] .summon-roster .card-title h3 { color: var(--summon-text); font-size: 1rem; }
 body[data-summon-ready] .summon-roster .battle-card :is(.card-type, .card-lore, .card-hooks) { display: none; }
-.summon-role-choice { position: absolute; z-index: 2; inset: auto 0 0; width: 100%; padding-inline: 4px; border-radius: 0; }
-.summon-role-choice[aria-pressed="true"] { border-color: var(--summon-gold); background: #50374b; color: #fff2cf; }
 .summon-turn-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
 .summon-turn-steps li { padding: 4px 7px; border-radius: 5px; color: var(--summon-muted); font-size: .78rem; font-weight: 750; }
 .summon-turn-steps li[aria-current="step"] { background: var(--summon-gold); color: #2c1a17; }
-.summon-role-focus { margin: 0 0 10px; padding: 7px 9px; border-left: 2px solid var(--summon-gold); background: #221927; }
-.summon-role-focus strong { color: var(--summon-gold); }
 .summon-turn-step p { margin-top: 4px; }
 .summon-turn-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .summon-turn-actions button:disabled { opacity: .58; cursor: default; }
-.summon-role-choice:focus-visible { outline: 2px solid var(--summon-gold); outline-offset: -4px; }
 body[data-summon-ready] .history-panel { border-color: var(--summon-line); background: linear-gradient(140deg, #2b2032, var(--summon-night)); color: var(--summon-text); }
 body[data-summon-ready] .history-panel .section-head :is(h2, .eyebrow),
 body[data-summon-ready] .history-panel .history-toolbar-hint { color: var(--summon-text); }

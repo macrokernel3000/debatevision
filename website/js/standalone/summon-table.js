@@ -6,12 +6,12 @@
     const turn = result.querySelector(".summon-turn");
     const progress = [...turn.querySelectorAll(".summon-turn-steps li")];
     const steps = [...turn.querySelectorAll(".summon-turn-step")];
-    const focus = turn.querySelector(".summon-role-focus");
     const next = turn.querySelector("[data-summon-turn-next]");
     const back = turn.querySelector("[data-summon-turn-back]");
     const roster = document.createElement("section");
     roster.className = "summon-roster";
-    roster.innerHTML = '<h3>召喚陣容</h3>';
+    roster.innerHTML = '<h3>召喚陣容</h3><details class="summon-challenges"><summary>查看角色能力</summary><ol></ol></details>';
+    const abilities = roster.querySelector("details");
     const finish = document.createElement("button");
     finish.type = "button";
     finish.className = "summon-back summon-primary";
@@ -24,7 +24,6 @@
     conclusion.innerHTML = '<span class="summon-completion-seal" aria-hidden="true">✓</span><h3 tabindex="-1">本局完成</h3><p data-summon-finished-mission></p><h4>保留方案（可略過）</h4><div class="summon-proposal-options" role="group" aria-label="保留本桌方案"></div><p role="status" data-summon-save-status></p><div class="summon-turn-actions"><button type="button" class="summon-back summon-primary" data-summon-finish-again>同題再召喚</button><button type="button" class="summon-back" data-summon-finish-new>換挑戰</button></div>';
     turn.append(conclusion);
     let roles = [];
-    let roleKey = "";
     let phase = 0;
     let turns = 0;
     let completed;
@@ -37,25 +36,12 @@
       revision++;
       saving = false;
       saveStatus = "";
-      roleKey = typeof draft?.roleKey === "string" ? draft.roleKey : "";
       phase = Number.isInteger(draft?.phase) && draft.phase >= 0 ? Math.min(draft.phase, steps.length - 1) : 0;
       turns = Number.isInteger(draft?.turns) ? Math.max(0, Math.min(998, draft.turns)) : 0;
       completed = draft?.completed?.kind === "summon" ? draft.completed : undefined;
     }
 
     function render() {
-      const role = roles.find((card) => card.dataset.cardKey === roleKey);
-      for (const card of roles) {
-        const selected = card === role;
-        const choice = card.querySelector("[data-summon-role]");
-        card.classList.toggle("is-summon-selected", selected);
-        choice.setAttribute("aria-pressed", String(selected));
-        choice.textContent = selected ? "本輪角色" : "選用角色";
-        choice.disabled = saving || phase > 0 || Boolean(completed);
-      }
-      focus.hidden = !role || Boolean(completed);
-      focus.querySelector("strong").textContent = role?.querySelector("h3").textContent || "";
-      focus.querySelector("p").textContent = role?.querySelector(".card-lore").textContent || "";
       for (const [index, step] of steps.entries()) {
         step.hidden = index !== phase || Boolean(completed);
         if (index === phase) progress[index].setAttribute("aria-current", "step");
@@ -66,9 +52,9 @@
       back.disabled = saving;
       next.hidden = Boolean(completed);
       next.textContent = steps[phase].dataset.next;
-      next.disabled = saving || !role;
+      next.disabled = saving;
       finish.hidden = phase !== steps.length - 1 || Boolean(completed);
-      finish.disabled = saving || !role;
+      finish.disabled = saving;
       conclusion.hidden = !completed;
       if (completed) {
         const options = conclusion.querySelector(".summon-proposal-options");
@@ -93,10 +79,6 @@
       const cards = board?.querySelector(".combo-results");
       if (!lane || !cards || !mission) return;
       roles = [...cards.querySelectorAll(".battle-card")];
-      if (!roles.some((card) => card.dataset.cardKey === roleKey)) {
-        roleKey = roles.length === 1 ? roles[0].dataset.cardKey : "";
-        phase = 0;
-      }
       description.textContent = mission.lore;
       conclusion.querySelector("[data-summon-finished-mission]").textContent = mission.name;
       const checks = mission.challenges || [];
@@ -106,18 +88,16 @@
         item.textContent = check;
         return item;
       }));
-      for (const card of roles) {
-        if (card.querySelector("[data-summon-role]")) continue;
-        const choice = document.createElement("button");
-        choice.type = "button";
-        choice.className = "summon-role-choice";
-        choice.dataset.summonRole = "";
-        choice.setAttribute("aria-label", `選用${card.querySelector("h3").textContent}`);
-        card.append(choice);
-      }
+      abilities.querySelector("ol").replaceChildren(...roles.map((card) => {
+        const item = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = card.querySelector("h3").textContent;
+        item.append(name, "　", card.querySelector(".card-lore").textContent);
+        return item;
+      }));
       const previousCards = roster.querySelector(".combo-results");
       if (previousCards && previousCards !== cards) previousCards.remove();
-      roster.append(cards);
+      roster.insertBefore(cards, abilities);
       board.append(roster, brief, turn);
       brief.hidden = false;
       turn.hidden = false;
@@ -131,13 +111,6 @@
       save();
     }
 
-    result.addEventListener("click", (event) => {
-      const choice = event.target.closest("[data-summon-role]");
-      if (!choice || phase !== 0 || completed || saving) return;
-      roleKey = choice.closest(".battle-card").dataset.cardKey;
-      render();
-      save();
-    });
     next.addEventListener("click", () => {
       if (completed || saving) return;
       if (phase < steps.length - 1) {
@@ -145,9 +118,7 @@
         return;
       }
       turns = Math.min(998, turns + 1);
-      roleKey = roles.length === 1 ? roles[0].dataset.cardKey : "";
       changePhase(0);
-      if (!roleKey) roles[0]?.querySelector("[data-summon-role]").focus();
     });
     back.addEventListener("click", () => { if (!completed && !saving && phase > 0) changePhase(phase - 1); });
     async function complete(proposalSlot = null) {
@@ -187,7 +158,8 @@
 
     return Object.freeze({ show, restore, resultFor: (key) => pendingResults.get(key) || actions.readResult(key),
       invalidate() { revision++; saving = true; render(); },
-      snapshot: () => ({ roleKey, phase, turns, completed }) });
+      // Keep the v1 draft shape. Every role now participates in each turn.
+      snapshot: () => ({ roleKey: "", phase, turns, completed }) });
   }
 
   window.DebateVisionSummonTable = Object.freeze({ create });

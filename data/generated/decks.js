@@ -692,11 +692,11 @@ window.DEBATE_DECKS = {
       {
         "name": "地底人",
         "lore": "熟悉地下空間、礦物、隧道與隱蔽生活；弱點是不習慣陽光與開闊場域，和地表人溝通成本高。",
-        "imageId": "地底人",
+        "imageId": "subterranean-dweller-v2",
         "icon": "⛏️",
         "iconAsset": "",
         "tokenIcon": "⛏️",
-        "image": "../assets/cards/召喚卡/地底人.webp?v=2fb1b260c8",
+        "image": "../assets/cards/召喚卡/subterranean-dweller-v2.webp?v=53d12fac8a",
         "rarity": "異族",
         "tags": [
           "異族類",

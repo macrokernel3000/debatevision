@@ -8,25 +8,25 @@ export async function checkSummonResults({ cdp, evaluate, waitFor, origin }) {
   const resultFor = (id) => evaluate(`window.DebateVisionMobileApi.getSessionResult(${JSON.stringify(id)})`);
   await cdp.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   try {
-    for (const width of [390, 1280]) {
+    for (const [width, size] of [[390, 2], [768, 3], [1280, 4]]) {
       await cdp.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width <= 560 });
       await cdp.call("Page.navigate", { url: `${origin}/website/play/reality-summon/#mission` });
       await waitFor(() => evaluate('document.readyState === "complete" && document.body?.dataset.summonReady === "true"'));
-      await evaluate('const select = document.querySelector(".summon-count select"); select.value = "2"; select.dispatchEvent(new Event("change", { bubbles: true }))');
+      await evaluate(`const select = document.querySelector(".summon-count select"); select.value = "${size}"; select.dispatchEvent(new Event("change", { bubbles: true }))`);
       const previous = (await rows()).map((row) => row.id);
       await click("[data-summon-random]");
-      await waitFor(async () => (await rows()).some((row) => !previous.includes(row.id)) && await evaluate('location.hash === "#result" && document.querySelectorAll(".summon-role-choice").length === 2'));
-      await waitFor(() => evaluate('document.querySelectorAll(".summon-role-choice:not(:disabled)").length === 2'));
+      await waitFor(async () => (await rows()).some((row) => !previous.includes(row.id)) && await evaluate(`location.hash === "#result" && document.querySelectorAll(".summon-roster .battle-card").length === ${size}`));
+      assert.ok(await evaluate('!document.querySelector("[data-summon-role], .summon-role-focus, .is-summon-selected") && !document.querySelector("[data-summon-turn-next]").disabled'), "全體角色應直接進入提案");
+      assert.deepEqual(await evaluate('[...document.querySelectorAll(".summon-roster details strong")].map(n=>n.textContent)'), await evaluate('[...document.querySelectorAll(".summon-roster .battle-card h3")].map(n=>n.textContent)'));
       assert.deepEqual(await evaluate('[...document.querySelectorAll(".summon-turn-steps li")].map(n=>n.textContent.trim())'), ["提案", "追問", "修正"]);
       const id = await key();
       const count = (await rows()).length;
       await click('[data-generic-result-lock="card-0"]');
-      await click("[data-summon-role]");
       for (let step = 0; step < 2; step++) await click("[data-summon-turn-next]");
       assert.equal(await evaluate('document.querySelector("[data-summon-complete]").checkVisibility()'), true, "完成按鈕應直接出現在修正環節");
       await click("[data-summon-turn-next]");
       assert.equal(await completed(), false);
-      await evaluate('document.querySelectorAll("[data-summon-role]")[1].click()');
+      assert.ok(await evaluate('!document.querySelector("[data-summon-turn-next]").disabled && history.state.summonDraft.table.roleKey === ""'), "換人發言後仍應可直接提案");
       for (let step = 0; step < 2; step++) await click("[data-summon-turn-next]");
       await click("[data-summon-complete]");
       await click("[data-summon-complete]");
@@ -87,7 +87,7 @@ export async function checkSummonResults({ cdp, evaluate, waitFor, origin }) {
       assert.equal(await completed(), false);
       assert.equal((await resultFor(id)).kind, "summon");
       const newId = await key();
-      assert.equal(await evaluate('document.querySelector(".summon-role-choice").getAttribute("aria-pressed")'), "true", "單角色新一局應預選該角色");
+      assert.ok(await evaluate('document.querySelectorAll(".summon-roster .battle-card").length === 1 && !document.querySelector("[data-summon-turn-next]").disabled'), "單角色新一局可直接提案");
       await evaluate('window.originalSummonResultSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(k,v) { if (k === "debatevision-draw-history") throw new DOMException("測試儲存額度", "QuotaExceededError"); return window.originalSummonResultSetItem.call(this,k,v) }');
       for (let step = 0; step < 2; step++) await click("[data-summon-turn-next]");
       await click("[data-summon-complete]");
@@ -95,7 +95,7 @@ export async function checkSummonResults({ cdp, evaluate, waitFor, origin }) {
       assert.equal((await rows()).find((row) => encodeURIComponent(row.id) === newId).meta?.sessionResult, undefined);
       await evaluate('Storage.prototype.setItem = window.originalSummonResultSetItem; delete window.originalSummonResultSetItem');
     }
-    console.log("召喚結算通過：390/1280、完局與重玩、跨分頁更改提案、延遲寫入時回放、上一頁與取消召喚、釘選與鎖定、儲存失敗提示。");
+    console.log("召喚結算通過：390/768/1280、全員提案、完局與重玩、跨分頁更改提案、延遲寫入時回放、上一頁與取消召喚、釘選與鎖定、儲存失敗提示。");
     return [];
   } finally {
     await evaluate('window.releaseSummonTestLock?.(); window.summonPeer?.close()');

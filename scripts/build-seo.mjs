@@ -209,9 +209,6 @@ function summonTable(steps) {
         </div>
         <section class="summon-turn" aria-label="發言流程" hidden>
           <ol class="summon-turn-steps" aria-label="發言進度">${steps.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ol>
-          <div class="summon-role-focus" aria-live="polite" hidden>
-            <strong></strong><p></p>
-          </div>
           ${steps.map(({ title, prompt, action }) => `<div class="summon-turn-step" data-next="${escapeHtml(action)}" hidden>
             <h3 tabindex="-1">${escapeHtml(title)}</h3>
             <p>${escapeHtml(prompt)}</p>
@@ -380,7 +377,7 @@ function playPage(template, mode, seo) {
   html = html.replace(/(styles\/modes\/(?:inference-room|duel-arena|metaphor-workshop|compass-entry|expedition-room|summon-room|debate-forum|dictionary-studio|discussion-room|sales-shop|sales-variants)\.css)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
   html = html.replace(/(js\/mobile-render\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
   if (id === "item-survival") html = html.replace(/((?:js\/standalone\/(?:illustrated-entry|expedition-table)\.js|styles\/modes\/expedition-room\.css))\?v=[^"\s]+/g, "$1?v=fantasy-controls-v1");
-  if (id === "reality-summon") html = html.replace(/(js\/standalone\/summon-table\.js)\?v=[^"\s]+/g, "$1?v=three-steps-v1");
+  if (id === "reality-summon") html = html.replace(/(js\/standalone\/summon-(?:table|resume)\.js|styles\/modes\/summon-room\.css)\?v=[^"\s]+/g, "$1?v=summon-roster-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

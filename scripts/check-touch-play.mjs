@@ -29,10 +29,9 @@ export async function checkTouchPlay({ cdp, evaluate, waitFor, origin }) {
           if (mode === "reality-summon") {
             await waitFor(() => state('document.body.dataset.summonReady === "true"'));
             await tap("[data-summon-random]");
-            await waitFor(() => state('location.hash === "#result" && Boolean(document.querySelector("[data-summon-role]"))'));
-            await tap("[data-summon-role]");
-            assert.equal(await state('document.querySelector("[data-summon-role]").getAttribute("aria-pressed")'), "true");
+            await waitFor(() => state('location.hash === "#result" && Boolean(document.querySelector(".summon-roster .battle-card"))'));
             await tap("[data-summon-turn-next]");
+            assert.equal(await state('document.querySelector(".summon-turn-steps [aria-current]").textContent'), "追問");
           } else if (["item-survival", "sales-command", "metaphor-compass", "importance-duel"].includes(mode)) {
             await waitFor(() => state('Boolean(document.querySelector("[data-scene-draw]"))'));
             if (mode === "sales-command" && await state('document.body.dataset.salesScreen !== "setup"')) {
