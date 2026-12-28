@@ -3,6 +3,24 @@
   const play = document.querySelector("#tabletopPlay");
   const grid = document.querySelector("#cardGrid");
   if (!play || !grid) return;
+  const hostDialog = document.createElement("dialog");
+  hostDialog.className = "case-host-confirm";
+  hostDialog.setAttribute("aria-labelledby", "case-host-title");
+  hostDialog.innerHTML = '<h3 id="case-host-title" data-ui-text="secret.host.title"></h3><p data-ui-text="secret.host.notice"></p><div><button type="button" data-host-cancel data-ui-text="secret.host.cancel"></button><button type="button" data-host-open data-ui-text="secret.host.open"></button></div>';
+  window.DEBATE_UI_TEXT.renderStatic(hostDialog);
+  play.append(hostDialog);
+  function openHost() {
+    if (stage === "result") grid.querySelector("[data-restart-secret]")?.click();
+    stage = "keeper";
+    update();
+    grid.querySelector("#secretAnswerIndex")?.focus();
+  }
+  hostDialog.addEventListener("click", event => {
+    const confirm = event.target.closest("[data-host-open]");
+    if (!confirm && !event.target.closest("[data-host-cancel]")) return;
+    hostDialog.close();
+    if (confirm) openHost();
+  });
   const questionLimit = 5;
   const journey = document.createElement("section");
   journey.className = "inference-journey";
@@ -218,7 +236,7 @@
     const candidates = [...grid.querySelectorAll(".secret-place-option")];
     const selected = candidates[Number(grid.querySelector("#secretAnswerIndex")?.value) - 1];
     for (const candidate of candidates) {
-      const hostChoice = stage === "keeper" && candidate === selected;
+      const hostChoice = stage === "keeper" && !sealed && candidate === selected;
       candidate.classList.toggle("is-host-choice", hostChoice);
       if (stage === "keeper") candidate.setAttribute("aria-pressed", String(hostChoice));
       else if (marking) candidate.setAttribute("aria-pressed", String(candidate.classList.contains("is-wrong")));
@@ -276,10 +294,8 @@
     }
     const target = event.target.closest("button[data-inference-stage]")?.dataset.inferenceStage;
     if (target === "keeper") {
-      if (stage === "result") grid.querySelector("[data-restart-secret]")?.click();
-      stage = "keeper";
-      update();
-      grid.querySelector("#secretAnswerIndex")?.focus();
+      if (sealed && stage === "clues") hostDialog.showModal();
+      else openHost();
     } else if (target === "clues") startClues();
     else if (target === "result") grid.querySelector("[data-reveal-secret]")?.click();
     else if (event.target.closest("[data-inference-next]")) {
@@ -301,9 +317,11 @@
         mistakes += 1;
         if (mistakes === 3) {
           outcome = "exhausted";
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          grid.querySelector("[data-reveal-secret]").click();
+          // Finish the bubbling click first so the board records the wrong card.
+          const exhaustedCase = caseKey;
+          setTimeout(() => {
+            if (stage === "clues" && caseKey === exhaustedCase && mistakes === 3) grid.querySelector("[data-reveal-secret]")?.click();
+          }, 0);
         }
       }
       return;

@@ -31,10 +31,14 @@ ${rules.join("\n")}
 .card-illustration[data-card-art].is-art-ready { font-size:0 !important; }
 .card-illustration[data-card-art].is-art-missing { background-image:none !important; }
 body[data-play-mode] :is(#cardGrid,#dictionaryResult) .card-art > .card-illustration { display:block; width:min(100%,180px); height:auto; aspect-ratio:1; max-width:100%; max-height:none; }
+@supports (width:1cqh) {
+  .card-art:has(> .card-illustration) { container-type:size; }
+  body[data-play-mode] :is(#cardGrid,#dictionaryResult) .card-art > .card-illustration { width:min(180px,100cqw,100cqh); }
+}
 body[data-play-mode="metaphor-compass"] #cardGrid .card-art > .card-illustration { width:62%; border-radius:50%; }
-body[data-inference-stage] .secret-place-option { grid-template-rows:minmax(75px,1fr) auto; min-height:160px; }
-body[data-inference-stage] .secret-place-option .card-illustration { width:clamp(76px,9vw,100px); height:auto; aspect-ratio:1; }
-@media (max-width:560px) { body[data-inference-stage] .secret-place-option .card-illustration { width:min(100%,115px); } }
+body[data-play-mode="where-am-i"][data-inference-stage] .secret-place-option { grid-template-rows:minmax(75px,1fr) auto; min-height:160px; }
+body[data-play-mode="where-am-i"][data-inference-stage] .secret-place-option .card-illustration { width:clamp(76px,9vw,100px); max-width:100%; height:auto; aspect-ratio:1; }
+@media (max-width:560px) { body[data-play-mode="where-am-i"][data-inference-stage] .secret-place-option .card-illustration { width:min(100%,115px); } }
 `;
 const output = path.join(root, "website/styles/components/card-illustrations.css");
 if (process.argv.includes("--check")) {

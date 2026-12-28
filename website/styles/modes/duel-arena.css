@@ -4,6 +4,20 @@ body[data-play-mode="importance-duel"] {
   --arena-paper: #f2e3bd;
   --arena-night: #292021;
 }
+/* Let the actual number of mobile deck rows determine the draw control's position. */
+body[data-game-world="importance-duel"] .scene-duel-mobile-pools:not([hidden]) ~ .scene-launch-controls {
+  position: relative;
+  inset: auto;
+  padding: 0 10px 20px;
+}
+body[data-game-world="importance-duel"] .scene-duel-mobile-pools button { min-height: 100px; gap: 4px; padding: 7px 4px; }
+.scene-duel-mobile-pools button:last-child:nth-child(3n+1) { grid-column: 2; }
+body[data-game-world="importance-duel"] .scene-duel-mobile-pools .mobile-deck-visual-art { height: 56px; }
+body[data-game-world="importance-duel"] .scene-seat-art { aspect-ratio: 1; min-height: 0; }
+body[data-game-world="importance-duel"] .scene-seat-art img { min-height: 0; }
+/* The square cover files include a black margin outside the painted rim. */
+body[data-game-world="importance-duel"] :is(.scene-seat-art, .scene-duel-mobile-pools) img { clip-path: inset(9% 10% 10% round 14%); }
+body[data-game-world="importance-duel"] :is([data-deck="creatures"],[data-deck="missions"],[data-scene-pool="creatures"],[data-scene-pool="missions"]) img { clip-path: inset(3% round 12%); }
 body[data-play-mode="importance-duel"][data-discussion-screen="round"] #tabletopPlay,
 body[data-play-mode="importance-duel"][data-discussion-screen="round"] .cards-zone {
   min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
@@ -65,6 +79,9 @@ body[data-game-world="importance-duel"][data-discussion-screen="round"] .cards-z
   border-radius: 0; padding: 5px 6px 0; object-fit: contain; object-position: 50% 85%; transform: none;
   filter: drop-shadow(0 3px 3px #402a2542);
 }
+body[data-play-mode="importance-duel"] #cardGrid .duel-stage .card-art > .card-illustration {
+  width: auto; height: 94%; max-width: 100%; align-self: center;
+}
 #cardGrid .duel-stage .duel-podium .card-title {
   position: absolute; z-index: 1; display: grid; place-items: center; inset: auto 0 0; min-height: 22%;
   padding: 5px 7px; border: 0; border-top: 2px double #d6af6e; background: var(--corner-dark);
@@ -74,7 +91,7 @@ body[data-game-world="importance-duel"][data-discussion-screen="round"] .cards-z
   text-align: center; white-space: normal; overflow-wrap: anywhere; text-shadow: 0 2px 3px #211b21ab;
 }
 #cardGrid .duel-stage :is(.card-lore,.card-hooks,.card-type) { display: none; }
-#cardGrid .duel-stage .mobile-result-card-control { z-index: 4; top: 13%; right: 2px; }
+#cardGrid .duel-stage .mobile-result-card-control { z-index: 4; top: 13%; right: 2px; min-width: 44px; }
 #cardGrid .duel-stage .mobile-result-lock {
   border: 1px solid #d0ad76; border-radius: 50%; width: 44px; min-width: 44px; height: 44px; min-height: 44px;
   padding: 0; background: #392e2de8; color: #fce4ad; box-shadow: 0 2px 4px #2d211e65;
@@ -140,6 +157,33 @@ body[data-play-mode="importance-duel"] .discussion-desk .duel-standards { displa
 .duel-verdicts button:nth-child(2) { background: #2a506b; color: #fff1cf; }
 .duel-outcome:not([hidden]) { color: #f8d99c; }
 .duel-stage :focus-visible,.duel-judging-bench :focus-visible,.duel-speaking-desk :focus-visible { outline: 3px solid #f5ce7f; outline-offset: 2px; }
+/* Keep both opponents in view while picking a criterion and passing the floor. */
+@media (min-width: 1100px) {
+  body[data-play-mode="importance-duel"][data-discussion-screen="round"] .desktop-game .cards-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(420px, 38vw, 540px);
+    grid-template-areas: "head head" "stage bench" "actions bench";
+    grid-template-rows: auto auto 1fr;
+    gap: 0 12px;
+  }
+  body[data-play-mode="importance-duel"] .cards-zone > .section-head { grid-area: head; }
+  body[data-play-mode="importance-duel"] .cards-zone > .round-result { grid-area: stage; min-width: 0; }
+  body[data-play-mode="importance-duel"] .cards-zone > #mobileResultActions:not([hidden]) { grid-area: actions; align-self: start; margin: 8px 0; padding: 5px; }
+  #cardGrid .duel-board.duel-stage { --side-width: min(28%, 227px); padding-block: 74px 45px; }
+  #cardGrid .duel-stage .duel-podium .battle-card { height: clamp(195px, 16vw, 246px); }
+  body[data-play-mode="importance-duel"] .discussion-desk:not([hidden]) {
+    grid-area: bench;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 10px 14px;
+    border-radius: 9px;
+  }
+  body[data-play-mode="importance-duel"] .discussion-desk :is(.discussion-brief,.discussion-play) { padding: 5px 4px; }
+  .duel-context-field { margin-bottom: 8px; }
+  .duel-speaking-desk .duel-progress { margin-bottom: 6px; }
+  .duel-turn-actions { margin-top: 6px; }
+  .duel-judging-bench { box-shadow: 0 1px 0 #ac8d5963; }
+}
 @media (max-width: 760px) {
   body[data-play-mode="importance-duel"] .discussion-desk:not([hidden]) { grid-template-columns: minmax(0,1fr); }
   .duel-judging-bench { box-shadow: 0 1px 0 #ac8d5963; }

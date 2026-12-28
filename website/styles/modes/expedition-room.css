@@ -1,8 +1,8 @@
 /* A drawn environment is the map. Its original card and lock stay interactive. */
 .scene-survival-decks { display: flex; justify-content: center; gap: 12px; }
 .scene-survival-decks[hidden] { display: none; }
-.scene-survival-decks button { min-width: 104px; min-height: 46px; padding: 8px 22px; border: 2px solid #c1ba94; border-radius: 10px; background: #1c382d; color: #fff1cc; font: inherit; font-weight: 850; cursor: pointer; }
-.scene-survival-decks button[aria-pressed="true"] { border-color: #ffe1a0; background: #efd29a; color: #24372b; box-shadow: inset 0 -3px 0 #b58a4d; }
+.scene-survival-decks button { min-width: 104px; min-height: 46px; padding: 8px 22px; border: 2px solid #ffe1a0; border-radius: 10px; background: #efd29a; color: #24372b; box-shadow: inset 0 -3px 0 #b58a4d; font: inherit; font-weight: 850; cursor: pointer; }
+.scene-survival-decks button[aria-pressed="true"] { background: linear-gradient(150deg,#38664c,#163b31); color: #fff0c3; box-shadow: inset 0 0 0 3px #e9c17938, 0 4px 0 #122b23; }
 .scene-survival-decks button:focus-visible { outline: 3px solid #fff5c3; outline-offset: 3px; }
 #cardGrid .expedition-direct .battle-card { cursor: default; }
 body[data-play-mode="item-survival"] {
@@ -95,10 +95,15 @@ body[data-game-world="item-survival"][data-discussion-screen="round"] .cards-zon
 .expedition-hold > header::after { content:""; flex: 1; height: 3px; border-block: 1px solid #b79b6359; }
 .expedition-hold > header h3 { margin: 0; color: inherit; font: 800 1.18rem/1.3 Georgia,"PMingLiU",serif; }
 .expedition-hold > header span { font-size: .78rem; }
-#cardGrid .expedition-hold :is(.combo-results,.survival-mini-list) {
+#cardGrid .expedition-hold .combo-results {
   display: flex; align-items: stretch; flex-wrap: wrap; min-width: 0; max-width: 100%; padding: 4px 3px 7px;
   margin: 0; gap: clamp(8px,1.5vw,16px);
 }
+#cardGrid .expedition-hold .survival-mini-list {
+  display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: clamp(8px,1.25vw,16px);
+  max-width: 1120px; width: 100%; margin: 0 auto; padding: 4px 3px 7px; overflow: visible;
+}
+#cardGrid .expedition-hold .survival-mini-list .battle-card { width: 100%; }
 #cardGrid .expedition-hold .battle-card {
   position: relative; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(70px,1fr) auto auto; gap: 0;
   width: clamp(108px,15vw,165px); flex: 0 0 auto; min-width: 0; min-height: 0; height: auto; padding: 4px;
@@ -124,7 +129,7 @@ body[data-game-world="item-survival"][data-discussion-screen="round"] .cards-zon
 }
 .expedition-kit-choice[aria-pressed="true"] { color: #fff1c3; background: #304c3c; border-color: #20392c; }
 .expedition-kit-choice:disabled { cursor: default; }
-#cardGrid .expedition-field .mobile-result-card-control { z-index: 4; top: 3px; right: 3px; }
+#cardGrid .expedition-field .mobile-result-card-control { z-index: 4; top: 3px; right: 3px; width: 44px; }
 #cardGrid .expedition-field .mobile-result-lock { min-width: 44px; width: 44px; min-height: 44px; height: 44px; border: 1px solid #b5a17b; border-radius: 4px; background: #25372ae8; color: #ffe7ac; }
 #cardGrid .expedition-field .mobile-result-lock.is-locked { background: #edcc86; color: #263226; border-color: #735225; }
 #cardGrid .expedition-field .survival-group-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
@@ -132,7 +137,18 @@ body[data-game-world="item-survival"][data-discussion-screen="round"] .cards-zon
 #cardGrid .expedition-field .survival-group-head { color: #f6e2b8; border-bottom: 1px solid #967b55; }
 #cardGrid .expedition-field .survival-group-head :is(strong,small,span) { color: inherit; }
 #cardGrid .expedition-field .survival-group-index { background: #3a583f; }
-#cardGrid .expedition-field .survival-group-actions button { min-height: 44px; }
+#cardGrid .expedition-field .survival-group-actions button { min-height: 44px; background: #fff5dc; border-color: #b5a276; color: #30271a; }
+#cardGrid .expedition-field .survival-group-actions button small { display: none; }
+@media (max-width: 719px) {
+  #cardGrid .expedition-hold .survival-mini-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #cardGrid .expedition-field .survival-group-actions > span { display: none; }
+  #cardGrid .expedition-field .survival-group-actions button b,
+  #cardGrid .expedition-field .survival-group-title strong { font-size: 1rem; }
+  #cardGrid .expedition-field .survival-group-title small { font-size: .8rem; }
+}
+@media (max-width: 339px) {
+  #cardGrid .expedition-hold .survival-mini-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 #cardGrid .expedition-field .survival-battle-notice { margin: 0; padding: 8px; background: #eee1bb; color: #35432b; }
 body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
   display: grid; grid-template-columns: minmax(0,1fr); gap: 0; border: 1px solid #8d7753; border-top: 0; color: #26372b;
@@ -175,10 +191,8 @@ body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
   #cardGrid .expedition-field .mobile-stage-lane { background-image: url("../../../assets/backgrounds/play-scenes/expedition-mobile.webp"); }
   #cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land) { height: clamp(208px,61vw,295px); }
   #cardGrid .expedition-field .mobile-stage-lane .mobile-result-card-control { top: 10px; right: 10px; }
-  #cardGrid .expedition-hold :is(.combo-results,.survival-mini-list) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); gap: 8px; overflow: visible; }
+  #cardGrid .expedition-hold .combo-results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(105px,100%),1fr)); gap: 8px; overflow: visible; }
   #cardGrid .expedition-hold .battle-card { width: 100%; min-width: 0; }
-  #cardGrid .expedition-hold .survival-mini-list { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-color: #b79a69 #3d3427; }
-  #cardGrid .expedition-hold .survival-mini-list .battle-card { width: clamp(99px,28vw,145px); flex-shrink: 0; scroll-snap-align: start; }
   #cardGrid .expedition-hold .card-art { height: 92px; }
   .expedition-turn { align-items: start; }
   .expedition-actions { flex: 1 0 100%; }
@@ -198,7 +212,7 @@ body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
   grid-column: 1; grid-row: 1 / 4; align-self: stretch; width: 100%; min-height: 116px; height: auto;
 }
 #cardGrid .expedition-hold .combo-results > .battle-card:only-child .card-title {
-  grid-column: 2; grid-row: 1; justify-items: start; min-height: 0; padding: 3px 32px 2px 0;
+  grid-column: 2; grid-row: 1; justify-items: start; min-height: 44px; padding: 3px 44px 2px 0;
 }
 #cardGrid .expedition-hold .combo-results > .battle-card:only-child .card-title h3 { text-align: left; font-size: clamp(1.05rem,2vw,1.65rem); }
 #cardGrid .expedition-hold .combo-results > .battle-card:only-child .card-lore {

@@ -18,7 +18,7 @@ body[data-play-mode] #cardGrid .generic-result-control .mobile-result-lock:not(:
 /* A single vector language keeps locks readable across operating systems. */
 body[data-play-mode] #cardGrid .mobile-result-lock:not(:disabled) { display:grid; place-items:center; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border:2px solid #d7bc7d; background:#183c3a; color:#f9e5ae; border-radius:12px; box-shadow:0 3px 0 #071f20,0 3px 12px #071f2040; }
 body[data-play-mode] #cardGrid .mobile-result-lock:not(:disabled) b { display:none; }
-body[data-play-mode] #cardGrid .mobile-result-lock:not(:disabled) > span { display:grid; place-items:center; width:24px; height:24px; margin:0; padding:0; border:0; border-radius:0; background:transparent; font-size:0 !important; box-shadow:none; }
+body[data-play-mode] #cardGrid .mobile-result-lock:not(:disabled) > span { display:grid; place-items:center; width:24px; height:24px; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:inherit; font-size:0 !important; box-shadow:none; }
 body[data-play-mode] #cardGrid .mobile-result-lock:not(:disabled) > span::before { content:""; display:block; width:22px; height:22px; background:currentColor; mask:url("../../../assets/ui/controls/lock-open.svg") center/contain no-repeat; }
 body[data-play-mode] #cardGrid .mobile-result-lock[aria-pressed="true"]:not(:disabled) { color:#362714; background:#f2cc77; border-color:#fff0bb; box-shadow:0 3px 0 #74501e,0 0 0 2px #edcc7a40; }
 body[data-play-mode] #cardGrid .mobile-result-lock[aria-pressed="true"]:not(:disabled) > span::before { mask-image:url("../../../assets/ui/controls/lock-closed.svg"); }
@@ -35,3 +35,4 @@ body[data-play-mode] :is(.round-warning,.scene-draw-status) .pool-recovery-actio
 /* Keep the restart beside the revealed answer, including in keyboard order. */
 body[data-play-mode="where-am-i"][data-inference-stage="result"] .inference-journey [data-inference-next] { display: none; }
 body[data-play-mode="where-am-i"][data-inference-stage="result"] .case-counter { display: none; }
+body[data-game-world] .library-band > summary { color:#203f37; background:#f1e6c9; }

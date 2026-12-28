@@ -60,6 +60,13 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     assert.equal(await phase(), "clues");
     assert.equal(await evaluate('document.querySelectorAll(".is-host-choice").length'), 0, "封存後不得留下秘密答案的視覺標記");
     await click('[data-inference-stage="keeper"]');
+    assert.ok(await evaluate('document.querySelector(".case-host-confirm").open'));
+    assert.equal(await phase(), "clues", "未確認前不得返回主持人畫面");
+    await click("[data-host-cancel]");
+    assert.equal(await phase(), "clues");
+    await click('[data-inference-stage="keeper"]');
+    await click("[data-host-open]");
+    assert.equal(await evaluate('document.querySelectorAll(".is-host-choice").length'), 0, "已封存案件返回主持人時不得自動標記答案");
     await click("[data-inference-next]");
     assert.equal(await phase(), "clues");
     assert.equal(await evaluate('document.querySelectorAll(".secret-place-option[aria-pressed=true]").length'), 0, "回封存頁再調查，不得透過無障礙屬性洩漏秘密答案");
@@ -129,6 +136,7 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     assert.notEqual((await draft()).id, practiceDraft.id);
     await click('[data-clue-reply="否"]');
     await click('[data-inference-stage="keeper"]');
+    await click("[data-host-open]");
     await reload();
     assert.equal(await phase(), "keeper");
     assert.ok(await evaluate('document.querySelector(".case-rules").disabled && document.querySelector("#secretAnswerIndex").type === "password"'));
@@ -213,9 +221,11 @@ async function checkChallenge({click, evaluate, waitFor, mobile, reload, draft, 
   await click(card(3));
   assert.ok(await remaining(1));
   await pressEnter(card(4));
+  await waitFor(() => evaluate('document.body.dataset.inferenceStage === "result"'));
   const loss = await result();
   await assertResultFocus();
   assert.deepEqual([loss.challenge,loss.outcome,loss.questions,loss.guesses],[true,"exhausted",0,3]);
+  assert.ok(await evaluate('document.querySelector(".is-revealed .secret-place-option:nth-child(4).is-wrong").textContent.includes("不是這個")'), "第三次錯誤猜測也必須留在揭曉畫面");
   assert.ok(await evaluate('document.querySelector(".inference-state").textContent.includes("未破案") && document.querySelector(".is-revealed .is-correct") !== null'));
   await begin();
   await click("[data-secret-mark-mode]");

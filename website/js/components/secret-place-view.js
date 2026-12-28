@@ -23,7 +23,7 @@
       return `
         <div class="secret-board is-revealed">
           <div class="secret-banner">
-            <h2>${uiText("secret.result.title", { name: card.name })}</h2>
+            <h2>${uiText("secret.result.title", { name: `<span class="case-answer-name">${card.name}</span>` })}</h2>
             <button class="reveal-action restart-action" data-restart-secret type="button">${uiText("secret.restart")}</button>
           </div>
           <div class="secret-place-options">

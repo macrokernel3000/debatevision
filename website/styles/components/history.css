@@ -1,4 +1,9 @@
 .history-item { color: #263d3d; }
+/* Keep the log readable when phone surfaces inherit a game's dark palette. */
+body[data-game-world] .history-panel { background:#173831; color:#ffedc4; border-color:#9c855d; }
+body[data-game-world] .history-panel .history-column { background:#224337; border-color:#65816c; color:#ffedc4; }
+body[data-game-world] .history-panel :is(.section-head h2,.history-column-head h3,.history-column-head span,.history-empty) { color:#ffedc4; }
+body[data-game-world] .history-panel .history-item { background:#f9edce; color:#263d35; border-color:#c6b184; }
 
 .draw-history {
   gap: 16px;

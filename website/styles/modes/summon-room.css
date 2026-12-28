@@ -98,6 +98,7 @@ body[data-summon-ready] :is([data-summon-view], #tabletopPlay, .history-panel)[h
 .summon-mission-image { position: relative; display: grid; place-items: center; flex: none; height: clamp(114px, 15vw, 192px); overflow: hidden; background: radial-gradient(ellipse at center, #795039, #271c30); }
 .summon-mission-image > span { font-size: 2.3rem; }
 .summon-mission-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 49%; user-select: none; -webkit-user-drag: none; }
+.summon-mission-card[data-mission="賺大錢"] .summon-mission-image img { object-position: center 12%; }
 .summon-mission-image::after { position: absolute; inset: 7px; border: 1px solid #f7ca888a; box-shadow: 0 0 0 1px #20131870; content: ""; }
 .summon-mission-copy {
   display: flex;
@@ -321,7 +322,11 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   body[data-summon-ready] .history-recent-column { order: -2; }
   body[data-summon-ready] .history-panel { scroll-margin-top: 76px; }
   body[data-summon-ready] .summon-roster { grid-row: 1; }
-  body[data-summon-ready] .summon-roster .combo-results > .battle-card { width: clamp(124px, 40vw, 152px); }
+  body[data-summon-ready] .desktop-game .summon-roster .combo-results {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible;
+  }
+  body[data-summon-ready] .summon-roster .combo-results > .battle-card { width: 100%; max-width: 170px; justify-self: center; }
+  body[data-summon-ready] .summon-roster .combo-results > .battle-card:only-child { grid-column: 1 / -1; }
 }
 @media (max-width: 360px) {
   .summon-types button span { display: none; }

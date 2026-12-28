@@ -1255,7 +1255,7 @@ function finishDraw(selected) {
 }
 
 function spinDraw() {
-  if (drawState.drawing) return;
+  if (drawState.drawing || window.DEBATE_DISCUSSION_ROOM?.canDraw?.() === false) return;
 
   drawState.drawing = true;
   drawButton.disabled = true;

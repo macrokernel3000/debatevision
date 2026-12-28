@@ -55,6 +55,19 @@
     const inGame = modes.some((mode) => mode.id === (document.body.dataset.playMode || url.searchParams.get("mode")));
     document.body.dataset.desktopView = inGame ? "game" : "choose";
 
+    // Mobile startup skips the desktop picker. Restore only the picker on a
+    // breakpoint change, without resetting the selected mode or game drafts.
+    if (!inGame && !document.body.dataset.playMode) {
+      window.matchMedia("(max-width: 560px)").addEventListener("change", ({ matches }) => {
+        setMenu(false);
+        document.body.classList.toggle("has-mobile-home", matches);
+        if (!matches && !modeGrid.children.length) {
+          renderButtons();
+          renderActivity();
+        }
+      });
+    }
+
     function activityUrl(mode, play) {
       const legacyEditor = url.searchParams.get("edit") === "1";
       const target = new URL(play && !legacyEditor ? `play/${mode.id}/` : "./", document.baseURI);

@@ -110,7 +110,14 @@
       memory = document.createElement("details");
       memory.className = "sales-shop-memory";
       memory.innerHTML = '<summary><span aria-hidden="true">▤</span> 召回紀錄</summary>';
-      memory.open = innerWidth >= 710;
+      const wideShop = matchMedia("(min-width: 710px)");
+      const fitHistory = () => { memory.open = wideShop.matches; };
+      fitHistory();
+      wideShop.addEventListener("change", fitHistory);
+      // Once a player opens or closes the drawer, keep their choice across rotations.
+      memory.addEventListener("toggle", () => {
+        if (memory.open !== wideShop.matches) wideShop.removeEventListener("change", fitHistory);
+      });
       round.append(memory);
       memory.append(history);
     }
@@ -161,7 +168,7 @@
     const summary = document.createElement("summary");
     summary.textContent = board.dataset.salesVariant === "target" ? "角色介紹" : board.dataset.salesVariant === "story" ? "翻閱線索" : "需求內容";
     const lore = challenge.querySelector(".card-lore");
-    if (lore) { details.append(summary, lore); challenge.append(details); }
+    if (lore) { details.append(summary, lore); challenge.after(details); }
     if (board.dataset.salesVariant === "target") portrait(board);
     else {
       const card = challenge.querySelector(".battle-card");
@@ -173,7 +180,7 @@
         card.dataset.freeStory = "true";
         card.querySelector("h3").textContent = "自由創作";
       }
-      card.append(details, bell);
+      card.append(bell);
       ideaArt(board);
     }
   }

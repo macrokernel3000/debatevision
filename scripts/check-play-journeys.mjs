@@ -13,6 +13,10 @@ export async function checkPlayJourney(mode) {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
   const history = () => JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")[mode]?.length || 0;
   const before = history();
+  if (["item-survival", "importance-duel", "metaphor-compass"].includes(mode)) {
+    expect(q("[data-mobile-partial-redraw]")?.checkVisibility(), "round redraw control missing on this viewport");
+    expect(q("[data-mobile-again]")?.checkVisibility(), "round setup control missing on this viewport");
+  }
   if (mode === "item-survival") {
     expect(Boolean(q(".expedition-field .battle-card")), "expedition cards missing");
     expect(!q(".expedition-progress, .expedition-kit-choice, [data-expedition-next]"), "expedition still requires staged steps");
@@ -45,6 +49,25 @@ export async function checkPlayJourney(mode) {
   }
   if (["item-survival", "importance-duel", "metaphor-compass", "sales-command"].includes(mode)) {
     expect(history() === before, "discussion actions added draw history");
+  }
+  if (["importance-duel", "metaphor-compass"].includes(mode)) {
+    const locks = [...document.querySelectorAll("#cardGrid .mobile-result-lock:not(:disabled)")];
+    const original = locks.map(button => button.getAttribute("aria-pressed"));
+    locks.forEach(button => { if (button.getAttribute("aria-pressed") !== "true") button.click(); });
+    const phase = JSON.stringify(q(".discussion-desk").dataset);
+    const cards = [...document.querySelectorAll("#cardGrid .battle-card")].map(card => card.dataset.cardKey).join("|");
+    const roundIds = () => (JSON.parse(localStorage.getItem("debatevision-draw-history") || "{}")[mode] || []).map(row => row.id).join("|");
+    const beforeIds = roundIds();
+    click("[data-mobile-partial-redraw]");
+    await settle();
+    expect(history() === before, "all-locked redraw created a duplicate round");
+    expect(roundIds() === beforeIds, "all-locked redraw changed the saved round IDs");
+    expect(JSON.stringify(q(".discussion-desk").dataset) === phase, "all-locked redraw reset the discussion phase");
+    expect(cards === [...document.querySelectorAll("#cardGrid .battle-card")].map(card => card.dataset.cardKey).join("|"), "all-locked redraw replaced cards");
+    expect(q("[data-draw-notice]")?.checkVisibility(), "all-locked redraw did not explain the blocked action");
+    locks[0].click();
+    expect(!q("[data-draw-notice]"), "unlocking left the all-locked notice visible");
+    locks.forEach((button, index) => { if (button.getAttribute("aria-pressed") !== original[index]) button.click(); });
   }
   if (mode === "where-am-i") {
     if (q(".secret-board.is-revealed")) click("[data-inference-next]");
@@ -92,7 +115,11 @@ export async function checkPlayJourney(mode) {
   const guidance = q(".cards-zone > .discussion-desk, .cards-zone > .sales-desk");
   const drawn = q(".cards-zone > .round-result");
   if (guidance && drawn && guidance.checkVisibility()) {
-    expect(drawn.getBoundingClientRect().bottom <= guidance.getBoundingClientRect().top + 1, "guidance appears before drawn cards");
+    const cardsBox = drawn.getBoundingClientRect();
+    const adviceBox = guidance.getBoundingClientRect();
+    const cardsAbove = cardsBox.bottom <= adviceBox.top + 1;
+    const cardsLeadLeft = cardsBox.right <= adviceBox.left + 1 && cardsBox.top <= adviceBox.top + 1 && cardsBox.width >= adviceBox.width;
+    expect(cardsAbove || cardsLeadLeft, "drawn cards must lead guidance vertically or dominate the left column");
     expect(Boolean(drawn.compareDocumentPosition(guidance) & Node.DOCUMENT_POSITION_FOLLOWING), "keyboard order puts guidance before cards");
   }
   if (mode === "reality-summon") {

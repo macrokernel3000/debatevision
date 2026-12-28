@@ -330,6 +330,7 @@ function playPage(template, mode, seo) {
   }
   const roundLabels = { "item-survival": "探險桌", "metaphor-compass": "推敲命題", "importance-duel": "紅藍對決" };
   if (roundLabels[id]) {
+    html = replaceRequired(html, /(<div class="mobile-result-actions" id="mobileResultActions") data-ui-surface="mobile"/, '$1 data-ui-surface="shared"', "跨裝置結果操作");
     html = html.replace("</head>", `  <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=${scene ? "round-history" : "activity-tables"}" />\n  </head>`);
     html = replaceRequired(html, /(<div class="play-room-guide">)/, `<nav class="discussion-navigation" aria-label="${title}操作" hidden>
         <button type="button" data-discussion-link="setup">開局設定</button>
@@ -374,9 +375,9 @@ function playPage(template, mode, seo) {
   html = html.replace(/\s*<p class="eyebrow"[^>]*>[\s\S]*?<\/p>/g, "");
   html = html.replace(/\s*<p class="dictionary-intro"[^>]*>[\s\S]*?<\/p>/, "");
   html = html.replace(/\s*<span class="eyebrow"[^>]*>[\s\S]*?<\/span>/g, "");
-  html = html.replace(/(js\/components\/(?:history|secret-place-view|card-dictionary|mobile-variant-controls)\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
-  html = html.replace(/(js\/standalone\/(?:summon-table|metaphor-table|inference-journey|duel-table|debate-board)\.js)\?v=[^"\s]+/g, "$1?v=visual-goal-20261228");
-  html = html.replace(/(styles\/modes\/inference-room\.css)\?v=[^"\s]+/g, "$1?v=visual-goal-20261228");
+  html = html.replace(/(js\/components\/(?:history|secret-place-view|card-dictionary|mobile-variant-controls)\.js)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
+  html = html.replace(/(js\/standalone\/(?:summon-table|metaphor-table|inference-journey|duel-table|debate-board|forum-journey|discussion-room|sales-shop)\.js)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
+  html = html.replace(/(styles\/modes\/(?:inference-room|duel-arena|metaphor-workshop|compass-entry|expedition-room|summon-room|debate-forum|dictionary-studio|discussion-room|sales-shop|sales-variants)\.css)\?v=[^"\s]+/g, "$1?v=astra-final-20261228");
   html = html.replace(/(js\/mobile-render\.js)\?v=[^"\s]+/g, "$1?v=concise-20261228");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }

@@ -82,3 +82,9 @@ desktop.guide.card-dictionary.2.body,從不同牌池挑卡，用它們設計一�
 desktop.guide.card-dictionary.3.title,儲存本場卡牌,桌面教學卡標題
 desktop.guide.card-dictionary.3.body,按「儲存成這場」，用同一組卡和參與者開始活動。,桌面教學卡說明
 desktop.tabletop.start,前往本局操作,桌面活動操作區連結
+
+secret.host.title,主持人設定,封存答案後返回確認標題
+secret.host.notice,請先避開其他人的視線。,返回主持人設定隱私提醒
+secret.host.cancel,取消,保持調查畫面
+secret.host.open,開啟設定,確認返回主持人設定
+warning.allLocked,全部卡牌已保留，先開鎖再重抽。,避免全鎖重抽產生相同紀錄

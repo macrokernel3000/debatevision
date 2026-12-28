@@ -52,5 +52,18 @@ export async function checkHomeReturns({ cdp, evaluate, waitFor, origin }) {
       if (!healthy) problems.push(`${width} ${mode}: activity menu did not return to eight visible activities without the old board`);
     }
   }
+  for (const query of ["", "?pick=debate-board"]) {
+    await cdp.call("Emulation.setDeviceMetricsOverride", {width:1280,height:844,deviceScaleFactor:1,mobile:false});
+    await cdp.call("Page.navigate", {url:origin + "/website/" + query});
+    await waitFor(() => evaluate('document.readyState === "complete" && Boolean(window.DebateVisionMobileApi)'));
+    const timeOrigin = await evaluate("performance.timeOrigin");
+    for (const width of [390, 768, 390, 1280, 560, 561]) {
+      await cdp.call("Emulation.setDeviceMetricsOverride", {width,height:844,deviceScaleFactor:1,mobile:width <= 560});
+      const selector = width <= 560 ? "[data-mobile-home-mode]" : "#modeGrid [data-mode]";
+      await waitFor(() => evaluate(`([...document.querySelectorAll(${JSON.stringify(selector)})].filter(node => node.checkVisibility()).length === 8)`));
+      if (await evaluate("performance.timeOrigin") !== timeOrigin) problems.push(`${query} ${width}: viewport change reloaded the page`);
+      if (await evaluate('document.documentElement.scrollWidth > innerWidth')) problems.push(`${query} ${width}: home viewport overflow`);
+    }
+  }
   return problems;
 }

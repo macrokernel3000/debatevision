@@ -133,7 +133,26 @@
   }
   if (recordsResult) {
     // Capture the promise for this draw before the shared history writer acquires its lock.
-    window.DEBATE_DISCUSSION_ROOM = Object.freeze({ pendingRound() {
+    window.DEBATE_DISCUSSION_ROOM = Object.freeze({ canDraw() {
+      if (!resumable || !board || screen !== "round") return true;
+      const locks = [...board.querySelectorAll(".mobile-result-lock:not(:disabled)")];
+      const actions = document.querySelector("#mobileResultActions");
+      let message = actions.querySelector("[data-draw-notice]");
+      if (!locks.length || locks.some(button => button.getAttribute("aria-pressed") !== "true")) {
+        message?.remove();
+        return true;
+      }
+      if (!message) {
+        message = document.createElement("p");
+        message.className = "mobile-result-notice";
+        message.dataset.drawNotice = "";
+        message.setAttribute("role", "status");
+        actions.append(message);
+      }
+      message.textContent = window.DEBATE_UI_TEXT.text("warning.allLocked");
+      if (screen !== "round") announce(message.textContent);
+      return false;
+    }, pendingRound() {
       let identify;
       const key = new Promise((resolve) => { identify = resolve; });
       const round = activeRound = { key };
@@ -295,10 +314,23 @@
   navigation.hidden = false;
   showScreen("setup", false);
   new MutationObserver(syncRound).observe(grid, { childList: true });
+  const drawTrigger = document.querySelector("#drawButton");
+  function syncDrawing() {
+    const busy = drawTrigger.disabled;
+    for (const surface of [desk, grid, document.querySelector("#mobileResultActions")]) {
+      surface.inert = busy;
+      surface.setAttribute("aria-busy", String(busy));
+    }
+  }
+  new MutationObserver(syncDrawing).observe(drawTrigger, {attributes:true, attributeFilter:["disabled"]});
+  syncDrawing();
   if (resumable) {
     grid.addEventListener("click", event => {
       const round = activeRound;
-      if (event.target.closest("[data-generic-result-lock]")) queueMicrotask(() => round?.checkpoint?.());
+      if (event.target.closest("[data-generic-result-lock]")) {
+        document.querySelector("#mobileResultActions [data-draw-notice]")?.remove();
+        queueMicrotask(() => round?.checkpoint?.());
+      }
     });
     if (performance.getEntriesByType("navigation")[0]?.type === "reload") resumeTurn();
     else if (history.state?.discussionTurn) {

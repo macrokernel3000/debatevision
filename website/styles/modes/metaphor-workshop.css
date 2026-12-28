@@ -383,6 +383,23 @@ body[data-play-mode="metaphor-compass"] :is(.metaphor-turn-actions [data-metapho
 }
 body[data-play-mode="metaphor-compass"] [data-metaphor-back]:disabled { opacity: .43; cursor: default; }
 body[data-play-mode="metaphor-compass"] :is(.metaphor-observatory,.metaphor-turn) :is(button,input):focus-visible { outline: 3px solid #fff0a8; outline-offset: 2px; }
+/* On wide boards keep the sentence first, with the next step in the same view. */
+@media (min-width: 980px) {
+  body[data-play-mode="metaphor-compass"][data-discussion-screen="round"] .desktop-game .cards-zone {
+    grid-template-columns: minmax(0, 1fr) clamp(315px, 31vw, 430px);
+    grid-template-areas: "head head" "chart dial" "actions actions";
+  }
+  body[data-play-mode="metaphor-compass"] .discussion-desk:not([hidden]) {
+    border-top: 0;
+    border-left: 1px solid #a48c59;
+    padding: 16px;
+  }
+  body[data-play-mode="metaphor-compass"] .discussion-play.metaphor-turn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .metaphor-dial { width: 204px; }
+}
 @media (max-width: 560px) {
   body[data-play-mode="metaphor-compass"] #cardGrid .metaphor-observatory {
     gap: 5px;

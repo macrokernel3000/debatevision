@@ -68,6 +68,7 @@
   }
   const project = panel.querySelector("[data-debate-project]");
   const timer = panel.querySelector("#debate-stopwatch");
+  const toolbar = panel.querySelector(".debate-view-toolbar");
   const arena = document.createElement("section");
   arena.className = "forum-stage";
   arena.setAttribute("aria-label", "辯論舞台");
@@ -79,7 +80,7 @@
     button.setAttribute("aria-label", `${side === "pro" ? "正方" : "反方"}發言`);
     podiums.append(button);
   }
-  arena.append(panel.querySelector(".debate-view-toolbar"), panel.querySelector(".debate-board-scroll"), podiums, summary);
+  arena.append(toolbar, panel.querySelector(".debate-board-scroll"), podiums, summary);
   panel.append(arena);
   panel.classList.add("forum-room");
   function syncClocks() {
@@ -89,16 +90,25 @@
       const clock = arena.querySelector(`[data-forum-clock="${side}"]`);
       if (clock.textContent !== text) clock.textContent = text;
       const running = timer?.querySelector(`[data-stopwatch-side="${side}"]`)?.classList.contains("is-running");
-      arena.querySelector(`[data-forum-speaker="${side}"]`).setAttribute("aria-pressed", String(Boolean(running)));
+      const button = arena.querySelector(`[data-forum-speaker="${side}"]`);
+      const action = running ? "暫停 Ⅱ" : text === "00:00.0" ? "發言 ▶" : "繼續 ▶";
+      const label = button.querySelector("small");
+      if (label.textContent !== action) label.textContent = action;
+      if (button.getAttribute("aria-pressed") !== String(Boolean(running))) {
+        button.setAttribute("aria-pressed", String(Boolean(running)));
+      }
       if (running) active = side;
     }
-    arena.dataset.speaker = active;
+    if (arena.dataset.speaker !== active) arena.dataset.speaker = active;
   }
   if (timer) new MutationObserver(syncClocks).observe(timer, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   syncClocks();
 
   function update() {
     document.body.dataset.forumStage = stage;
+    // Dock the optional controls in the arena, keeping the editor's floating clock.
+    if (timer && stage === "debate" && timer.parentElement !== arena) toolbar.after(timer);
+    if (timer && stage !== "debate" && timer.parentElement === arena) panel.append(timer);
     clock?.setStage(stage, started);
     summary.hidden = stage !== "closing";
     archive.hidden = select.options.length < 2 || (started && stage !== "closing");
@@ -156,7 +166,7 @@
       saveResult();
     }
     update();
-    journey.scrollIntoView({ block: "start", behavior: "instant" });
+    (stage === "debate" ? arena : journey).scrollIntoView({ block: "start", behavior: "instant" });
   }
 
   select.addEventListener("change", () => {
@@ -174,12 +184,11 @@
   });
   window.addEventListener("debatevision:board-archive-changed", () => { refreshArchive(); update(); });
 
-  panel.addEventListener("click", (event) => {
-    if (event.target.closest("[data-stopwatch-open]") && timer?.classList.contains("is-podium-clock")) {
-      timer.hidden = true;
-      timer.classList.remove("is-podium-clock");
+  document.addEventListener("click", (event) => {
+    if (stage === "debate" && event.target.closest("[data-stopwatch-open]") && timer && !timer.hidden) {
+      timer.scrollIntoView({ block: "nearest" });
     }
-  }, true);
+  });
 
   panel.addEventListener("click", (event) => {
     const tab = event.target.closest("button[data-forum-stage]");
@@ -188,16 +197,10 @@
     if (event.target.closest("[data-forum-rematch]")) { show("prepare"); return; }
     if (tab) show(tab.dataset.forumStage);
     else if (speaker) {
-      show("debate");
-      // Keep the native clock rendering while the podium carries its display.
-      if (timer?.hidden) {
-        panel.querySelector(".debate-view-toolbar [data-stopwatch-open]").click();
-        timer.classList.add("is-podium-clock");
-        speaker.focus({ preventScroll: true });
-      }
-      timer?.querySelector('[data-stopwatch-mode="debate"]')?.click();
+      // Both controls share the same clock. It keeps ticking while hidden in debate.
       const toggle = timer?.querySelector(`[data-stopwatch-toggle="${speaker.dataset.forumSpeaker}"]`);
-      if (toggle?.textContent !== "暫停") toggle?.click();
+      if (toggle?.textContent !== "暫停") timer?.querySelector('[data-stopwatch-mode="debate"]')?.click();
+      toggle?.click();
     } else if (event.target.closest("[data-forum-next]")) {
       if (stage === "closing") show("prepare");
       else show(stage === "prepare" ? "debate" : "closing");
@@ -221,6 +224,11 @@
   if (saved) {
     stage = saved.stage;
     started = saved.started;
+    // Previous drafts kept the clock open but visually hidden behind the podium.
+    if (timer?.classList.contains("is-podium-clock")) {
+      timer.classList.remove("is-podium-clock");
+      timer.querySelector("[data-stopwatch-hide]").click();
+    }
     if (stage === "debate" && !panel.classList.contains("is-projecting")) project.click();
   }
   refreshArchive();
