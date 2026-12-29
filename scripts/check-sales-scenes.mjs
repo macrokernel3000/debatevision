@@ -51,20 +51,24 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
       const scene = await evaluate(`(() => {
         const area = document.querySelector(".sales-reception"), art = area.querySelector(".card-art");
         return {variant:area.dataset.salesScene,
-          labels:[".sales-idea-sheet .sales-result-label",".sales-customer-detail summary",".sales-next-customer"].map(s => document.querySelector(s).textContent),
+          labels:[".sales-idea-sheet .sales-result-label",".sales-customer-detail summary",".sales-next-customer"].map(s => document.querySelector(s)?.textContent ?? null),
           hidden:[...art.children].every(child=>getComputedStyle(child).display === "none"),mask:getComputedStyle(art).maskImage,
           position:art.style.backgroundPosition,direct:document.querySelector(".sales-desk").dataset.salesPhase === "0" && !document.querySelector(".sales-practice").open && !document.querySelector(".sales-counter-bell,.sales-verdict,.sales-receipt"),
           overflow:document.documentElement.scrollWidth > innerWidth + 1};
       })()`);
       assert.equal(scene.variant,variant); assert.ok(scene.direct);
       if (variant === "supply") assert.deepEqual(scene.labels, ["顧客需求", "需求內容", "換需求"]);
+      if (name === "自由創作") {
+        assert.deepEqual(scene.labels, ["故事靈感", "翻閱線索", null]);
+        assert.ok(await evaluate('!document.querySelector(".sales-reception [data-generic-result-lock]")'), "自由創作沒有可鎖定的題目");
+      }
       const aligned = () => evaluate(`(() => {
         const product = document.querySelector(".is-product .is-featured-product");
         const goods = document.querySelector(".is-product .sales-result-cards").getBoundingClientRect();
         const value = document.querySelector(".sales-idea-art").getBoundingClientRect();
         const bridge = document.querySelector(".sales-showcase-bridge").getBoundingClientRect();
-        const swap = document.querySelector(".sales-stock-tools .sales-stock-count + .sales-next-customer").getBoundingClientRect();
-        const reroll = document.querySelector(".sales-next-customer + .sales-stock-reroll").getBoundingClientRect();
+        const swap = document.querySelector(".sales-stock-tools .sales-stock-count + .sales-next-customer")?.getBoundingClientRect();
+        const reroll = document.querySelector(".sales-stock-tools .sales-stock-reroll").getBoundingClientRect();
         const practice = document.querySelector(".sales-practice > summary").getBoundingClientRect();
         const history = document.querySelector(".sales-shop-memory").getBoundingClientRect();
         const shelf = [...document.querySelectorAll(".is-product .battle-card")];
@@ -76,9 +80,9 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
         return goods.width > 0 && value.width > 0 && goods.top >= 0 && value.top >= 0 &&
           value.right <= bridge.left && bridge.right <= goods.left && goods.right <= innerWidth &&
           Math.min(goods.bottom,value.bottom) > Math.max(goods.top,value.top) &&
-          swap.top >= Math.max(goods.bottom,value.bottom) && swap.bottom <= innerHeight && Math.abs(swap.top-reroll.top) < 1 &&
-          swap.right <= reroll.left && reroll.left-swap.right <= 16 && practice.bottom <= history.top &&
-          (innerWidth < 960 || (practice.bottom <= innerHeight && swap.bottom+scrollY <= 800)) &&
+          reroll.top >= Math.max(goods.bottom,value.bottom) && reroll.bottom <= innerHeight &&
+          (${name === "自由創作"} ? !swap : swap && Math.abs(swap.top-reroll.top) < 1 && swap.right <= reroll.left && reroll.left-swap.right <= 16) &&
+          practice.bottom <= history.top && (innerWidth < 960 || (practice.bottom <= innerHeight && reroll.bottom+scrollY <= 800)) &&
           shelf.length === ${count} && shelf.every((card,i) => {
             const box = boxes[i], first = boxes[0];
             const choice = card.querySelector(".sales-feature-product"), lock = card.querySelector("[data-generic-result-lock]");
@@ -137,6 +141,38 @@ export async function checkSalesScenes({cdp,evaluate,waitFor,origin}) {
       assert.equal(await evaluate('document.querySelector(".sales-phase-title").textContent'),"介紹商品");
       const relation = await evaluate('document.querySelector(".sales-current-product").previousElementSibling.textContent');
       assert.equal(relation, name + " → ", "推銷練習要先顯示需求或概念，再顯示商品");
+      if (name === "自由創作") {
+        const lock = '[data-generic-result-lock="product-0"]';
+        const locked = () => evaluate('document.querySelector(".sales-stock-reroll").disabled');
+        const recent = () => evaluate('JSON.parse(localStorage.getItem("debatevision-draw-history"))["sales-command"]');
+        const item = await evaluate('document.querySelector(".is-product h3").textContent');
+        await click(lock);
+        assert.ok(await locked(), "自由創作唯一商品鎖定後不可重抽");
+        await waitFor(async () => (await recent())[0]?.meta.salesLocks?.includes("product-0"));
+        const before = (await recent()).map(row => row.id);
+        // Dispatch directly to exercise the listener guard even though native clicks are disabled.
+        assert.ok(await evaluate(`(() => {
+          const board = document.querySelector(".sales-shop-counter");
+          board.querySelector(".sales-stock-reroll").dispatchEvent(new MouseEvent("click", {bubbles:true}));
+          return board.isConnected && !document.querySelector("#drawButton").disabled;
+        })()`), "全鎖不應重新抽牌");
+        assert.deepEqual((await recent()).map(row => row.id), before, "全鎖不應新增紀錄");
+        await click(lock);
+        assert.ok(!await locked(), "解鎖後可重抽");
+        await click(lock);
+        await click('[data-sales-stock-count="2"]');
+        assert.ok(!await locked(), "鎖住原商品後仍可增加數量");
+        await click(".sales-stock-reroll");
+        await waitFor(() => evaluate('document.querySelectorAll(".is-product .battle-card").length === 2 && !document.querySelector("#drawButton").disabled'));
+        assert.equal(await evaluate('document.querySelector(".is-product h3").textContent'), item);
+        assert.ok(await evaluate('document.querySelector(\'[data-generic-result-lock="product-0"]\').getAttribute("aria-pressed") === "true"'));
+        await waitFor(async () => (await recent())[0]?.id !== before[0]);
+        const rows = await recent();
+        assert.equal(rows[1].id, before[0], "改張數應只新增一局");
+        assert.equal(rows[0].cards[0].name, "無概念", "自由創作保留舊資料名稱");
+        assert.equal(rows[0].cards[1].name, item);
+        await click(lock);
+      }
       if (name === "成就" || name === "便利") {
         const before = await evaluate('document.querySelector(".is-featured-product h3").textContent');
         const replacement = variant === "supply" ? "安全" : "榮譽";

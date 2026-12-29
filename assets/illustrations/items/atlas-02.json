@@ -1,0 +1,26 @@
+{
+  "deckId": "items",
+  "image": "items-02-v2.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Warm painterly game objects; full silhouettes; transparent backgrounds; amber highlights, teal and natural material accents; modern objects stay modern; no text, figures or pedestals.",
+  "cards": [
+    "手搖發電機",
+    "水壺",
+    "睡袋",
+    "膠帶",
+    "小型無人機",
+    "小刀",
+    "垃圾袋",
+    "夜視鏡",
+    "瑞士刀",
+    "軍用乾糧",
+    "濾水器",
+    "收音機",
+    "防彈背心",
+    "繩索",
+    "防水火柴",
+    "衛星電話"
+  ],
+  "scale": 1.25
+}

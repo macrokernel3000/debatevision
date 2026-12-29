@@ -1,0 +1,25 @@
+{
+  "deckId": "items",
+  "image": "items-04-v1.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Warm painterly game objects; full silhouettes; transparent backgrounds; amber highlights, teal and natural material accents; modern objects stay modern; no text, figures or pedestals.",
+  "cards": [
+    "胡椒噴霧",
+    "撬棍",
+    "伸縮棍",
+    "防毒面具",
+    "手電筒",
+    "哨子",
+    "百科全書",
+    "冰箱",
+    "鋁箔紙",
+    "熱水瓶",
+    "小型鎖頭",
+    "防水袋",
+    "手套",
+    "安全帽",
+    "針線包",
+    "布條"
+  ]
+}

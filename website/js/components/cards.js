@@ -1,11 +1,14 @@
 (() => {
   function create(options) {
     function usesAtlas(card) {
+      if (card.deckId === "items") return window.DEBATE_ITEM_ART?.has(card.name);
       return ["locations", "concepts", "needs", "roles"].includes(card.deckId);
     }
     function tokenIconMarkup(card) {
       if (usesAtlas(card)) {
-        return `<span class="token-symbol card-illustration" data-card-art="${encodeURIComponent(card.deckId + ":" + card.name)}" aria-hidden="true">${card.tokenIcon || options.iconFor(card)}</span>`;
+        const fallback = card.deckId === "items" && card.iconAsset
+          ? ` data-art-fallback="${card.iconAsset.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"` : "";
+        return `<span class="token-symbol card-illustration" data-card-art="${encodeURIComponent(card.deckId + ":" + card.name)}"${fallback} aria-hidden="true">${card.tokenIcon || options.iconFor(card)}</span>`;
       }
       if (card.tokenIcon) {
         return `<span class="token-symbol" aria-hidden="true">${card.tokenIcon}</span>`;
@@ -28,6 +31,7 @@
     }
 
     function cardMarkup(card, extraClass = "", cardOptions = {}) {
+      const freeStory = card.deckId === "concepts" && card.name === "無概念";
       const layoutStyle = options.imageStyleFor(card);
       const target = options.editTargetForCard(card);
       const selectedTarget = options.getSelectedEditTarget();
@@ -64,10 +68,10 @@
         : "";
 
       return `
-        <article class="battle-card ${extraClass} ${resultControl?.locked ? "is-mobile-result-locked" : ""} ${isSelected ? "is-edit-selected" : ""}" data-rarity="${card.rarity || "C"}" data-card-key="${options.cardKey(card)}" data-deck-id="${card.deckId}" data-image-id="${card.imageId || ""}">
+        <article class="battle-card ${extraClass} ${resultControl?.locked ? "is-mobile-result-locked" : ""} ${isSelected ? "is-edit-selected" : ""}" data-rarity="${card.rarity || "C"}" data-card-key="${options.cardKey(card)}" data-deck-id="${card.deckId}" data-image-id="${card.imageId || ""}"${freeStory ? ' data-free-story="true"' : ""}>
           ${resultControlMarkup}
           <div class="card-title">
-            <h3>${card.name}</h3>
+            <h3>${freeStory ? "自由創作" : card.name}</h3>
             <span class="card-type">${typeText}</span>
           </div>
           <div class="card-art">${imageMarkup}</div>

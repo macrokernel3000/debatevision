@@ -250,7 +250,7 @@
           ${sales.variant === "story" ? `
             <label class="environment-lock-toggle">
               <input type="checkbox" data-sales-no-concept ${sales.noConcept ? "checked" : ""} />
-              <span>無概念</span>
+              <span>${uiText("mobile.sales.noConcept")}</span>
             </label>
           ` : ""}
           ${sales.variant === "target" ? window.DebateVisionDeckOptions.selectGroup(salesAudienceDeckIds().map((deckId) => ({

@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/activity-navigation.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=astra-final-20261228" />
-    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=astra-final-20261228" />
+    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=card-consistency-v1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/modes/summon-room.css?v=whole-review-v1" />
     <link rel="stylesheet" href="./styles/components/summon-resume.css?v=20261202" />
@@ -187,7 +187,7 @@
         </div>
         <div class="dictionary-strip" id="cardDictionary"></div>
         <div class="dictionary-actions">
-          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
+          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">放上牌桌</button>
           <button id="clearDictionaryDecks" type="button" data-ui-text="mobile.dictionary.clear">清空本場</button>
         </div>
         <div class="dictionary-result" id="dictionaryResult"></div>
@@ -290,7 +290,7 @@
             <p>用角色能力提出第一步。</p>
           </div><div class="summon-turn-step" data-next="請提案的人回應" hidden>
             <h3 tabindex="-1">追問</h3>
-            <p>找出一個阻礙。</p>
+            <p>哪個假設不成立，你就得改做法？</p>
           </div><div class="summon-turn-step" data-next="換下一位發言" hidden>
             <h3 tabindex="-1">修正</h3>
             <p>回應追問，調整做法。</p>
@@ -369,10 +369,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/modes.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/image-layouts.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/ui-texts.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/decks.js?v=b4073f12cf"></script>
+    <script src="../data/generated/modes.js?v=b4073f12cf"></script>
+    <script src="../data/generated/image-layouts.js?v=b4073f12cf"></script>
+    <script src="../data/generated/ui-texts.js?v=b4073f12cf"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
@@ -392,19 +392,20 @@
     <script src="./js/services/timer-service.js?v=quality-20261202"></script>
     <script src="./js/services/image-service.js?v=quality-20261202"></script>
     <script src="./js/services/survival-result-service.js?v=quality-20261202"></script>
-    <script src="./js/components/mobile-variant-controls.js?v=astra-final-20261228"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=card-consistency-v1"></script>
     <script src="./js/mobile-render.js?v=concise-20261228"></script>
     <script src="./js/components/class-timer.js?v=quality-20261202"></script>
     <script src="./js/components/deck-option-cards.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
-    <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
-    <script src="./js/components/history.js?v=sales-direct-v1"></script>
+    <script src="./js/components/deck-controls.js?v=card-consistency-v1"></script>
+    <script src="./js/components/history.js?v=card-consistency-v1"></script>
     <script src="./js/components/image-editor.js?v=quality-20261202"></script>
-    <script src="./js/components/cards.js?v=role-atlas-20261228"></script>
-    <script src="./js/services/card-art-loader.js?v=atlas-v1-20261228"></script>
+    <script src="../data/generated/item-art.js?v=card-consistency-v1"></script>
+    <script src="./js/components/cards.js?v=card-consistency-v1"></script>
+    <script src="./js/services/card-art-loader.js?v=card-consistency-v1"></script>
     <script src="./js/components/desktop-card-detail.js?v=quality-20261202"></script>
-    <script src="./js/components/card-dictionary.js?v=whole-review-v1"></script>
+    <script src="./js/components/card-dictionary.js?v=card-consistency-v1"></script>
     <script src="./js/components/reel-view.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-modals.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-dashboard.js?v=whole-review-v1"></script>
@@ -416,11 +417,11 @@
     <script src="./js/components/survival-battle-view.js?v=quality-20261202"></script>
     <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
-    <script src="./js/standalone/debate-board.js?v=astra-final-20261228"></script>
+    <script src="./js/standalone/debate-board.js?v=card-consistency-v1"></script>
     <script src="./js/app.js?v=sales-direct-v1"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
     <script src="./js/services/mission-images.js?v=20261208"></script>
-    <script src="./js/standalone/summon-table.js?v=summon-roster-v1"></script>
+    <script src="./js/standalone/summon-table.js?v=card-consistency-v1"></script>
     <script src="./js/standalone/summon-resume.js?v=summon-roster-v1"></script>
     <script src="./js/standalone/summon-room.js?v=mission-warm-20261208"></script>
   </body>

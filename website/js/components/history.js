@@ -36,15 +36,16 @@
       if (result.kind === "metaphor") return result.condition ? "命題完成 · " + result.condition : "命題完成";
       if (result.kind === "inference") {
         const outcome = { solved: "成功破案", exhausted: "三猜未破案", revealed: "主持人揭曉" }[result.outcome];
-        return outcome ? `${result.challenge ? "挑戰 · " : ""}${outcome} · 提問 ${result.questions} 次` : "";
+        const answers = result.questions ? `已記錄 ${result.questions} 筆回答` : "未記錄回答";
+        return outcome ? `${result.challenge ? "挑戰 · " : ""}${outcome} · ${answers}` : "";
       }
       if (result.kind === "duel") {
-        const winner = { red: "紅角勝出", blue: "藍角勝出", "more-reasons": "還需更多理由" }[result.verdict];
+        const winner = { red: "紅角勝出", blue: "藍角勝出", "more-reasons": "暫不分勝負" }[result.verdict];
         return winner ? `對決完成 · ${winner} · ${result.context || "自由比較"} · ${result.aspect}` : "";
       }
       if (result.kind !== "summon") return "";
       const role = Number.isInteger(result.proposalSlot) && entry.cards.filter((card) => card.deckId !== "missions")[result.proposalSlot];
-      return role ? `召喚完成 · 採用${role.name}的提案` : "召喚完成";
+      return role ? `召喚完成 · 標記角色 ${role.name}` : "召喚完成";
     }
 
     function render(scope) {
@@ -58,6 +59,12 @@
       renderedScope = scope;
       const compact = scope === "sales-command" && document.body.dataset.playMode === "sales-command";
       container.classList.toggle("sales-history-compact", compact);
+      const cardMarkup = (card) => {
+        const display = scope === "sales-command" && card.deckId === "concepts" && card.name === "無概念"
+          ? { ...card, name: "自由創作" } : card;
+        const label = textMarkup(cardLabel(display));
+        return compact ? `<span data-history-deck="${textMarkup(display.deckId)}" title="${label}">${textMarkup(display.name)}</span>` : `<span>${label}</span>`;
+      };
       const entries = historyService.entries(scope);
       const pinnedEntries = historyService.pinnedEntries(scope);
       const pinnedKeys = new Set(pinnedEntries.map(historyService.entryKey));
@@ -75,7 +82,7 @@
               </div>
             </div>
             <div class="history-card-list">
-              ${entry.cards.map((card) => compact ? `<span data-history-deck="${textMarkup(card.deckId)}" title="${textMarkup(cardLabel(card))}">${textMarkup(card.name)}</span>` : `<span>${textMarkup(cardLabel(card))}</span>`).join("")}
+              ${entry.cards.map(cardMarkup).join("")}
             </div>
           </article>
         `;

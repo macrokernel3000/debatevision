@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/activity-navigation.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=astra-final-20261228" />
-    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=astra-final-20261228" />
+    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=card-consistency-v1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=astra-final-20261228" />
     <link rel="stylesheet" data-activity-template="importance-duel" href="./styles/modes/duel-arena.css?v=whole-review-v1" />
@@ -125,13 +125,13 @@
         <dl class="play-room-practice play-room-session">
           <div><dt>人數與分工</dt><dd>2 人分別替紅角、藍角辯護；3 人以上可加評審，1 人操作。</dd></div>
           <div><dt>建議時間</dt><dd>建議每輪 3 分鐘，雙方各說 30 秒，再追問與判定。</dd></div>
-          <div><dt>這輪怎樣完成</dt><dd>用同一標準判定紅角、藍角或還需更多理由；保留兩張牌換標準再比一次。</dd></div>
+          <div><dt>這輪怎樣完成</dt><dd>用同一標準判定紅角、藍角或暫不分勝負；保留兩張牌換標準再比一次。</dd></div>
         </dl>
         <p class="play-room-question"><strong>開場提問</strong><span>如果只能留一張卡，你會先用哪個標準來判斷？兩張卡各自表現怎樣？</span></p>
         <dl class="play-room-practice">
           <div><dt>先玩一輪</dt><dd>雙方先從同一類卡池抽牌，約定一個情境和一條標準，再各用一句話替自己的牌辯護。</dd></div>
-          <div><dt>再加一個挑戰</dt><dd>保留兩張牌，換一條標準再比一次，例如從「誰幫到最多人」換成「誰最快見效」。請原本落敗的一方先說。</dd></div>
-          <div><dt>聽聽理由</dt><dd>同一輪裡，兩張牌有用同一把尺衡量嗎？若結果翻轉，能說出是哪個條件造成的嗎？</dd></div>
+          <div><dt>再加一個挑戰</dt><dd>同樣的兩張牌，從「誰幫到最多人」換成「誰最快見效」。兩次判定會一樣嗎？</dd></div>
+          <div><dt>聽聽理由</dt><dd>兩張牌有用同一把尺嗎？不分勝負時，分清是兩方相當，還是證據不足。</dd></div>
         </dl>
         <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>選紅藍牌池，預設名人對名人</li><li>抽出對手，選情境與考慮面向</li><li>紅藍輪流發言，再一起判定</li><li>可同卡再辯，或重抽未鎖卡</li></ol></details>
       </details></div>
@@ -190,7 +190,7 @@
         </div>
         <div class="dictionary-strip" id="cardDictionary"></div>
         <div class="dictionary-actions">
-          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
+          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">放上牌桌</button>
           <button id="clearDictionaryDecks" type="button" data-ui-text="mobile.dictionary.clear">清空本場</button>
         </div>
         <div class="dictionary-result" id="dictionaryResult"></div>
@@ -334,10 +334,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/modes.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/image-layouts.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/ui-texts.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/decks.js?v=b4073f12cf"></script>
+    <script src="../data/generated/modes.js?v=b4073f12cf"></script>
+    <script src="../data/generated/image-layouts.js?v=b4073f12cf"></script>
+    <script src="../data/generated/ui-texts.js?v=b4073f12cf"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
@@ -357,19 +357,20 @@
     <script src="./js/services/timer-service.js?v=quality-20261202"></script>
     <script src="./js/services/image-service.js?v=quality-20261202"></script>
     <script src="./js/services/survival-result-service.js?v=quality-20261202"></script>
-    <script src="./js/components/mobile-variant-controls.js?v=astra-final-20261228"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=card-consistency-v1"></script>
     <script src="./js/mobile-render.js?v=concise-20261228"></script>
     <script src="./js/components/class-timer.js?v=quality-20261202"></script>
     <script src="./js/components/deck-option-cards.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
-    <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
-    <script src="./js/components/history.js?v=sales-direct-v1"></script>
+    <script src="./js/components/deck-controls.js?v=card-consistency-v1"></script>
+    <script src="./js/components/history.js?v=card-consistency-v1"></script>
     <script src="./js/components/image-editor.js?v=quality-20261202"></script>
-    <script src="./js/components/cards.js?v=role-atlas-20261228"></script>
-    <script src="./js/services/card-art-loader.js?v=atlas-v1-20261228"></script>
+    <script src="../data/generated/item-art.js?v=card-consistency-v1"></script>
+    <script src="./js/components/cards.js?v=card-consistency-v1"></script>
+    <script src="./js/services/card-art-loader.js?v=card-consistency-v1"></script>
     <script src="./js/components/desktop-card-detail.js?v=quality-20261202"></script>
-    <script src="./js/components/card-dictionary.js?v=whole-review-v1"></script>
+    <script src="./js/components/card-dictionary.js?v=card-consistency-v1"></script>
     <script src="./js/components/reel-view.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-modals.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-dashboard.js?v=whole-review-v1"></script>
@@ -381,10 +382,10 @@
     <script src="./js/components/survival-battle-view.js?v=quality-20261202"></script>
     <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
-    <script src="./js/standalone/debate-board.js?v=astra-final-20261228"></script>
+    <script src="./js/standalone/debate-board.js?v=card-consistency-v1"></script>
     <script src="./js/app.js?v=sales-direct-v1"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
-    <script src="./js/standalone/duel-table.js?v=astra-final-20261228"></script>
+    <script src="./js/standalone/duel-table.js?v=card-consistency-v1"></script>
     <script src="./js/standalone/discussion-room.js?v=whole-review-v1"></script>
     <script src="./js/standalone/illustrated-entry.js?v=pool-actions-20261209"></script>
   </body>

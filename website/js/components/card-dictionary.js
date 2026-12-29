@@ -184,9 +184,14 @@
       return [...selectedCards].map(key => cardFromKey(key)).filter(Boolean);
     }
 
+    function switchDeck(deckId) {
+      if (deckId !== activeDeck) searchQuery = "";
+      activeDeck = deckId;
+    }
+
     function ensureActiveDeck() {
       const available = [...selectedDecks].filter((deckId) => decks[deckId]);
-      if (!available.includes(activeDeck)) activeDeck = available[0] || "";
+      if (!available.includes(activeDeck)) switchDeck(available[0] || "");
       return available;
     }
 
@@ -251,7 +256,7 @@
             <div class="dictionary-search">
               <label><span>搜尋目前牌組</span><input type="search" data-dictionary-search maxlength="256" value="${escapeHtml(searchQuery)}" placeholder="輸入卡名或特色" ${activeDeck ? "" : "disabled"} /></label>
               <button type="button" data-dictionary-search-clear>清除搜尋</button>
-              <button type="button" data-dictionary-random ${canDraw ? "" : "disabled"} aria-label="從目前牌組抽一張未選卡">✦ 抽一張</button>
+              <button type="button" data-dictionary-random ${canDraw ? "" : "disabled"} aria-label="全池抽一張未選卡">全池抽一張</button>
               <span data-dictionary-search-count role="status" aria-live="polite"></span>
               <p class="dictionary-discovery" role="status" hidden></p>
             </div>
@@ -285,10 +290,11 @@
         resultContainer.innerHTML = `<div class="dictionary-empty">請先在上方勾選卡片類型，並選出本場要使用的卡。</div>`;
         return;
       }
+      const labels = [...new Set(cards.map((card) => card.deckLabel))];
       resultContainer.innerHTML = `
         <div class="dictionary-result-head">
           <strong role="status">${heading}</strong>
-          <span>${[...new Set(cards.map((card) => card.deckLabel))].join(" × ")}</span>
+          <span>${labels.map((label, index) => `<span>${escapeHtml(label)}${index === labels.length - 1 ? "" : " ×"}</span>`).join(" ")}</span>
         </div>
         <div class="dictionary-result-grid">
           ${cards.map((card) => cardMarkup(card, "dictionary-drawn-card")).join("")}
@@ -309,7 +315,7 @@
         const deckId = deckCheckbox.dataset.dictionaryDeck;
         if (deckCheckbox.checked) {
           selectedDecks.add(deckId);
-          activeDeck = deckId;
+          switchDeck(deckId);
         } else {
           selectedDecks.delete(deckId);
           for (const key of [...selectedCards]) {
@@ -397,7 +403,7 @@
       }
       const preview = event.target.closest("[data-dictionary-preview]");
       if (preview) {
-        activeDeck = preview.dataset.dictionaryPreview;
+        switchDeck(preview.dataset.dictionaryPreview);
         render();
         checkpoint();
         return;

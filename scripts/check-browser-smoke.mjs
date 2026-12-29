@@ -653,7 +653,7 @@ async function run() {
           click("[data-sales-no-concept]");
           await draw();
           const story = resultKeys();
-          check(q(".sales-result-slot.is-challenge h3")?.textContent === "無概念", "sales story: missing no-concept card");
+          check(q('.sales-result-slot.is-challenge [data-free-story="true"] h3')?.textContent === "自由創作", "sales story: missing free story card");
           select("sales-command");
           replay();
           check(same(story, resultKeys()) && q("[data-sales-no-concept]")?.checked, "sales story: no-concept did not replay");

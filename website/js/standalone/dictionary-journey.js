@@ -40,8 +40,9 @@
     journey.querySelector("[data-dictionary-journey-count]").textContent = pools ? `${pools} 個卡池 · ${cards} 張已選` : "選一個卡池";
     const next = journey.querySelector("[data-dictionary-journey-next]");
     next.disabled = stage === "pools" ? !pools : stage === "cards" && !cards;
-    next.textContent = stage === "pools" ? "開始挑牌 →" : stage === "cards" ? "帶到本場牌桌 →" : "再加幾張 ＋";
-    document.querySelector("#drawDictionaryCards").disabled = !cards;
+    const draw = document.querySelector("#drawDictionaryCards");
+    next.textContent = stage === "pools" ? "開始挑牌 →" : stage === "cards" ? draw.textContent : "再加幾張 ＋";
+    draw.disabled = !cards;
   }
 
   function show(next) {

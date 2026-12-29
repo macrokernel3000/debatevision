@@ -76,6 +76,24 @@
     return element;
   }
 
+  function toolArt(name) {
+    const card = toolCards.get(name);
+    if (window.DEBATE_ITEM_ART?.has(name)) {
+      const art = document.createElement("span");
+      art.className = "card-illustration";
+      art.dataset.cardArt = encodeURIComponent("items:" + name);
+      if (card?.iconAsset) art.dataset.artFallback = card.iconAsset;
+      art.setAttribute("aria-hidden", "true");
+      return art;
+    }
+    const source = card?.image || card?.iconAsset;
+    if (!source) return null;
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = "";
+    return image;
+  }
+
   function renderBackpack(message) {
     const drawCount = Number(count.value);
     for (const option of count.options) option.disabled = Number(option.value) < locked.size;
@@ -94,12 +112,12 @@
 
     results.replaceChildren(...selected.map((name) => {
       const tile = document.createElement("article");
-      const card = toolCards.get(name);
-      const artwork = card?.image || card?.iconAsset;
+      const artwork = toolArt(name);
       const details = button(name, () => {
         const preview = byId("island-tool-art");
-        preview.hidden = !artwork;
-        if (artwork) preview.src = artwork;
+        preview.replaceChildren();
+        const enlarged = toolArt(name);
+        if (enlarged) preview.append(enlarged);
         byId("island-tool-title").textContent = name;
         const { feature, hint } = islandTools[name];
         byId("island-tool-lore").textContent = feature;
@@ -109,12 +127,7 @@
       details.className = "island-tool-details";
       details.setAttribute("aria-label", `查看${name}的特色`);
       details.setAttribute("aria-haspopup", "dialog");
-      if (artwork) {
-        const image = document.createElement("img");
-        image.src = artwork;
-        image.alt = "";
-        details.prepend(image);
-      }
+      if (artwork) details.prepend(artwork);
       const title = document.createElement("h4");
       title.append(details);
       tile.append(title);

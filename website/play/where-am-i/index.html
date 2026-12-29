@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/activity-navigation.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=astra-final-20261228" />
-    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=astra-final-20261228" />
+    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=card-consistency-v1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
     <link rel="stylesheet" data-activity-template="where-am-i" href="./styles/modes/inference-room.css?v=inference-direct-v1" />
     <link rel="stylesheet" href="./styles/components/illustrated-play.css?v=quality-20261202" />
@@ -118,14 +118,14 @@
         <summary>玩法</summary>
         <dl class="play-room-practice play-room-session">
           <div><dt>人數與分工</dt><dd>至少 2 人，1 人保管答案，其餘人輪流猜。</dd></div>
-          <div><dt>建議時間</dt><dd>不限猜測次數，可記錄 5 次問答。</dd></div>
+          <div><dt>建議時間</dt><dd>不限時，猜測不限次。最多可記錄 5 筆回答。</dd></div>
           <div><dt>這輪怎樣完成</dt><dd>猜中後可回看線索，或換人主持再來一案。</dd></div>
         </dl>
         <p class="play-room-question"><strong>開場提問</strong><span>第一個問題要問什麼，才能在得到答案後立刻排除一批候選？</span></p>
         <dl class="play-room-practice">
           <div><dt>先玩一輪</dt><dd>主持人輸入秘密編號，按「封存並開始猜」。其他人直接點牌猜答案，猜錯可以再試。</dd></div>
           <div><dt>再加一個挑戰</dt><dd>想縮小範圍，可以先問一題能用是或否回答的問題，再標記能排除的候選。</dd></div>
-          <div><dt>聽聽理由</dt><dd>猜中後，能指出哪兩條線索最有用嗎？</dd></div>
+          <div><dt>聽聽理由</dt><dd>哪條線索讓你改變猜法？</dd></div>
         </dl>
         <details class="play-room-steps"><summary>完整操作順序</summary><ol><li>輸入秘密編號，封存並開始猜</li><li>點候選牌猜答案，也可排除或記錄問答</li><li>猜對出現恭喜視窗，可回看線索或再來一案</li></ol></details>
       </details></div>
@@ -184,7 +184,7 @@
         </div>
         <div class="dictionary-strip" id="cardDictionary"></div>
         <div class="dictionary-actions">
-          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
+          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">放上牌桌</button>
           <button id="clearDictionaryDecks" type="button" data-ui-text="mobile.dictionary.clear">清空本場</button>
         </div>
         <div class="dictionary-result" id="dictionaryResult"></div>
@@ -313,10 +313,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/modes.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/image-layouts.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/ui-texts.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/decks.js?v=b4073f12cf"></script>
+    <script src="../data/generated/modes.js?v=b4073f12cf"></script>
+    <script src="../data/generated/image-layouts.js?v=b4073f12cf"></script>
+    <script src="../data/generated/ui-texts.js?v=b4073f12cf"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
@@ -336,19 +336,20 @@
     <script src="./js/services/timer-service.js?v=quality-20261202"></script>
     <script src="./js/services/image-service.js?v=quality-20261202"></script>
     <script src="./js/services/survival-result-service.js?v=quality-20261202"></script>
-    <script src="./js/components/mobile-variant-controls.js?v=astra-final-20261228"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=card-consistency-v1"></script>
     <script src="./js/mobile-render.js?v=concise-20261228"></script>
     <script src="./js/components/class-timer.js?v=quality-20261202"></script>
     <script src="./js/components/deck-option-cards.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
-    <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
-    <script src="./js/components/history.js?v=sales-direct-v1"></script>
+    <script src="./js/components/deck-controls.js?v=card-consistency-v1"></script>
+    <script src="./js/components/history.js?v=card-consistency-v1"></script>
     <script src="./js/components/image-editor.js?v=quality-20261202"></script>
-    <script src="./js/components/cards.js?v=role-atlas-20261228"></script>
-    <script src="./js/services/card-art-loader.js?v=atlas-v1-20261228"></script>
+    <script src="../data/generated/item-art.js?v=card-consistency-v1"></script>
+    <script src="./js/components/cards.js?v=card-consistency-v1"></script>
+    <script src="./js/services/card-art-loader.js?v=card-consistency-v1"></script>
     <script src="./js/components/desktop-card-detail.js?v=quality-20261202"></script>
-    <script src="./js/components/card-dictionary.js?v=whole-review-v1"></script>
+    <script src="./js/components/card-dictionary.js?v=card-consistency-v1"></script>
     <script src="./js/components/reel-view.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-modals.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-dashboard.js?v=whole-review-v1"></script>
@@ -360,9 +361,9 @@
     <script src="./js/components/survival-battle-view.js?v=quality-20261202"></script>
     <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
-    <script src="./js/standalone/debate-board.js?v=astra-final-20261228"></script>
+    <script src="./js/standalone/debate-board.js?v=card-consistency-v1"></script>
     <script src="./js/app.js?v=sales-direct-v1"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
-    <script src="./js/standalone/inference-journey.js?v=inference-direct-v1"></script>
+    <script src="./js/standalone/inference-journey.js?v=card-consistency-v1"></script>
   </body>
 </html>

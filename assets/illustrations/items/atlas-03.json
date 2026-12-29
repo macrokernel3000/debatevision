@@ -1,0 +1,25 @@
+{
+  "deckId": "items",
+  "image": "items-03-v1.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Warm painterly game objects; full silhouettes; transparent backgrounds; amber highlights, teal and natural material accents; modern objects stay modern; no text, figures or pedestals.",
+  "cards": [
+    "鐵錘",
+    "酒精",
+    "罐頭",
+    null,
+    "鋼杯",
+    "鏟子",
+    "網子",
+    "迷你瓦斯爐",
+    "平底鍋",
+    "打火機",
+    "滅火器",
+    "急救包",
+    "折疊鋸",
+    "背包",
+    "折疊梯",
+    "保溫毯"
+  ]
+}

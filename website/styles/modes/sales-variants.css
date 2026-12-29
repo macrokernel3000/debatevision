@@ -190,6 +190,9 @@ body[data-sales-screen="round"] .sales-showcase #cardGrid .is-product .sales-fea
   position: static; min-width: 118px; border-radius: 6px; background: #254438; color: #ffe7b7; font-size: 1rem;
 }
 .sales-showcase .sales-stock-reroll { min-width: 118px; border-radius: 6px; }
+.sales-product-choice .card-art > .card-illustration {
+  display: block; width: min(100%,62px); height: auto; aspect-ratio: 1; margin-inline: auto;
+}
 .sales-shop-layout.sales-showcase .sales-options, .sales-shop-layout.sales-showcase .sales-shop-memory {
   margin-inline: 0;
 }
@@ -234,9 +237,13 @@ body[data-sales-screen="round"] .sales-showcase #cardGrid .is-product .sales-fea
   .sales-shop-layout.sales-showcase .sales-stock-tools > strong { margin: 0; grid-area: 1 / 1; }
   .sales-showcase .sales-stock-count { grid-area: 1 / 1 / 2 / -1; justify-self: end; }
   .sales-showcase .sales-stock-reroll { margin: 0; }
+  .sales-showcase:has([data-free-story]) .sales-stock-reroll { grid-column: 1 / -1; }
+  body[data-sales-screen="round"] .sales-shop-layout.sales-showcase #cardGrid .sales-reception:has([data-free-story]) .sales-result-label { margin-right: 0; }
 }
 @media(max-width:359px) {
   .sales-showcase .sales-feature-product[aria-pressed="true"]::before { content: "✓"; padding: 2px; }
   body[data-sales-screen="round"] .sales-shop-layout.sales-showcase #cardGrid .sales-reception .sales-result-label { font-size: .72rem; letter-spacing: 0; }
   .sales-shop-layout.sales-showcase .sales-stock-tools > strong { font-size: .8rem; }
 }
+
+body[data-play-mode="sales-command"] .activity-room-settings { color: #ffedc3; border-color: #a98153; }

@@ -58,7 +58,7 @@ mobile.sales.storyTitle,sales-command,模式選擇,說故事,故事模式名稱
 mobile.sales.storyDescription,sales-command,模式選擇,用概念與故事替商品增加價值,故事模式簡介
 mobile.sales.targetTitle,sales-command,模式選擇,遇見顧客,目標模式名稱
 mobile.sales.targetDescription,sales-command,模式選擇,針對不同對象設計銷售方式,目標模式簡介
-mobile.sales.noConcept,sales-command,模式選擇,無概念,故事版不使用概念卡
+mobile.sales.noConcept,sales-command,模式選擇,自由創作,說故事時不使用概念卡
 mobile.sales.count,sales-command,數量控制,商品數量,商品卡抽取數量
 mobile.sales.productDeck,sales-command,卡組設定,商品卡,商品卡組名稱
 mobile.sales.needDeck,sales-command,卡組設定,需求卡,需求卡組名稱
@@ -80,5 +80,5 @@ mobile.dictionary.intro,card-dictionary,頁面說明,先勾選想使用的卡片
 mobile.dictionary.emptyPicker,card-dictionary,選卡區,選擇卡片類型後，這裡會列出可加入本場的卡。,尚未選擇卡組時提示
 mobile.dictionary.selectedHeading,card-dictionary,已選區,本場已選,已選卡牌標題
 mobile.dictionary.selectedEmpty,card-dictionary,已選區,還沒有選卡。可以跨卡池加入多張。,尚未選卡提示
-mobile.dictionary.save,card-dictionary,操作按鈕,儲存成這場,儲存本場按鈕
+mobile.dictionary.save,card-dictionary,操作按鈕,放上牌桌,儲存本場按鈕
 mobile.dictionary.clear,card-dictionary,操作按鈕,清空本場,清除本場按鈕

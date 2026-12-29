@@ -153,9 +153,18 @@ async function checkIdentityAndDraft({ cdp, evaluate, waitFor, origin, width }) 
   await cdp.call("Page.navigate", {url}); await waitFor(ready, 12000);
   await evaluate(`{const p=JSON.parse(localStorage.getItem("${presets}")||"{}"); p[${JSON.stringify(oldName)}]=${JSON.stringify(legacy)}; localStorage.setItem("${presets}",JSON.stringify(p));}`);
   await click('[data-dictionary-deck="items"]');
+  await value(search, "找不到這張卡");
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".dictionary-card-picker .dictionary-empty")).gridColumnEnd'), "-1");
+  assert.equal(await evaluate('document.querySelector("[data-dictionary-random]").textContent'), "全池抽一張");
   await click('button[data-dictionary-stage="pools"]');
   await click('[data-dictionary-deck="concepts"]');
+  assert.equal(await evaluate('document.querySelector("[data-dictionary-search]").value'), "");
   await value(search, "成長");
+  await click('[data-dictionary-preview="concepts"]');
+  assert.equal(await evaluate('document.querySelector("[data-dictionary-search]").value'), "成長");
+  await click('[data-dictionary-preview="items"]');
+  assert.equal(await evaluate('document.querySelector("[data-dictionary-search]").value'), "");
+  await click('[data-dictionary-preview="concepts"]');
   await value(search, "成長（需求）");
   assert.equal(await evaluate('document.querySelectorAll("[data-dictionary-card-key]").length'), 1);
   assert.equal(await evaluate('document.querySelector("[data-dictionary-card-key]").dataset.dictionaryCardKey'), need);

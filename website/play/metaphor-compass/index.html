@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/activity-navigation.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=astra-final-20261228" />
-    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=astra-final-20261228" />
+    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=card-consistency-v1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/modes/discussion-room.css?v=astra-final-20261228" />
     <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=round-usability" />
@@ -126,7 +126,7 @@
         <dl class="play-room-practice play-room-session">
           <div><dt>人數與分工</dt><dd>2–6 人輪流舉例與找反例，1 人操作抽卡；也可自己練習。</dd></div>
           <div><dt>建議時間</dt><dd>建議每句命題 3 分鐘，三個步驟各 1 分鐘。</dd></div>
-          <div><dt>這輪怎樣完成</dt><dd>完成舉例、反例與成立條件，說出修正後的完整命題，再回開局設定抽下一句。</dd></div>
+          <div><dt>這輪怎樣完成</dt><dd>舉例、找反例、補上條件，口頭說出修正版。接著可再挑戰同一句或抽下一句。</dd></div>
         </dl>
         <p class="play-room-question"><strong>開場提問</strong><span>能不能講一件看得見的事，讓大家聽懂這兩端為什麼連得起來？</span></p>
         <dl class="play-room-practice">
@@ -191,7 +191,7 @@
         </div>
         <div class="dictionary-strip" id="cardDictionary"></div>
         <div class="dictionary-actions">
-          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
+          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">放上牌桌</button>
           <button id="clearDictionaryDecks" type="button" data-ui-text="mobile.dictionary.clear">清空本場</button>
         </div>
         <div class="dictionary-result" id="dictionaryResult"></div>
@@ -332,10 +332,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/modes.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/image-layouts.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/ui-texts.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/decks.js?v=b4073f12cf"></script>
+    <script src="../data/generated/modes.js?v=b4073f12cf"></script>
+    <script src="../data/generated/image-layouts.js?v=b4073f12cf"></script>
+    <script src="../data/generated/ui-texts.js?v=b4073f12cf"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
@@ -355,19 +355,20 @@
     <script src="./js/services/timer-service.js?v=quality-20261202"></script>
     <script src="./js/services/image-service.js?v=quality-20261202"></script>
     <script src="./js/services/survival-result-service.js?v=quality-20261202"></script>
-    <script src="./js/components/mobile-variant-controls.js?v=astra-final-20261228"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=card-consistency-v1"></script>
     <script src="./js/mobile-render.js?v=concise-20261228"></script>
     <script src="./js/components/class-timer.js?v=quality-20261202"></script>
     <script src="./js/components/deck-option-cards.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
-    <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
-    <script src="./js/components/history.js?v=sales-direct-v1"></script>
+    <script src="./js/components/deck-controls.js?v=card-consistency-v1"></script>
+    <script src="./js/components/history.js?v=card-consistency-v1"></script>
     <script src="./js/components/image-editor.js?v=quality-20261202"></script>
-    <script src="./js/components/cards.js?v=role-atlas-20261228"></script>
-    <script src="./js/services/card-art-loader.js?v=atlas-v1-20261228"></script>
+    <script src="../data/generated/item-art.js?v=card-consistency-v1"></script>
+    <script src="./js/components/cards.js?v=card-consistency-v1"></script>
+    <script src="./js/services/card-art-loader.js?v=card-consistency-v1"></script>
     <script src="./js/components/desktop-card-detail.js?v=quality-20261202"></script>
-    <script src="./js/components/card-dictionary.js?v=whole-review-v1"></script>
+    <script src="./js/components/card-dictionary.js?v=card-consistency-v1"></script>
     <script src="./js/components/reel-view.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-modals.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-dashboard.js?v=whole-review-v1"></script>
@@ -379,10 +380,10 @@
     <script src="./js/components/survival-battle-view.js?v=quality-20261202"></script>
     <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
-    <script src="./js/standalone/debate-board.js?v=astra-final-20261228"></script>
+    <script src="./js/standalone/debate-board.js?v=card-consistency-v1"></script>
     <script src="./js/app.js?v=sales-direct-v1"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
-    <script src="./js/standalone/metaphor-table.js?v=compass-oral-v1"></script>
+    <script src="./js/standalone/metaphor-table.js?v=card-consistency-v1"></script>
     <script src="./js/standalone/discussion-room.js?v=whole-review-v1"></script>
     <script src="./js/standalone/illustrated-entry.js?v=pool-actions-20261209"></script>
   </body>

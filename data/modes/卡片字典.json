@@ -10,7 +10,7 @@
   "secondaryDeck": "",
   "primaryLabel": "所有卡池",
   "secondaryLabel": "",
-  "drawLabel": "儲存成這場",
+  "drawLabel": "放上牌桌",
   "cardMode": "cardDictionary",
   "description": "瀏覽不同卡池，自由挑選卡牌組成這場。",
   "prompts": [
@@ -29,7 +29,7 @@
   ],
   "flow": [
     "選卡池，再挑選或隨機加入卡片",
-    "按帶到本場牌桌保存組合",
+    "按「放上牌桌」保存組合",
     "翻看牌義，或從活動紀錄召回牌組"
   ]
 }

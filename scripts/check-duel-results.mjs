@@ -91,8 +91,8 @@ export async function checkDuelResults({ cdp, evaluate, waitFor, origin }) {
       assert.ok(await evaluate('document.querySelector(".duel-outcome").textContent.includes("更多理由")'));
       await evaluate("window.releaseDuelTestLock()");
       await waitFor(async () => (await rows("-pinned")).find((entry) => entry.id === first.id)?.meta.sessionResult.verdict === "more-reasons");
-      await waitFor(async () => (await summaries()).every(([text]) => text.includes("還需更多理由")));
-      assert.deepEqual(await summaries(), Array(2).fill(["對決完成 · 還需更多理由 · " + setting + " · " + aspect, 0]));
+      await waitFor(async () => (await summaries()).every(([text]) => text.includes("暫不分勝負")));
+      assert.deepEqual(await summaries(), Array(2).fill(["對決完成 · 暫不分勝負 · " + setting + " · " + aspect, 0]));
       assert.equal((await rows()).find((entry) => entry.id === first.id).meta.sessionResult.verdict, "more-reasons");
       assert.equal((await rows()).length, before + 2);
       await click('[data-history-index][data-history-key="' + encodeURIComponent(second.id) + '"]');

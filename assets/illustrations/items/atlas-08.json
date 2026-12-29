@@ -1,0 +1,25 @@
+{
+  "deckId": "items",
+  "image": "items-08-v1.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Warm painterly game objects; full silhouettes; transparent backgrounds; amber highlights, teal and natural material accents; modern objects stay modern; no text, figures or pedestals.",
+  "cards": [
+    "棋盤",
+    "餅乾禮盒",
+    "香氛卡片",
+    "髮夾",
+    "皮衣",
+    "果醬",
+    "電動牙刷",
+    "折疊購物袋",
+    "鬧鐘",
+    "項鍊",
+    "便當盒",
+    "拼圖",
+    "毛毯",
+    "絨毛玩具",
+    "相冊",
+    "皮革筆袋"
+  ]
+}

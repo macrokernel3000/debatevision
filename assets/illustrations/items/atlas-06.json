@@ -1,0 +1,25 @@
+{
+  "deckId": "items",
+  "image": "items-06-v1.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Warm painterly game objects; full silhouettes; transparent backgrounds; amber highlights, teal and natural material accents; modern objects stay modern; no text, figures or pedestals.",
+  "cards": [
+    "小鏡頭攝影機",
+    "醫療夾板",
+    "雨鞋",
+    "防水筆",
+    "擴音器",
+    "滑輪組",
+    "折疊水桶",
+    "釣魚線",
+    "望遠鏡頭",
+    "筆記本",
+    "行動電源",
+    "船槳",
+    "小型濾網",
+    "雨傘",
+    "口罩",
+    "指南旗"
+  ]
+}

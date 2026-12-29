@@ -21,7 +21,7 @@
     const conclusion = document.createElement("section");
     conclusion.className = "summon-conclusion";
     conclusion.hidden = true;
-    conclusion.innerHTML = '<span class="summon-completion-seal" aria-hidden="true">✓</span><h3 tabindex="-1">本局完成</h3><p data-summon-finished-mission></p><h4>保留方案（可略過）</h4><div class="summon-proposal-options" role="group" aria-label="保留本桌方案"></div><p role="status" data-summon-save-status></p><div class="summon-turn-actions"><button type="button" class="summon-back summon-primary" data-summon-finish-again>同題再召喚</button><button type="button" class="summon-back" data-summon-finish-new>換挑戰</button></div>';
+    conclusion.innerHTML = '<span class="summon-completion-seal" aria-hidden="true">✓</span><h3 tabindex="-1">本局完成</h3><p data-summon-finished-mission></p><h4>標記一位角色（可略過）</h4><div class="summon-proposal-options" role="group" aria-label="標記一位角色（可略過）"></div><p role="status" data-summon-save-status></p><div class="summon-turn-actions"><button type="button" class="summon-back summon-primary" data-summon-finish-again>同題再召喚</button><button type="button" class="summon-back" data-summon-finish-new>換挑戰</button></div>';
     turn.append(conclusion);
     let roles = [];
     let phase = 0;

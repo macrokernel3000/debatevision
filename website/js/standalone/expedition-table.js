@@ -18,6 +18,13 @@
     const environment = landscape.querySelector(".battle-card");
     const resources = [...board.querySelectorAll(".combo-results .battle-card, .survival-mini-list .battle-card")];
     if (!environment) landscape.innerHTML = '<div class="expedition-free-land"><h3>自訂異境</h3></div>';
+    const challenge = cardLore(environment);
+    if (challenge) {
+      const prompt = document.createElement("p");
+      prompt.className = "expedition-prompt";
+      prompt.textContent = challenge;
+      environment.querySelector(".card-title").append(prompt);
+    }
     const kit = board.querySelector(".combo-results, .survival-group-grid");
     const dock = document.createElement("section");
     dock.className = "expedition-hold";
@@ -34,8 +41,7 @@
       list.setAttribute("aria-label", "隊伍卡牌");
     }
     // All drawn cards are ready to use together; no selected-card gate or guided phases.
-    desk.innerHTML = '<details class="expedition-log"><summary>查看異境與卡牌</summary><p></p><div class="discussion-notes"></div></details>';
-    desk.querySelector("p").textContent = cardLore(environment);
+    desk.innerHTML = '<div class="expedition-log discussion-notes"></div>';
     addCardNotes(desk.querySelector(".discussion-notes"), resources);
     if (round) {
       round.identified = () => { if (board.isConnected) remember(round.id); };

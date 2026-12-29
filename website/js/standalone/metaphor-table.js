@@ -126,7 +126,7 @@
       if (phase !== 3) status.hidden = true;
       showCondition();
       next.hidden = phase === 3;
-      next.textContent = ["找反例 →", "修正這句話 →", "完成這一輪 ✓"][phase] || "";
+      next.textContent = ["找反例 →", "補上條件 →", "完成這一輪 ✓"][phase] || "";
       desk.querySelector(".metaphor-finish").hidden = phase !== 3;
       if (moveFocus) title.focus({ preventScroll: true });
     }

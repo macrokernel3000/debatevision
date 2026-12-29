@@ -5,7 +5,7 @@ window.DEBATE_DECKS = {
     "cards": [
       {
         "name": "賺大錢",
-        "lore": "在現實世界合法賺到大量金錢，必須說清楚商業模式、客戶、成本與風險。",
+        "lore": "你的能力只能用在合法生意上。誰願意一再付錢，讓你扣掉成本還能賺大錢？",
         "imageId": "missions_01",
         "icon": "💰",
         "iconAsset": "",
@@ -25,7 +25,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "開公司做產品",
-        "lore": "成立一間能活下來的公司，並做出一個有人願意使用或購買的產品；必須決定痛點、客戶、團隊、成本與第一批訂單。",
+        "lore": "大家都說你的點子好，卻沒人下單。你會先做出什麼，讓公司撐到下一筆訂單？",
         "imageId": "missions_02",
         "icon": "🏢",
         "iconAsset": "",
@@ -45,7 +45,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "拍電影",
-        "lore": "完成一部能被觀眾看見的電影，必須處理劇本、資金、演員、宣傳與審查。",
+        "lore": "開拍前，最精彩的一幕超出了預算。你怎麼把電影拍完，還讓觀眾記住這一幕？",
         "imageId": "missions_03",
         "icon": "🎬",
         "iconAsset": "",
@@ -65,7 +65,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "上學",
-        "lore": "進入學校並完成一段學習任務，必須面對規範、人際、作業與考試。",
+        "lore": "你剛轉學就碰上分組作業。怎麼和新同學一起完成任務，還能學到真本事？",
         "imageId": "missions_04",
         "icon": "🎒",
         "iconAsset": "",
@@ -85,7 +85,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "治理城市",
-        "lore": "讓一座城市變得更安全、有效率且讓居民願意支持，必須處理交通、治安、預算與民意。",
+        "lore": "全市只夠錢先改一件事。你會怎麼讓生活更安全或便利，說服得等一等的居民？",
         "imageId": "missions_05",
         "icon": "🏛️",
         "iconAsset": "",
@@ -105,7 +105,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "當網紅",
-        "lore": "在網路上建立影響力，必須決定人設、內容節奏、平台規則與公眾壓力。",
+        "lore": "一支影片突然爆紅，下一支卻沒人看。怎麼讓觀眾願意長期聽你說話？",
         "imageId": "missions_06-v2",
         "icon": "📱",
         "iconAsset": "",
@@ -125,7 +125,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "救一間學校",
-        "lore": "讓一間混亂或快倒閉的學校重新運作，必須處理學生、校方、家長與資源。",
+        "lore": "學生陸續轉走，學校可能下學期就關門。你先改什麼，讓大家願意回來上課？",
         "imageId": "missions_07",
         "icon": "🏫",
         "iconAsset": "",
@@ -145,7 +145,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "贏得選舉",
-        "lore": "取得足夠選票與信任，必須提出政見、建立形象、回應攻擊並組織支持者。",
+        "lore": "兩群選民想要的事互相衝突。你能提出什麼做得到的承諾，贏得足夠的選票？",
         "imageId": "missions_08",
         "icon": "🗳️",
         "iconAsset": "",
@@ -165,7 +165,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "經營餐廳",
-        "lore": "讓餐廳穩定賺錢並被顧客喜歡，必須做出招牌料理，處理菜單、衛生、服務、租金與口碑。",
+        "lore": "客人來過一次就不再來。你怎麼守住食品衛生，讓人願意回頭，餐廳也能賺錢？",
         "imageId": "missions_09",
         "icon": "🍽️",
         "iconAsset": "",
@@ -185,7 +185,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "成立社團",
-        "lore": "讓一群人願意固定參加，必須設計活動、分工、招募與共同目標。",
+        "lore": "第一次聚會擠滿人，第二次只來了三個。你會怎麼讓社員願意固定參加？",
         "imageId": "missions_10",
         "icon": "🤝",
         "iconAsset": "",
@@ -205,7 +205,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "修復名聲",
-        "lore": "從被懷疑或討厭的狀態重新取得信任，必須面對錯誤、證據、道歉與行動。",
+        "lore": "你曾答應一件事卻沒做到，現在沒人相信你。你願意做什麼讓大家重新信任你？",
         "imageId": "missions_11",
         "icon": "🪞",
         "iconAsset": "",
@@ -225,7 +225,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "隱居現代城市",
-        "lore": "在高度監控、人口密集、消費便利的現代化城市中低調生活，必須處理住所、金錢、身分、網路足跡與鄰居注意。",
+        "lore": "你想在大城市低調過日子，遇到難題又需要鄰居幫忙。怎麼兼顧隱私和往來？",
         "imageId": "missions_12",
         "icon": "🏙️",
         "iconAsset": "",
@@ -245,7 +245,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "找產品代言",
-        "lore": "替一個產品找到合適代言方式，必須判斷品牌形象、目標客群、可信度、曝光管道與翻車風險。",
+        "lore": "大家記得廣告裡的明星，卻忘了產品。你會找誰、怎麼代言，讓人記住也信服？",
         "imageId": "missions_13",
         "icon": "📣",
         "iconAsset": "",
@@ -265,7 +265,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "參加運動",
-        "lore": "加入一項現代運動並取得成績或人氣，必須處理規則、訓練、隊友、裁判與公平競爭。",
+        "lore": "你的特殊能力讓對手質疑比賽不公平。你會選哪項運動，怎麼守規則又拿出好成績？",
         "imageId": "missions_14",
         "icon": "🏅",
         "iconAsset": "",
@@ -285,7 +285,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "寫一本書",
-        "lore": "完成一本能被讀者理解並願意閱讀的書，必須決定主題、讀者、章節、寫作節奏與出版方式。",
+        "lore": "試讀的人都在第一章就放下書。你要怎麼把書寫完，讓讀者看得懂又想翻頁？",
         "imageId": "missions_15",
         "icon": "📚",
         "iconAsset": "",
@@ -305,7 +305,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "幫助他人",
-        "lore": "真正改善某個人的處境，必須先判斷對方需要什麼，再處理資源、方法、尊重與長期效果。",
+        "lore": "對方說你給的幫忙反而添了麻煩。怎麼尊重他的意願，確認處境真的有改善？",
         "imageId": "missions_16",
         "icon": "🫶",
         "iconAsset": "",
@@ -325,7 +325,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "尋找夥伴",
-        "lore": "找到願意一起行動的可靠夥伴，必須說清楚要去哪裡找、如何開口、如何篩選，以及如何建立信任。",
+        "lore": "你要做一件獨自辦不到的事。熱心的人很多，怎麼找到能一起走到最後的夥伴？",
         "imageId": "missions_17",
         "icon": "🧭",
         "iconAsset": "",
@@ -345,7 +345,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "跟人類談判",
-        "lore": "和現代人類談判取得合作、資源或通行權，必須理解對方利益、恐懼、規則與可以交換的籌碼。",
+        "lore": "人類擔心你的能力會惹禍，不肯合作。你願意拿什麼交換，讓雙方都能放心履約？",
         "imageId": "missions_18",
         "icon": "🤝",
         "iconAsset": "",
@@ -3378,7 +3378,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "手槍",
-        "lore": "精準有效，但只有 7 發子彈，每一次開火都要說得出代價。",
+        "lore": "可能讓衝突升高，取得優勢也伴隨責任與代價。",
         "imageId": "item_手槍",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_手槍.webp?v=bc2fe42ac5",
@@ -3690,7 +3690,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "安全帽",
-        "lore": "保護頭部，適合穿越倒塌建築，但保護範圍有限。",
+        "lore": "堅硬的外殼能保護頭部。有哪些風險是它擋不住的？",
         "imageId": "item_安全帽",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_安全帽.webp?v=bbfd6c009a",
@@ -4242,7 +4242,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "花瓶",
-        "lore": "不只是容器，而是讓空間有主題，適合賣給佈置愛好者。",
+        "lore": "盛放花材或小物，可改變空間的色彩與擺設。",
         "imageId": "item_花瓶",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_花瓶.webp?v=ec3d4413e0",
@@ -4257,7 +4257,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "茶包",
-        "lore": "低成本創造放鬆時刻，適合賣給需要休息儀式的人。",
+        "lore": "以濾袋盛裝茶葉，浸泡後留下茶香，使用後要處理濕茶渣。",
         "imageId": "item_茶包",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_茶包.webp?v=f0924cf6ac",
@@ -4317,7 +4317,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "餐墊",
-        "lore": "保護桌面也建立餐桌風格，適合賣給重視生活感的人。",
+        "lore": "隔開餐具與桌面，也能用顏色或圖案區分位置。",
         "imageId": "item_餐墊",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_餐墊.webp?v=732dc731a4",
@@ -4347,7 +4347,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "棋盤",
-        "lore": "創造面對面互動，適合賣給家庭、社團與策略遊戲愛好者。",
+        "lore": "格線與棋子形成可共用的規則，也容許設計新玩法。",
         "imageId": "item_棋盤",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_棋盤.webp?v=d868c04fed",
@@ -4407,7 +4407,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "髮夾",
-        "lore": "小物能快速改變造型，適合賣給需要方便整理頭髮的人。",
+        "lore": "夾住髮束或輕薄材料，小巧但能固定的範圍有限。",
         "imageId": "item_髮夾",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_髮夾.webp?v=a1dcca00ca",
@@ -4437,7 +4437,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "皮衣",
-        "lore": "強烈風格與保護感並存，能賣給想展現態度的人。",
+        "lore": "皮革外套有重量、質感與保養需求，也能呈現不同風格。",
         "imageId": "item_皮衣",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_皮衣.webp?v=4cf4a8d5a2",
@@ -4467,7 +4467,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "行李箱",
-        "lore": "承載移動與旅行期待，適合賣給旅人、學生與出差族。",
+        "lore": "用硬殼、隔層和輪子搬運物品，仍受體積與路面限制。",
         "imageId": "item_行李箱",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_行李箱.webp?v=26a11e36bb",
@@ -4527,7 +4527,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "電動牙刷",
-        "lore": "把清潔效率與健康感放大，適合賣給懶得仔細刷牙的人。",
+        "lore": "刷頭可自動震動或旋轉，仍需要正確操作、清潔與充電。",
         "imageId": "item_電動牙刷",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_電動牙刷.webp?v=aed56d3325",
@@ -4542,7 +4542,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "手帳",
-        "lore": "把生活變得有計畫，適合賣給想自律或記錄成長的人。",
+        "lore": "用紙頁安排、記錄或創作，內容與使用方式由持有人決定。",
         "imageId": "item_手帳",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_手帳.webp?v=288153c437",
@@ -4572,7 +4572,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "鬧鐘",
-        "lore": "把起床變成明確承諾，適合賣給想改善作息的人。",
+        "lore": "在指定時間發出提醒；聲音可能幫助一個人，也打擾另一個人。",
         "imageId": "item_鬧鐘",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_鬧鐘.webp?v=1f45835cfd",
@@ -4602,7 +4602,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "便當盒",
-        "lore": "控制飲食與節省花費，適合賣給學生、上班族與健身族群。",
+        "lore": "分裝、保存與攜帶食物，使用後需要清洗與妥善收納。",
         "imageId": "item_便當盒",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_便當盒.webp?v=e7756ad007",
@@ -4617,7 +4617,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "桌燈",
-        "lore": "提供專注與安全感，適合賣給讀書、工作或夜間創作者。",
+        "lore": "照亮局部範圍，改變亮度、方向或位置會帶來不同感受。",
         "imageId": "item_桌燈",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_桌燈.webp?v=01df31b464",
@@ -4662,7 +4662,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "盆栽",
-        "lore": "提供生命感與陪伴，適合賣給想改善桌面或心情的人。",
+        "lore": "把植物放進生活空間，需要合適的光、水與照顧。",
         "imageId": "item_盆栽",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_盆栽.webp?v=f90bb39776",
@@ -4692,7 +4692,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "相冊",
-        "lore": "收藏回憶、整理人生片段，適合賣給重視紀念感或家庭關係的人。",
+        "lore": "排列照片、文字與留白，同一組回憶也能編成不同故事。",
         "imageId": "item_相冊",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_相冊.webp?v=fe0a09a2a0",
@@ -4707,7 +4707,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "靠枕",
-        "lore": "改善坐姿與休息感，適合賣給長時間坐著的人。",
+        "lore": "柔軟填充物可支撐、墊高或裝飾，作用取決於放置方式。",
         "imageId": "item_靠枕",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_靠枕.webp?v=8ea953d56a",
@@ -4782,7 +4782,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "鋼筆",
-        "lore": "書寫儀式感強，適合賣給重視質感、簽名與收藏的人。",
+        "lore": "以墨水和筆尖留下線條，需要補墨，也能呈現書寫習慣。",
         "imageId": "item_鋼筆",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_鋼筆.webp?v=d145db6d96",
@@ -4797,7 +4797,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "桌曆",
-        "lore": "每天都會被看到，適合賣給需要提醒、規劃與品牌曝光的人。",
+        "lore": "把日期放在看得見的位置，可記安排，也可留下每日記號。",
         "imageId": "item_桌曆",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_桌曆.webp?v=4c28f9e6fe",
@@ -4857,7 +4857,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "旅行枕",
-        "lore": "解決移動中的疲勞，適合賣給通勤族、旅人與出差者。",
+        "lore": "在有限空間支撐頭頸，舒適程度取決於姿勢與尺寸。",
         "imageId": "item_旅行枕",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_旅行枕.webp?v=e1c70a0a18",
@@ -4872,7 +4872,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "畫框",
-        "lore": "讓作品或照片變得正式，適合賣給想保存重要畫面的人。",
+        "lore": "固定並呈現畫作或照片，邊界和擺放方式會改變觀看感受。",
         "imageId": "item_畫框",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_畫框.webp?v=30763e8dba",
@@ -4887,7 +4887,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "名片夾",
-        "lore": "讓第一印象更正式，適合賣給業務、新鮮人與創業者。",
+        "lore": "收納小卡片，保護邊角，也方便分類與取用。",
         "imageId": "item_名片夾",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_名片夾.webp?v=0e9b2d95a6",
@@ -4902,7 +4902,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "金屬書籤",
-        "lore": "讓閱讀進度變得精緻可保存，適合送給學生、讀者與文具收藏者。",
+        "lore": "薄片能標記頁面，可重複使用，也可能留下壓痕。",
         "imageId": "item_金屬書籤",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_金屬書籤.webp?v=94698f66dc",
@@ -4962,7 +4962,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "帆布袋",
-        "lore": "輕便、環保、可印圖案，能賣給學生、通勤者與品牌支持者。",
+        "lore": "用布料和提帶裝載物品，可清洗、摺疊或加上自己的圖案。",
         "imageId": "item_帆布袋",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_帆布袋.webp?v=f0690bf1bc",
@@ -4977,7 +4977,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "太陽眼鏡",
-        "lore": "遮陽之外也是造型，適合賣給在意照片與外出形象的人。",
+        "lore": "有色鏡片會改變明暗感受，鏡框也能成為造型的一部分。",
         "imageId": "item_太陽眼鏡",
         "icon": "",
         "iconAsset": "../assets/icons/items/item_太陽眼鏡.webp?v=f90d8f998a",
@@ -6059,7 +6059,7 @@ window.DEBATE_DECKS = {
     "cards": [
       {
         "name": "軍人",
-        "lore": "服從紀律、聽從指令，強壯且專業。",
+        "lore": "受過團隊協作、裝備使用與任務訓練，能力取決於專長和現有資源。",
         "imageId": "roles_軍人",
         "icon": "",
         "iconAsset": "../assets/icons/roles/roles_軍人.webp?v=809822d867",
@@ -6119,7 +6119,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "消防員",
-        "lore": "熟悉救援、火場與危機處理，體能和紀律都強。",
+        "lore": "熟悉救援與火場風險，需要合適裝備、資訊和隊友才能行動。",
         "imageId": "roles_消防員",
         "icon": "",
         "iconAsset": "../assets/icons/roles/roles_消防員.webp?v=73eed7d124",
@@ -6251,7 +6251,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "天文學家",
-        "lore": "理解星象與宇宙環境，適合太空任務但生活技能需補強。",
+        "lore": "以觀測、計算與推論研究天體，能利用資料辨認方向和變化。",
         "imageId": "roles_天文學家",
         "icon": "",
         "iconAsset": "../assets/icons/roles/roles_天文學家.webp?v=439035c07c",
@@ -6275,7 +6275,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "商人",
-        "lore": "擅長交換、談判、資源配置，還有錢。",
+        "lore": "辨認交換需求、協商條件與配置資源，仍要確認手上可用的東西。",
         "imageId": "roles_商人",
         "icon": "",
         "iconAsset": "../assets/icons/roles/roles_商人.webp?v=0b08a07c98",
@@ -6805,7 +6805,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "補足",
-        "lore": "A 彌補 C 的不足，讓整體更完整。",
+        "lore": "A 補上 C 在某個情境缺少的部分。",
         "imageId": "⊕",
         "icon": "⊕",
         "iconAsset": "",
@@ -6917,7 +6917,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "就像",
-        "lore": "A 與 C 在某些特質上十分相似。",
+        "lore": "A 與 C 有可比較的相似特徵。",
         "imageId": "≈",
         "icon": "≈",
         "iconAsset": "",
@@ -6965,7 +6965,7 @@ window.DEBATE_DECKS = {
       },
       {
         "name": "改變",
-        "lore": "描述A如何讓C產生轉變或演化。",
+        "lore": "A 使 C 的狀態或方向發生變化。",
         "imageId": "↜",
         "icon": "↜",
         "iconAsset": "",

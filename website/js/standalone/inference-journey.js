@@ -59,8 +59,8 @@
     <details class="case-questions" hidden>
       <summary>記錄主持人回答（選用）</summary>
       <p class="case-question-status" role="status"></p>
-      <ol class="case-clue-marks" aria-label="本案五次提問">
-        ${Array.from({length: questionLimit}, (_, i) => `<li><b>${i + 1}</b><span>未問</span></li>`).join("")}
+      <ol class="case-clue-marks" aria-label="主持人回答紀錄">
+        ${Array.from({length: questionLimit}, (_, i) => `<li><b>${i + 1}</b><span>未記錄</span></li>`).join("")}
       </ol>
       <div class="case-replies" role="group" aria-label="記下主持人的回答">
         <button type="button" data-clue-reply="是">是</button>
@@ -177,12 +177,13 @@
     if (questions.hidden) return;
     const remaining = questionLimit - replies.length;
     const status = questions.querySelector(".case-question-status");
-    const message = solved ? `本案提問 ${replies.length} 次` : remaining ? `還可問 ${remaining} 次`
-      : marking ? "五次已問完，可以切換到猜答案。" : "五次已問完，點一張候選牌猜答案。";
+    const recorded = replies.length ? `已記錄 ${replies.length} 筆回答` : "未記錄回答";
+    const message = solved ? recorded : remaining ? `還可記錄 ${remaining} 筆回答`
+      : marking ? "記錄已滿，可繼續提問或切換到猜答案。" : "記錄已滿，可繼續提問或直接猜答案。";
     if (status.textContent !== message) status.textContent = message;
     questions.querySelectorAll("li").forEach((mark, i) => {
       mark.toggleAttribute("data-answered", i < replies.length);
-      mark.querySelector("span").textContent = replies[i] || "未問";
+      mark.querySelector("span").textContent = replies[i] || "未記錄";
     });
     questions.querySelector(".case-replies").hidden = solved;
     for (const button of questions.querySelectorAll("[data-clue-reply]")) button.disabled = !remaining || solved;

@@ -38,12 +38,12 @@ debate-board,回合流程,1,,輸入辯題，設定雙方人數與座位
 debate-board,回合流程,2,,開始交鋒，點正反方按鈕計時或暫停
 debate-board,回合流程,3,,結束本場後回看發言時間
 where-am-i,玩法描述,1,,一人設定秘密答案，其他人提問推理並猜測。
-where-am-i,活動規則,1,,先秘密選定答案，再用問題逐步縮小範圍並推理答案。
-where-am-i,狀態說明,1,default,選定任一詞庫作為秘密答案池，輸入編號後由參與者用問題推理。
+where-am-i,活動規則,1,,主持人封存答案後，可直接猜，也可先提問縮小範圍。
+where-am-i,狀態說明,1,default,選定詞庫，輸入秘密編號，封存後即可猜答案。
 where-am-i,玩法背景,1,,../assets/backgrounds/modes/where-am-i.webp
-where-am-i,教練提示,1,是非提問,先不急著猜答案，先問五道可判斷特徵的問題。
-where-am-i,教練提示,2,揭秘回覆,揭秘者可以回答：是、不是、不一定、多數時候是⋯⋯
-where-am-i,教練提示,3,最後公布,先輸入秘密編號，再逐一點選候選詞條，公布不是這個或就是這個。
+where-am-i,教練提示,1,是非提問,哪個問題能一次排除多張牌？
+where-am-i,教練提示,2,記錄回答,可記下主持人的回答「是」「否」或「不確定」。
+where-am-i,教練提示,3,回看線索,哪條線索讓你改變猜法？
 where-am-i,卡牌任務,1,,觀察 {name} 可能透露的環境線索。
 where-am-i,卡牌任務,2,,設計一個能排除或確認 {name} 的問題。
 where-am-i,卡牌任務,3,,思考哪些提問能最快縮小到 {name}。
@@ -55,7 +55,7 @@ sales-command,活動規則,1,,抽出商品與需求，找出目標對象，包�
 sales-command,狀態說明,1,default,切換供需、故事或目標，練習把平凡商品說成值得購買的選擇。
 sales-command,狀態說明,2,supply,供需版：將商品對應到抽出的需求，說明產品如何滿足客戶的專屬需求。
 sales-command,狀態說明,3,story,故事版：將商品對應到抽出的需求，替商品鋪陳一個有記憶點的故事。
-sales-command,狀態說明,4,story_no_concept,無概念：只抽商品，把平凡物品包裝成有畫面感的故事。
+sales-command,狀態說明,4,story_no_concept,自由創作，只抽商品，用它說一段故事。
 sales-command,狀態說明,5,target,目標版：先抽目標，再抽商品，判斷產品該怎麼賣給不同客戶。
 sales-command,狀態說明,6,target_creatures,目標版：把商品賣給動物，找出牠們可能在意的需求。
 sales-command,狀態說明,7,target_roles,目標版：把商品賣給不同職業，對準工作情境與痛點。
@@ -73,14 +73,14 @@ sales-command,回合流程,1,,選找需求、說故事或遇見顧客
 sales-command,回合流程,2,,抽出委託與道具，直接推銷
 sales-command,回合流程,3,,介紹商品、互相追問，再回應
 metaphor-compass,玩法描述,1,,抽卡組成比喻或命題，找出連結並舉例。
-metaphor-compass,活動規則,1,,抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。
-metaphor-compass,狀態說明,1,default,抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。
+metaphor-compass,活動規則,1,,抽出命題，口頭舉例、找反例、補上條件。
+metaphor-compass,狀態說明,1,default,抽出命題，口頭舉例、找反例、補上條件。
 metaphor-compass,狀態說明,2,concrete,具體版：「人生就像⋯⋯」。
-metaphor-compass,狀態說明,3,abstract,抽象版：抽出前綴、關係與後綴，解釋抽象命題為什麼成立。
+metaphor-compass,狀態說明,3,abstract,抽象版：這句話在什麼情況下成立？
 metaphor-compass,玩法背景,1,,../assets/backgrounds/modes/metaphor-compass.webp
 metaphor-compass,按鈕文字,1,,抽出隱喻命題
 metaphor-compass,教練提示,1,入門比喻,具體版：人生和這個後綴詞哪裡像？
-metaphor-compass,教練提示,2,進階命題,抽象版：這兩個詞中間的關係為什麼成立？
+metaphor-compass,教練提示,2,進階命題,抽象版：換個情境，這句話還成立嗎？
 metaphor-compass,卡牌任務,1,,定義 {name} 在這句命題中的意思。
 metaphor-compass,卡牌任務,2,,替 {name} 找一個具體例子。
 metaphor-compass,回合流程,1,,選具體版或抽象版，抽出本輪命題
@@ -90,12 +90,12 @@ card-dictionary,玩法背景,1,,../assets/backgrounds/modes/card-dictionary.webp
 card-dictionary,玩法描述,1,,瀏覽不同卡池，自由挑選卡牌組成這場。
 card-dictionary,狀態說明,1,default,先選卡池，再直接挑選本場要用的卡，組成自己的臨時活動。
 card-dictionary,狀態說明,2,dictionary,直接瀏覽所有卡池與卡牌，跨區挑選、刪除或儲存成這一場。
-card-dictionary,按鈕文字,1,,儲存成這場
+card-dictionary,按鈕文字,1,,放上牌桌
 card-dictionary,教練提示,1,自由組合,先選幾個卡池，再挑出本場要使用的卡，並用這些卡建立一個共同題目。
 card-dictionary,教練提示,2,製造規則,自行決定這些卡要用來比較、說故事、推理，還是辯護？
 card-dictionary,教練提示,3,保留彈性,卡片字典不限制玩法，適合臨時暖身、活動測試或創作新規則。
 card-dictionary,回合流程,1,,選卡池，再挑選或隨機加入卡片
-card-dictionary,回合流程,2,,按帶到本場牌桌保存組合
+card-dictionary,回合流程,2,,按「放上牌桌」保存組合
 card-dictionary,回合流程,3,,翻看牌義，或從活動紀錄召回牌組
 reality-summon,玩法背景,1,,../assets/backgrounds/modes/reality-summon.webp
 reality-summon,玩法描述,1,,抽取現實任務，召喚角色提出行動方案。

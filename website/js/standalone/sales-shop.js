@@ -12,6 +12,20 @@
   let temporaryLocking = false;
   const prepared = new Map();
 
+  function stockLocked(board) {
+    const locks = board.querySelectorAll('[data-generic-result-lock^="product-"]');
+    return locks.length === Number(api.drawCount.value) &&
+      [...locks].every(lock => lock.getAttribute("aria-pressed") === "true");
+  }
+
+  function syncRedraw() {
+    if (!currentRedraw?.isConnected) return;
+    const locked = stockLocked(current);
+    currentRedraw.disabled = locked || document.querySelector("#drawButton").disabled;
+    currentRedraw.title = locked ? "請先解鎖商品或調整數量" : "";
+    currentRedraw.style.cursor = locked ? "not-allowed" : "";
+  }
+
   function restoreTemporaryLocks(board) {
     if (!temporaryLocks || !board.isConnected) return;
     const slots = temporaryLocks.slots;
@@ -35,7 +49,7 @@
     } finally { temporaryLocking = false; }
     temporaryLocks = {board, slots:changed, keepProduct};
     native.click();
-    currentRedraw.disabled = Boolean(document.querySelector("#drawButton").disabled);
+    syncRedraw();
   }
 
   function portrait(board) {
@@ -118,7 +132,7 @@
     bridge.className = "sales-showcase-bridge";
     bridge.setAttribute("aria-hidden", "true");
     bridge.innerHTML = '<svg viewBox="0 0 100 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h90M81 4l14 12-14 12"/></svg>';
-    shelf.querySelector(".sales-stock-reroll").before(nextCustomer);
+    if (nextCustomer) shelf.querySelector(".sales-stock-reroll").before(nextCustomer);
     board.append(bridge);
   }
 
@@ -141,6 +155,14 @@
     }
     const challenge = board.querySelector(".is-challenge");
     board.prepend(challenge);
+    const card = challenge.querySelector(".battle-card");
+    const freeStory = board.dataset.salesVariant === "story" &&
+      (card.dataset.freeStory === "true" || ["無概念", "自由創作"].includes(card.querySelector("h3").textContent));
+    if (freeStory) {
+      card.dataset.freeStory = "true";
+      card.querySelector("h3").textContent = "自由創作";
+      card.querySelector(".generic-result-control")?.remove();
+    }
     challenge.classList.add("sales-reception");
     challenge.dataset.salesScene = board.dataset.salesVariant;
     const label = challenge.querySelector(".sales-result-label");
@@ -160,18 +182,23 @@
     const redraw = tools.querySelector(".sales-stock-reroll");
     currentRedraw = redraw;
     redraw.addEventListener("click", () => {
-      drawKeeping(board, ["challenge"]);
+      if (board !== current || stockLocked(board)) return;
+      drawKeeping(board, freeStory ? [] : ["challenge"]);
     });
     shelf.prepend(tools);
-    nextCustomer = document.createElement("button");
-    nextCustomer.type = "button";
-    nextCustomer.className = "sales-next-customer";
-    nextCustomer.textContent = board.dataset.salesVariant === "target" ? "下一位顧客" : board.dataset.salesVariant === "story" ? "換靈感" : "換需求";
-    nextCustomer.addEventListener("click", () => {
-      const productSlots = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(control => control.dataset.genericResultLock);
-      drawKeeping(board, productSlots, board.dataset.salesVariant !== "target");
-    });
-    challenge.append(nextCustomer);
+    // A free story has no prompt to replace. Don't bind a draw that only duplicates the round.
+    nextCustomer = null;
+    if (!freeStory) {
+      nextCustomer = document.createElement("button");
+      nextCustomer.type = "button";
+      nextCustomer.className = "sales-next-customer";
+      nextCustomer.textContent = board.dataset.salesVariant === "target" ? "下一位顧客" : board.dataset.salesVariant === "story" ? "換靈感" : "換需求";
+      nextCustomer.addEventListener("click", () => {
+        const productSlots = [...board.querySelectorAll('[data-generic-result-lock^="product-"]')].map(control => control.dataset.genericResultLock);
+        drawKeeping(board, productSlots, board.dataset.salesVariant !== "target");
+      });
+      challenge.append(nextCustomer);
+    }
     const details = document.createElement("details");
     details.className = "sales-customer-detail";
     const summary = document.createElement("summary");
@@ -182,15 +209,10 @@
     options.replaceChildren(details, practice);
     if (board.dataset.salesVariant === "target") portrait(board);
     else {
-      const card = challenge.querySelector(".battle-card");
       card.classList.add("sales-idea-sheet");
       card.addEventListener("click", event => {
         if (!event.target.closest("[data-generic-result-lock]")) event.stopPropagation();
       });
-      if (board.dataset.salesVariant === "story" && card.querySelector("h3").textContent === "無概念") {
-        card.dataset.freeStory = "true";
-        card.querySelector("h3").textContent = "自由創作";
-      }
       productShowcase(board, shelf, card, label);
       ideaArt(board);
     }
@@ -202,10 +224,11 @@
   });
   new MutationObserver(() => {
     const busy = document.querySelector("#drawButton").disabled;
-    if (currentRedraw?.isConnected) currentRedraw.disabled = busy;
     if (!busy && temporaryLocks?.board === current) restoreTemporaryLocks(current);
+    syncRedraw();
   }).observe(document.querySelector("#drawButton"), {attributes:true, attributeFilter:["disabled"]});
   new MutationObserver(() => {
+    syncRedraw();
     if (nextCustomer?.isConnected) {
       nextCustomer.disabled = current.querySelector('[data-generic-result-lock="challenge"]')?.getAttribute("aria-pressed") === "true";
     }

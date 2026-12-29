@@ -65,7 +65,7 @@ body[data-game-world="item-survival"][data-discussion-screen="round"] .cards-zon
 .expedition-field .mobile-stage-lane:has(.card-art > span) .expedition-bearing { display: none; }
 #cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land)::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; background:
-    linear-gradient(0deg, #101e1bf0, #13292259 29%, transparent 65%), linear-gradient(100deg, #182c2460, transparent 55%);
+    linear-gradient(0deg, #071613fa, #10251ed9 29%, transparent 66%), linear-gradient(100deg, #182c2460, transparent 55%);
 }
 #cardGrid .expedition-field .mobile-stage-lane .card-title,
 #cardGrid .expedition-field .expedition-free-land h3 {
@@ -75,7 +75,10 @@ body[data-game-world="item-survival"][data-discussion-screen="round"] .cards-zon
 #cardGrid .expedition-field .mobile-stage-lane h3 {
   margin: 0; color: #fff1cd; text-align: left; text-shadow: 0 3px 8px #03120c; font: 800 clamp(1.8rem,4vw,3.6rem)/1.15 Georgia,"PMingLiU",serif;
 }
-#cardGrid .expedition-field .mobile-stage-lane .card-title::before,
+#cardGrid .expedition-field .mobile-stage-lane .expedition-prompt {
+  margin: 6px 0 0; color: #fff7db; text-shadow: 0 1px 3px #03120c;
+  font: 650 clamp(.95rem,1.5vw,1.23rem)/1.5 system-ui; text-align: left; text-wrap: pretty;
+}
 #cardGrid .expedition-field .expedition-free-land h3::before {
   content: "本輪異境"; display: block; color: #f4d792; font: 800 .75rem/2 system-ui; letter-spacing: .19em;
 }
@@ -182,9 +185,7 @@ body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
 .expedition-actions button,.expedition-teams button { min-height: 44px; padding: 8px 15px; border: 1px solid #48644e; border-radius: 3px; background: #f5e9cb; color: #244231; cursor: pointer; font: 750 .91rem/1.2 system-ui; }
 .expedition-actions [data-expedition-next], .expedition-teams button[aria-pressed="true"] { background: #274e37; color: #fff1c5; box-shadow: inset 0 0 0 2px #8c9a6b50; }
 .expedition-actions button:disabled { opacity: .6; cursor: default; }
-.expedition-log { border-top: 1px dashed #988968; padding: 4px clamp(14px,2.6vw,28px); }
-.expedition-log > summary { padding: 12px 0; width: fit-content; font-weight: 800; cursor: pointer; }
-.expedition-log .discussion-notes:not([hidden]) { display: block; }
+.expedition-log.discussion-notes:not([hidden]) { display: block; margin-top: 0; padding: 4px clamp(14px,2.6vw,28px); }
 .expedition-outcome:not([hidden]) { margin-top: 10px; font-weight: 800; }
 .expedition-field :focus-visible,.expedition-journey :focus-visible { outline: 3px solid #ce9c34; outline-offset: 2px; }
 @media (min-width: 561px) {

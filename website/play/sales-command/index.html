@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="./styles/viewport-boundaries.css?v=quality-20261202" />
     <link rel="stylesheet" href="./styles/components/activity-navigation.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/components/action-clarity.css?v=astra-final-20261228" />
-    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=astra-final-20261228" />
+    <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=card-consistency-v1" />
     <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />
     <link rel="stylesheet" href="./styles/modes/sales-room.css?v=sales-equal-products-v1" />
     <link rel="stylesheet" href="./styles/modes/activity-scenes.css?v=sales-equal-products-v1" />
@@ -129,7 +129,7 @@
         </dl>
         <p class="play-room-question"><strong>開場提問</strong><span>哪一種人會在什麼時候想買這件商品？試著對那個人說第一句推銷詞。</span></p>
         <dl class="play-room-practice">
-          <div><dt>先玩一輪</dt><dd>選找需求，抽一件商品和一個需求。用一句話指出客人遇到的麻煩，再示範商品怎麼幫忙。</dd></div>
+          <div><dt>先玩一輪</dt><dd>選找需求，抽商品和需求。先說顧客想改變或保留什麼，再用商品提出辦法。</dd></div>
           <div><dt>再加一個挑戰</dt><dd>換遇見顧客，讓另一人當客人，提出一個真實的拒買理由，例如家裡已有替代品。推銷者回應顧慮後交換角色。說故事時用一個前後有變化的情境展示價值。</dd></div>
           <div><dt>聽聽理由</dt><dd>回應有扣住這位客人的理由嗎？只說便宜、好看，還要補上他為什麼在意。</dd></div>
         </dl>
@@ -190,7 +190,7 @@
         </div>
         <div class="dictionary-strip" id="cardDictionary"></div>
         <div class="dictionary-actions">
-          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">儲存成這場</button>
+          <button id="drawDictionaryCards" type="button" data-ui-text="mobile.dictionary.save">放上牌桌</button>
           <button id="clearDictionaryDecks" type="button" data-ui-text="mobile.dictionary.clear">清空本場</button>
         </div>
         <div class="dictionary-result" id="dictionaryResult"></div>
@@ -290,7 +290,7 @@
                 <button type="button" data-sales-next></button>
               </div>
             </div>
-            <template data-sales-guide="supply" data-title="找需求" data-label="客戶需求" data-pitch="說出顧客在什麼場合遇到麻煩，再示範你選的商品會怎麼幫上忙。" data-question="你已經有別的辦法。問推銷者，新商品能替你省下什麼，或多解決哪一件事？" data-reply="比較兩種做法。指出商品在哪個情況更適合，並說明哪個情況你反而會建議顧客用原本的方法。"></template><template data-sales-guide="story" data-title="說故事" data-label="故事主題" data-pitch="講兩個短場景。先說人物遇到什麼，再說用過商品後，哪件事真的變得不同。有主題牌時，把它融進故事。" data-question="如果把故事裡的商品拿走，結局還會一樣嗎？請推銷者指出一個可看見的變化。" data-reply="補上一個可以示範或查證的細節，讓顧客知道這個變化為什麼和商品有關。"></template><template data-sales-guide="target" data-title="遇見顧客" data-label="目標顧客" data-pitch="把眼前的人當成卡上的顧客。先說他現在要完成什麼，再用這件商品幫他做成其中一件事。" data-question="用顧客的身分提出一個拒買理由。可以是預算、使用限制，或他已經有替代品。" data-reply="回應剛才的拒買理由。調整用法或提出一次小試用，說明怎麼讓這位顧客判斷值不值得買。"></template>
+            <template data-sales-guide="supply" data-title="找需求" data-label="客戶需求" data-pitch="顧客想加入、改變或留住什麼？選一件商品，說明它怎麼幫上忙。" data-question="你已經有別的辦法。問推銷者，新商品能替你省下什麼，或多解決哪一件事？" data-reply="比較兩種做法。指出商品在哪個情況更適合，並說明哪個情況你反而會建議顧客用原本的方法。"></template><template data-sales-guide="story" data-title="說故事" data-label="故事主題" data-pitch="用自己的方式說一段故事，讓商品和主題產生關係。" data-question="如果換掉故事裡的商品，故事會有什麼不同？" data-reply="補上一個細節，讓人看見商品和主題之間的關係。"></template><template data-sales-guide="target" data-title="遇見顧客" data-label="目標顧客" data-pitch="先問這位顧客想改變什麼，聽完再推一件商品。" data-question="用顧客的身分提出一個拒買理由。可以是預算、使用限制，或他已經有替代品。" data-reply="回應他的顧慮。你可以調整提案，也可以說明商品這次不適合。"></template>
           </section>
           <div class="mobile-result-actions" id="mobileResultActions" data-ui-surface="mobile"></div>
           <div class="round-result">
@@ -357,10 +357,10 @@
     </div>
     </main>
 
-    <script src="../data/generated/decks.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/modes.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/image-layouts.js?v=ce4e8e4db0"></script>
-    <script src="../data/generated/ui-texts.js?v=ce4e8e4db0"></script>
+    <script src="../data/generated/decks.js?v=b4073f12cf"></script>
+    <script src="../data/generated/modes.js?v=b4073f12cf"></script>
+    <script src="../data/generated/image-layouts.js?v=b4073f12cf"></script>
+    <script src="../data/generated/ui-texts.js?v=b4073f12cf"></script>
     <script src="./js/icons.js?v=quality-20261202"></script>
     <script src="./js/mode-lifecycle.js?v=quality-20261202"></script>
     <script src="./js/modes/item-environment.js?v=quality-20261202"></script>
@@ -380,19 +380,20 @@
     <script src="./js/services/timer-service.js?v=quality-20261202"></script>
     <script src="./js/services/image-service.js?v=quality-20261202"></script>
     <script src="./js/services/survival-result-service.js?v=quality-20261202"></script>
-    <script src="./js/components/mobile-variant-controls.js?v=astra-final-20261228"></script>
+    <script src="./js/components/mobile-variant-controls.js?v=card-consistency-v1"></script>
     <script src="./js/mobile-render.js?v=concise-20261228"></script>
     <script src="./js/components/class-timer.js?v=quality-20261202"></script>
     <script src="./js/components/deck-option-cards.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-covers.js?v=first-load-20261205"></script>
     <script src="./js/components/deck-control-events.js?v=quality-20261202"></script>
-    <script src="./js/components/deck-controls.js?v=first-load-20261205"></script>
-    <script src="./js/components/history.js?v=sales-direct-v1"></script>
+    <script src="./js/components/deck-controls.js?v=card-consistency-v1"></script>
+    <script src="./js/components/history.js?v=card-consistency-v1"></script>
     <script src="./js/components/image-editor.js?v=quality-20261202"></script>
-    <script src="./js/components/cards.js?v=role-atlas-20261228"></script>
-    <script src="./js/services/card-art-loader.js?v=atlas-v1-20261228"></script>
+    <script src="../data/generated/item-art.js?v=card-consistency-v1"></script>
+    <script src="./js/components/cards.js?v=card-consistency-v1"></script>
+    <script src="./js/services/card-art-loader.js?v=card-consistency-v1"></script>
     <script src="./js/components/desktop-card-detail.js?v=quality-20261202"></script>
-    <script src="./js/components/card-dictionary.js?v=whole-review-v1"></script>
+    <script src="./js/components/card-dictionary.js?v=card-consistency-v1"></script>
     <script src="./js/components/reel-view.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-modals.js?v=quality-20261202"></script>
     <script src="./js/components/mobile-dashboard.js?v=whole-review-v1"></script>
@@ -404,12 +405,12 @@
     <script src="./js/components/survival-battle-view.js?v=quality-20261202"></script>
     <script src="./js/components/survival-result-controller.js?v=quality-20261202"></script>
     <script src="./js/standalone/debate-dual-stopwatch.js?v=board-clock-resume-20261202"></script>
-    <script src="./js/standalone/debate-board.js?v=astra-final-20261228"></script>
+    <script src="./js/standalone/debate-board.js?v=card-consistency-v1"></script>
     <script src="./js/app.js?v=sales-direct-v1"></script>
     <script src="./js/mobile-app.js?v=quality-20261202"></script>
     <link rel="stylesheet" href="./styles/modes/sales-shop.css?v=sales-equal-products-v1" />
-  <link rel="stylesheet" href="./styles/modes/sales-variants.css?v=sales-equal-products-v1" />
-  <script src="./js/standalone/sales-shop.js?v=sales-equal-products-v1"></script>
+  <link rel="stylesheet" href="./styles/modes/sales-variants.css?v=card-consistency-v1" />
+  <script src="./js/standalone/sales-shop.js?v=card-consistency-v1"></script>
   <script src="./js/standalone/sales-room.js?v=sales-equal-products-v1"></script>
     <script src="./js/standalone/illustrated-entry.js?v=pool-actions-20261209"></script>
   </body>

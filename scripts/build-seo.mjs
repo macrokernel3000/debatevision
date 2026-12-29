@@ -379,6 +379,8 @@ function playPage(template, mode, seo) {
   html = html.replace(/(js\/standalone\/expedition-table\.js|js\/components\/card-dictionary\.js)\?v=[^"\s]+/g, "$1?v=whole-review-v1");
   html = html.replace(/(styles\/modes\/(?:expedition-room|sales-shop|dictionary-studio|debate-forum)\.css|js\/standalone\/forum-journey\.js)\?v=[^"\s]+/g, "$1?v=whole-review-v45");
   if (id === "sales-command") html = html.replace(/(js\/standalone\/sales-(?:shop|room)\.js|styles\/modes\/(?:sales-(?:variants|shop|room|showroom)|activity-scenes)\.css)\?v=[^"\s]+/g, "$1?v=sales-equal-products-v1");
+  // Refresh only the resources changed by the card consistency and teaching review.
+  html = html.replace(/(js\/components\/(?:cards|history|deck-controls|mobile-variant-controls|card-dictionary)\.js|js\/services\/card-art-loader\.js|data\/generated\/item-art\.js|styles\/components\/card-illustrations\.css|js\/standalone\/(?:expedition-table|summon-table|sales-shop|inference-journey|metaphor-table|duel-table|debate-board|dictionary-journey)\.js|styles\/modes\/(?:expedition-room|sales-variants|dictionary-studio|debate-forum)\.css)\?v=[^"\s]+/g, "$1?v=card-consistency-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

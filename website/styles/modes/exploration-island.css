@@ -207,6 +207,9 @@ a { color: inherit; }
 .island-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .island-results article { background: #fff8e8; border: 1px solid #cbb88b; border-radius: 10px; padding: 6px; text-align: center; }
 .island-results img { display: block; width: 100%; height: 66px; object-fit: contain; }
+.island-results .card-illustration, .island-tool-dialog .card-illustration {
+  display: block; width: min(100%, 66px); aspect-ratio: 1; margin-inline: auto;
+}
 
 .island-directory { display: none; }
 
@@ -316,7 +319,7 @@ a { color: inherit; }
 .island-tool-dialog::backdrop { background: #10282ca8; }
 .island-tool-dialog form { display: flex; justify-content: flex-end; }
 .island-tool-dialog img { display: block; width: 100%; height: 130px; object-fit: contain; }
-.island-tool-dialog img[hidden] { display: none; }
+.island-tool-dialog .card-illustration { width: min(100%, 130px); }
 .island-tool-dialog h2 { margin-bottom: .4em; }
 .island-tool-dialog p { line-height: 1.7; margin: 0; }
 

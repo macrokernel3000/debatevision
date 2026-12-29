@@ -12,7 +12,7 @@
         ${state.salesVariant === "story" ? `
           <label class="mobile-toggle-pill">
             <input type="checkbox" data-mobile-sales-no-concept ${state.salesNoConcept ? "checked" : ""} />
-            <span>${mobileText("mobile.sales.noConcept", "無概念")}</span>
+            <span>${mobileText("mobile.sales.noConcept", "自由創作")}</span>
           </label>
         ` : ""}
         ${state.salesVariant === "target" ? `

@@ -9,15 +9,18 @@
   <script src="./js/components/startup-recovery.js?v=header-navigation-v1" data-startup-view="island"></script>
   <link rel="stylesheet" href="./styles/components/brand.css?v=quality-20261202">
   <link rel="stylesheet" href="./styles/components/history.css?v=quality-20261202">
-  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=quality-20261202">
+  <link rel="stylesheet" href="./styles/components/card-illustrations.css?v=card-consistency-v1">
+  <link rel="stylesheet" href="./styles/modes/exploration-island.css?v=card-consistency-v1">
   <script defer src="../data/generated/decks.js?v=quality-20261202"></script>
   <script defer src="../data/generated/modes.js?v=quality-20261202"></script>
   <script defer src="../data/maps/wonder-island.js?v=quality-20261202"></script>
   <script defer src="./js/services/history-import.js?v=20261202"></script>
   <script defer src="./js/services/history-service.js?v=20261202"></script>
-  <script defer src="./js/components/history.js?v=quality-20261202"></script>
+  <script defer src="./js/components/history.js?v=card-consistency-v1"></script>
   <script defer src="../data/maps/wonder-island-tools.js?v=quality-20261202"></script>
-  <script defer src="./js/standalone/exploration-island.js?v=quality-20261202"></script>
+  <script defer src="../data/generated/item-art.js?v=card-consistency-v1"></script>
+  <script defer src="./js/services/card-art-loader.js?v=card-consistency-v1"></script>
+  <script defer src="./js/standalone/exploration-island.js?v=card-consistency-v1"></script>
 </head>
 <body>
   <main class="island">
@@ -111,7 +114,7 @@
       <form method="dialog">
         <button class="island-primary" type="submit" aria-label="關閉道具特色">關閉</button>
       </form>
-      <img id="island-tool-art" alt="" hidden>
+      <div id="island-tool-art" aria-hidden="true"></div>
       <h2 id="island-tool-title"></h2>
       <h3>道具特色</h3>
       <p id="island-tool-lore"></p>

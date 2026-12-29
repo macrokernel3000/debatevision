@@ -72,7 +72,7 @@ export async function checkHistoryImport({ cdp, evaluate, waitFor, origin }) {
       const summaries = () => evaluate(`[...document.querySelectorAll('[data-history-key="${backup.id}"] .history-outcome')].map(node => node.textContent)`);
       for (const slot of [null, 0]) {
         await evaluate(`window.DebateVisionMobileApi.updateSessionResult(${JSON.stringify(backup.id)}, {version:1,kind:"summon",completedAt:new Date().toISOString(),proposalSlot:${JSON.stringify(slot)},turns:1})`);
-        const expected = slot === null ? "召喚完成" : "召喚完成 · 採用" + expectedRoles[slot] + "的提案";
+        const expected = slot === null ? "召喚完成" : "召喚完成 · 標記角色 " + expectedRoles[slot];
         assert.deepEqual(await summaries(), [expected, expected]);
       }
       result.push(width + "px");

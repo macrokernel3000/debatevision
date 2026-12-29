@@ -80,7 +80,7 @@ window.DEBATE_UI_TEXTS = {
   "desktop.guide.card-dictionary.2.title": "挑卡組一場",
   "desktop.guide.card-dictionary.2.body": "從不同牌池挑卡，用它們設計一個比較、故事或推理題目。",
   "desktop.guide.card-dictionary.3.title": "儲存本場卡牌",
-  "desktop.guide.card-dictionary.3.body": "按「帶到本場牌桌」，保存卡片並開始活動。",
+  "desktop.guide.card-dictionary.3.body": "按「放上牌桌」，保存卡片並開始活動。",
   "desktop.tabletop.start": "前往本局操作",
   "secret.host.title": "主持人設定",
   "secret.host.notice": "請先避開其他人的視線。",
@@ -146,7 +146,7 @@ window.DEBATE_UI_TEXTS = {
   "mobile.sales.storyDescription": "用概念與故事替商品增加價值",
   "mobile.sales.targetTitle": "遇見顧客",
   "mobile.sales.targetDescription": "針對不同對象設計銷售方式",
-  "mobile.sales.noConcept": "無概念",
+  "mobile.sales.noConcept": "自由創作",
   "mobile.sales.count": "商品數量",
   "mobile.sales.productDeck": "商品卡",
   "mobile.sales.needDeck": "需求卡",
@@ -168,6 +168,6 @@ window.DEBATE_UI_TEXTS = {
   "mobile.dictionary.emptyPicker": "選擇卡片類型後，這裡會列出可加入本場的卡。",
   "mobile.dictionary.selectedHeading": "本場已選",
   "mobile.dictionary.selectedEmpty": "還沒有選卡。可以跨卡池加入多張。",
-  "mobile.dictionary.save": "儲存成這場",
+  "mobile.dictionary.save": "放上牌桌",
   "mobile.dictionary.clear": "清空本場"
 };

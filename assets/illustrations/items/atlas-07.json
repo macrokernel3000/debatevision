@@ -1,0 +1,25 @@
+{
+  "deckId": "items",
+  "image": "items-07-v1.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Warm painterly game objects; full silhouettes; transparent backgrounds; amber highlights, teal and natural material accents; modern objects stay modern; no text, figures or pedestals.",
+  "cards": [
+    "折疊椅",
+    null,
+    "小型投影機",
+    "捕鼠夾",
+    "磁鐵",
+    "塑膠水管",
+    "滑板",
+    "小風扇",
+    "紙牌",
+    "微型顯微鏡",
+    "彈珠",
+    "茶包",
+    "鉛筆",
+    "貼紙包",
+    "圍巾",
+    "耳機"
+  ]
+}

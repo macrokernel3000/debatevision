@@ -181,7 +181,7 @@ window.DEBATE_MODES = [
       "default": "切換供需、故事或目標，練習把平凡商品說成值得購買的選擇。",
       "supply": "供需版：將商品對應到抽出的需求，說明產品如何滿足客戶的專屬需求。",
       "story": "故事版：將商品對應到抽出的需求，替商品鋪陳一個有記憶點的故事。",
-      "story_no_concept": "無概念：只抽商品，把平凡物品包裝成有畫面感的故事。",
+      "story_no_concept": "自由創作，只抽商品，用它說一段故事。",
       "target": "目標版：先抽目標，再抽商品，判斷產品該怎麼賣給不同客戶。",
       "target_creatures": "目標版：把商品賣給動物，找出牠們可能在意的需求。",
       "target_roles": "目標版：把商品賣給不同職業，對準工作情境與痛點。",
@@ -227,7 +227,7 @@ window.DEBATE_MODES = [
       ],
       [
         "進階命題",
-        "抽象版：這兩個詞中間的關係為什麼成立？"
+        "抽象版：換個情境，這句話還成立嗎？"
       ]
     ],
     "flow": [
@@ -235,16 +235,16 @@ window.DEBATE_MODES = [
       "口頭舉例、找反例、補上條件",
       "完成後可同句再練，或保留部分卡再抽"
     ],
-    "controlRule": "抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。",
+    "controlRule": "抽出命題，口頭舉例、找反例、補上條件。",
     "image": "../assets/backgrounds/modes/metaphor-compass.webp?v=f0cba2a531",
     "cardHooks": [
       "定義 {name} 在這句命題中的意思。",
       "替 {name} 找一個具體例子。"
     ],
     "statusRules": {
-      "default": "抽出詞語與關係，組成一句命題，解釋為什麼這個關係可以成立。",
+      "default": "抽出命題，口頭舉例、找反例、補上條件。",
       "concrete": "具體版：「人生就像⋯⋯」。",
-      "abstract": "抽象版：抽出前綴、關係與後綴，解釋抽象命題為什麼成立。"
+      "abstract": "抽象版：這句話在什麼情況下成立？"
     },
     "menuLabel": "比喻 × 命題",
     "palette": "earth"
@@ -336,15 +336,15 @@ window.DEBATE_MODES = [
     "prompts": [
       [
         "是非提問",
-        "先不急著猜答案，先問五道可判斷特徵的問題。"
+        "哪個問題能一次排除多張牌？"
       ],
       [
-        "揭秘回覆",
-        "揭秘者可以回答：是、不是、不一定、多數時候是⋯⋯"
+        "記錄回答",
+        "可記下主持人的回答「是」「否」或「不確定」。"
       ],
       [
-        "最後公布",
-        "先輸入秘密編號，再逐一點選候選詞條，公布不是這個或就是這個。"
+        "回看線索",
+        "哪條線索讓你改變猜法？"
       ]
     ],
     "flow": [
@@ -352,14 +352,14 @@ window.DEBATE_MODES = [
       "點候選牌猜答案，也可排除或記錄問答",
       "猜對出現恭喜視窗，可回看線索或再來一案"
     ],
-    "controlRule": "先秘密選定答案，再用問題逐步縮小範圍並推理答案。",
+    "controlRule": "主持人封存答案後，可直接猜，也可先提問縮小範圍。",
     "cardHooks": [
       "觀察 {name} 可能透露的環境線索。",
       "設計一個能排除或確認 {name} 的問題。",
       "思考哪些提問能最快縮小到 {name}。"
     ],
     "statusRules": {
-      "default": "選定任一詞庫作為秘密答案池，輸入編號後由參與者用問題推理。"
+      "default": "選定詞庫，輸入秘密編號，封存後即可猜答案。"
     },
     "menuLabel": "秘密 × 線索",
     "palette": "purple"
@@ -415,7 +415,7 @@ window.DEBATE_MODES = [
     "secondaryDeck": "",
     "primaryLabel": "所有卡池",
     "secondaryLabel": "",
-    "drawLabel": "儲存成這場",
+    "drawLabel": "放上牌桌",
     "cardMode": "cardDictionary",
     "description": "瀏覽不同卡池，自由挑選卡牌組成這場。",
     "prompts": [
@@ -434,7 +434,7 @@ window.DEBATE_MODES = [
     ],
     "flow": [
       "選卡池，再挑選或隨機加入卡片",
-      "按帶到本場牌桌保存組合",
+      "按「放上牌桌」保存組合",
       "翻看牌義，或從活動紀錄召回牌組"
     ],
     "image": "../assets/backgrounds/modes/card-dictionary.webp?v=0f0051168c",

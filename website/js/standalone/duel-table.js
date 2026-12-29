@@ -108,7 +108,7 @@
     });
     const choices = desk.querySelector(".duel-verdicts");
     const saveStatus = desk.querySelector(".duel-save-status");
-    setChoices(choices, ["紅角", "藍角", "還需更多理由"], async (index) => {
+    setChoices(choices, ["紅角", "藍角", "暫不分勝負"], async (index) => {
       if (phase !== 3) return;
       verdict = index;
       phase = 4;
@@ -168,7 +168,7 @@
       [...choices.children].forEach((button, index) => button.setAttribute("aria-pressed", String(index === verdict)));
       const outcome = desk.querySelector(".duel-outcome");
       outcome.hidden = phase !== 4;
-      outcome.textContent = `${contextName()} · 依「${aspect}」判定${verdict === 2 ? "，兩方都還需要更多理由。" : "。"}`;
+      outcome.textContent = `${contextName()} · 依「${aspect}」判定${verdict === 2 ? "，暫不分勝負：兩方相當，或需要更多理由。" : "。"}`;
       if (phase !== 4) saveStatus.hidden = true;
       back.hidden = phase === 0 || phase === 4;
       next.hidden = phase === 3;
