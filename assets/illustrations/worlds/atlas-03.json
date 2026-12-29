@@ -1,0 +1,17 @@
+{
+  "deckId": "worlds",
+  "image": "worlds-03-v1.webp",
+  "columns": 2,
+  "rows": 2,
+  "artDirection": "Original illustrated fantasy or civic dilemma scenes; no written answer or prescribed solution.",
+  "cards": [
+    "遷村海岸",
+    "邊界水庫",
+    "孤島檔案館",
+    "浮空港口"
+  ],
+  "scale": 1.06,
+  "heroFocusY": {
+    "浮空港口": 15
+  }
+}

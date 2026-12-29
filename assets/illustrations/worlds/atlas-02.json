@@ -1,0 +1,14 @@
+{
+  "deckId": "worlds",
+  "image": "worlds-02-v1.webp",
+  "columns": 2,
+  "rows": 2,
+  "artDirection": "Original illustrated fantasy or civic dilemma scenes; no written answer or prescribed solution.",
+  "cards": [
+    "企鵝冰店",
+    "月亮郵局",
+    "音樂森林",
+    "停電之城"
+  ],
+  "scale": 1.06
+}

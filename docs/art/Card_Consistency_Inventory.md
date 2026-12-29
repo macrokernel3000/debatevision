@@ -58,3 +58,7 @@
 ## 本輪修正後
 
 上表與逐列JSON保留v47基準。新版本物品141列改為140個新圖集格位＋1張原圖，沒有改牌名、順序或抽選池；奇想島36件工具同步。新圖清單在 `assets/illustrations/items/atlas-*.json`，逐格複驗見 [Item_Art_Review](Item_Art_Review.md)。任務18列、商品25列、職業4列及關係3列的說明有調整，生成資料檢查通過。23件商品不再預設客群；另外兩列是安全帽與保留原圖的手槍。完整處理對照與未擴充範圍見[工作日誌](../Card_Art_Worklog.md)。
+
+## 後續42張補齊
+
+名人30張、異境原本無專屬圖的12張現已補齊。報表 remaining=0；名人採專屬代表物件／時代線索圖，異境採完整場景；保留24張異境原圖與21張有意義的關係符號。逐卡驗收見 [Remaining_42_Art_Review](Remaining_42_Art_Review.md)，資料清單與圖格對應位於 `assets/illustrations/{celebrities,worlds}/atlas-*.json`；本文件前面的v47數據與當時後續建議為歷史基準，不代表現在仍缺42張。

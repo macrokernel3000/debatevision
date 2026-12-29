@@ -1,0 +1,25 @@
+{
+  "deckId": "celebrities",
+  "image": "celebrities-01-v1.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Original hand-painted contextual still lifes; no portraits, text, music notation or recognizable copyrighted works.",
+  "cards": [
+    "愛因斯坦",
+    "牛頓",
+    "居禮夫人",
+    "達文西",
+    "莎士比亞",
+    "莫札特",
+    "貝多芬",
+    "孔子",
+    "甘地",
+    "曼德拉",
+    "金恩博士",
+    "林肯",
+    "拿破崙",
+    "亞里斯多德",
+    "特蕾莎修女",
+    "愛迪生"
+  ]
+}

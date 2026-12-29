@@ -2,6 +2,7 @@
   function create(options) {
     function usesAtlas(card) {
       if (card.deckId === "items") return window.DEBATE_ITEM_ART?.has(card.name);
+      if (card.deckId === "celebrities" || card.deckId === "worlds") return window.DEBATE_CARD_ART?.has(card.deckId + ":" + card.name);
       return ["locations", "concepts", "needs", "roles"].includes(card.deckId);
     }
     function tokenIconMarkup(card) {

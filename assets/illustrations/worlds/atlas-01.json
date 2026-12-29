@@ -1,0 +1,17 @@
+{
+  "deckId": "worlds",
+  "image": "worlds-01-v1.webp",
+  "columns": 2,
+  "rows": 2,
+  "artDirection": "Original illustrated fantasy or civic dilemma scenes; no written answer or prescribed solution.",
+  "cards": [
+    "棉花糖花園",
+    "彩虹車站",
+    "蘑菇小鎮",
+    "泡泡海灣"
+  ],
+  "scale": 1.06,
+  "heroFocusY": {
+    "棉花糖花園": 5
+  }
+}

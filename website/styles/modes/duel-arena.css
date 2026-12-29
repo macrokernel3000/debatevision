@@ -267,6 +267,14 @@ body[data-play-mode="importance-duel"][data-discussion-screen="round"] #mobileRe
   .duel-turn-actions { margin-top: 6px; }
   .duel-judging-bench { box-shadow: 0 1px 0 #ac8d5963; }
 }
+@media (max-width: 959px) {
+  /* Use the space beside the stage title for the locks, above the curtain trim. */
+  #cardGrid .duel-stage .duel-podium { z-index: 4; }
+  #cardGrid .duel-stage .duel-podium .battle-card { overflow: visible; }
+  #cardGrid .duel-stage .duel-podium .card-art { border-radius: 40% 40% 0 0 / 22% 22% 0 0; overflow: hidden; }
+  #cardGrid .duel-stage .mobile-result-card-control { top: -47px; right: 18%; }
+  #cardGrid .duel-stage [data-corner="red"] .mobile-result-card-control { left: 18%; right: auto; }
+}
 @media (max-width: 760px) {
   body[data-play-mode="importance-duel"] .discussion-desk:not([hidden]) { grid-template-columns: minmax(0,1fr); }
   .duel-judging-bench { box-shadow: 0 1px 0 #ac8d5963; }
@@ -275,7 +283,7 @@ body[data-play-mode="importance-duel"][data-discussion-screen="round"] #mobileRe
   #cardGrid .duel-board.duel-stage { --side-width: 33%; grid-template-columns: minmax(0,var(--side-width)) 12% minmax(0,var(--side-width)); padding: 60px 0 33px; background-image: linear-gradient(0deg,#291c19bb,transparent 25% 74%,#28151a52),url("../../../assets/backgrounds/play-scenes/duel-mobile.webp"); }
   #cardGrid .duel-stage .duel-podium .battle-card { height: clamp(142px,40vw,196px); }
   #cardGrid .duel-stage .card-art img { padding: 3px; }
-  #cardGrid .duel-stage .mobile-result-card-control { top: 13%; right: 1px; }
+  #cardGrid .duel-stage .duel-podium .card-title { padding-inline: 3px; }
   .duel-marquee { inset-block-start: 8%; }
 }
 @media (prefers-reduced-motion: no-preference) {

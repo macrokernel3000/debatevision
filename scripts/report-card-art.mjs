@@ -1,21 +1,12 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
+import { cardArtManifests } from "./card-art-manifests.mjs";
 
 const root = new URL("../", import.meta.url);
 const website = new URL("website/", root);
-const items = new URL("assets/illustrations/items/", root);
 const atlasKeys = new Set();
 const readJSON = url => JSON.parse(readFileSync(url, "utf8"));
-const manifests = ["locations/atlas.json", "roles/atlas.json", "roles/legacy-atlas.json"];
-if (existsSync(items)) {
-  for (const file of readdirSync(items).filter(name => /^atlas-\d{2}\.json$/.test(name))) {
-    manifests.push("items/" + file);
-  }
-}
-for (const manifest of manifests) {
-  const url = new URL("assets/illustrations/" + manifest, root);
-  const { deckId, image, columns, rows, cards } = readJSON(url);
-  if (!existsSync(new URL(image, url)) || cards.length > columns * rows) throw new Error("Invalid atlas: " + manifest);
+for (const { deckId, cards } of cardArtManifests()) {
   // A null cell deliberately keeps the card's individual image.
   for (const name of cards) if (name) atlasKeys.add(deckId + ":" + name);
 }

@@ -57,12 +57,17 @@ body[data-game-world="item-survival"][data-discussion-screen="round"] .cards-zon
   object-position: 50% 45%; padding: 0; border-radius: 0; transform: none;
 }
 #cardGrid .expedition-field .mobile-stage-lane .card-art:not(:has(img)) { color: #fff8df; font-size: 3rem; }
-#cardGrid .expedition-field .mobile-stage-lane .card-art > span {
+#cardGrid .expedition-field .mobile-stage-lane .card-art > span:not(.is-art-ready) {
   position: absolute; z-index: 1; inset: 7% auto auto 4%; display: grid; place-items: center;
   width: clamp(42px,5.2vw,65px); aspect-ratio: 1; border: 3px double #efd496; border-radius: 50%;
   background: #193229dd; box-shadow: 0 2px 7px #101d18b0; font-size: clamp(1.3rem,2.5vw,2.1rem);
 }
-.expedition-field .mobile-stage-lane:has(.card-art > span) .expedition-bearing { display: none; }
+.expedition-field .mobile-stage-lane:has(.card-art > span:not(.is-art-ready)) .expedition-bearing { display: none; }
+/* Keep one square atlas cell centred and crop it to the landscape frame. */
+#cardGrid .expedition-field .mobile-stage-lane .card-art > .card-illustration.is-art-ready {
+  position: absolute; top: var(--card-scene-focus, 50%); left: 50%; transform: translate(-50%, calc(-1 * var(--card-scene-focus, 50%)));
+  width: 100%; width: max(100cqw, 100cqh); max-width: none; height: auto; aspect-ratio: 1; border-radius: 0;
+}
 #cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land)::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; background:
     linear-gradient(0deg, #071613fa, #10251ed9 29%, transparent 66%), linear-gradient(100deg, #182c2460, transparent 55%);

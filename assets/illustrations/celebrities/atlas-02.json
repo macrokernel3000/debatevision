@@ -1,0 +1,23 @@
+{
+  "deckId": "celebrities",
+  "image": "celebrities-02-v1.webp",
+  "columns": 4,
+  "rows": 4,
+  "artDirection": "Original hand-painted contextual still lifes; no portraits, text, music notation or recognizable copyrighted works.",
+  "cards": [
+    "賈伯斯",
+    "比爾蓋茲",
+    "馬拉拉",
+    "梅西",
+    "麥可喬丹",
+    "大谷翔平",
+    "泰勒絲",
+    "宮崎駿",
+    "李安",
+    "秦始皇",
+    "珍古德",
+    "梵谷",
+    "達爾文",
+    "霍金"
+  ]
+}
