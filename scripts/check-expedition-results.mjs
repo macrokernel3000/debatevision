@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin }) {
   const url = origin + "/website/play/item-survival/";
+  let checkpoint = "open";
   const records = pinned => evaluate(`JSON.parse(localStorage.getItem("debatevision-draw-history${pinned ? "-pinned" : ""}") || "{}")["item-survival"] || []`);
   const open = async () => {
     await evaluate('window.expeditionBeforeNavigation = true');
@@ -24,6 +25,7 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
     for (const width of [390, 768, 1280]) {
       await cdp.call("Emulation.setDeviceMetricsOverride", {width,height:844,deviceScaleFactor:1,mobile:width === 390});
       for (const variant of ["survival","battle"]) {
+        checkpoint = `${width}/${variant}/open`;
         await open();
         assert.equal(await evaluate('document.querySelector("#play-room h1").textContent.trim()'), "奇幻冒險");
         assert.ok(await evaluate('[...document.querySelectorAll("[data-scene-variant]")].every(button=>!button.querySelector("span"))'), "玩法按鈕不應再有裝飾符號");
@@ -43,6 +45,7 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
         }
         if (variant === "battle" && await evaluate('Number(document.querySelector("[data-scene-count]").value) < 2')) await click('[data-scene-count-step="1"]');
         const oldId = (await records())[0]?.id;
+        checkpoint = `${width}/${variant}/draw`;
         await click("[data-scene-draw]");
         await waitFor(() => evaluate('Boolean(document.querySelector(".expedition-field")) && !document.querySelector("#drawButton").disabled'));
         await waitFor(async () => { const id = (await records())[0]?.id; return id && id !== oldId; });
@@ -52,19 +55,23 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
         assert.ok(await evaluate('location.hash === "#adventure-history" && document.querySelector("#adventure-history").checkVisibility()'), "牌桌歷史捷徑應連到可見紀錄");
         const history = () => click(width === 390 ? '[data-mobile-nav="history"]' : '[data-discussion-link="history"]');
         const replay = async (id, pinned = false) => {
+          checkpoint = `${width}/${variant}/replay-${pinned ? "pinned" : "recent"}`;
           await history();
           await click(`[data-${pinned ? "pinned-" : ""}history-index][data-history-key="${id}"] .history-item-head > strong`);
           await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round"'));
         };
+        checkpoint = `${width}/${variant}/pin`;
         await history();
         await click(`[data-history-key="${id}"] [data-history-pin-index]`);
         await waitFor(() => evaluate(`Boolean(document.querySelector('[data-pinned-history-index][data-history-key="${id}"]'))`));
+        checkpoint = `${width}/${variant}/initial-replay`;
         await click(`[data-history-index][data-history-key="${id}"] .history-item-head > strong`);
         await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round"'));
         const cards = await evaluate('[...document.querySelectorAll("#cardGrid .battle-card")].map(card=>card.dataset.cardKey)');
         assert.ok(cards.length > 1);
         assert.ok(await evaluate('!document.querySelector(".expedition-progress, .expedition-kit-choice, [data-expedition-next]")'), "抽完不應再要求逐階段操作");
         assert.equal((await records()).find(row=>row.id===entry.id).meta?.sessionResult, undefined);
+        checkpoint = `${width}/${variant}/reload`;
         await cdp.call("Page.reload");
         await waitFor(() => evaluate('document.body?.dataset.discussionScreen === "round" && Boolean(document.querySelector(".expedition-field"))'));
         assert.deepEqual(await evaluate('[...document.querySelectorAll("#cardGrid .battle-card")].map(card=>card.dataset.cardKey)'), cards);
@@ -82,7 +89,7 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
     return [];
   } catch (error) {
     const page = await evaluate('({url:location.pathname,ready:document.readyState,screen:document.body?.dataset.discussionScreen,phase:document.querySelector(".discussion-desk")?.dataset.expeditionPhase})');
-    throw new Error(error.message + " " + JSON.stringify(page) + " " + cdp.exceptions.join(" "));
+    throw new Error(error.message + " checkpoint=" + checkpoint + " " + JSON.stringify(page) + " " + cdp.exceptions.join(" "));
   } finally {
     await evaluate('window.expeditionPeer?.remove(); window.releaseTripLock?.(); if(window.tripWrite) Storage.prototype.setItem = window.tripWrite');
     await cdp.call("Emulation.setEmulatedMedia", {features:[]});
