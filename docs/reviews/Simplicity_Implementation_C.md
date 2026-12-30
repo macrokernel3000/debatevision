@@ -29,3 +29,16 @@
 實際截圖位於本機 `output/playwright/`：`simplicity-fix-duel-390-final.png`、`simplicity-fix-duel-all-pools-390.png`、`simplicity-fix-duel-1280.png`、`simplicity-fix-dictionary-390-final.png`、`simplicity-fix-dictionary-1280.png`。
 
 這是瀏覽器驗證，沒有宣稱學生實際使用驗收。整站其餘 Agent 變更、生成頁面及快取版本由主 Agent 最後整合驗證與發布；本批不重做無關功能。
+
+## 正式站 v52 窄複驗
+
+已於正式 `https://debatevision.kerneldebate.com/` 使用全新獨立 CLI 瀏覽器完成，未修改產品：
+
+- 390 對決開局只顯示紅藍名人共用池摘要與抽牌；首次抽出拿破崙／賈伯斯。情境／面向預設只顯示「城市生活 · 影響範圍 修改」摘要，沒有展出設定按鈕群。
+- 鎖紅角後直接按紅角判定，不需經過發言流程；顯示紅角勝出並記錄完成。最近紀錄 1 場，釘選後重新載入頁面，再進紀錄仍為最近 1／20、釘選 1／15。
+- 真實點擊釘選紀錄回放，拿破崙／賈伯斯、紅角鎖定、紅角勝出及城市生活／影響範圍全部還原，沒有新造一場。
+- 字典390空牌無收藏，收藏載入按鈕隱藏；選物品卡→全池抽一張→放上牌桌，抽出布條、插畫正常、顯示已儲存本場，收藏工具此時才可見。
+- 轉1280後牌桌仍正常顯示布條與已儲存本場、收藏為次要按鈕、再加幾張為主要動作。
+- 正式截圖：`simplicity-v52-duel-replay-390.png`、`simplicity-v52-dictionary-table-390.png`、`simplicity-v52-dictionary-table-1280.png`，位於本機 `output/playwright/`。
+
+此輪指定範圍通過；獨立瀏覽器已關閉。
