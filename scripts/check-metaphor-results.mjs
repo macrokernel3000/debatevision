@@ -21,7 +21,7 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
   };
   const advance = async (step, doc = "document") => {
     await checkOral(step, doc);
-    await click(next, doc);
+    await click(step < 2 ? `.metaphor-turn .discussion-choices button:nth-child(${step + 2})` : next, doc);
     await checkOral(step + 1, doc);
   };
   const next = "[data-metaphor-next]";
@@ -38,6 +38,12 @@ export async function checkMetaphorResults({ cdp, evaluate, waitFor, origin }) {
       await evaluate('void navigator.locks.request("debatevision-draw-history", () => new Promise(resolve => { window.releaseMetaphorTestLock = resolve; }))');
       await waitFor(() => evaluate('typeof window.releaseMetaphorTestLock === "function"'));
       await draw();
+      // Directions can be chosen freely without marking unvisited oral work complete.
+      await click(".metaphor-turn .discussion-choices button:nth-child(3)");
+      assert.equal(await phase(), "2");
+      assert.equal(await evaluate('document.querySelectorAll(".metaphor-turn .is-complete").length'), 0);
+      assert.equal(await evaluate('document.querySelectorAll("[data-metaphor-back]").length'), 0);
+      await click(".metaphor-turn .discussion-choices button:nth-child(1)");
       await advance(0);
       await advance(1);
       await evaluate('document.querySelectorAll(\'#cardGrid [data-generic-result-lock][aria-pressed="false"]:not(:disabled)\').forEach(button => button.click())');

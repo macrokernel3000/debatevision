@@ -217,6 +217,16 @@ body[data-play-mode="item-survival"] .discussion-desk:not([hidden]) {
   #reel [data-reel-stage-lock][aria-pressed="true"] span { mask-image: url("../../../assets/ui/controls/lock-closed.svg"); }
   #reel [data-reel-stage-lock]:focus-visible { outline: 3px solid #fff5d1; outline-offset: 4px; }
 }
+@media (min-width: 960px) {
+  #cardGrid .expedition-field { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
+  #cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land) { height: 100%; min-height: 340px; }
+  #cardGrid .expedition-field .mobile-stage-lane h3 { font-size: clamp(1.8rem,3vw,2.7rem); }
+  #cardGrid .expedition-field .expedition-hold { border-top: 0; border-left: 4px double #c0a06a; }
+  #cardGrid .expedition-hold .combo-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); justify-items: center; }
+  #cardGrid .expedition-hold .combo-results > .battle-card { width: 100%; max-width: 200px; }
+  #cardGrid .expedition-hold .combo-results > .battle-card:only-child { grid-column: 1 / -1; max-width: none; }
+  body[data-play-mode="item-survival"] .round-result:has(.expedition-field) #reel .reel-stage-lock { left: calc(100% * 1.15 / 2.15 - 60px); right: auto; }
+}
 @media (max-width: 560px) {
   #cardGrid .expedition-field .mobile-stage-lane { background-image: url("../../../assets/backgrounds/play-scenes/expedition-mobile.webp"); }
   #cardGrid .expedition-field .mobile-stage-lane :is(.battle-card,.expedition-free-land) { height: clamp(208px,61vw,295px); }

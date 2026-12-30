@@ -151,3 +151,22 @@ body[data-game-world] .history-panel .history-item { background:#f9edce; color:#
   font-weight: 900;
   cursor: pointer;
 }
+
+body[data-play-mode]:not([data-play-mode="debate-board"]) .history-management {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 8px;
+  border-top: 1px solid #9c855d66;
+}
+body[data-play-mode]:not([data-play-mode="debate-board"]) .history-management > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: .875rem;
+  font-weight: 700;
+}
+body[data-play-mode]:not([data-play-mode="debate-board"]) .history-management > summary::before { content: "+"; }
+body[data-play-mode]:not([data-play-mode="debate-board"]) .history-management[open] > summary::before { content: "−"; }
+body[data-play-mode]:not([data-play-mode="debate-board"]) .history-management .history-toolbar button { min-height: 44px; }

@@ -17,10 +17,13 @@ export async function checkRoundResize({ navigate, resize, evaluate, waitFor }) 
     await waitFor(() => evaluate('!document.querySelector("#drawButton").disabled && Boolean(document.querySelector("#cardGrid .battle-card"))'));
     await waitFor(async () => (await history()).some((id) => !previous.includes(id)));
     await evaluate(`(() => {
+      document.querySelector('.duel-comparison-settings > summary')?.click();
       const choose = document.querySelector('.duel-standards button, .discussion-play .discussion-choices button');
       choose?.click();
       document.querySelector(".sales-practice > summary")?.click();
-      document.querySelector('[data-duel-next], [data-metaphor-next], [data-sales-next]')?.click();
+      const guide = document.querySelector('.duel-speaking-guide');
+      if (guide) guide.open = true;
+      document.querySelector('.metaphor-turn .discussion-choices button:nth-child(2), [data-duel-next], [data-sales-next]')?.click();
       document.querySelector('#cardGrid [data-generic-result-lock]:not(:disabled), #cardGrid [data-mobile-result-lock]:not(:disabled)')?.click();
     })()`);
     const before = await snapshot();

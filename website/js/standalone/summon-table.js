@@ -12,6 +12,8 @@
     roster.className = "summon-roster";
     roster.innerHTML = '<h3>召喚陣容</h3><details class="summon-challenges"><summary>查看角色能力</summary><ol></ol></details>';
     const abilities = roster.querySelector("details");
+    // Keep the task itself before the cards; optional suggestions follow the roster.
+    roster.append(conditions);
     const finish = document.createElement("button");
     finish.type = "button";
     finish.className = "summon-back summon-primary";

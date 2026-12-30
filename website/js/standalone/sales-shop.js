@@ -20,6 +20,8 @@
 
   function syncRedraw() {
     if (!currentRedraw?.isConnected) return;
+    const label = `抽${Math.min(4, Number(api.drawCount.value) || 1)}件商品`;
+    if (currentRedraw.textContent !== label) currentRedraw.textContent = label;
     const locked = stockLocked(current);
     currentRedraw.disabled = locked || document.querySelector("#drawButton").disabled;
     currentRedraw.title = locked ? "請先解鎖商品或調整數量" : "";
@@ -116,9 +118,8 @@
   }
 
   function productShowcase(board, shelf, card, label) {
-    shelf.querySelector(".sales-stock-tools strong").textContent = "商品數量";
-    shelf.querySelector(".sales-stock-count").setAttribute("aria-label", "商品數量");
-    shelf.querySelector(".sales-stock-reroll").textContent = "重抽商品";
+    shelf.querySelector(".sales-stock-tools strong").textContent = "下次抽選";
+    shelf.querySelector(".sales-stock-count").setAttribute("aria-label", "下次商品數量");
     label.textContent = board.dataset.salesVariant === "supply" ? "顧客需求" : card.dataset.freeStory ? "故事靈感" : "故事價值";
     card.prepend(label);
     // Keep the native lock/unlock name, followed by the actual card title.
@@ -170,17 +171,19 @@
     const shelf = board.querySelector(".is-product");
     const tools = document.createElement("div");
     tools.className = "sales-stock-tools";
-    tools.innerHTML = '<strong>你的道具</strong><div class="sales-stock-count" role="group" aria-label="道具數量">' + [1,2,3,4].map(n => `<button type="button" data-sales-stock-count="${n}" aria-pressed="false">${n}</button>`).join("") + '</div><button type="button" class="sales-stock-reroll">重抽道具</button>';
+    tools.innerHTML = '<strong>下次抽選</strong><div class="sales-stock-count" role="group" aria-label="下次商品數量">' + [1,2,3,4].map(n => `<button type="button" data-sales-stock-count="${n}" aria-pressed="false">${n}</button>`).join("") + '</div><button type="button" class="sales-stock-reroll"></button>';
+    const redraw = tools.querySelector(".sales-stock-reroll");
+    currentRedraw = redraw;
     const count = Math.min(4, Number(api.drawCount.value) || 1);
     const countButtons = [...tools.querySelectorAll("[data-sales-stock-count]")];
     const setCount = value => {
       api.drawCount.value = String(value);
       for (const button of countButtons) button.setAttribute("aria-pressed", String(Number(button.dataset.salesStockCount) === value));
+      redraw.textContent = `抽${value}件商品`;
+      syncRedraw();
     };
     for (const button of countButtons) button.addEventListener("click", () => setCount(Number(button.dataset.salesStockCount)));
     setCount(count);
-    const redraw = tools.querySelector(".sales-stock-reroll");
-    currentRedraw = redraw;
     redraw.addEventListener("click", () => {
       if (board !== current || stockLocked(board)) return;
       drawKeeping(board, freeStory ? [] : ["challenge"]);

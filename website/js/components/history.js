@@ -5,6 +5,7 @@
     let preview = null;
     let fileRequest = 0;
     let historyPage = "recent";
+    let managementOpen = false;
     if (container) historyService.watch(() => {
       if (renderedScope) render(renderedScope);
     });
@@ -50,11 +51,13 @@
 
     function render(scope) {
       if (!container) return;
+      managementOpen = container.querySelector(".history-management")?.open ?? managementOpen;
       if (renderedScope !== scope) {
         historyPage = "recent";
         importMessage = "";
         preview = null;
         fileRequest++;
+        managementOpen = false;
       }
       renderedScope = scope;
       const compact = scope === "sales-command" && document.body.dataset.playMode === "sales-command";
@@ -114,6 +117,17 @@
           </div>
         </div>
       `;
+      if (document.body.dataset.playMode && document.body.dataset.playMode !== "debate-board") {
+        const management = document.createElement("details");
+        management.className = "history-management";
+        management.open = managementOpen || historyService.storageUnavailable || Boolean(importMessage);
+        const label = document.createElement("summary");
+        label.textContent = "管理紀錄";
+        const toolbar = container.querySelector(".history-toolbar");
+        container.append(toolbar.querySelector(".history-toolbar-hint"));
+        management.append(label, toolbar);
+        container.append(management);
+      }
       if (compact) {
         const tabs = [...container.querySelectorAll("[data-history-page]")];
         function selectPage(page) {
@@ -150,6 +164,10 @@
       const fileInput = container.querySelector("[data-history-file]");
       const importButton = container.querySelector("[data-history-import]");
       function showPreview() {
+        if (importMessage) {
+          const management = container.querySelector(".history-management");
+          if (management) management.open = true;
+        }
         container.querySelector("[data-history-preview]").hidden = !importMessage;
         container.querySelector("[data-history-import-message]").textContent = importMessage;
         container.querySelector("[data-history-import-actions]").hidden = !preview;

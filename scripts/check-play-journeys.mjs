@@ -24,25 +24,27 @@ export async function checkPlayJourney(mode) {
   if (mode === "importance-duel") {
     expect(q(".duel-judging-bench h3").textContent === "考慮面向", "duel aspect heading is incorrect");
     expect(document.querySelectorAll(".duel-standards button").length === 4, "duel fourth aspect missing");
+    expect(!q(".duel-comparison-settings").open, "comparison settings should start collapsed");
+    expect(q(".duel-verdicts").checkVisibility(), "duel verdict should precede optional configuration");
+    click(".duel-comparison-settings > summary");
     click(".duel-standards button:nth-child(4)");
     const custom = q(".duel-custom-standard input");
     custom.value = "長期影響";
     custom.dispatchEvent(new Event("input", { bubbles: true }));
     expect(custom.checkVisibility(), "custom aspect input is hidden");
-    for (let phase = 1; phase <= 3; phase++) {
-      click("[data-duel-next]");
-      expect(q(".discussion-desk").dataset.duelPhase === String(phase), "duel skipped a phase");
-    }
+    expect(q(".duel-verdicts").checkVisibility(), "duel verdict should be directly available");
+    expect(!q(".duel-speaking-guide").open, "speaking guide should be optional and collapsed");
     click(".duel-verdicts button");
     expect(q(".discussion-desk").dataset.duelPhase === "4" && Boolean(q(".is-duel-winner")), "duel verdict did not highlight winner");
     expect(q(".duel-outcome").textContent.includes("長期影響"), "duel verdict lost the custom aspect");
   }
   if (mode === "metaphor-compass") {
     click('.discussion-play .discussion-choices button');
-    for (let phase = 1; phase <= 3; phase++) {
-      click("[data-metaphor-next]");
-      expect(q(".discussion-desk").dataset.metaphorPhase === String(phase), "metaphor skipped a phase");
-    }
+    click('.metaphor-turn .discussion-choices button:nth-child(3)');
+    expect(q(".discussion-desk").dataset.metaphorPhase === "2", "metaphor direction should be freely selectable");
+    expect(!q(".metaphor-turn .is-complete"), "unvisited directions should not be marked complete");
+    click("[data-metaphor-next]");
+    expect(q(".discussion-desk").dataset.metaphorPhase === "3", "metaphor completion missing");
     expect(!q(".metaphor-finish").hidden, "metaphor completion missing");
     click("[data-metaphor-retry]");
     expect(q(".discussion-desk").dataset.metaphorPhase === "0", "metaphor retry did not restart");
@@ -126,7 +128,9 @@ export async function checkPlayJourney(mode) {
     const roster = q(".summon-roster");
     const brief = q(".summon-brief");
     const turn = q(".summon-turn");
-    expect(roster.getBoundingClientRect().bottom <= brief.getBoundingClientRect().top + 1, "summon advice appears before role cards");
+    const cards = roster.querySelector(".combo-results");
+    if (innerWidth <= 560) expect(brief.getBoundingClientRect().bottom <= cards.getBoundingClientRect().top + 1, "summon mission summary should precede roles on mobile");
+    for (const advice of roster.querySelectorAll("details:not([hidden])")) expect(cards.getBoundingClientRect().bottom <= advice.getBoundingClientRect().top + 1, "summon role cards should precede optional advice");
     expect(roster.getBoundingClientRect().bottom <= turn.getBoundingClientRect().top + 1, "summon speaking stage appears before role cards");
   }
   expect(!q(".play-room-back, #tabletopBack"), "duplicate activity menu entry returned");
@@ -178,19 +182,25 @@ export function checkSceneLoadout() {
   }
   const seat = launch.querySelector('[data-scene-deck="red"]');
   if (seat && window.DebateVisionMobileApi.isMobileAppView()) {
-    const choices = [...launch.querySelectorAll("[data-scene-pool]")];
-    const natives = [...document.querySelectorAll("#mobileSurvivalDashboard [data-mobile-generic-deck-toggle]")];
-    if (!choices.length || choices.length !== natives.length) return [...problems, "arena mobile pool choices missing"];
-    if (choices.at(-1).getBoundingClientRect().bottom > launch.querySelector("[data-scene-draw]").getBoundingClientRect().top) problems.push("draw button overlaps the last mobile deck");
+    const settings = document.querySelector("[data-scene-settings]");
+    const wasOpen = settings.getAttribute("aria-expanded") === "true";
+    seat.click();
+    if (settings.getAttribute("aria-expanded") !== "true") return [...problems, "arena shared-pool summary did not open settings"];
+    const choices = [...document.querySelectorAll("#mobileSurvivalDashboard [data-mobile-generic-deck-toggle]")];
+    if (choices.length !== 10) return [...problems, "arena settings should retain all ten native pool choices"];
     const before = [...window.DebateVisionMobileApi.selectedImportanceDecks].sort().join("|");
-    const other = choices.find((button) => button.getAttribute("aria-pressed") === "false") || (choices.filter((button) => button.getAttribute("aria-pressed") === "true").length > 1 ? choices[0] : null);
+    const other = choices.find((button) => button.getAttribute("aria-pressed") === "false");
     if (!other) return [...problems, "arena mobile pool cannot exercise multiple selection"];
-    const deck = other.dataset.scenePool;
-    const wasSelected = other.getAttribute("aria-pressed") === "true";
+    const deck = other.dataset.mobileGenericDeckToggle;
     other.click();
-    if (window.DebateVisionMobileApi.selectedImportanceDecks.has(deck) === wasSelected || document.querySelector(`#mobileSurvivalDashboard [data-mobile-generic-deck-toggle="${deck}"]`).getAttribute("aria-pressed") !== String(!wasSelected)) problems.push("arena mobile pool did not update native multiple selection");
-    launch.querySelector(`[data-scene-pool="${deck}"]`).click();
+    const native = () => document.querySelector(`#mobileSurvivalDashboard [data-mobile-generic-deck-toggle="${deck}"]`);
+    if (!window.DebateVisionMobileApi.selectedImportanceDecks.has(deck) || native()?.getAttribute("aria-pressed") !== "true") problems.push("arena settings did not update native multiple selection");
+    const red = launch.querySelector('[data-scene-deck="red"] strong').textContent;
+    const blue = launch.querySelector('[data-scene-deck="blue"] strong').textContent;
+    if (red !== blue) problems.push("mobile red and blue summaries should describe the same shared pool");
+    native().click();
     if ([...window.DebateVisionMobileApi.selectedImportanceDecks].sort().join("|") !== before) problems.push("arena mobile pools did not restore selection");
+    if (!wasOpen) settings.click();
   } else if (seat) {
     const dialog = document.querySelector(".scene-deck-dialog");
     const current = (side) => document.querySelector(`#fixedPools [data-importance-${side}][aria-pressed="true"]`)?.getAttribute(`data-importance-${side}`);
@@ -229,8 +239,8 @@ export async function checkDuelViewportChange({ resize, evaluate, waitFor }) {
     problems.push("mobile to desktop opened an empty arena deck dialog");
   }
   await changeWidth(390);
-  if (!await evaluate('!document.querySelector(".scene-deck-dialog").open && document.querySelector("[data-scene-pool]")?.checkVisibility()')) {
-    problems.push("desktop dialog did not yield to mobile pools");
+  if (!await evaluate(`!document.querySelector(".scene-deck-dialog").open && document.querySelector('[data-scene-deck="red"]')?.checkVisibility()`)) {
+    problems.push("desktop dialog did not yield to mobile shared-pool summaries");
   }
   const before = await evaluate(history);
   const busy = await evaluate('(() => { document.querySelector("[data-scene-draw]").click(); return document.querySelector("#drawButton").disabled; })()');

@@ -294,3 +294,23 @@ body[data-play-mode="importance-duel"][data-discussion-screen="round"] #mobileRe
 @media (prefers-reduced-motion: reduce) {
   .duel-beam,.duel-podium::before,#cardGrid .duel-stage .duel-podium .battle-card { transition: none; }
 }
+
+/* Oral turn taking is optional; a verdict is available immediately. */
+.duel-speaking-guide { margin-top: 16px; border-top: 1px solid #ac8d5955; padding-top: 8px; }
+.duel-speaking-guide > summary { min-height: 44px; align-content: center; cursor: pointer; color: #deccaa; }
+.duel-speaking-guide .duel-progress { margin-top: 8px; }
+.duel-speaking-desk [data-duel-retry] { min-height: 44px; padding: 9px 18px; border: 1px solid #efd593; border-radius: 6px; background: #f0d194; color: #352b24; font: 800 1rem/1.3 system-ui; cursor: pointer; }
+.duel-speaking-desk .duel-verdicts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.duel-speaking-desk .duel-verdicts[hidden] { display: none; }
+.duel-speaking-desk .duel-verdicts button:last-child { grid-column: 1 / -1; }
+
+@media (max-width: 560px) {
+  body[data-play-mode="importance-duel"] .scene-duel-seats { padding: 18px 4% 22px; gap: 12px; }
+  body[data-play-mode="importance-duel"] .scene-duel-seats [data-scene-deck] { width: 46%; min-width: 0; }
+  body[data-play-mode="importance-duel"] .scene-duel-seats strong { font-size: .9rem; overflow-wrap: anywhere; }
+}
+
+.duel-comparison-settings > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border: 1px solid #ac8d59; border-radius: 5px; cursor: pointer; }
+.duel-comparison-settings > summary strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .92rem; }
+.duel-comparison-settings > summary span { padding: 3px 9px; border-radius: 4px; background: #e9cb91; color: #352b24; font: 750 .85rem/1.3 system-ui; }
+.duel-comparison-settings[open] > summary { margin-bottom: 12px; }

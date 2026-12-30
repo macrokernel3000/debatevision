@@ -288,7 +288,7 @@
         salesNoConcept: sales.noConcept,
         salesVariant: sales.variant,
         standardDeckUi: ["salesPitch", "summonMission", "importanceDuel"].includes(mode.cardMode),
-        statusText: modeStatusText(),
+        statusText: mode.cardMode === "importanceDuel" ? "紅藍雙方共用，可複選" : modeStatusText(),
         summonCategories,
         summonCategoryLabel,
         summonCategorySelection: getSummonSelection(),

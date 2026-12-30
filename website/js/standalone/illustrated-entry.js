@@ -64,26 +64,23 @@
       if (mode === "item-survival") launch.querySelector("[data-scene-count-label]").textContent = api.survivalVariant === "battle" ? "探險隊伍" : "抽選數量";
     }
     const mobilePools = launch.querySelector(".scene-duel-mobile-pools");
-    if (mobilePools) {
-      mobilePools.hidden = !mobile;
-      launch.querySelector(".scene-duel-seats").hidden = mobile;
-      const natives = [...document.querySelectorAll("#mobileSurvivalDashboard [data-mobile-generic-deck-toggle]")];
-      const signature = natives.map((item) => item.dataset.mobileGenericDeckToggle + item.getAttribute("aria-pressed")).join("|");
-      if (mobile && mobilePools.dataset.signature !== signature) {
-        mobilePools.replaceChildren(...natives.map((native) => {
-          const card = native.closest(".mobile-deck-card");
-          const button = document.createElement("button");
-          button.type = "button";
-          button.dataset.scenePool = native.dataset.mobileGenericDeckToggle;
-          button.setAttribute("aria-pressed", native.getAttribute("aria-pressed"));
-          button.append(card.querySelector(".mobile-deck-visual-art").cloneNode(true), card.querySelector("strong").cloneNode(true));
-          return button;
-        }));
-        mobilePools.dataset.signature = signature;
-      }
-      for (const button of mobilePools.querySelectorAll("button")) button.disabled = busy;
-    }
+    if (mobilePools) mobilePools.hidden = true;
+    const sharedPools = mobile ? [...document.querySelectorAll('#mobileSurvivalDashboard [data-mobile-generic-deck-toggle][aria-pressed="true"]')] : [];
+    const sharedNames = sharedPools.map(button => button.closest(".mobile-deck-card").querySelector("strong").textContent);
     for (const seat of launch.querySelectorAll("[data-scene-deck]")) {
+      if (mobile) {
+        seat.querySelector("strong").textContent = sharedNames.length > 2 ? `${sharedNames.length} 種共用牌池` : sharedNames.join("、") || "名人";
+        seat.querySelector("small").textContent = "換共用牌池 ↗";
+        const current = seat.querySelector(".scene-seat-art");
+        const signature = sharedNames.join("|");
+        if (current.dataset.deck !== signature) {
+          const art = sharedPools[0]?.closest(".mobile-deck-card").querySelector(".mobile-deck-visual-art");
+          current.replaceChildren(...(art ? [...art.childNodes].map(node => node.cloneNode(true)) : []));
+          current.dataset.deck = signature;
+        }
+        continue;
+      }
+      seat.querySelector("small").textContent = "換牌池 ↗";
       const selected = nativeDecks(seat.dataset.sceneDeck).find((option) => option.getAttribute("aria-pressed") === "true");
       if (!selected) continue;
       seat.querySelector("strong").textContent = selected.querySelector("strong").textContent;
@@ -119,7 +116,10 @@
       launch.querySelector(`[data-scene-pool="${pool.dataset.scenePool}"]`)?.focus({ preventScroll: true });
     }
     const seat = event.target.closest("[data-scene-deck]");
-    if (seat && dialog) {
+    if (seat && api.isMobileAppView()) {
+      if (settings.getAttribute("aria-expanded") !== "true") settings.click();
+      else document.querySelector("#mobileSurvivalDashboard")?.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (seat && dialog) {
       choosingSide = seat.dataset.sceneDeck;
       dialog.querySelector("h2").textContent = `${choosingSide === "red" ? "紅角" : "藍角"}牌池`;
       const options = nativeDecks(choosingSide).map((native) => {

@@ -13,7 +13,7 @@
     <button type="button" data-dictionary-stage="table"><span aria-hidden="true">▣</span> 本場牌桌</button>
     </nav><div class="dictionary-stage-actions">
       <strong role="status" data-dictionary-journey-count>選一個卡池</strong>
-      <button type="button" data-dictionary-library aria-expanded="false">收藏組合</button>
+      <button type="button" data-dictionary-library aria-expanded="false">載入收藏</button>
       <button type="button" data-dictionary-journey-next>開始挑牌 →</button>
     </div>`;
   panel.querySelector(".section-head").after(journey);
@@ -38,6 +38,15 @@
       else button.removeAttribute("aria-current");
     }
     journey.querySelector("[data-dictionary-journey-count]").textContent = pools ? `${pools} 個卡池 · ${cards} 張已選` : "選一個卡池";
+    const library = journey.querySelector("[data-dictionary-library]");
+    library.textContent = cards ? "收藏組合" : "載入收藏";
+    const hasPresets = strip.querySelector("[data-dictionary-preset-select]")?.options.length > 1;
+    library.hidden = !cards && !hasPresets;
+    if (library.hidden) {
+      library.setAttribute("aria-expanded", "false");
+      document.body.dataset.dictionaryLibrary = "false";
+    }
+    panel.dataset.dictionaryHasCards = String(Boolean(cards));
     const next = journey.querySelector("[data-dictionary-journey-next]");
     next.disabled = stage === "pools" ? !pools : stage === "cards" && !cards;
     const draw = document.querySelector("#drawDictionaryCards");

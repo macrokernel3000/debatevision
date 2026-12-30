@@ -94,12 +94,15 @@ async function runChecks({ cdp, evaluate, waitFor, origin }, stage) {
       };
       async function enter(text) {
         if (duel) {
+          if (!await evaluate('document.querySelector(".duel-comparison-settings").open')) await click(".duel-comparison-settings > summary");
+          if (!await evaluate('document.querySelector(".duel-speaking-guide").open')) await click(".duel-speaking-guide > summary");
           await click(".duel-contexts button:nth-child(3)");
           await type(".duel-custom-context input", "山區停水");
           await click(".duel-standards button:nth-child(4)");
           await type(textField, text);
         }
-        await click(next); await click(next);
+        if (duel) { await click(next); await click(next); }
+        else await click(".metaphor-turn .discussion-choices button:nth-child(3)");
         if (!duel) await checkOral();
       }
       await go();
@@ -140,8 +143,8 @@ async function runChecks({ cdp, evaluate, waitFor, origin }, stage) {
         assert.equal(await read(".duel-custom-context input", "value"), "山區停水");
       } else {
         await checkOral();
-        await click("[data-metaphor-back]");
-        await click(next);
+        await click(".metaphor-turn .discussion-choices button:nth-child(2)");
+        await click(".metaphor-turn .discussion-choices button:nth-child(3)");
         assert.deepEqual((await snapshot()).draft, {phase: 2, condition: writtenText});
       }
       assert.deepEqual(await cards(), originalCards);
@@ -161,7 +164,7 @@ async function runChecks({ cdp, evaluate, waitFor, origin }, stage) {
       await waitFor(async () => Boolean((await rows())[0].meta?.sessionResult));
       const result = (await rows())[0].meta.sessionResult;
       if (!duel) assert.equal(result.condition, writtenText);
-      await click(duel ? next : "[data-metaphor-retry]");
+      await click(duel ? "[data-duel-retry]" : "[data-metaphor-retry]");
       await enter("同場重試中");
       await reload();
       if (duel) assert.equal(await read(textField, "value"), "同場重試中");
@@ -263,7 +266,7 @@ async function runChecks({ cdp, evaluate, waitFor, origin }, stage) {
       if (duel) assert.ok(await read(textField, "value") !== "測試拒絕");
       else assert.notEqual(await phase(), "2", "拒絕錯牌或錯版的草稿後，不應接續舊的討論步驟");
       await click(historyRow);
-      await click(duel ? next : "[data-metaphor-retry]");
+      await click(duel ? "[data-duel-retry]" : "[data-metaphor-retry]");
       await enter("檢查欄位長度");
       await evaluate(`{ const s=JSON.parse(sessionStorage.getItem("${key}")); s.draft.${duel ? "customStandard" : "condition"}="字".repeat(${duel ? 41 : 81}); sessionStorage.setItem("${key}", JSON.stringify(s)); }`);
       await reload();
@@ -272,14 +275,14 @@ async function runChecks({ cdp, evaluate, waitFor, origin }, stage) {
       mark("draft-quota");
       await evaluate(`window.draftWrite=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
         if(k===${JSON.stringify(key)})throw new DOMException("測試草稿空間","QuotaExceededError");return window.draftWrite.call(this,k,v)}`);
-      await click(duel ? next : "[data-metaphor-retry]");
+      await click(duel ? "[data-duel-retry]" : "[data-metaphor-retry]");
       await enter("只在記憶體");
       assert.ok((await read(notice)).includes("無法保存"));
       assert.equal(await snapshot(), null);
       await evaluate("Storage.prototype.setItem=window.draftWrite");
       if (duel) await type(textField, "再試成功");
       else {
-        await click("[data-metaphor-back]");
+        await click(".metaphor-turn .discussion-choices button:nth-child(2)");
         assert.deepEqual((await snapshot()).draft, {phase: 1, condition: ""});
       }
       assert.equal(await read(notice), "");
@@ -287,6 +290,12 @@ async function runChecks({ cdp, evaluate, waitFor, origin }, stage) {
       await evaluate('window.historyWrite=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="debatevision-draw-history")throw new DOMException("測試本場空間","QuotaExceededError");return window.historyWrite.call(this,k,v)}');
       await draw();
       await waitFor(async () => (await read(notice)).includes("重新整理可能無法接回"));
+      // The draw callback also queues its initial lock snapshot. Keep quota blocked
+      // until that write has settled, otherwise restoring storage can save this
+      // round legitimately and invalidate the intentionally missing-round case.
+      await evaluate('navigator.locks.request("debatevision-draw-history", () => true)');
+      const failedId = (await snapshot()).id;
+      assert.ok(!(await rows()).some(row => encodeURIComponent(row.id) === failedId), "quota case must keep the new round out of durable history");
       await evaluate("Storage.prototype.setItem=window.historyWrite");
       mark("history-recovery");
       if (width === 390) {

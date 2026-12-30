@@ -21,7 +21,7 @@ export async function checkDuelResults({ cdp, evaluate, waitFor, origin }) {
     await waitFor(async () => await phase() === "0");
   };
   const decide = async (index) => {
-    for (let i = 0; i < 3; i++) await click("[data-duel-next]");
+    assert.ok(await evaluate('document.querySelector(".duel-verdicts").checkVisibility()'), "判定不應依賴逐位發言");
     await click(".duel-verdicts button:nth-child(" + (index + 1) + ")");
     assert.equal(await phase(), "4");
   };
@@ -39,6 +39,9 @@ export async function checkDuelResults({ cdp, evaluate, waitFor, origin }) {
       assert.equal(await evaluate('new Set([...document.querySelectorAll(".duel-stage .battle-card")].map(card=>card.dataset.cardKey)).size'), 2, "紅藍角應抽到不同名人");
       const prompt = () => evaluate('document.querySelector(".discussion-prompt").textContent');
       assert.match(await prompt(), /城市生活.+哪一方影響的人更多/);
+      assert.equal(await evaluate('document.querySelector(".duel-comparison-settings").open'), false);
+      assert.ok(await evaluate('document.querySelector(".duel-verdicts").checkVisibility()'));
+      await click(".duel-comparison-settings > summary");
       assert.ok(await evaluate(`[...document.querySelectorAll(".duel-contexts button")].every(button => {
         const rect = button.getBoundingClientRect(); return button.checkVisibility() && rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth;
       })`));
@@ -51,6 +54,7 @@ export async function checkDuelResults({ cdp, evaluate, waitFor, origin }) {
       assert.equal(await phase(), "4");
       await draw();
       assert.equal(await evaluate('document.querySelector(".duel-standard-fallback select").selectedIndex'), 0);
+      await click(".duel-comparison-settings > summary");
       await click(".duel-contexts button:nth-child(2)");
       await click(".duel-standards button:nth-child(2)");
       await decide(1);
@@ -73,9 +77,11 @@ export async function checkDuelResults({ cdp, evaluate, waitFor, origin }) {
       assert.equal(await evaluate('document.querySelector(".duel-turn-title").textContent'), "紅角勝出");
       assert.ok(await evaluate(`document.querySelector(".duel-outcome").textContent.includes(${JSON.stringify(aspect)})`));
       assert.match(await prompt(), /城市生活/);
-      await click("[data-duel-next]");
+      await click("[data-duel-retry]");
       assert.equal(await phase(), "0");
+      await click(".duel-speaking-guide > summary");
       await click("[data-duel-next]");
+      if (!await evaluate('document.querySelector(".duel-comparison-settings").open')) await click(".duel-comparison-settings > summary");
       await click(".duel-contexts button:nth-child(3)");
       assert.equal(await phase(), "0");
       assert.match(await prompt(), /口頭約定/);

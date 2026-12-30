@@ -951,6 +951,10 @@ async function run() {
             return problems;
           }
           const link = document.querySelector(".play-room-start");
+          if (document.body.dataset.playMode !== "debate-board") {
+            if (link) problems.push("duplicate start navigation remains on activity page");
+            return problems;
+          }
           const target = link?.hash && document.getElementById(decodeURIComponent(link.hash.slice(1)));
           if (!link || link.pathname !== location.pathname || !target || !target.getBoundingClientRect().width) {
             problems.push("start link did not point to visible same-page activity");
@@ -1122,7 +1126,7 @@ async function run() {
     const setupVisible = await evaluate('document.querySelector(\'[data-discussion-link="setup"]\').checkVisibility()');
     if (!setupVisible) issues.push("duel failure recovery setup navigation is hidden");
     await evaluate('document.querySelector(\'[data-discussion-link="setup"]\').click()');
-    await waitFor(() => evaluate('document.body?.dataset.discussionScreen === "setup" && Boolean(document.querySelector("[data-scene-pool]"))'));
+    await waitFor(() => evaluate('document.body?.dataset.discussionScreen === "setup" && document.querySelector("[data-scene-deck]")?.checkVisibility()'));
     console.log("對決故障恢復後重整保留同局，再從可見返回按鈕開啟設定。");
     issues.push(...await checkDuelViewportChange({
       evaluate, waitFor,

@@ -72,7 +72,8 @@ export async function checkCompassScene({cdp,evaluate,waitFor,origin}) {
     }
     assert.equal(new Set(directions).size,3,"三個步驟應指向不同羅盤方位");
     await screenshot(`${width}-compass`,".metaphor-turn");
-    for(let i=0;i<3;i++) await press('[data-metaphor-next]');
+    assert.equal(await evaluate('document.querySelectorAll(".metaphor-turn .is-complete").length'),0);
+    await press('[data-metaphor-next]');
     await waitFor(()=>evaluate('document.querySelector(".discussion-desk").dataset.metaphorPhase==="3"'));
     await noOverflow(width);
     await press('[data-metaphor-new]');

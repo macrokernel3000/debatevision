@@ -319,11 +319,16 @@ body[data-summon-ready] .history-panel .history-column { color: #302024; backgro
   .summon-result-links { flex: 0 0 100%; justify-content: start; margin: 0; }
   body[data-summon-ready] .history-recent-column { order: -2; }
   body[data-summon-ready] .history-panel { scroll-margin-top: 76px; }
-  body[data-summon-ready] .summon-roster { grid-row: 1; }
+  body[data-summon-ready] .combo-board { grid-template-areas: "mission" "brief" "roster" "turn"; }
+  body[data-summon-ready] .combo-board > .mobile-stage-lane { grid-area: mission; }
+  body[data-summon-ready] .combo-board > .summon-brief { grid-area: brief; }
+  body[data-summon-ready] .combo-board > .summon-roster { grid-area: roster; }
+  body[data-summon-ready] .combo-board > .summon-turn { grid-area: turn; }
+  body[data-summon-ready] .mobile-stage-lane .battle-card { min-height: 100px; }
   body[data-summon-ready] .desktop-game .summon-roster .combo-results {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible;
   }
-  body[data-summon-ready] .summon-roster .combo-results > .battle-card { width: 100%; max-width: 170px; justify-self: center; }
+  body[data-summon-ready] .summon-roster .combo-results > .battle-card { width: 100%; max-width: 132px; justify-self: center; }
   body[data-summon-ready] .summon-roster .combo-results > .battle-card:only-child { grid-column: 1 / -1; }
 }
 @media (max-width: 360px) {

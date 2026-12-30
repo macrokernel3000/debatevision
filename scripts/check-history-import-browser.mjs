@@ -29,6 +29,9 @@ export async function checkHistoryImport({ cdp, evaluate, waitFor, origin }) {
         return first && first.id !== previous;
       });
       const original = (await storage())[0];
+      assert.ok(await evaluate('Boolean(document.querySelector(".history-management:not([open])"))'), "紀錄管理預設收起");
+      await click(".history-management > summary");
+      assert.ok(await evaluate('document.querySelector(".history-management").open'), "管理紀錄可開啟");
       await click('[data-history-pin-index="0"]');
       await waitFor(async () => (await storage("-pinned")).some((entry) => entry.id === original.id));
       const exportPath = join(folder, "debatevision-reality-summon-history.json");

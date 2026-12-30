@@ -59,7 +59,6 @@ export async function checkInferenceQuestions({ cdp, evaluate, waitFor, origin }
     await click(entry);
     if (!mobile) await click("#tabletopStart");
     await waitFor(() => evaluate('location.pathname.endsWith("/play/where-am-i/") && document.readyState === "complete" && document.querySelector(".secret-place-option") !== null'));
-    await click(".play-room-start");
     const historyBefore = await evaluate('localStorage.getItem("debatevision-draw-history")');
     assert.ok(await evaluate('!document.querySelector(".case-rules, [name=case-rule]")'));
     await evaluate('const number = document.querySelector("#secretAnswerIndex"); number.value = "12"; number.dispatchEvent(new Event("input",{bubbles:true}));');

@@ -46,7 +46,6 @@
         <p class="discussion-prompt" aria-live="polite"></p>
         <p class="metaphor-kept-condition" hidden></p>
         <div class="metaphor-turn-actions">
-          <button type="button" data-metaphor-back aria-label="回上一步">←</button>
           <button type="button" data-metaphor-next></button>
         </div>
         <div class="metaphor-finish" hidden>
@@ -89,7 +88,6 @@
     const title = desk.querySelector(".metaphor-phase-title");
     const prompt = desk.querySelector(".discussion-prompt");
     const next = desk.querySelector("[data-metaphor-next]");
-    const back = desk.querySelector("[data-metaphor-back]");
     const labels = bearings.map(bearing => bearing.label);
     const kept = desk.querySelector(".metaphor-kept-condition");
     const status = desk.querySelector(".metaphor-save-status");
@@ -117,16 +115,16 @@
       [...choices.children].forEach((button, slot) => {
         button.disabled = phase === 3;
         button.setAttribute("aria-pressed", String(slot === phase));
-        button.classList.toggle("is-complete", slot < phase);
+        // A selected direction is not evidence that earlier oral tasks were completed.
+        button.classList.remove("is-complete");
         if (slot === phase) button.setAttribute("aria-current", "step");
         else button.removeAttribute("aria-current");
       });
-      back.disabled = phase === 0 || phase === 3;
-      back.parentElement.hidden = phase === 3;
+      next.parentElement.hidden = phase === 3;
       if (phase !== 3) status.hidden = true;
       showCondition();
       next.hidden = phase === 3;
-      next.textContent = ["找反例 →", "補上條件 →", "完成這一輪 ✓"][phase] || "";
+      next.textContent = "完成這一輪 ✓";
       desk.querySelector(".metaphor-finish").hidden = phase !== 3;
       if (moveFocus) title.focus({ preventScroll: true });
     }
@@ -143,10 +141,8 @@
     [...choices.children].forEach((button, index) => {
       button.innerHTML = `${glyph(bearings[index].icon)}<span>${labels[index]}</span>`;
     });
-    back.addEventListener("click", () => editPhase(Math.max(0, phase - 1)));
     next.addEventListener("click", async () => {
-      if (phase < 2) { editPhase(phase + 1); return; }
-      if (phase !== 2) return;
+      if (phase === 3) return;
       const result = { version: 1, kind: "metaphor", completedAt: new Date().toISOString() };
       const previousCondition = legacyCondition || round?.result?.condition || "";
       if (previousCondition.trim()) result.condition = previousCondition.trim();

@@ -262,7 +262,7 @@ function playPage(template, mode, seo) {
   const room = `<section class="play-room${scene ? " play-room-cinematic" : ""}" id="play-room" aria-labelledby="play-room-title">
         <div class="play-room-copy">
           <h1 id="play-room-title">${title}</h1>
-          <div class="play-room-actions"><a class="play-room-start" href="./play/${id}/#${target}">開始操作 <span aria-hidden="true">↓</span></a></div>
+          ${id === "debate-board" ? `<div class="play-room-actions"><a class="play-room-start" href="./play/${id}/#${target}">開始操作 <span aria-hidden="true">↓</span></a></div>` : ""}
         </div>
         <div class="play-room-art">
           <picture>
@@ -384,6 +384,7 @@ function playPage(template, mode, seo) {
   html = html.replace(/(js\/components\/cards\.js|data\/generated\/item-art\.js|styles\/components\/card-illustrations\.css|styles\/modes\/(?:expedition-room|duel-arena)\.css)\?v=[^"\s]+/g, "$1?v=remaining-art-v1");
   html = html.replace(/(js\/(?:app|services\/history-import|services\/history-replay|components\/(?:board-backup|card-dictionary)|standalone\/(?:discussion-room|forum-journey))\.js|styles\/modes\/debate-forum\.css)\?v=[^"\s]+/g, "$1?v=history-replay-v1");
   html = html.replace(/(js\/services\/board-archive\.js)\?v=[^"\s]+/g, "$1?v=board-pins-v2");
+  if (id !== "debate-board") html = html.replace(/(js\/(?:components\/(?:history|mobile-dashboard)|standalone\/(?:illustrated-entry|dictionary-journey|sales-shop|sales-room|summon-room|summon-table|duel-table|metaphor-table))\.js|styles\/(?:components\/history|modes\/(?:dictionary-studio|expedition-room|sales-variants|sales-shop|sales-room|summon-room|duel-arena|metaphor-workshop))\.css)\?v=[^"\s]+/g, "$1?v=simple-play-v1");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 
