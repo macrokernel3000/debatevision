@@ -12,6 +12,13 @@
   [data-ui-surface="desktop"] {
     display: none !important;
   }
+  body[data-play-mode] #play-room:not(:has(.play-room-start)) {
+    display: none !important;
+  }
+  body[data-play-mode] #play-room-title,
+  .island .island-intro {
+    display: none !important;
+  }
 }
 
 @media (min-width: 561px) {

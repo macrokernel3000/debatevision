@@ -294,7 +294,7 @@ function playPage(template, mode, seo) {
   html = html.replace(/\s*<meta property="og:image:alt"[^>]*\/>/, "");
   html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
   html = html.replace("</head>", '  <link rel="stylesheet" href="./styles/components/play-room.css?v=entry-polish-20261208" />\n  </head>');
-  html = html.replace('<h1 id="app-title">辯論世界</h1>', '<p id="app-title" class="play-room-brand-name">辯論世界</p>');
+  html = html.replace('<h1 id="app-title">辯論世界</h1>', `<p id="app-title" class="play-room-brand-name"><span data-ui-surface="desktop">辯論世界</span><span data-ui-surface="mobile" role="heading" aria-level="1">${title}</span></p>`);
   html = replaceRequired(html, /<body>/, `<body data-play-mode="${id}" data-room-template="${id}">`, "活動頁 body");
   html = replaceRequired(html, /<\/header>/, `</header>\n\n      ${room}`, "活動頁品牌標頭");
   if (mode.id === "reality-summon") {
