@@ -178,6 +178,26 @@ assert.deepEqual(clean(tabB.previewImport(scope, backup).plan.map((p) => p.add.l
 const old = { cards: [{ name: "殭屍", deckId: "summons" }], roundNumber: 8 };
 const oldBackup = await read({ scope, pinned: [], recent: [old, old] });
 assert.equal(tabA.previewImport(scope, oldBackup).plan[0].duplicates, 1);
+// Discussion lock snapshots must survive backup without accepting cross-mode slots.
+for (const [mode, cards, valid, invalid] of [
+  ["importance-duel", [{deckId:"celebrities",name:"牛頓"},{deckId:"celebrities",name:"愛因斯坦"}], ["blue"], ["suffix"]],
+  ["metaphor-compass", [{deckId:"concepts",name:"人生"},{deckId:"relations",name:"就像"},{deckId:"items",name:"桌燈"}], ["suffix"], ["blue"]]
+]) {
+  const row = {id:"lock-snapshot",modeId:mode,cards,meta:{discussionLocks:valid}};
+  const file = {scope:mode,recent:[row],pinned:[row]};
+  const parsedLocks = await read(file, mode);
+  assert.deepEqual(clean(parsedLocks.recent[0].meta.discussionLocks),valid);
+  const replay = window.DEBATE_HISTORY_REPLAY.create({});
+  assert.deepEqual(clean(replay.discussionLocks(row)),valid);
+  const legacyRow = {...row}; delete legacyRow.modeId;
+  assert.deepEqual(clean(replay.discussionLocks(legacyRow, mode)),valid);
+  assert.deepEqual(clean(replay.discussionLocks({...row,meta:{}})),[]);
+  for (const locks of [invalid,[...valid,...valid],"blue",null,["unknown"]]) {
+    await assert.rejects(read({...file,recent:[{...row,meta:{discussionLocks:locks}}]},mode),/欄位/);
+  }
+  await read({...file,recent:[{...row,meta:{discussionLocks:[]}}]},mode);
+}
+await assert.rejects(read({...legacy,recent:[{...entry("wrong-lock-mode"),meta:{discussionLocks:[]}}]}),/欄位/);
 record.set(key, "damaged");
 assert.throws(() => tabB.previewImport(scope, backup), /無法讀取原有/);
 assert.equal(record.get(key), "damaged");

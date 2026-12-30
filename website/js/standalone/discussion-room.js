@@ -86,7 +86,8 @@
         locks: lockButtons(board).filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.genericResultLock),
         resultAt: round.result?.completedAt || null };
       sessionStorage.setItem(draftKey, JSON.stringify(snapshot));
-      announce(historyStored ? "" : "本場牌組尚未確認儲存，重新整理可能無法接回。請保留此頁並匯出活動紀錄。");
+      announce(!historyStored ? "本場牌組尚未確認儲存，重新整理可能無法接回。請保留此頁並匯出活動紀錄。"
+        : round.lockPersisted === false ? "鎖定狀態尚未儲存，請保留本頁並匯出紀錄。" : "");
     } catch {
       try { setPointer(null); } catch { /* Storage cleanup can still retire the old draft. */ }
       try { sessionStorage.removeItem(draftKey); } catch { /* Keep the in-memory turn usable. */ }
@@ -124,12 +125,27 @@
       const round = activeRound = { id: saved.id, token: pointer.token, result };
       round.checkpoint = () => checkpoint(round);
       round.draft = saved.resultAt === (result?.completedAt || null) ? saved.draft : null;
-      for (const button of buttons) if (saved.locks.includes(button.dataset.genericResultLock) && button.getAttribute("aria-pressed") !== "true") button.click();
+      const storedLocks = buttons.filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.genericResultLock);
+      if (storedLocks.length !== saved.locks.length || !storedLocks.every(slot => saved.locks.includes(slot))) round.restoredLocks = [...saved.locks];
+      for (const button of buttons) if (saved.locks.includes(button.dataset.genericResultLock) !== (button.getAttribute("aria-pressed") === "true")) button.click();
     } catch {
       try { setPointer(null); sessionStorage.removeItem(draftKey); } catch { /* Storage may be disabled. */ }
       if (grid.querySelector(boardSelector) && typeof pointer.id === "string") activeRound = { id: pointer.id, result: api.getSessionResult(pointer.id) };
       announce("未能還原上次的討論進度，請從活動紀錄核對本場牌組。");
     }
+  }
+  function saveDiscussionLocks(round, snapshot) {
+    if (!resumable || (snapshot === undefined && (round !== activeRound || !board))) return;
+    const locks = snapshot || lockButtons(board).filter(button => button.getAttribute("aria-pressed") === "true")
+      .map(button => button.dataset.genericResultLock);
+    const report = persisted => {
+      round.lockPersisted = persisted;
+      if (round === activeRound) checkpoint(round);
+    };
+    const save = id => api.updateRoundLocks(id, "discussionLocks", locks)
+      .then(status => report(status?.persisted === true)).catch(() => report(false));
+    if (round.id) save(round.id);
+    else round.key?.then(save);
   }
   if (recordsResult) {
     // Capture the promise for this draw before the shared history writer acquires its lock.
@@ -156,11 +172,14 @@
       let identify;
       const key = new Promise((resolve) => { identify = resolve; });
       const round = activeRound = { key };
+      const table = grid.querySelector(boardSelector);
+      const initialLocks = resumable && table ? lockButtons(table).filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.dataset.genericResultLock) : [];
       if (resumable) bindDraft(round);
       expedition?.clearActive?.();
       return (id, persisted) => {
         if (round === activeRound) historyStored = persisted === true;
         round.id = id; identify(id); round.identified?.(); round.checkpoint?.();
+        saveDiscussionLocks(round, initialLocks);
       };
     } });
   }
@@ -171,6 +190,7 @@
       const saved = await api.updateSessionResult(id, result);
       if (resumable && round === activeRound && round.result === result && saved?.persisted === true) {
         historyStored = true;
+        round.lockPersisted = true;
         checkpoint(round);
       }
       return saved;
@@ -268,6 +288,11 @@
     }
     if (activeRound) activeRound.board = board;
     refreshResult = render();
+    if (activeRound?.restoredLocks) {
+      const locks = activeRound.restoredLocks;
+      delete activeRound.restoredLocks;
+      saveDiscussionLocks(activeRound, locks);
+    }
     if (screen !== "round") showScreen("round");
     if (mode === "metaphor-compass") {
       const header = document.querySelector(".top-bar");
@@ -331,11 +356,13 @@
   new MutationObserver(syncDrawing).observe(drawTrigger, {attributes:true, attributeFilter:["disabled"]});
   syncDrawing();
   if (resumable) {
-    grid.addEventListener("click", event => {
+    // app.js updates the lock on this same bubbling target before this listener.
+    document.addEventListener("click", event => {
       const round = activeRound;
-      if (event.target.closest("[data-generic-result-lock]")) {
+      if (grid.contains(event.target) && event.target.closest("[data-generic-result-lock]")) {
         document.querySelector("#mobileResultActions [data-draw-notice]")?.remove();
-        queueMicrotask(() => round?.checkpoint?.());
+        round?.checkpoint?.();
+        saveDiscussionLocks(round);
       }
     });
     if (performance.getEntriesByType("navigation")[0]?.type === "reload") resumeTurn();

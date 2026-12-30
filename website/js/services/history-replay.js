@@ -154,8 +154,16 @@
       };
     }
 
+    function discussionLocks(entry, scope = entry.modeId) {
+      const slots = scope === "importance-duel" ? ["red", "blue"]
+        : scope === "metaphor-compass" ? ["prefix", "relation", "suffix"] : [];
+      const saved = entry.meta?.discussionLocks;
+      return Array.isArray(saved) ? slots.filter(slot => saved.includes(slot)) : [];
+    }
+
     return Object.freeze({
       cardsForEntry,
+      discussionLocks,
       entryMeta,
       describeRound,
       salesLocks,

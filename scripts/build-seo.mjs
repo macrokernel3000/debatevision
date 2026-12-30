@@ -382,6 +382,8 @@ function playPage(template, mode, seo) {
   // Refresh only the resources changed by the card consistency and teaching review.
   html = html.replace(/(js\/components\/(?:cards|history|deck-controls|mobile-variant-controls|card-dictionary)\.js|js\/services\/card-art-loader\.js|data\/generated\/item-art\.js|styles\/components\/card-illustrations\.css|js\/standalone\/(?:expedition-table|summon-table|sales-shop|inference-journey|metaphor-table|duel-table|debate-board|dictionary-journey)\.js|styles\/modes\/(?:expedition-room|sales-variants|dictionary-studio|debate-forum)\.css)\?v=[^"\s]+/g, "$1?v=card-consistency-v1");
   html = html.replace(/(js\/components\/cards\.js|data\/generated\/item-art\.js|styles\/components\/card-illustrations\.css|styles\/modes\/(?:expedition-room|duel-arena)\.css)\?v=[^"\s]+/g, "$1?v=remaining-art-v1");
+  html = html.replace(/(js\/(?:app|services\/history-import|services\/history-replay|components\/(?:board-backup|card-dictionary)|standalone\/(?:discussion-room|forum-journey))\.js|styles\/modes\/debate-forum\.css)\?v=[^"\s]+/g, "$1?v=history-replay-v1");
+  html = html.replace(/(js\/services\/board-archive\.js)\?v=[^"\s]+/g, "$1?v=board-pins-v2");
   return html.replace('href="#adventure-survival"', `href="./play/${id}/#adventure-survival"`).replace(/^[\t ]+$/gm, "");
 }
 

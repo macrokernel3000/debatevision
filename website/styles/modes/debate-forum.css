@@ -120,10 +120,16 @@ body[data-forum-stage] :is(.forum-journey button,.forum-podiums button,.forum-cl
 }
 
 body[data-forum-stage] .forum-actions { flex-wrap:wrap; align-items:center; gap:10px; }
-body[data-forum-stage] [data-forum-archive]:not([hidden]) { display:flex; align-items:center; gap:6px; min-width:0; max-width:100%; margin-right:auto; }
-body[data-forum-stage] [data-forum-archive] select { min-width:0; max-width:min(60vw,28rem); min-height:44px; font:inherit; }
+body[data-forum-stage] [data-forum-archive]:not([hidden]) { display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; gap:6px; min-width:0; width:min(100%,39rem); margin-right:auto; }
+body[data-forum-stage] [data-forum-archive] select { width:100%; min-width:0; min-height:44px; font:inherit; }
+body[data-forum-stage] [data-forum-archive] button { min-width:44px; min-height:44px; border:1px solid #a88d5f; border-radius:8px; padding:6px 10px; background:#102622; color:var(--forum-ink); font:inherit; font-weight:800; cursor:pointer; }
+body[data-forum-stage] [data-forum-archive] button[aria-pressed=true] { background:#efcf90; color:#17372a; }
+body[data-forum-stage] [data-forum-pin] svg { vertical-align:middle; }
+body[data-forum-stage] [data-forum-pin][aria-pressed=true] svg { fill:currentColor; }
+body[data-forum-stage] [data-forum-archive] small { grid-column:1 / -1; color:#ffe5ae; }
+body[data-forum-stage] [data-forum-archive] small:empty { display:none; }
 @media (max-width:560px) {
-  body[data-forum-stage] [data-forum-archive]:not([hidden]) { flex-direction:column; align-items:stretch; width:100%; }
-  body[data-forum-stage] [data-forum-archive] select { width:100%; max-width:none; }
+  body[data-forum-stage] [data-forum-archive]:not([hidden]) { grid-template-columns:1fr 1fr auto; }
+  body[data-forum-stage] [data-forum-archive] select { grid-column:1 / -1; grid-row:2; }
 }
 body[data-forum-stage] :is([data-forum-lineup],[data-forum-topic]) { overflow-wrap:anywhere; }

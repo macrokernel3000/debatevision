@@ -61,7 +61,14 @@
   }
 
   function validMeta(meta, scope) {
-    if (!fields(meta, ["sessionResult", "survivalVariant", "groupCount", "counts", "noEnvironment", "summonLocks", "salesVariant", "metaphorVariant", "salesLocks", "salesProductSlot", "islandLocks"])) return false;
+    if (!fields(meta, ["sessionResult", "survivalVariant", "groupCount", "counts", "noEnvironment", "summonLocks", "salesVariant", "metaphorVariant", "salesLocks", "salesProductSlot", "islandLocks", "discussionLocks"])) return false;
+    if ("discussionLocks" in meta) {
+      const slots = scope === "importance-duel" ? ["red", "blue"]
+        : scope === "metaphor-compass" ? ["prefix", "relation", "suffix"] : [];
+      const locks = meta.discussionLocks;
+      if (!Array.isArray(locks) || locks.length > slots.length || new Set(locks).size !== locks.length
+        || !locks.every(slot => slots.includes(slot)) || !slots.length) return false;
+    }
     if ("salesProductSlot" in meta && (scope !== "sales-command" || !integer(meta.salesProductSlot, 0, 5))) return false;
     if ("sessionResult" in meta && !validSessionResult(scope, meta.sessionResult)) return false;
     for (const [name, values] of Object.entries({

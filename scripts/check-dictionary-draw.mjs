@@ -214,7 +214,11 @@ async function checkIdentityAndDraft({ cdp, evaluate, waitFor, origin, width }) 
   await click('[data-dictionary-preview="concepts"]');
   await click(checkbox(need));
   assert.deepEqual(await selected(), [idea]);
+  await value("[data-dictionary-preset-select]", oldName, "change");
+  await value("[data-dictionary-preset-name]", "未送出名稱");
   await click('[data-pinned-history-index][data-history-key="' + encodeURIComponent(saved.id) + '"]');
+  assert.equal(await evaluate('document.querySelector("[data-dictionary-preset-select]").value'), "");
+  assert.equal(await evaluate('document.querySelector("[data-dictionary-preset-name]").value'), "未送出名稱");
   assert.deepEqual(await table(), [need, idea]);
   assert.deepEqual(await selected(), [need, idea]);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-pinned-history-index][data-history-key="${encodeURIComponent(saved.id)}"] .history-card-list span')].map(el=>el.textContent.slice(-6))`), ["成長（需求）","成長（概念）"]);

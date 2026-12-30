@@ -579,12 +579,14 @@ function restoreStoredHistoryEntry(entry, options = {}) {
     importanceState.redDeck = first.deckId;
     importanceState.blueDeck = second.deckId;
     importanceState.selectedDecks = new Set(cards.map((card) => card.deckId));
+    Object.assign(genericLockBucket(), { cards: {}, locks: new Set(historyReplay.discussionLocks(entry, activeMode.id)) });
     renderDuel(cards);
   } else if (kind === "metaphorCompass" && third) {
     metaphorState.variant = entry.meta?.metaphorVariant || (entry.variant?.startsWith("抽象版") ? "abstract" : "concrete");
     metaphorState.lifePrefixLocked = first.name === "人生";
     metaphorState.prefixDeck = first.deckId;
     metaphorState.suffixDeck = third.deckId;
+    Object.assign(genericLockBucket(), { cards: {}, locks: new Set(historyReplay.discussionLocks(entry, activeMode.id)) });
     renderMetaphorCompass([first, third], second);
   } else if (kind === "salesPitch") {
     salesState.variant = entry.meta?.salesVariant || (entry.variant?.startsWith("故事版") ? "story" : entry.variant?.startsWith("目標版") ? "target" : "supply");

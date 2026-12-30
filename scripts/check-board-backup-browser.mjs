@@ -19,12 +19,31 @@ export async function checkBoardBackup({ cdp, evaluate, waitFor, origin }) {
   await click("[data-forum-next]");
   await waitFor(async () => await count() === 1);
   assert.equal(await count(), 1);
+  const pinned = () => evaluate('document.querySelector("[data-forum-pin]").getAttribute("aria-pressed") === "true"');
+  await click("[data-forum-pin]");
+  await waitFor(pinned);
   await evaluate('window.originalBoardUrl = URL.createObjectURL; window.originalBoardDownload = HTMLAnchorElement.prototype.click; URL.createObjectURL = blob => {window.boardBackupBlob=blob;return window.originalBoardUrl(blob)}; HTMLAnchorElement.prototype.click = function(){window.boardBackupName=this.download}; document.querySelector(".board-backup").open=true;');
   try {
     await click("[data-board-export]");
     const exported = JSON.parse(await evaluate("window.boardBackupBlob.text()", true));
+    assert.equal(exported.schemaVersion, 2);
     assert.equal(exported.matches.length, 1);
+    assert.deepEqual(exported.pinnedMatches, exported.matches);
     assert.equal(await evaluate("window.boardBackupName"), "debate-board-matches.json");
+    await click("[data-forum-pin]");
+    await waitFor(async () => !await pinned());
+    await click("[data-forum-list=pinned]");
+    assert.equal(await evaluate('document.querySelector("[data-forum-archive] select").disabled'), true);
+    await choose(JSON.stringify(exported));
+    assert.ok((await message()).includes("釘選新增 1"));
+    await click("[data-board-merge]");
+    await waitFor(async () => (await message()).includes("新增釘選 1"));
+    assert.equal(await count(), 1);
+    assert.equal(await pinned(), true);
+    assert.equal(await evaluate('document.querySelector("[data-forum-archive] select").options.length'), 2);
+    await evaluate('(()=>{const select=document.querySelector("[data-forum-archive] select");select.selectedIndex=1;select.dispatchEvent(new Event("change"));})()');
+    assert.equal(await evaluate('document.querySelector("[data-forum-saved]").textContent'), "已儲存的完場紀錄");
+    await click("[data-forum-list=recent]");
     const fresh = id => ({ ...exported.matches[0], id, topic: "<b>備份測試</b>" });
     const backup = records => JSON.stringify({ schemaVersion: 1, kind: "debate-board-matches", matches: records });
     await choose(backup([exported.matches[0], fresh("import-a"), fresh("import-b")]));
@@ -73,7 +92,7 @@ export async function checkBoardBackup({ cdp, evaluate, waitFor, origin }) {
       const screenshot = await cdp.call("Page.captureScreenshot", { format: "png" });
       await writeFile(new URL("../local/qa/board-backup-" + width + ".png", import.meta.url), Buffer.from(screenshot.data, "base64"));
     }
-    console.log("黑板備份畫面通過：JSON產生、預覽取消、去重合併、回顧同步、純文字、跨頁失效、部分寫入回復與兩尺寸版面。");
+    console.log("黑板備份畫面通過：釘選、取消、釘選單獨匯回、新舊備份、預覽取消、去重合併、回顧同步、純文字、跨頁失效、部分寫入回復與兩尺寸版面。");
     return [];
   } finally {
     await evaluate('window.releaseBoardArchive?.();if(window.originalBoardUrl)URL.createObjectURL=window.originalBoardUrl;if(window.originalBoardDownload)HTMLAnchorElement.prototype.click=window.originalBoardDownload;if(window.boardStorageWrite)Storage.prototype.setItem=window.boardStorageWrite');

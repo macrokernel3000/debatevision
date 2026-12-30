@@ -3,7 +3,7 @@
   if (!panel) return;
   const root = document.createElement("details");
   root.className = "board-backup";
-  root.innerHTML = '<summary>備份完場紀錄</summary><div><button type="button" data-board-export>匯出最近20場</button><button type="button" data-board-import>匯入紀錄</button><input type="file" accept=".json,application/json" hidden><p role="status"></p><div data-board-preview hidden><button type="button" data-board-merge>合併匯入</button><button type="button" data-board-cancel>取消</button></div></div>';
+  root.innerHTML = '<summary>備份完場紀錄</summary><div><button type="button" data-board-export>匯出最近與釘選</button><button type="button" data-board-import>匯入紀錄</button><input type="file" accept=".json,application/json" hidden><p role="status"></p><div data-board-preview hidden><button type="button" data-board-merge>合併匯入</button><button type="button" data-board-cancel>取消</button></div></div>';
   panel.append(root);
   const file = root.querySelector("input");
   const status = root.querySelector("[role=status]");
@@ -28,8 +28,8 @@
     } else if (event.target.closest("[data-board-merge]") && plan) {
       const current = plan; plan = null; actions.hidden = true;
       try {
-        const count = await service().merge(current);
-        status.textContent = "已加入 " + count + " 場，原紀錄保留。";
+        await service().merge(current);
+        status.textContent = "已加入 " + current.added.length + " 場，新增釘選 " + current.pins.added.length + " 場。原紀錄保留。";
         window.dispatchEvent(new Event("debatevision:board-archive-changed"));
       } catch (error) { status.textContent = "匯入未完成，原紀錄保留。" + error.message; }
     }
@@ -44,8 +44,9 @@
       const raw = await selected.text();
       if (current !== request) return;
       plan = service().preview(raw);
-      status.textContent = "將加入 " + plan.added.length + " 場；重複 " + plan.duplicates + " 場；容量不足略過 " + plan.full + " 場。原紀錄保留。";
-      actions.hidden = !plan.added.length;
+      const describe = batch => "新增 " + batch.added.length + " 場，重複 " + batch.duplicates + " 場，容量不足略過 " + batch.full + " 場。";
+      status.textContent = "最近紀錄" + describe(plan) + "釘選" + describe(plan.pins) + "原紀錄保留。";
+      actions.hidden = !plan.added.length && !plan.pins.added.length;
     } catch (error) { if (current === request) status.textContent = error.message; }
   });
 })();

@@ -448,6 +448,8 @@
     });
 
     function restore(cards) {
+      const preset = container.querySelector("[data-dictionary-preset-select]");
+      if (preset) preset.value = "";
       selectedCards.clear();
       selectedDecks.clear();
       for (const card of cards) {

@@ -10,7 +10,13 @@
     <button type="button" data-forum-stage="debate"><span aria-hidden="true">◉</span> 開始交鋒</button>
     <button type="button" data-forum-stage="closing"><span aria-hidden="true">✓</span> 本場收尾</button>
     </nav><div class="forum-actions">
-      <label hidden data-forum-archive>完場紀錄 <select aria-label="回顧完場紀錄"></select></label>
+      <div hidden data-forum-archive role="group" aria-label="完場紀錄">
+        <button type="button" data-forum-list="recent">最近</button>
+        <button type="button" data-forum-list="pinned">釘選</button>
+        <select aria-label="回顧完場紀錄"></select>
+        <button type="button" data-forum-pin hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m14 3 7 7-2 2-2-1-4 5v3l-8-8h3l5-4-1-2zM9 15l-6 6"/></svg></button>
+        <small role="status"></small>
+      </div>
       <button type="button" class="forum-pro" data-forum-speaker="pro">正方發言 ▶</button>
       <button type="button" class="forum-con" data-forum-speaker="con">反方發言 ▶</button>
       <button type="button" data-forum-next>上場辯論 →</button>
@@ -30,30 +36,42 @@
   let started = false;
   let reviewing = false;
   let currentResult;
-  const archivePrefix = "debatevision:debate-board:match:";
+  let displayedRecord, archiveBusy = false, archiveList = "recent";
+  let matches = [], pinnedMatches = [];
   const archive = journey.querySelector("[data-forum-archive]");
   const select = archive.querySelector("select");
-  function readArchive() {
-    const records = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key?.startsWith(archivePrefix)) continue;
-      try {
-        const item = JSON.parse(localStorage.getItem(key));
-        if (item?.version === 1 && Number.isFinite(item.at) && typeof item.topic === "string"
-          && ["pro", "con"].every(side => typeof item[side]?.clock === "string" && Array.isArray(item[side].seats))) records.push([key, item]);
-      } catch { /* Other completed matches remain readable. */ }
-    }
-    return records.sort((a, b) => b[1].at - a[1].at || b[0].localeCompare(a[0]));
+  const pin = archive.querySelector("[data-forum-pin]");
+  const pinStatus = archive.querySelector("[role=status]");
+  async function ensureArchive() {
+    // Old cached pages can receive this script before the new archive dependency.
+    if (!window.DEBATE_BOARD_ARCHIVE?.pinnedPrefix) await import(new URL("./js/services/board-archive.js?v=board-pins-v2", document.baseURI).href);
+    return window.DEBATE_BOARD_ARCHIVE.create();
+  }
+  function updateArchive() {
+    archive.hidden = (!matches.length && !pinnedMatches.length) || (started && stage !== "closing");
+    const isCurrent = item => item.id === displayedRecord?.id;
+    const pinned = pinnedMatches.some(isCurrent);
+    pin.hidden = stage !== "closing";
+    pin.disabled = archiveBusy || (!pinned && !matches.some(isCurrent));
+    pin.title = pinned ? "取消釘選" : "釘選這場";
+    pin.setAttribute("aria-label", pin.title);
+    pin.setAttribute("aria-pressed", String(pinned));
   }
   function refreshArchive() {
-    let records;
-    try { records = readArchive(); } catch { records = []; }
+    const service = window.DEBATE_BOARD_ARCHIVE;
+    try { ({ matches, pinnedMatches } = service.create().list()); } catch { matches = []; pinnedMatches = []; }
+    const recent = archiveList === "recent";
+    const records = recent ? matches : pinnedMatches;
+    for (const button of archive.querySelectorAll("[data-forum-list]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.forumList === archiveList));
+    }
     const previous = select.value;
-    select.replaceChildren(new Option("選擇一場", ""));
+    select.disabled = !records.length;
+    select.replaceChildren(new Option(records.length ? "選擇一場" : recent ? "尚無最近紀錄" : "尚無釘選", ""));
     const now = new Date();
     const today = now.toLocaleDateString("zh-TW");
-    for (const [key, item] of records.slice(0, 20)) {
+    for (const item of records) {
+      const key = (recent ? service.prefix : service.pinnedPrefix) + item.id;
       const date = new Date(item.at);
       const day = date.toLocaleDateString("zh-TW");
       const time = date.toLocaleTimeString("zh-TW", { hour12: false });
@@ -65,11 +83,13 @@
       const option = new Option(preview + " · " + stamp, key);
       option.title = topic + " · " + day + " " + time;
       select.add(option);
+      if (key === previous) option.selected = true;
     }
-    select.value = previous;
-    archive.hidden = !records.length || stage === "debate";
+    updateArchive();
   }
   function displayRecord(record, message) {
+    displayedRecord = record;
+    pinStatus.textContent = "";
     summary.querySelector("[data-forum-topic]").textContent = record.topic || "未填辯題";
     for (const side of ["pro", "con"]) {
       summary.querySelector(`[data-forum-time="${side}"]`).textContent = record[side].clock;
@@ -123,7 +143,7 @@
     if (timer && stage !== "debate" && timer.parentElement === arena) panel.append(timer);
     clock?.setStage(stage, started);
     summary.hidden = stage !== "closing";
-    archive.hidden = select.options.length < 2 || (started && stage !== "closing");
+    updateArchive();
     for (const button of journey.querySelectorAll("[data-forum-stage]")) {
       if (button.dataset.forumStage === "closing") button.disabled = !started && stage !== "closing";
       if (button.dataset.forumStage === stage) button.setAttribute("aria-current", "step");
@@ -137,9 +157,8 @@
     const record = currentResult;
     displayRecord(record, "正在儲存本場…");
     try {
-      // Old cached pages can receive this script before the new archive dependency.
-      if (!window.DEBATE_BOARD_ARCHIVE) await import(new URL("./js/services/board-archive.js?v=20261202", document.baseURI).href);
-      const result = await window.DEBATE_BOARD_ARCHIVE.create().save(record);
+      const service = await ensureArchive();
+      const result = await service.save(record);
       if (currentResult === record && !reviewing) {
         retry.hidden = true;
         displayRecord(record, result.cleanupFailed ? "本場已儲存，舊紀錄清理未完成，請保留這個分頁。" : "已儲存本場。");
@@ -160,6 +179,8 @@
       for (const side of ["pro", "con"]) timer?.querySelector(`[data-stopwatch-reset="${side}"]`)?.click();
       started = false;
       currentResult = undefined;
+      displayedRecord = undefined;
+      pinStatus.textContent = "";
       reviewing = false;
       select.value = "";
     }
@@ -168,6 +189,7 @@
     const projected = panel.classList.contains("is-projecting");
     if ((next === "debate") !== projected) project.click();
     if (next === "closing") {
+      if (archiveList !== "recent") { archiveList = "recent"; refreshArchive(); }
       currentResult = { version: 1, id: crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2), at: Date.now(), ...window.DEBATE_BOARD.matchLineup() };
       for (const side of ["pro", "con"]) {
         const toggle = timer?.querySelector(`[data-stopwatch-toggle="${side}"]`);
@@ -181,10 +203,36 @@
     (stage === "debate" ? arena : journey).scrollIntoView({ block: "start", behavior: "instant" });
   }
 
+  archive.addEventListener("click", event => {
+    const list = event.target.closest("[data-forum-list]")?.dataset.forumList;
+    if (!list) return;
+    archiveList = list;
+    pinStatus.textContent = "";
+    refreshArchive();
+  });
+  pin.addEventListener("click", async () => {
+    const record = displayedRecord;
+    const desired = pin.getAttribute("aria-pressed") !== "true";
+    archiveBusy = pin.disabled = true;
+    pinStatus.textContent = "";
+    try {
+      const service = await ensureArchive();
+      const result = await service.setPinned(record, desired);
+      if (result.needsConfirmation && displayedRecord === record && window.confirm("這場已不在最近紀錄，取消釘選會刪除最後一份紀錄。確定取消？")) {
+        await service.setPinned(record, false, true);
+        if (displayedRecord === record) displayRecord(record, "已取消釘選，這場僅留在此頁。");
+      }
+    } catch (error) {
+      if (displayedRecord === record) pinStatus.textContent = error.name === "Error" ? error.message : "釘選未更新，請檢查儲存空間。";
+    } finally {
+      archiveBusy = false;
+      refreshArchive();
+    }
+  });
   select.addEventListener("change", () => {
-    let entry;
-    try { entry = readArchive().find(([key]) => key === select.value)?.[1]; } catch { /* It may have been removed in another tab. */ }
-    if (!entry) { refreshArchive(); return; }
+    refreshArchive();
+    const entry = (archiveList === "recent" ? matches : pinnedMatches)[select.selectedIndex - 1];
+    if (!entry) return;
     reviewing = true;
     stage = "closing";
     summary.querySelector("[data-forum-save-again]").hidden = true;
@@ -192,7 +240,8 @@
     update();
   });
   window.addEventListener("storage", (event) => {
-    if (event.key === null || event.key.startsWith(archivePrefix)) { refreshArchive(); update(); }
+    const service = window.DEBATE_BOARD_ARCHIVE;
+    if (event.key === null || event.key.startsWith(service?.prefix) || event.key.startsWith(service?.pinnedPrefix)) refreshArchive();
   });
   window.addEventListener("debatevision:board-archive-changed", () => { refreshArchive(); update(); });
 
@@ -243,6 +292,8 @@
     }
     if (stage === "debate" && !panel.classList.contains("is-projecting")) project.click();
   }
-  refreshArchive();
+  const loadArchive = () => ensureArchive().then(refreshArchive).catch(() => {});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadArchive, { once: true });
+  else loadArchive();
   update();
 })();
