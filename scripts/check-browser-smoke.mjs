@@ -1,3 +1,4 @@
+import { checkReplayStress } from "./check-replay-stress.mjs";
 import { checkIslandTouch } from "./check-island-touch.mjs";
 import { checkColdStart } from "./check-cold-start.mjs";
 import { checkBrandPreview } from "./check-brand-preview.mjs";
@@ -149,6 +150,11 @@ async function run() {
         throw new Error(`${error.message} while evaluating ${expression.slice(0, 120).trim()}`);
       }
     };
+    if (process.argv.includes("--replay-stress")) {
+      await checkReplayStress({cdp,evaluate,waitFor,origin:siteOrigin});
+      if(cdp.exceptions.length) throw new Error(cdp.exceptions.join("\n"));
+      return;
+    }
     const issues = [];
     if (process.argv.includes("--compass-scene")) {
       await checkCompassScene({cdp,evaluate,waitFor,origin:siteOrigin});

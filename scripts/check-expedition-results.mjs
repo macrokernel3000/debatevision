@@ -3,11 +3,17 @@ import assert from "node:assert/strict";
 export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin }) {
   const url = origin + "/website/play/item-survival/";
   let checkpoint = "open";
+  const { identifier: pageReadyScript } = await cdp.call("Page.addScriptToEvaluateOnNewDocument", {
+    source: `window.expeditionPageReady = false;
+      addEventListener("pageshow", () => requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.expeditionPageReady = true;
+      })), {once:true});`
+  });
   const records = pinned => evaluate(`JSON.parse(localStorage.getItem("debatevision-draw-history${pinned ? "-pinned" : ""}") || "{}")["item-survival"] || []`);
   const open = async () => {
     await evaluate('window.expeditionBeforeNavigation = true');
     await cdp.call("Page.navigate", {url});
-    await waitFor(() => evaluate('!window.expeditionBeforeNavigation && document.readyState === "complete" && location.pathname.endsWith("/play/item-survival/") && !!window.DEBATE_DISCUSSION_ROOM && !!document.querySelector("[data-scene-draw]")'), 10000);
+    await waitFor(() => evaluate('!window.expeditionBeforeNavigation && document.readyState === "complete" && window.expeditionPageReady === true && location.pathname.endsWith("/play/item-survival/") && !!window.DEBATE_DISCUSSION_ROOM && !!document.querySelector("[data-scene-draw]")'), 10000);
   };
   const click = async selector => {
     const point = await evaluate(`(() => {
@@ -57,23 +63,26 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
         const replay = async (id, pinned = false) => {
           checkpoint = `${width}/${variant}/replay-${pinned ? "pinned" : "recent"}`;
           await history();
+          await evaluate('window.expeditionReplayBefore = document.querySelector(".expedition-field")');
           await click(`[data-${pinned ? "pinned-" : ""}history-index][data-history-key="${id}"] .history-item-head > strong`);
-          await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round"'));
+          await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && document.querySelector(".expedition-field") !== window.expeditionReplayBefore'));
         };
         checkpoint = `${width}/${variant}/pin`;
         await history();
         await click(`[data-history-key="${id}"] [data-history-pin-index]`);
         await waitFor(() => evaluate(`Boolean(document.querySelector('[data-pinned-history-index][data-history-key="${id}"]'))`));
         checkpoint = `${width}/${variant}/initial-replay`;
+        await evaluate('window.expeditionReplayBefore = document.querySelector(".expedition-field")');
         await click(`[data-history-index][data-history-key="${id}"] .history-item-head > strong`);
-        await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round"'));
+        await waitFor(() => evaluate('document.body.dataset.discussionScreen === "round" && document.querySelector(".expedition-field") !== window.expeditionReplayBefore'));
         const cards = await evaluate('[...document.querySelectorAll("#cardGrid .battle-card")].map(card=>card.dataset.cardKey)');
         assert.ok(cards.length > 1);
         assert.ok(await evaluate('!document.querySelector(".expedition-progress, .expedition-kit-choice, [data-expedition-next]")'), "抽完不應再要求逐階段操作");
         assert.equal((await records()).find(row=>row.id===entry.id).meta?.sessionResult, undefined);
         checkpoint = `${width}/${variant}/reload`;
+        await evaluate("window.expeditionBeforeNavigation = true");
         await cdp.call("Page.reload");
-        await waitFor(() => evaluate('document.body?.dataset.discussionScreen === "round" && Boolean(document.querySelector(".expedition-field"))'));
+        await waitFor(() => evaluate('!window.expeditionBeforeNavigation && document.readyState === "complete" && window.expeditionPageReady === true && document.body?.dataset.discussionScreen === "round" && Boolean(document.querySelector(".expedition-field"))'), 10000);
         assert.deepEqual(await evaluate('[...document.querySelectorAll("#cardGrid .battle-card")].map(card=>card.dataset.cardKey)'), cards);
         await replay(id,true);
         assert.deepEqual(await evaluate('[...document.querySelectorAll("#cardGrid .battle-card")].map(card=>card.dataset.cardKey)'), cards);
@@ -88,9 +97,10 @@ export async function checkExpeditionResults({ cdp, evaluate, waitFor, origin })
     console.log("奇幻冒險通過：390／768／1280、清楚複選與下方數量、抽後直接顯示歷史、兩玩法資源與最近／釘選回放及刷新還原。");
     return [];
   } catch (error) {
-    const page = await evaluate('({url:location.pathname,ready:document.readyState,screen:document.body?.dataset.discussionScreen,phase:document.querySelector(".discussion-desk")?.dataset.expeditionPhase})');
+    const page = await evaluate('({url:location.pathname,ready:document.readyState,screen:document.body?.dataset.discussionScreen,phase:document.querySelector(".discussion-desk")?.dataset.expeditionPhase,pageShown:window.expeditionPageReady,previousDocument:window.expeditionBeforeNavigation,scrollY})');
     throw new Error(error.message + " checkpoint=" + checkpoint + " " + JSON.stringify(page) + " " + cdp.exceptions.join(" "));
   } finally {
+    await cdp.call("Page.removeScriptToEvaluateOnNewDocument", {identifier:pageReadyScript});
     await evaluate('window.expeditionPeer?.remove(); window.releaseTripLock?.(); if(window.tripWrite) Storage.prototype.setItem = window.tripWrite');
     await cdp.call("Emulation.setEmulatedMedia", {features:[]});
   }

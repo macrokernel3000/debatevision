@@ -333,3 +333,5 @@ docs/Google_Search_Checklist.md
 逐項進度見 [工作日誌](docs/Card_Art_Worklog.md)，三份獨立試玩報告見 [A](docs/reviews/Gameplay_Review_A.md)、[B](docs/reviews/Gameplay_Review_B.md)、[C](docs/reviews/Gameplay_Review_C.md)。[逐卡美術驗收](docs/art/Item_Art_Review.md) 記錄140張新圖與1張原圖例外；[全站盤點](docs/art/Card_Consistency_Inventory.md) 區分插畫、符號及後續擴充。
 
 名人30張與異境原缺口12張另已補上專屬手繪情境圖，詳見[42張美術驗收](docs/art/Remaining_42_Art_Review.md)及[整合驗收](docs/reviews/Remaining_Card_Art_Integration.md)。名人採代表物件及時代線索，非肖像；不新增音樂或標準答案。圖集仍懶載入，21張關係卡保留有表意功能的關係符號。
+
+回放重整驗收可執行 `node scripts/check-browser-smoke.mjs --replay-stress`，使用隔離測試瀏覽器驗三種導航延遲。曾發生的回放逾時已透過事件序列定位為重整尚未完成就量點擊座標，詳見[根因對照報告](docs/reviews/Replay_Timeout_Root_Cause.md)；等待新頁顯示穩定後再操作，並核對牌桌實際重新還原。
