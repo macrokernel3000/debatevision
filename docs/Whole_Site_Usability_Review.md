@@ -152,3 +152,9 @@ Astra 在390／768／1280px逐款檢查三種模式，包含1–4抽選、鎖頭
 v49驗收曾見的同型逾時已在兩個獨立瀏覽器重現。舊自動測試在重整新頁尚未完成載入時量取釘選場次座標，瀏覽器接著還原捲動，點擊因此落在欄標題；沒有呼叫回放函式。修正的是新文件、pageshow及兩個畫面更新的同步條件，並新增牌桌確實換新的斷言，不改遊戲邏輯、資料或捲動設定。逐毫秒證據與修前／修後對照見[根因報告](reviews/Replay_Timeout_Root_Cause.md)，Agent最終54次實點驗證全過。
 
 公開Sites v50 succeeded；執行提交 `d7b956a4733d77a2ca2a93978597fdbca0aab755`，來源 `5f5aed9a680daeeb77e9febd43acf58f683178c6`，版本 `appgprj_6af365ba6b9081918676d112442e6e0f~appgver_678ebf543d188191aeb20fe299d24cc0`，部署 `appgdep_6b34e0dab5108191ab72e866705fa39d`。產品靜態檔與v49相同；此版本登錄驗證修正及可重跑壓測。正式複驗結果記於[工作日誌](Card_Art_Worklog.md)。
+
+## 後續：其餘七款歷史逐款驗收（v51）
+
+三位Agent逐款實點最近、釘選與重整後回放，主流程108次，黑板補釘選後另12次通過。修正羅盤／對決真指標鎖定的儲存時序，加入每局鎖定快照、延後寫入／舊資料／儲存失敗恢復，避免串場或回放後丟鎖。黑板加入獨立15場釘選與含釘選的v2備份，仍讀v1；字典回放清除舊收藏選單目標但保留收藏與未送出名稱。[工作日誌](Card_Art_Worklog.md)及四份Agent報告列明修前／修後證據、範圍與限制。
+
+公開Sites v51 succeeded。執行提交 `7277348a18d0950a6a0cdc5e380a470978ef19b6`，來源 `11ddf7520c9c750b00c78b36d54e4dc1336fd397`，版本 `appgprj_6af365ba6b9081918676d112442e6e0f~appgver_e5396a58c6e481918a1adab29ccd711e`，部署 `appgdep_6b34e5c100708191bf40746b1ab062c3`。正式站discussion-resume、board-backup、dictionary-draw、history-import通過，9個變動資源SHA一致，Agent另驗手機／桌機黑板釘選回顧與字典選單。可回復v50，舊版UI不顯示新釘選／每局鎖，新備份需v51或更新版讀取。
